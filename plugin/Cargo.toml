@@ -1,7 +1,7 @@
 [package]
 name = "pdf2sc-plugin"
 description = "A SolidCraft plugin that makes the confirmed sizes of a pdf2sc file named parameters of the open design and builds the part from them"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.95"
 license = "Apache-2.0"

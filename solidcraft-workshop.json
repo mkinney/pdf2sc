@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "pdf2sc",
+  "name": "pdf2sc: a part from a drawing",
+  "kind": "plugin",
+  "version": "0.1.1",
+  "licence": "Apache-2.0",
+  "min_app_version": "0.75.0",
+  "summary": "Alpha: builds simple plates, brackets and turned parts from the sizes of a PDF drawing that you checked, as named parameters.",
+  "description": "docs/workshop.md",
+  "category": "importers",
+  "tags": [
+    "pdf",
+    "drawing",
+    "blueprint",
+    "dimensions",
+    "parameters",
+    "parametric",
+    "import",
+    "2d-to-3d",
+    "plate",
+    "bracket"
+  ],
+  "permissions": [],
+  "files": [
+    {
+      "asset": "pdf2sc-0.1.1.zip",
+      "role": "package"
+    },
+    {
+      "path": "docs/workshop-cover.png",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop-page.png",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop-words.png",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop-part.png",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop-changed.png",
+      "role": "image"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+# Makes the pictures for the SolidCraft Workshop (#144) from our own example sheet, without a window, and keeps them for a
+# person to look at. It commits and publishes nothing. It runs when a pull request changes how they are made, or by hand.
+name: Workshop pictures
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["tools/workshop/**", ".github/workflows/workshop-pictures.yml"]
+permissions: {contents: read}
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: "22"}
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.99.1
+      - name: Install solidcraft-cli and wasm-tools, checked by their sums
+        run: sh plugin/ci/install-tools.sh "$RUNNER_TEMP/tools"
+      - name: Mesa's Vulkan, with which SolidCraft draws as in its window
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers
+      - run: sh plugin/package.sh plugin/target/pdf2sc
+      - run: sh web/build.sh target/web-page
+      - run: python3 -I tools/workshop/part.py plugin/target/pdf2sc target/part
+      - run: node tools/workshop/pictures.mjs target/web-page target/pictures google-chrome target/part
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: workshop-pictures
+          path: |
+            target/pictures/
+            target/part/*.png
+            target/part/words.json
+          retention-days: 14

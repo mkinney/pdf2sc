@@ -51,6 +51,7 @@ jobs:
       - name: Install solidcraft-cli and wasm-tools, checked by their sums
         run: sh ci/install-tools.sh "$RUNNER_TEMP/tools"
       - run: python3 -I ci/test_release.py
+      - run: python3 -I ci/test_workshop.py
       - name: Each third party part of the plugin has its notice
         run: python3 -I ci/notices.py
       - run: sh package.sh target/pdf2sc
@@ -58,6 +59,8 @@ jobs:
         run: |
           python3 -I ci/release.py pack target/pdf2sc target/to-install
           python3 -I ci/release.py unpack target/to-install target/pdf2sc
+      - name: What the Workshop will read is right, and says the same as the packed file
+        run: python3 -I ci/workshop.py check target/pdf2sc target/to-install
       - name: The part that Windows and macOS have to get too, from the same SolidCraft
         run: python3 -I ci/systems.py write target/pdf2sc "$RUNNER_TEMP/systems" target/linux
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

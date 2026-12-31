@@ -1,13 +1,15 @@
 //! What the check of slice 11 says about the part, as questions at its sizes and as rows of the report, and the one kind of doubt that
-//! it may take away: whether a number is right, where other sizes of the sheet say the same number in another way.
+//! it may take away: whether a number is right, where other sizes of the sheet say the same number in another way; as a trial of #319 also
+//! where its own line proves it (slices/11-check/src/own_line.rs).
 //! Provenance: original code. Decision: docs/decisions/319-check-slice.md.
 
 use crate::again::Again;
 use crate::ask::Question;
 use pdf2sc_check::check::words;
 use pdf2sc_check::given::Size;
+use pdf2sc_check::own_line::Known;
 use pdf2sc_check::part::plain;
-use pdf2sc_check::seam::close;
+use pdf2sc_check::seam::{close_by, proved, proved_by_line};
 use pdf2sc_check::verdict::{Finding, Verdict, Weight};
 use pdf2sc_sheet::{Claim, Raised, Slice, What};
 use std::collections::BTreeMap;
@@ -102,12 +104,25 @@ pub fn unproved(its: &Again) -> Vec<[String; 2]> {
 /// Closes what is asked about the number of this size, when other sizes say it too and nobody doubts those: why, for each.
 fn answered(its: &Again, n: usize, doubts: &mut Doubts) -> Vec<String> {
     let i = its.taken[n];
-    let is_doubted = |w: &usize| {
-        let all = doubts.get(&its.taken[*w]).into_iter().flatten();
-        all.into_iter().any(|q| !q.of_all && !q.mild)
+    let own = |w: usize| {
+        let all = doubts.get(&its.taken[w]).into_iter().flatten();
+        all.filter(|q| !q.of_all && !q.mild)
     };
+    let is_doubted = |w: usize| own(w).next().is_some();
     let with = its.verdict.others_say(n).unwrap_or_default();
-    if with.is_empty() || with.iter().any(is_doubted) {
+    let is_said = !with.is_empty() && !with.iter().any(|w| is_doubted(*w));
+    let by_others = is_said
+        .then(|| proved(&its.given, &its.verdict, n))
+        .flatten();
+    // Its line may be the wrong one when anything else is asked about it.
+    let only_number = own(n).all(|q| q.of_number);
+    let known = Known {
+        is_doubted: &is_doubted,
+        is_by_fit: &|w| its.by_fit.contains(&w),
+    };
+    let by_line = || proved_by_line(&its.given, &its.verdict, n, &known, &its.fine);
+    let why = by_others.or_else(|| only_number.then(by_line).flatten());
+    if why.is_none() {
         return Vec::new();
     }
     let Some(all) = doubts.remove(&i) else {
@@ -120,14 +135,7 @@ fn answered(its: &Again, n: usize, doubts: &mut Doubts) -> Vec<String> {
     }));
     let is_number = |r: &Raised<Question>| matches!(&r.what, What::Doubt(q) if q.of_number);
     let mut closed = Vec::new();
-    close(
-        &mut claim,
-        &its.given,
-        &its.verdict,
-        n,
-        is_number,
-        &mut closed,
-    );
+    close_by(&mut claim, why, is_number, &mut closed);
     let open = claim.into_parts().2.into_iter();
     let open: Vec<Question> = open
         .filter_map(|r| match r.what {

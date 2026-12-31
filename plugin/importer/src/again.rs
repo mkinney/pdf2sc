@@ -31,6 +31,9 @@ pub struct Again {
     pub taken: Vec<usize>,
     /// Those that the check has no word for, by their number there: a thread, a hole seen from the side, a note without a place.
     pub without: BTreeSet<usize>,
+    /// Those whose line was picked by their number, or the other way round, by their number there.
+    pub by_fit: BTreeSet<usize>,
+    pub fine: Fine,
 }
 
 /// `shots`: the part as the look has it; `needed`: the sizes that the part goes by; `mm`: how large each size of the file is,
@@ -94,11 +97,15 @@ pub fn again(
         }
     }
     let verdict = check(&given, &fine);
+    let by_fit = (0..taken.len()).filter(|n| file.by_fit.contains(&taken[*n]));
+    let by_fit = by_fit.collect();
     Some(Again {
         given,
         verdict,
         taken,
         without,
+        by_fit,
+        fine,
     })
 }
 

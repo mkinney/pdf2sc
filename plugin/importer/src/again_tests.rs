@@ -8,6 +8,7 @@ use crate::answers_tests::common::sheet::{angle, one_view, ring, tapped_plate};
 use crate::ask::Question;
 use crate::sizes::Read;
 use crate::tried::{Answers, DIFFERS, Doubt, Tried, tried};
+use pdf2sc_check::compare::Fine;
 use pdf2sc_check::given::{Given, Kind, Place, Size};
 use pdf2sc_check::verdict::{Finding, State, Verdict};
 use pdf2sc_plugin::file::read;
@@ -61,6 +62,8 @@ fn by_hand(more: Vec<Finding>) -> Again {
         },
         taken: vec![4, 5, 6, 9],
         without: BTreeSet::new(),
+        by_fit: BTreeSet::new(),
+        fine: Fine::default(),
     }
 }
 
@@ -106,6 +109,48 @@ fn a_doubt_stays_when_its_witness_is_doubted_or_the_check_has_something_to_say()
         assert!(marks(&by_hand(vec![finding]), &mut doubts).is_empty());
         assert!(doubts[&4].iter().any(|q| q.of_number));
     }
+}
+
+/// Three lengths side by side at 2 points for a unit, of which the last one is doubted. Its number in the file is 6.
+fn side_by_side() -> Again {
+    let mut its = by_hand(vec![]);
+    its.verdict.findings.clear();
+    its.given.views = vec![pdf2sc_check::given::Look {
+        area: pdf2sc_sheet::Area::of([0.0, 0.0, 300.0, 300.0]),
+        frame: pdf2sc_check::draw::Frame::FRONT,
+        scale: 2.0,
+        cut: pdf2sc_check::given::Cut::Plain,
+    }];
+    let mut at = 0.0;
+    for size in &mut its.given.sizes[..3] {
+        let (from, to) = ([at, 10.0], [at + 2.0 * size.value.expect("a number"), 10.0]);
+        let line = [from, to];
+        size.place = Place::Between { from, to, line };
+        at = to[0];
+    }
+    its
+}
+
+/// The trial of #319: the line closes the doubt about the number, and nothing when something else is asked at the size, at one of the
+/// two that say the scale, or when the number has picked the line.
+#[test]
+fn the_own_line_answers_a_doubt_about_the_number_alone() {
+    let its = side_by_side();
+    let mut doubts = BTreeMap::from([(6, vec![number()])]);
+    let closed = marks(&its, &mut doubts);
+    assert_eq!(closed.len(), 1);
+    assert!(closed[0].1.contains("its own line"), "{}", closed[0].1);
+    assert!(doubts.is_empty());
+    for more in [6, 4] {
+        let mut doubts = BTreeMap::from([(6, vec![number()])]);
+        doubts.entry(more).or_default().push(other());
+        assert!(marks(&its, &mut doubts).is_empty());
+        assert!(doubts[&6].iter().any(|q| q.of_number));
+    }
+    let mut picked = side_by_side();
+    picked.by_fit = BTreeSet::from([2]);
+    let mut doubts = BTreeMap::from([(6, vec![number()])]);
+    assert!(marks(&picked, &mut doubts).is_empty());
 }
 
 #[test]

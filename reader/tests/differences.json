@@ -12,7 +12,8 @@
     "alone": "`ANGLES ±0.5°` with no other word about tolerances. The page says nothing about it. The library takes it for all angles, with a mark: it is never sure of it (#311).",
     "word": "One word alone names the unit: MM, INCH. The page believes it, or does not see it. The library takes it only when the numbers, the tolerances and the lines do not speak for the other unit (#311).",
     "small": "A bar that is thinner on the paper than 0.8 points. The page finds no line for such a size, or the space between two sizes, and so no scale. The library ties it to its line, and is not sure of it: each small number fits so short a line (#78).",
-    "crowded": "A crowded sheet on which the page offers a number as fitting at a wrong line: digits of its neighbour are read with it, it fits the round of another number, or two wrong lines agree on a scale. The library asks (#78)."
+    "crowded": "A crowded sheet on which the page offers a number as fitting at a wrong line: digits of its neighbour are read with it, it fits the round of another number, or two wrong lines agree on a scale. The library asks (#78).",
+    "bent": "The number stands a little away from the end of its bent line. The page finds no line for it, or takes that of a neighbour. The library follows the line to its end (#419). What the other sizes of the sheet say of the scale follows from that."
   },
   "files": {
     "bars/sheets/L-0.4mm-1to1-full.pdf": [
@@ -105,14 +106,46 @@
       {"size":"length 9 at 178,55","what":"others Ø9, not none","why":"round"},
       {"size":"length 9 at 178,55","what":"asks: LengthOrDiameter","why":"round"}
     ],
+    "old-us-sheets/46-changed-set-screw/clean.pdf": [
+      {"size":"length .09 at 297,135","what":"fits false, not null","why":"bent"},
+      {"size":"length .09 at 297,135","what":"a line, the page has none","why":"bent"},
+      {"size":"length .09 at 297,135","what":"does not say NotJoined","why":"bent"},
+      {"size":"a line without a number at 286,145","what":"only the page has it","why":"bent"}
+    ],
+    "old-us-sheets/47-terminal/clean.pdf": [
+      {"size":"the sheet","what":"scale lines, not none","why":"bent"},
+      {"size":"the sheet","what":"perPoint 0.0054481371279327786, not undefined","why":"bent"},
+      {"size":"length .051 at 314,197","what":"fits true, not null","why":"bent"},
+      {"size":"length .051 at 314,197","what":"a line, the page has none","why":"bent"},
+      {"size":"length .051 at 314,197","what":"does not say NotJoined","why":"bent"},
+      {"size":"length .025 at 291,132","what":"fits true, not null","why":"bent"},
+      {"size":"length .063 at 300,191","what":"fits false, not null","why":"bent"},
+      {"size":"length .063 at 300,191","what":"another line","why":"bent"},
+      {"size":"length .063 at 300,191","what":"does not say Near","why":"bent"},
+      {"size":"length .063 at 300,191","what":"does not say AsNear","why":"bent"},
+      {"size":"length 2 at 288,225","what":"only the page has it","why":"bent"},
+      {"size":"diameter Ø.151 at 290,47","what":"fits true, not null","why":"bent"},
+      {"size":"length .171 at 215,67","what":"fits false, not null","why":"bent"},
+      {"size":"diameter Ø.077 at 281,111","what":"fits true, not null","why":"bent"},
+      {"size":"diameter Ø.055 at 282,120","what":"fits false, not null","why":"bent"},
+      {"size":"length .141 at 293,152","what":"fits false, not null","why":"bent"},
+      {"size":"length .406 at 211,174","what":"fits false, not null","why":"bent"}
+    ],
     "old-us-sheets/49-spur-gear/clean.pdf": [
+      {"size":"diameter Ø1.1251 at 240,159","what":"fits false, not null","why":"bent"},
+      {"size":"diameter Ø1.1251 at 240,159","what":"a line, the page has none","why":"bent"},
+      {"size":"diameter Ø1.1251 at 240,159","what":"does not say NotJoined","why":"bent"},
       {"size":"radius R.02 at 269,196","what":"does not say Near","why":"crowd"},
       {"size":"diameter Ø.958 at 241,198","what":"fits true, not null","why":"crowd"},
       {"size":"diameter Ø.958 at 241,198","what":"a line, the page has none","why":"crowd"},
       {"size":"diameter Ø.958 at 241,198","what":"does not say NotJoined","why":"crowd"},
+      {"size":"a line without a number at 251,184","what":"only the page has it","why":"bent"},
       {"size":"a line without a number at 258,183","what":"only the page has it","why":"crowd"}
     ],
     "old-us-sheets/50-double-gear/clean.pdf": [
+      {"size":"diameter Ø.8181 at 379,145","what":"a line, the page has none","why":"bent"},
+      {"size":"diameter Ø.8181 at 379,145","what":"does not say NotJoined","why":"bent"},
+      {"size":"diameter Ø.755 at 332,177","what":"no line, the page has one","why":"bent"},
       {"size":"length .567 at 426,179","what":"others 3 Ø.567, not 3","why":"round"}
     ],
     "plain/seven/a-inch-marks-and-6mm.pdf": [

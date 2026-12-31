@@ -3,18 +3,25 @@
 //! it shows the sheet, and nothing is marked at it. Every other doubt is handed on as it came.
 //! Provenance: original code. The right to close and the test `lost` are those of the crate `sheet` (issue #301).
 
+use crate::compare::Fine;
 use crate::given::Given;
+use crate::own_line::{Known, own_line};
 use crate::verdict::{Finding, State, Verdict, Weight};
 use pdf2sc_sheet::{Claim, Closed, Raised, Reason, Slice};
 
-/// By what a doubt about this size may be closed. None: it stays open.
-pub fn proved(given: &Given, verdict: &Verdict, size: usize) -> Option<Reason> {
+/// Whether the check has nothing to say at this size, nor about the sheet as a whole.
+fn is_clear(verdict: &Verdict, size: usize) -> bool {
     if verdict.state() == State::Asked {
-        return None;
+        return false;
     }
     // What is marked at no size may be about any of them.
     let of_the_sheet = |f: &Finding| f.weight() >= Weight::Mark && f.size().is_none();
-    if verdict.marked_at(size) || verdict.findings.iter().any(of_the_sheet) {
+    !verdict.marked_at(size) && !verdict.findings.iter().any(of_the_sheet)
+}
+
+/// By what a doubt about this size may be closed. None: it stays open.
+pub fn proved(given: &Given, verdict: &Verdict, size: usize) -> Option<Reason> {
+    if !is_clear(verdict, size) {
         return None;
     }
     let with = verdict.others_say(size)?;
@@ -35,6 +42,18 @@ pub fn proved(given: &Given, verdict: &Verdict, size: usize) -> Option<Reason> {
     ))
 }
 
+/// The trial of #319: the same by its own line (own_line.rs).
+pub fn proved_by_line(
+    given: &Given,
+    verdict: &Verdict,
+    size: usize,
+    known: &Known,
+    fine: &Fine,
+) -> Option<Reason> {
+    let clear = is_clear(verdict, size);
+    clear.then(|| own_line(given, verdict, size, known, fine))?
+}
+
 /// Closes the doubts of a claim about a size that `which` names, where the size is proved. How many it closed; the others
 /// stay with the claim, which goes on to the report. The witness speaks for the number alone, so `which` may name only
 /// doubts about the number: not that a thread is left-hand, that a page was not read, or that a part is folded or a tube.
@@ -46,7 +65,17 @@ pub fn close<T, D>(
     which: impl Fn(&Raised<D>) -> bool,
     closed: &mut Vec<Closed<D>>,
 ) -> usize {
-    match (Slice::Check.closer(), proved(given, verdict, size)) {
+    close_by(claim, proved(given, verdict, size), which, closed)
+}
+
+/// The same with a reason that somebody has already. None: nothing is closed.
+pub fn close_by<T, D>(
+    claim: &mut Claim<T, D>,
+    reason: Option<Reason>,
+    which: impl Fn(&Raised<D>) -> bool,
+    closed: &mut Vec<Closed<D>>,
+) -> usize {
+    match (Slice::Check.closer(), reason) {
         (Some(closer), Some(reason)) => claim.close(&closer, &reason, which, closed),
         _ => 0,
     }

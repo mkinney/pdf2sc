@@ -81,8 +81,10 @@ def across(lathe, smooth):
 
 def ends(lathe, smooth, name):
     """The circles of the view of an end: (radius, seen). What stands nearer to the eye and is wider hides the outside behind it; a
-    hollow is seen as far as it gets narrower."""
+    hollow is seen as far as it gets narrower. The widest and the narrowest place are seen also when rounds begin there."""
     found, end = {lathe.widest(): True}, lathe.long() if name == "right" else 0
+    if lathe.bores():
+        found[min(a[1] for a, _ in lathe.bores())] = True
     away = lambda x: abs(x - end)
     for x, r, hollow, is_smooth in rims(lathe):
         if is_smooth and not smooth:
@@ -172,5 +174,5 @@ def radius_of(lathe, n, unit, look_text=None, **more):
     arc = [p for p in lathe.pieces if isinstance(p, Arc)][n]
     r = lathe.widest()
     text = look_text or f"R{number(arc.radius, unit, {'lead': '.'})}"
-    hollow = min(arc.start, arc.end) < -90 or max(arc.start, arc.end) > 180  # its arc lies below its middle
+    hollow = math.sin(math.radians((arc.start + arc.end) / 2)) < 0  # its arc lies below its middle
     return Radius(Rod(1, (arc.middle[0], r + arc.middle[1]), 2 * arc.radius, 0, 1), text, arc.radius, hollow=hollow, **more)

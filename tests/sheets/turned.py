@@ -14,6 +14,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import turned_limits  # noqa: E402
+import turned_rounds  # noqa: E402
 from make import FORMAT, moved, placed, save  # noqa: E402
 from paper import Paper, around, pen  # noqa: E402
 from parts import Rod  # noqa: E402
@@ -22,7 +23,7 @@ from title import MARGIN, Title, fields, frame  # noqa: E402
 from turned_view import Turned  # noqa: E402
 
 PAPER = 1191, 842  # A3
-GROUPS = (turned_limits,)
+GROUPS = turned_limits, turned_rounds
 # What has to come out: "part" is the right part, with a mark or without; "marked" is the right part with a mark; "question" is no part.
 CASES = {name: case for group in GROUPS for name, case in group.cases().items()}
 

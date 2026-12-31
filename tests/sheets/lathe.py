@@ -102,6 +102,11 @@ class Lathe:
     def widest(self):
         return max(c.r for c in self.corners)
 
+    def bores(self):
+        """The straight walls of the hollow, each from end to end: a round at its mouth is not of it."""
+        walls = [p for p, hollow in zip(self.pieces, self.hollow) if hollow and not isinstance(p, Arc)]
+        return [(a, b) for a, b in walls if a[1] == b[1] > 0 and a[0] != b[0]]
+
     def reaches(self, x, hollow=False):
         """How far the outside is from the axis at x, or with `hollow` the hollow."""
         found = []
@@ -120,14 +125,14 @@ class Lathe:
 
 def turned(steps, bore=0, rounds=None):
     """The outline of steps (diameter, how long) from the left. `bore`: the diameter of a hole from end to end. `rounds`: the radius of the
-    corner with this number, counted from the left end along the outside."""
+    corner with this number, counted from the left end along the outside and back through the hole."""
     x, out, rounds = 0, [] if bore else [Corner(0, 0)], rounds or {}
     for d, long in steps:
         out += [Corner(x, d / 2), Corner(x + long, d / 2)]
         x += long
     first = 0 if bore else 1
-    out = [Corner(c.x, c.r, rounds.get(i - first, 0)) for i, c in enumerate(out)]
-    return Lathe(tuple(out + ([Corner(x, bore / 2), Corner(0, bore / 2)] if bore else [Corner(x, 0)])), 2 if bore else 0)
+    out += [Corner(x, bore / 2), Corner(0, bore / 2)] if bore else [Corner(x, 0)]
+    return Lathe(tuple(Corner(c.x, c.r, rounds.get(i - first, 0)) for i, c in enumerate(out)), 2 if bore else 0)
 
 
 @dataclass(frozen=True)
@@ -156,7 +161,9 @@ class TurnedPart(Part):
             volume -= v
             sums = [a - v * m for a, m in zip(sums, middle)]
         exact = lambda some: [round(n * mm, 9) for n in some]
+        middle = lambda x: (x, r, r)
+        bores = [{"diameter": round(2 * a[1] * mm, 9), "from": exact(middle(a[0])), "to": exact(middle(b[0]))} for a, b in body.bores()]
         holes = [hole for one in (*self.cuts, *self.across) for hole in getattr(one, "holes", lambda one=one: [one])() if isinstance(hole, Rod)]
         found = [{"diameter": round(h.d * mm, 9), "from": exact(h.point(h.a)), "to": exact(h.point(h.b))} for h in holes]
         return {"title": self.title, "unit": self.unit, "volume_mm3": round(volume * mm**3, 6), "box_mm": exact(self.box()[1]),
-                "center_of_mass_mm": exact([a / volume for a in sums]), "holes_mm": found}
+                "center_of_mass_mm": exact([a / volume for a in sums]), "holes_mm": bores + found}

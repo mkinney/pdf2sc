@@ -6,7 +6,7 @@ none is a real part or a size from a standard. School geometry (Pappus, Green), 
 import math
 from dataclasses import dataclass, field
 
-from parts import INCH, Part, Rod
+from parts import INCH, Part
 
 STEPS = 720  # of a round, for its sums: Simpson's rule is exact to 1e-12 there
 
@@ -163,7 +163,7 @@ class TurnedPart(Part):
         exact = lambda some: [round(n * mm, 9) for n in some]
         middle = lambda x: (x, r, r)
         bores = [{"diameter": round(2 * a[1] * mm, 9), "from": exact(middle(a[0])), "to": exact(middle(b[0]))} for a, b in body.bores()]
-        holes = [hole for one in (*self.cuts, *self.across) for hole in getattr(one, "holes", lambda one=one: [one])() if isinstance(hole, Rod)]
+        holes = [hole for one in self.across for hole in one.holes()]
         found = [{"diameter": round(h.d * mm, 9), "from": exact(h.point(h.a)), "to": exact(h.point(h.b))} for h in holes]
         return {"title": self.title, "unit": self.unit, "volume_mm3": round(volume * mm**3, 6), "box_mm": exact(self.box()[1]),
                 "center_of_mass_mm": exact([a / volume for a in sums]), "holes_mm": bores + found}

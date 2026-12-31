@@ -8,6 +8,7 @@ import unittest
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from crosscuts import CrossHole, EndSlot  # noqa: E402
 from lathe import turned  # noqa: E402
 from paper import apart  # noqa: E402
 from turned import CASES, sheet  # noqa: E402
@@ -37,6 +38,19 @@ class Shapes(unittest.TestCase):
         self.assertAlmostEqual(turned([(40, 10)], rounds={1: r}).sums()[0], rod(40, 10) - corner * 2 * math.pi * (20 - off), 6)
         soft = turned([(20, 10), (40, 10)], rounds={1: r}).sums()[0]
         self.assertAlmostEqual(soft, rod(20, 10) + rod(40, 10) + corner * 2 * math.pi * (10 + off), 6)
+
+    def test_two_rods_across_each_other_share_what_archimedes_said(self):
+        both = CrossHole(20, 20, 0)
+        self.assertAlmostEqual(both.volume(), 16 / 3 * 10**3, 5)
+        half = CrossHole(20, 20, 0, floor=0)
+        self.assertAlmostEqual(half.volume(), 8 / 3 * 10**3, 5)
+        tube = CrossHole(40, 20, 0, bore=20)
+        self.assertAlmostEqual(tube.volume() + 16 / 3 * 10**3, CrossHole(40, 20, 0).volume(), 5)
+
+    def test_a_slot_takes_the_round_without_two_segments(self):
+        half = math.asin(4 / 15)
+        area = 15**2 * half * 2 + 8 * 15 * math.cos(half)
+        self.assertAlmostEqual(EndSlot(30, 8, 20, 60).volume(), area * 20, 5)
 
 
 class Sheets(unittest.TestCase):

@@ -35,6 +35,7 @@ class Radius:
     view: str = "front"
     count: int = 1
     wide: None = None
+    kind: str = "radius"  # or what else its text is, such as the note of a hole
 
 
 def outline(lathe):
@@ -156,7 +157,7 @@ class Turned(View):
         x += 3 if one.way == "right" else -3 - s.wide(one.text)
         put = s.put(x, y - CAP / 2 * size, one.text)
         middle = self.flat(one.rod.point(one.rod.a))
-        s.is_size(one.text, one.value, "radius", put, {"circle": [*s.shown(*middle), round(one.rod.d / 2 * self.k, 2)]}, count=one.count)
+        s.is_size(one.text, one.value, one.kind, put, {"circle": [*s.shown(*middle), round(one.rod.d / 2 * self.k, 2)]}, count=one.count)
 
 
 def long(view, a, b, side, row=0):

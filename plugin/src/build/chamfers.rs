@@ -8,6 +8,7 @@ use super::mouths::{Mouth, Rims, Slant, plain, rims};
 use super::num::Num;
 use super::page::{Line, View, near};
 use super::places::Solver;
+use super::sinks::Sink;
 use super::{Given, Res, stop};
 use crate::file::{File, Kind};
 use std::collections::BTreeSet;
@@ -40,6 +41,8 @@ pub struct Chamfers {
     pub rims: Vec<Rims>,
     pub mouths: Vec<Mouth>,
     pub told: Vec<String>,
+    /// The countersinks, which the views are without as well.
+    pub sinks: Vec<Sink>,
 }
 
 /// The edges at half a right angle, with the length of a leg in points. `side`: the side view of a turned part, whose lower

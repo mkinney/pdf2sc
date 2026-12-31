@@ -87,6 +87,11 @@ round edges that have no room beside each other | its round edges are too large 
 a hole across a turned part that is not a plain one | a hole across its axis is not a plain one | yourself
 a slot that the view of the end does not show | the view of the end does not show its slot | yourself
 a turned part without a cut across it | it is no turned part with a hole across it | yourself
+a countersink without an angle | nothing says the angle of a countersink | yourself
+a countersink that its lines do not fit | a countersink does not fit its lines | yourself
+a countersink at a place that is not known here | a countersink is not at a plain hole | yourself
+a countersink that counts more or fewer holes than the views show | a countersink counts other holes than are drawn | yourself
+a countersink whose words are not known | the note of a countersink has unknown words | yourself
 a diameter off the middle of a turned part | it is a turned part with a hole off its middle | yourself
 holes around the axis that are not drawn evenly | no size says at which angles its holes stand | yourself
 a diameter that the side view does not show | the side view does not show one of the diameters | there: check the size that is named below

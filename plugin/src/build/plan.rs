@@ -30,6 +30,7 @@ use super::scale::{drawn_otherwise, on_part, scale};
 use super::sheet::{Marked, Sheet};
 use super::side_drill::all_threads;
 use super::side_holes;
+use super::sinks::Sinks;
 use super::steps::Step;
 use super::threads::Tap;
 use super::turned::{hatching, without_marks};
@@ -183,6 +184,10 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
         (groups, page, stands) = (&r.groups, r.page, r.stands);
         (views, left.loose, assumed) = (r.views.clone(), r.loose.clone(), r.told.clone());
     }
+    let mut sinks = Sinks::default();
+    if file.plate.is_none() {
+        sinks = Sinks::taken(&mut views, &mut all, by)?;
+    }
     let mut body = Body::taken(&mut views, &all, file, read.is_some())?;
     let side = body.side(&views, &all, file)?;
     // Only a part from one view needs the thickness said: elsewhere a view shows it, and it belongs to a place there.
@@ -218,8 +223,9 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let is_section = |i: &usize| file.plate.is_none() && hatching(groups, &views[*i]) >= HATCH;
     let hatched = (0..views.len()).find(is_section);
     let by = by.or_else(|| all.scale());
-    let edges = chamfers(file, &chosen.skip, &mut views, side, by)
+    let mut edges = chamfers(file, &chosen.skip, &mut views, side, by)
         .map_err(|why| with_lack(why, file, turn, &views, &all, side))?;
+    edges.sinks = std::mem::take(&mut sinks.all);
     let mut side_found = side_holes::Found::default();
     let (mut draft, section) = match side {
         Some(i) => {
@@ -250,6 +256,9 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
             made
         }
     };
+    sinks.all = std::mem::take(&mut edges.sinks);
+    let missing = sinks.restored(&mut views);
+    sizes.extend(sinks.all.into_iter().map(|s| s.given));
     let taken = draft.taken();
     no_word_against(file, &chosen.skip, &taken, &draft.drilled)?;
     for s in &edges.sizes {
@@ -312,6 +321,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let thick = all.thick.iter().map(|s| Marked::Thick(s.size, s.value));
     sheet.sizes.extend(thick);
     sheet.asked = draft.asked;
+    sheet.completed(missing);
     sheet.rounded = by_its_print(file, &sizes);
     sheet.beyond = super::look_middle::beyond(d);
     // Of a plate the other views are left out, with their dashed lines.

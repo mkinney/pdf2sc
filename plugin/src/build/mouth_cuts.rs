@@ -2,15 +2,15 @@
 //! chamfer is long, with sides that lean inwards. And where a hole begins, and whether its wide end has the hole in it.
 //! Provenance: original code.
 
+use super::chamfers::Chamfers;
 use super::corners::{Side, spot};
 use super::floors::{HOW_MANY, face_of};
-use super::mouths::Mouth;
 use super::num::Num;
 use super::page::{Arc, dist, near};
 use super::places::Round;
 use super::prism::Prism;
 use super::sides::toward;
-use super::steps::{Cut, How, Script};
+use super::steps::{Cut, HALF_RIGHT, How, Script};
 use super::{Draft, Res, stop};
 
 impl Prism<'_> {
@@ -40,15 +40,15 @@ impl Prism<'_> {
         Ok(())
     }
 
-    /// Cuts the chamfers around the mouths of the holes.
+    /// Cuts the chamfers and the countersinks around the mouths of the holes.
     pub fn mouths(
         &self,
-        all: &[Mouth],
+        chamfers: &Chamfers,
         rounds: &[Vec<Round>],
         script: &mut Script,
         draft: &mut Draft,
     ) -> Res<()> {
-        for (n, m) in all.iter().enumerate() {
+        for (n, m) in chamfers.mouths.iter().enumerate() {
             let v = &self.solver.views[m.view];
             let is = |r: &&Round| {
                 r.arc.whole()
@@ -62,7 +62,8 @@ impl Prism<'_> {
             let circle = Side::Circle(spot(&self.solver, m.view, hole.arc.centre)?, wide);
             let cut = Cut::Mouth {
                 top,
-                leg: m.leg.clone(),
+                depth: m.leg.clone(),
+                lean: HALF_RIGHT,
                 sign: toward(v.role).1,
             };
             let name = format!("chamfer {} of a hole", n + 1);
@@ -73,6 +74,6 @@ impl Prism<'_> {
                 .will
                 .push(format!("{name}: {leg} x 45° around {hole}"));
         }
-        Ok(())
+        self.sinks(&chamfers.sinks, rounds, script, draft)
     }
 }

@@ -79,8 +79,7 @@ pub enum Shape {
     },
     /// Around the axis X: the sides are given along it and away from it.
     Around(Vec<Side>),
-    /// The chamfer around the mouth of a hole: at a place p along `axis` its radius is `start` + `grow` * p, and `grow` is 1
-    /// or -1.
+    /// The chamfer or the countersink around the mouth of a hole: at a place p along `axis` its radius is `start` + `grow` * p.
     Mouth {
         axis: usize,
         centre: [f64; 2],

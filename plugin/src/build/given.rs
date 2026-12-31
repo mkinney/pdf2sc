@@ -3,6 +3,7 @@
 
 use super::all_through::{Note as AllThrough, is_meant, note as all_through};
 use super::angles::Angles;
+use super::centered::is_centered;
 use super::counts::counts;
 use super::deep::depth_of;
 use super::flat::{is_thickness, slack};
@@ -99,17 +100,7 @@ fn beside(words: &str, kind: Kind) -> Beside {
         before = upper;
     }
     let words = plain(&other.join(" "));
-    let said = words.to_uppercase();
-    let centered = matches!(
-        said.as_str(),
-        "CENTERED"
-            | "CENTRED"
-            | "CENTERED AS SHOWN"
-            | "CENTRED AS SHOWN"
-            | "CENTERED AS DRAWN"
-            | "CENTRED AS DRAWN"
-    );
-    if matches!(kind, Kind::Length | Kind::Diameter | Kind::Radius) && centered {
+    if matches!(kind, Kind::Length | Kind::Diameter | Kind::Radius) && is_centered(&words) {
         out.centered = Some(words);
     } else {
         out.other = (!other.is_empty()).then_some(words);

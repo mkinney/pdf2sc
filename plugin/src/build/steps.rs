@@ -15,8 +15,13 @@ use std::collections::BTreeSet;
 
 pub const SKETCH: &str = "@sketch";
 pub const BODY: &str = "@body";
-/// The taper of a cut whose sides lean inwards by half a right angle.
-pub const HALF_RIGHT: &str = "-45 deg";
+/// The sides of a cut that lean inwards by half a right angle, in degrees.
+pub const HALF_RIGHT: f64 = 45.0;
+
+/// The taper of a cut whose sides lean inwards by so many degrees.
+pub fn taper(lean: f64) -> String {
+    format!("-{lean} deg")
+}
 
 /// How far a cut goes, on the axis that its view looks along.
 #[derive(Clone, PartialEq, Debug)]
@@ -31,10 +36,12 @@ pub enum Cut {
         sign: f64,
         end: Num,
     },
-    /// From the face `top` so deep, and narrower by as much on each side: the chamfer around the mouth of a hole.
+    /// From the face `top` so deep, with sides that lean inwards by so many degrees: the chamfer or the countersink around the mouth
+    /// of a hole.
     Mouth {
         top: Num,
-        leg: Num,
+        depth: Num,
+        lean: f64,
         sign: f64,
     },
 }
@@ -209,11 +216,16 @@ impl Script {
                 }
                 (top, args)
             }
-            Cut::Mouth { top, leg, sign } => {
+            Cut::Mouth {
+                top,
+                depth,
+                lean,
+                sign,
+            } => {
                 let away = if *sign > 0.0 { "negative" } else { "positive" };
                 (
                     top,
-                    json!({"distance": leg.text(), "direction": away, "taper": HALF_RIGHT}),
+                    json!({"distance": depth.text(), "direction": away, "taper": taper(*lean)}),
                 )
             }
         };

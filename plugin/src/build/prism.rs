@@ -171,7 +171,7 @@ pub fn prism<'a>(
         }
     }
     part.drill_side(side, &mut script, &mut draft)?;
-    part.mouths(&chamfers.mouths, &rounds, &mut script, &mut draft)?;
+    part.mouths(chamfers, &rounds, &mut script, &mut draft)?;
     let mut section = None;
     floors.extend(faces);
     if let Some(v) = hatched {

@@ -91,10 +91,28 @@ fn it_has_its_volume_and_its_edges_along_each_axis() {
     }
 }
 
+/// The cone of a countersink with a full angle of 82 degrees: 1 deep, and narrower by the tangent of half of it (#379).
+#[test]
+fn a_cone_leans_by_the_angle_of_its_taper() {
+    let floor = 5.0 - 41f64.to_radians().tan();
+    let ring = PI / 3.0 * (25.0 + 5.0 * floor + floor * floor) - PI * 16.0;
+    let right = 16000.0 - PI * 160.0 - ring;
+    for plane in ["YZ", "XZ", "XY"] {
+        for at_top in [true, false] {
+            let features = features(&steps(plane, at_top, "-41 deg"), &[]).expect("known steps");
+            let volume = Solid::new(&features).expect("a solid").volume();
+            assert!(
+                (volume - right).abs() < 0.5,
+                "{plane}: {volume}, not {right}"
+            );
+        }
+    }
+}
+
 /// What SolidCraft would do and this library does not know is never compared as something else.
 #[test]
 fn another_taper_is_not_known() {
-    for taper in ["45 deg", "-30 deg"] {
+    for taper in ["45 deg", "-90 deg", "-0 deg", "-45"] {
         assert!(
             features(&steps("XY", true, taper), &[]).is_none(),
             "{taper}"

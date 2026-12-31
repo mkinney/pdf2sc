@@ -70,6 +70,7 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [288-picture-palette.md](288-picture-palette.md) | A smaller original-sheet picture, with bounded gray and red error |
 | [377-round-edges.md](377-round-edges.md) | Round edges of a turned part (proposed) |
 | [378-cross-holes.md](378-cross-holes.md) | Holes and slots across the axis of a turned part (proposed) |
+| [379-countersinks.md](379-countersinks.md) | Countersinks: the angle, the side, and what the drawing leaves out (proposed) |
 
 ## The web page
 

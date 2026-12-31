@@ -105,6 +105,7 @@ plugin/src/build/settled.rs plugin/src/build/drawn_holes.rs 1  # moved here from
 plugin/src/build/side_drill.rs plugin/src/build/look_thread.rs 3
 plugin/src/build/side_holes.rs plugin/src/build/look_thread.rs 3
 plugin/src/build/side_holes.rs plugin/src/build/thread_depth.rs 1
+plugin/src/build/sinks.rs plugin/src/build/look_thread.rs 1  # how wide the drill of a thread is drawn: the same question as in diameters.rs and side_holes.rs
 plugin/src/build/steps.rs plugin/src/build/tolerances.rs 9
 plugin/src/build/straight.rs plugin/src/build/look.rs 2
 plugin/src/build/straight.rs plugin/src/build/look_hidden.rs 2

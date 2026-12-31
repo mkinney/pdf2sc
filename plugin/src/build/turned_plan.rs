@@ -12,6 +12,7 @@ use super::page::{Group, Role, View};
 use super::round_edges::RoundEdges;
 use super::sheet::Section;
 use super::sides::toward;
+use super::sink_cuts::turned_sinks;
 use super::turned::{hatching, turned_roles};
 use super::{Draft, Given, Res, Stop, stop};
 use crate::file::File;
@@ -110,6 +111,9 @@ impl Body {
             done.map_err(|why| lacks(why, &cuts.drawn))?;
             sizes.extend(sized.used);
         }
+        let drawn = (groups, views.as_slice(), i);
+        turned_sinks(drawn, known.edges, sizes, &mut draft)
+            .map_err(|why| lacks(hint(why), views))?;
         sizes.extend(radii);
         self.rounds.restored(views, &self.drawn);
         if let Some(cuts) = &self.cuts {

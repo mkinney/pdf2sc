@@ -10,6 +10,7 @@ use super::diagonal::{aslant, each_way, holes};
 use super::look_middle::usual;
 use super::look_thread::{Threaded, threaded};
 use super::page::{Arc, Bounds, Group, Line, P, Role, View, circle, dist, near};
+use super::sinks::LeftOut;
 use crate::file::Kind;
 use serde::{Deserialize, Serialize};
 
@@ -217,6 +218,14 @@ impl Sheet {
             rounded: Vec::new(),
             beyond: usual(),
             no_witness: false,
+        }
+    }
+
+    /// Hidden lines that the drawing leaves out, each with the number of its view (sinks.rs).
+    pub(super) fn completed(&mut self, left_out: Vec<LeftOut>) {
+        for (i, lines, arcs) in left_out {
+            self.views[i].hidden.lines.extend(lines);
+            self.views[i].hidden.arcs.extend(arcs);
         }
     }
 

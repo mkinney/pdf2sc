@@ -15,10 +15,10 @@ Measured on 2026-12-27, with the reader of `6d3dcde` ([#141](https://github.com/
 | 44-spring | clean | 2 | 0 | 2 | 0 | 0 | 0 | 0 |
 | 45-torsion-spring | clean | 13 | 4 | 9 | 0 | 0 | 0 | 1 |
 | 46-changed-set-screw | clean | 5 | 1 | 4 | 0 | 0 | 0 | 0 |
-| 47-terminal | clean | 10 | 0 | 9 | 1 | 0 | 0 | 0 |
+| 47-terminal | clean | 10 | 0 | 9 | 0 | 0 | 1 | 0 |
 | 49-spur-gear | clean | 22 | 0 | 21 | 1 | 0 | 0 | 0 |
 | 50-double-gear | clean | 14 | 0 | 14 | 0 | 0 | 0 | 0 |
-| **all** | clean | 127 | 23 | 102 | 2 | 0 | 0 | 5 |
+| **all** | clean | 127 | 23 | 102 | 1 | 0 | 1 | 5 |
 | 16-sleeve-bolt | scan | 2 | 0 | 0 | 0 | 0 | 2 | 16 |
 | 21-chassis-front-panel | scan | 30 | 0 | 17 | 1 | 0 | 12 | 2 |
 | 31-arm-with-gdt | scan | 13 | 0 | 0 | 4 | 0 | 9 | 16 |
@@ -36,7 +36,7 @@ Measured on 2026-12-27, with the reader of `6d3dcde` ([#141](https://github.com/
 - **No size is wrong without a mark**, on the clean copies and on the scans.
 - **Tolerance frames are not in this table.** On the clean copy of `31-arm-with-gdt` nine of ten are read as they stand on the sheet, each with its Ⓜ, and the tenth has a `?` for its symbol and is marked. The frames on `41-changed-bolt` and `46-changed-set-screw` are read too ([#147](https://github.com/mkinney/pdf2sc/issues/147)). They are shown to the person and not used for the part.
 - **On the clean copies 125 of 127 sizes are right**, but 102 of them ask for a look. With the reader of `7ff3524`, before #141, 52 were right, 56 wrong and marked, and 19 missed. 54 of those 56 had a tolerance with one side only, such as `.985-.010`.
-- **The two that are still wrong on the clean copies** are a thread (`NO. 2-56UNC-2B`) and a length that is read as a diameter (`3.050`).
+- **The two that are not right on the clean copies** are a length that is read as a diameter (`3.050`), and a thread (`NO. 2-56UNC-2B`). The page offered the `2` of the thread as a length at the line of a neighbour. Since [#419](https://github.com/mkinney/pdf2sc/issues/419) that line has its own number, and the thread is missed: the page shows its text in the list of notes.
 - **The reader is weak on the scans:** 19 of 104 sizes are right, and 17 of those 19 are on one sheet.
 - On a scan the page marks every size, so "Right" is always 0 there.
 

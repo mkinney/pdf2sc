@@ -1,6 +1,7 @@
 //! A trial of #319, no decision: may the own line of a size speak for its number? Only where the scale of its view comes from two or
 //! more other sizes that agree and that nobody doubts, where the line fits the number and is clearly off for each near reading of it,
 //! and where neither the number was taken from the line nor the line picked by the number. It says nothing about any other doubt.
+//! **It has failed**: README.md, "A trial", says where a wrong number passes.
 //! Provenance: original code. The rule is that of the comment on #319 that asks for this trial; school arithmetic.
 
 use crate::compare::Fine;

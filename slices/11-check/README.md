@@ -118,6 +118,44 @@ Before, 7643 of 77 585 broken sheets are wrong without a mark, and 117 of the sh
 
 **Real sheets.** Looked at, in private, for what they do; counts only. Of 150 real PDF files, 97 are drawn with strokes; 92 of those have more than one width of line and 5 have one; 38 use dashes of the pen. So the one rule that tells an edge from a line of a size, by the pen, has its ground on most of them, and on the few with one width the check says that it compares less. Counted before the last merge of `main`, and only what the strokes look like: that count is of the pens and not of the check. The check itself has since run on 11 real parts, through the importer: it says something new on 4 of them, and on 2 of these that a place differs. All 11 had a mark before.
 
+## A trial: may the own line of a size speak for its number?
+
+**The rule has failed. It is on the branch `issue-319-own-line` only, to be counted, and is no decision** ([#319](https://github.com/mkinney/pdf2sc/issues/319)). `own_line.rs` closes a doubt about a number when the scale of its view comes from two or more other sizes that agree and that nobody doubts, the line fits the number and is off for each near reading of it (`near.rs`) by more than twice what the sheet is exact to, and neither was picked by the other as far as the importer knows.
+
+```sh
+cargo run --release -p pdf2sc-check --example own_line -- target/check-cases            # the rule alone; ends with 1, because it fails
+cargo run --release -p pdf2sc-check --example own_line -- target/check-cases --scan
+cargo build --locked -j 4 --package pdf2sc-importer --lib --release --target wasm32-unknown-unknown
+python3 -I slices/11-check/tools/pack.py target/after/pdf2sc-open                       # the same on the branch before for target/before
+python3 -I slices/11-check/tools/marks.py run target/after/pdf2sc-open target/run solidcraft-cli after.json --seeds 0 1 2
+python3 -I slices/11-check/tools/marks.py run target/after/pdf2sc-open target/run-2 solidcraft-cli wrong.json --wrong broken detail tidy
+python3 -I slices/11-check/tools/marks.py show before.json after.json
+```
+
+**The rule alone**, on 879 sheets, each size taken as the one that is doubted:
+
+| The doubted size is | sizes | closed, as drawn | closed, as after a scan |
+|---|---|---|---|
+| right | 7140 | 5373 | 1967 |
+| read wrong: a last digit, the point, another size | 42337 | 0 | 0 |
+| read as another size, at the line of that one | 5961 | 0 | 0 |
+| **changed by hand, the line not drawn anew, and read as the old number** | 6853 | **5153** | **1772** |
+| **the point lost in each number of the sheet** | 2252 | **1258** | 0 |
+
+In the last two rows each closed size is a wrong one that loses its mark. In the first of them the check gets just what it gets from the right sheet of the old part, so no rule about lines can see it.
+
+**In the importer**, through SolidCraft:
+
+| | before | after |
+|---|---|---|
+| 940 made-up sheets: right sizes marked, of 4145 | 1007 | 976 |
+| right parts with a mark, of 485 | 296 | 280 |
+| wrong sizes without a mark, of 28 | 0 | 0 |
+| 450 sheets with one number wrong: wrong sizes without a mark, of 95 | 8 | **12** |
+| of these, wrong parts with no size marked | 2 | **4** |
+
+All 31 marks that went on right sheets were "does not fit the length of its line", on broken views and enlarged details. A broken view is put together again as long as its sizes say (`plugin/src/build/broken.rs`), so there the line is made from the number and fits it always: `bushing/broken`, seed 0, with 7.000 written for 2.000 loses its only mark at a size. The name of the part still says `CHECK:`, for the broken view.
+
 ## A case file
 
 Plain lines; `told.rs` reads it, with caps and a sentence for a broken file. Places are points of 1/72 inch from the top left of the page, y down. A number of the part is a formula: `rest|size:times|size:times`.

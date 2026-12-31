@@ -10,6 +10,7 @@ use crate::guesses::{Guesses, misfit};
 use crate::hollow::lacks_its_bore;
 use crate::model::Extent;
 use crate::not_to_scale::part;
+use crate::one_plate::nor_a_plate;
 use crate::part::{Built, Why};
 use crate::report::Said;
 use crate::sizes::Read;
@@ -300,6 +301,6 @@ fn by_all_shapes(
             };
             (other_rows, Err(why), None)
         }
-        (Err(why), Err(_)) => (rows, Err(why), None),
+        (Err(why), Err(plate)) => (rows, Err(nor_a_plate(why, &plate)), None),
     }
 }

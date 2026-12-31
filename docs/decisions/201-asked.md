@@ -34,6 +34,7 @@ The part is made from one view. What the other views show and the plate does not
 
 It is not asked when the sheet says something else:
 
+- Another view that shows how thick the part is has a slanted line, a round, a step or a channel in the lines of the edges ([#382](https://github.com/mkinney/pdf2sc/issues/382)). It counts wherever it stands, also beside the front view and not in line with this one. It is known by its length: one of its two ways is as long as a side of this view. When both are, as on a block that is as high as it is deep, it counts too, unless it has the same lines as this view, mirrored or turned: that is the other face. Then the importer does not try the plate either, also not with a typed thickness, and when the views make no part, the report names the view that shows it.
 - Another view in line with this one shows a round, or a slot whose side ends inside the thickness.
 - The same in dashed lines: a wall or a floor that ends inside the thickness, a round, or the point of a drill.
 - A dashed round alone in the view itself: a hole from behind that ends inside.
@@ -43,7 +44,9 @@ It is not asked when the sheet says something else:
 - A text speaks of a depth, such as `BORE DEPTH 5` or `BLIND`.
 - The view is smaller than half of the largest one.
 
-**What can go wrong:** the part has a step which no view and no word shows. The report says "because it was made as one flat plate".
+A real plate with a bevel or a groove that its views alone do not make is a question now: the plate would come without it. So is a plain block that is as high as it is deep, when a view out of line shows the walls of its hole: nothing says which way of that view is the thick one. A line in a thinner pen than the edges is only named, as before.
+
+**What can go wrong:** the part has a step which no view and no word shows, or only a view in another scale. The report says "because it was made as one flat plate".
 
 ## What the lines show
 

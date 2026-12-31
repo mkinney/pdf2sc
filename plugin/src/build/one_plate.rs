@@ -8,7 +8,7 @@ use super::heaps::Heap;
 use super::over::HATCH;
 use super::page::{Arc, Bounds, Group, Line, P, View, dist, near};
 use super::places::AGREE;
-use super::plate_side::{AT, Edge, against, edge, hidden};
+use super::plate_side::{AT, Edge, edge, hidden};
 use super::scale::on_part;
 use super::turned::hatching;
 use super::views::{Chosen, NOT_THERE, at_places, owners};
@@ -43,9 +43,9 @@ fn is_over(s: &Given, view: &Heap, groups: &[Group]) -> bool {
 }
 
 impl Chosen {
-    /// Whether the sheet says that the view in this place is no flat plate, cut right through: another view does, or a smaller round
-    /// inside a hole, of which nothing would be left, or a size that goes beyond it on both sides and belongs to nothing that is seen. Nor is
-    /// a section a view of its face, and a dashed round there is a hole from behind that ends inside.
+    /// Whether the sheet says that the view in this place is no flat plate, cut right through: a smaller round inside a hole, of which
+    /// nothing would be left, or a size that goes beyond it on both sides and belongs to nothing that is seen. Nor is a section a view of
+    /// its face, and a dashed round there is a hole from behind that ends inside. What another view says is in no_flat_side.rs.
     pub fn no_plate(&self, at: P, sizes: &[Given]) -> bool {
         let Some(kept) = self.at_place(at).map(|i| &self.shapes[i]) else {
             return true;
@@ -71,8 +71,7 @@ impl Chosen {
         let behind = hidden(kept, &self.groups).1;
         // One around a hole can be its thread, and is named (over.rs).
         let alone = |a: &Arc| a.whole() && !whole().any(|b| dist(a.centre, b.centre) < AT);
-        let against = |h: &Heap| against(h, kept, &self.groups);
-        stepped || more || is_section || behind.iter().any(alone) || self.shapes.iter().any(against)
+        stepped || more || is_section || behind.iter().any(alone)
     }
 
     /// The views on the sheet, the largest first.
@@ -83,7 +82,7 @@ impl Chosen {
         all
     }
 
-    fn at_place(&self, at: P) -> Option<usize> {
+    pub(super) fn at_place(&self, at: P) -> Option<usize> {
         let middle = |b: &Bounds| (0..2).all(|k| near(b[k] + b[k + 2], 2.0 * at[k], AT));
         self.shapes.iter().position(|h| middle(&h.bounds))
     }

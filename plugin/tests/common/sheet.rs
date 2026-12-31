@@ -183,8 +183,8 @@ pub fn ring(words: Option<&'static str>) -> Drawing {
     d
 }
 
-/// A plate of 80 x 40 x 10 mm, 3 points for a mm, with a hole of 6 and a window of 20 x 12. A third view shows a step, so that
-/// the views are not those of one part.
+/// A plate of 80 x 40 x 10 mm, 3 points for a mm, with a hole of 6 and a window of 20 x 12. A third view has a line inside that is
+/// thinner than an edge, and a size to it, so that the views are not those of one part. No view shows a step in the pen of the edges.
 pub fn plate_among_views() -> Drawing {
     let (x, y) = (100.0, 150.0);
     let mut d = Drawing::new();
@@ -199,7 +199,7 @@ pub fn plate_among_views() -> Drawing {
         d.dashed.push([440.0, y + at, 470.0, y + at]);
     }
     d.solid.extend(box_of(520.0, y, 550.0, y + 120.0));
-    d.solid.push([532.0, y, 532.0, y + 120.0]);
+    d.thin.push([532.0, y, 532.0, y + 120.0]);
     d.sizes.extend([
         across(80.0, x, x + 240.0, 300.0),
         down(40.0, y, y + 120.0, 60.0),

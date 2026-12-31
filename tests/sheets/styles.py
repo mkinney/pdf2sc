@@ -73,6 +73,8 @@ BASE = {
     "watermark": 0,
     # Each second filled arrow head is worn to a lump, grown together with the line at its tip.
     "worn": False,
+    # Are the edges drawn that something hides? Many sheets leave them out (plates.py).
+    "hidden": True,
 }
 
 # What a sheet needs that becomes a picture: raster.py paints lines and shapes, no text and no dashes of the PDF.

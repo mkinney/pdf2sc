@@ -59,8 +59,9 @@ fn hole(d: &mut Drawing, mm: f64, c: P) {
 /// 80 x 40 x 10 with a hole and a window.
 fn window() -> Drawing {
     let mut d = plate_among_views();
-    // Its third view shows a step, which this part does not have.
-    d.solid.truncate(d.solid.len() - 5);
+    // Its third view has a line that this part does not have.
+    d.solid.truncate(d.solid.len() - 4);
+    d.thin.pop();
     d.sizes.pop();
     d
 }

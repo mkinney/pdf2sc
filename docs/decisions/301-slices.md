@@ -1,6 +1,6 @@
 # 301: The work is split into slices, and the code follows the split
 
-**Status: the split is decided by the owner** on 2026-12-29: the work is divided into the slices #308 to #320, and after the two bundles of finished branches this is how the work goes on ([comment](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8200642513)). The same comment settles four details, which stand under "Settled details". The rest was proposed with [#321](https://github.com/mkinney/pdf2sc/pull/321), which added this file: nothing in it is decided by the owner but what has a link.
+**Status: the split is decided by the owner** on 2026-12-29: the work is divided into the slices #308 to #320, and after the two bundles of finished branches this is how the work goes on ([comment](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8200642513)). The same comment settles four details, which stand under "Settled details"; the fourth, the limit on open pull requests, was changed on 2026-12-31. The rest was proposed with [#321](https://github.com/mkinney/pdf2sc/pull/321), which added this file: nothing in it is decided by the owner but what has a link.
 
 What was recorded before: the plan with twelve slices was taken over, with depth as a slice of its own, doubts that are handed on and never dropped, a score for each slice alone, and new files only until the open pull requests are in ([comment](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8197724416)). After the first measurement the order changed: views and the projection first, then the outline, then the ties witness is joined ([comment](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8198406463)).
 
@@ -11,7 +11,7 @@ This file has the rules that make the split hold in the code. For a first look a
 - **The folders** are `slices/NN-name/`, as in the table below. They stand outside of `reader/` and `plugin/`, because the plugin has a lock file and a release of its own, and both use the slices.
 - **The projection:** slice 5 says which projections the views fit, and slice 8 chooses.
 - **A pull request that must touch two slices** says in its text which ones and why, and its reviewer checks that reason. There is no label that only the owner can set.
-- **At most five pull requests are open** at a time.
+- **There is no limit on open pull requests** ([decided on 2026-12-31](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8248500944), after the comment above; it was five at first, because everybody changed the same files). `AGENTS.md` says what happens when two clash.
 
 ## The slices
 

@@ -6,6 +6,7 @@
 use super::Given;
 use super::frame::{from_line, place};
 use super::heaps::{Heap, line_up};
+use super::in_pieces::NearLines;
 use super::outer::{Loop, outer_loop};
 use super::ovals::seen_aslant;
 use super::page::{Arc, Line, P, TOUCH, View, dist, near};
@@ -128,12 +129,9 @@ fn aslant(shape: &Heap) -> bool {
     (0..ways.len()).any(pair)
 }
 
-/// Whether three edges, and no more, meet inside of the outline, none of them less than square to another one, and two or more run
-/// from there to the outline; the third one can end at a step. At the end of a bar each corner of an inner shape has one such
-/// edge or none, because the others lead on around that shape, and in a point six edges meet.
-fn front_corner(shape: &Heap) -> bool {
+fn rim_of(shape: &Heap) -> Option<Vec<Line>> {
     let Ok(Loop::Corners(all)) = outer_loop(&View::new(shape.lines.clone(), &shape.arcs)) else {
-        return false;
+        return None;
     };
     let mut rim: Vec<Line> = Vec::new();
     for (i, c) in all.iter().enumerate() {
@@ -142,10 +140,20 @@ fn front_corner(shape: &Heap) -> bool {
             None => rim.push((c.at, all[(i + 1) % all.len()].at)),
         }
     }
-    let on_rim = |p: P| rim.iter().any(|l| from_line(p, *l) < TOUCH);
+    Some(rim)
+}
+
+fn front_corner_on_rim(shape: &Heap, rim: &[Line]) -> bool {
+    let rim_near = NearLines::new(rim, TOUCH, 0.0);
+    let lines_near = NearLines::new(&shape.lines, TOUCH, 0.0);
+    let on_rim = |p: P| rim_near.at(p).any(|i| from_line(p, rim[i]) < TOUCH);
     let is_front = |p: P| {
         let mut far: Vec<P> = Vec::new();
-        for l in shape.lines.iter().filter(|l| from_line(p, **l) < TOUCH) {
+        for i in lines_near.at(p) {
+            let l = shape.lines[i];
+            if from_line(p, l) >= TOUCH {
+                continue;
+            }
             let other = match (dist(p, l.0) < TOUCH, dist(p, l.1) < TOUCH) {
                 (true, true) => continue,
                 (true, false) => l.1,
@@ -154,6 +162,9 @@ fn front_corner(shape: &Heap) -> bool {
             };
             // The same edge once more is no other one.
             if !far.iter().any(|q| dist(*q, other) < TOUCH) {
+                if far.len() == 3 {
+                    return false;
+                }
                 far.push(other);
             }
         }
@@ -165,4 +176,146 @@ fn front_corner(shape: &Heap) -> bool {
     };
     let mut ends = shape.lines.iter().flat_map(|l| [l.0, l.1]);
     ends.any(|p| !on_rim(p) && is_front(p))
+}
+
+/// Whether three edges, and no more, meet inside of the outline, none of them less than square to another one, and two or more run
+/// from there to the outline; the third one can end at a step. At the end of a bar each corner of an inner shape has one such
+/// edge or none, because the others lead on around that shape, and in a point six edges meet.
+fn front_corner(shape: &Heap) -> bool {
+    rim_of(shape).is_some_and(|rim| front_corner_on_rim(shape, &rim))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::page::bounds;
+    use super::*;
+
+    fn old_front_corner_on_rim(shape: &Heap, rim: &[Line]) -> bool {
+        let on_rim = |p: P| rim.iter().any(|l| from_line(p, *l) < TOUCH);
+        let is_front = |p: P| {
+            let mut far: Vec<P> = Vec::new();
+            for l in shape.lines.iter().filter(|l| from_line(p, **l) < TOUCH) {
+                let other = match (dist(p, l.0) < TOUCH, dist(p, l.1) < TOUCH) {
+                    (true, true) => continue,
+                    (true, false) => l.1,
+                    (false, true) => l.0,
+                    (false, false) => return false,
+                };
+                if !far.iter().any(|q| dist(*q, other) < TOUCH) {
+                    far.push(other);
+                }
+            }
+            let ways: Vec<P> = far.iter().map(|q| way(p, *q)).collect();
+            let apart = |a: &P, b: &P| (-0.99..0.05).contains(&dot(a, b));
+            ways.len() == 3
+                && (0..3).all(|i| apart(&ways[i], &ways[(i + 1) % 3]))
+                && far.iter().filter(|q| on_rim(**q)).count() >= 2
+        };
+        let mut ends = shape.lines.iter().flat_map(|l| [l.0, l.1]);
+        ends.any(|p| !on_rim(p) && is_front(p))
+    }
+
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0
+        }
+        fn f(&mut self, lo: f64, hi: f64) -> f64 {
+            let u = (self.next() >> 11) as f64 / ((1u64 << 53) as f64);
+            lo + (hi - lo) * u
+        }
+        fn n(&mut self, bound: usize) -> usize {
+            (self.next() as usize) % bound
+        }
+    }
+
+    fn random_heap(rng: &mut Rng, kind: usize) -> Heap {
+        let mut lines = Vec::new();
+        let (cx, cy, r) = (200.0, 200.0, rng.f(40.0, 120.0));
+        let hex: Vec<P> = (0..6)
+            .map(|k| {
+                let a = std::f64::consts::TAU * (k as f64) / 6.0 + rng.f(-0.08, 0.08);
+                [cx + r * a.cos(), cy + r * a.sin()]
+            })
+            .collect();
+        for k in 0..6 {
+            let (p, q) = (hex[k], hex[(k + 1) % 6]);
+            if kind == 0 {
+                let pieces = 6 + rng.n(6);
+                for s in 0..pieces {
+                    let t0 = s as f64 / pieces as f64;
+                    let t1 = (s + 1) as f64 / pieces as f64;
+                    lines.push((
+                        [p[0] + (q[0] - p[0]) * t0, p[1] + (q[1] - p[1]) * t0],
+                        [p[0] + (q[0] - p[0]) * t1, p[1] + (q[1] - p[1]) * t1],
+                    ));
+                }
+            } else {
+                lines.push((p, q));
+            }
+        }
+        let mid = [cx + rng.f(-8.0, 8.0), cy + rng.f(-8.0, 8.0)];
+        for idx in [0usize, 2, 4] {
+            if rng.n(4) != 0 {
+                lines.push((mid, hex[idx]));
+            }
+        }
+        let extra = 26 + rng.n(18);
+        for k in 0..extra {
+            if kind == 1 {
+                let a = [
+                    rng.f(cx - r * 0.4, cx + r * 0.4),
+                    rng.f(cy - r * 0.4, cy + r * 0.4),
+                ];
+                let ang = rng.f(0.0, std::f64::consts::TAU);
+                lines.push((a, [a[0] + 12.0 * ang.cos(), a[1] + 12.0 * ang.sin()]));
+            } else if kind == 2 && k % 3 == 0 {
+                let p = [
+                    rng.f(cx - r * 0.5, cx + r * 0.5),
+                    rng.f(cy - r * 0.5, cy + r * 0.5),
+                ];
+                lines.push((p, p));
+            } else if kind == 3 && k < 4 {
+                lines.push(([rng.f(-1e5, 1e5), rng.f(-1e5, 1e5)], hex[k % 6]));
+            } else {
+                let a = hex[rng.n(6)];
+                let b = [
+                    rng.f(cx + 15.0, cx + r * 0.7),
+                    rng.f(cy + 15.0, cy + r * 0.7),
+                ];
+                lines.push(if rng.n(2) == 0 { (a, b) } else { (b, a) });
+            }
+        }
+        let spots: Vec<P> = lines.iter().flat_map(|(a, b)| [*a, *b]).collect();
+        Heap {
+            bounds: bounds(&spots),
+            lines,
+            arcs: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn cell_front_corner_matches_old_on_random_pictures() {
+        let mut rng = Rng(0xface_b00c_9876_5432);
+        let mut hits = 0usize;
+        for case in 0..2200 {
+            let shape = random_heap(&mut rng, case % 5);
+            let rim = rim_of(&shape);
+            let old = rim
+                .as_deref()
+                .is_some_and(|r| old_front_corner_on_rim(&shape, r));
+            let new = rim
+                .as_deref()
+                .is_some_and(|r| front_corner_on_rim(&shape, r));
+            assert_eq!(new, old, "case {case} (n={})", shape.lines.len());
+            if case < 100 {
+                assert_eq!(front_corner(&shape), new, "end-to-end case {case}");
+            }
+            hits += usize::from(new);
+        }
+        assert!(hits > 100, "too few front-corner hits: {hits}");
+    }
 }

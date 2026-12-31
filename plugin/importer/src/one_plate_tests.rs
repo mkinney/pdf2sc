@@ -70,7 +70,7 @@ fn with_stop_there_is_no_part_and_the_report_asks() {
     assert!(summary.ends_with(asks), "{summary}");
     let first = "No part: it could be a flat plate, but the drawing does not say so.";
     assert_eq!(rows[0], first);
-    let why = |r: &String| r == "Look here: One size was not found on the drawing";
+    let why = |r: &String| r == "Look here: One length stands at no view of the part";
     assert!(rows.iter().any(why), "{rows:#?}");
 }
 
@@ -78,6 +78,8 @@ fn with_stop_there_is_no_part_and_the_report_asks() {
 #[test]
 fn beside_a_number_that_cannot_be_read_the_report_does_not_ask() {
     let mut file = pdf2sc_plugin::file::read(&sheet()).expect("a file");
+    // Without the size at the thin line of the third view, which would be the first reason.
+    file.dimensions.pop();
     file.unusable.push(pdf2sc_plugin::unusable::Unusable {
         kind: pdf2sc_plugin::file::Kind::Length,
         text: "8?".into(),
@@ -245,7 +247,7 @@ fn there_is_one_word_about_the_thickness() {
     }
 }
 
-/// The third view of this sheet shows a step. Then nobody may read that no other view shows one (#211).
+/// The third view of a sheet can show a step. Then nobody may read that no other view shows one (#211).
 #[test]
 fn a_step_that_one_view_shows_is_said_as_it_is() {
     let said =

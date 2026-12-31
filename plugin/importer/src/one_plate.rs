@@ -15,7 +15,7 @@ use pdf2sc_plugin::build::Stop;
 use pdf2sc_plugin::build::places::AGREE;
 use pdf2sc_plugin::file::File;
 use pdf2sc_plugin::first::{First, Open, first, hides_a_question, largest};
-use pdf2sc_plugin::plate::{Plate, is_plate, plate_of};
+use pdf2sc_plugin::plate::{Plate, is_plate, plate_or_view};
 
 /// The reasons of the importer itself (reasons.txt). What to do with the thickness is another thing in each of them.
 const PLATE: &str = "views that make no part, and one of them could be a flat plate";
@@ -180,6 +180,18 @@ fn as_a_plate(read: &mut Read, plate: &Plate, thickness: Option<f64>) -> Edge {
     edge
 }
 
+/// Why the views make no part, and which of them says that it is no flat plate either.
+pub fn nor_a_plate(views: Why, plate: &Why) -> Why {
+    if plate.rule != NONE || plate.more.is_empty() {
+        return views;
+    }
+    let more = format!("{} {}", views.more, plate.more);
+    Why {
+        more: more.trim().into(),
+        ..views
+    }
+}
+
 /// Makes the plate, or asks whether it is one.
 pub fn one_plate(mut read: Read, thickness: Option<f64>, way: Way) -> Result<Put, Why> {
     let (mut edge, mut no_lines) = (Edge::default(), false);
@@ -203,9 +215,13 @@ pub fn one_plate(mut read: Read, thickness: Option<f64>, way: Way) -> Result<Put
                 let why = stop.as_ref().err();
                 why.is_some_and(|why| hides_a_question(file, why, p.edges_only))
             };
-            let plate = plate_of(&mut read.file, true);
+            let mut against = None;
+            let plate = plate_or_view(&mut read.file, true, &mut against);
             let Some(plate) = plate.filter(|p| !hides(&read.file, p)) else {
-                return Err(Why::new(NONE));
+                return Err(Why {
+                    more: against.unwrap_or_default(),
+                    ..Why::new(NONE)
+                });
             };
             edge = as_a_plate(&mut read, &plate, thickness);
         }

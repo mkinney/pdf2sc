@@ -36,7 +36,8 @@ fn front() -> Drawing {
     d
 }
 
-/// The same with its edge at the right, 10 mm thick by a size, and far beyond it one more view that shows a step.
+/// The same with its edge at the right, 10 mm thick by a size, and far beyond it one more view with a line
+/// inside that is thinner than an edge.
 fn three() -> Drawing {
     let mut d = front();
     d.solid.extend(box_of(440.0, Y, 470.0, Y + 120.0));
@@ -44,7 +45,7 @@ fn three() -> Drawing {
         d.dashed.push([440.0, Y + y, 470.0, Y + y]);
     }
     d.solid.extend(box_of(560.0, Y, 590.0, Y + 120.0));
-    d.solid.push([572.0, Y, 572.0, Y + 120.0]);
+    d.thin.push([572.0, Y, 572.0, Y + 120.0]);
     d.sizes.extend([
         across(10.0, 440.0, 470.0, 300.0),
         across(4.0, 560.0, 572.0, 300.0),
@@ -90,7 +91,7 @@ fn a_yes_makes_the_part_from_that_view_and_names_what_the_others_show() {
         will.contains("window 1 in the front view, through"),
         "{will}"
     );
-    // The step is not in the part. The edge shows nothing that is missing.
+    // The thin line is not in the part. The edge shows nothing that is missing.
     let not = plan.not.join("; ");
     assert!(not.contains("what the other views show"), "{not}");
     assert!(not.contains("view 3") && not.contains("{10}"), "{not}");
@@ -119,9 +120,10 @@ fn beside_a_slot_or_a_hole_from_the_side_nothing_is_asked() {
         [452.0, Y + 45.0, 470.0, Y + 45.0],
     ]);
     assert!(asked(&pieces).1.is_some());
-    // The other face of the same plate shows its holes too.
+    // The other face of the same plate shows its hole and its window too, mirrored.
     let mut back = front();
     back.solid.extend(box_of(440.0, Y, 680.0, Y + 120.0));
+    back.solid.extend(box_of(500.0, Y + 45.0, 560.0, Y + 75.0));
     back.arcs.push([620.0, Y + 60.0, 9.0, 0.0, WHOLE]);
     assert!(asked(&back).1.is_some());
 }

@@ -39,12 +39,11 @@ fn asked(file: &mut File, open: &Open) -> (String, First) {
     (stop.rule, its)
 }
 
-/// One view would make a plate, and the plate has no step: how the views stand is the question.
+/// One view would make a plate, and another one shows a step: it is none (#382), and how the views stand is the question.
 #[test]
-fn how_the_views_stand_comes_before_a_plate_that_loses_a_step() {
+fn how_the_views_stand_is_asked_and_not_a_plate_that_loses_a_step() {
     let mut file = seen(&step_in_lines(), false);
-    let plate = plate_of(&mut file, true).expect("a plate");
-    assert!(plate.whole && !plate.edges_only);
+    assert!(plate_of(&mut file, true).is_none());
     let (rule, its) = asked(&mut file, &ALL);
     assert_eq!(rule, "the sheet does not name its projection");
     assert!(matches!(its, First::Reason));
@@ -59,10 +58,9 @@ fn how_the_views_stand_comes_before_a_plate_that_loses_a_step() {
 }
 
 #[test]
-fn what_the_lines_show_comes_before_a_plate_that_loses_a_round_corner() {
+fn what_the_lines_show_is_asked_and_not_a_plate_that_loses_a_round_corner() {
     let mut file = seen(&round_corner(), true);
-    let plate = plate_of(&mut file, true).expect("a plate");
-    assert!(plate.whole && !plate.edges_only);
+    assert!(plate_of(&mut file, true).is_none());
     let (_, its) = asked(&mut file, &ALL);
     let First::Lines(new, taken) = its else {
         panic!("no list");

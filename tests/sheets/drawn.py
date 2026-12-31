@@ -68,7 +68,7 @@ class View(Handwork):
         s.labels["views"].append({**self.label(), "seen_from": seen_from, "box": s.box_down(self.box())})
         if look["filled"]:
             self.paint(look["filled"])
-        for looks in (False, True):
+        for looks in (False, True) if look.get("hidden", True) else (True,):
             s.ink(look["ink"] if looks else look["ink_hidden"])
             width, dash = (look["thick"], "") if looks else (look["thin"], look["dash"])
             for a, b, there in self.lines:

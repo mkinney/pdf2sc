@@ -141,6 +141,17 @@ python3 -I tests/sheets/turned.py limits-plain-mm --seed 3        # turned-limit
 
 [test_turned.py](../../plugin/importer/ci/test_turned.py) opens four of each with SolidCraft. How many are right stands in [turned.json](../../plugin/importer/ci/turned.json); a wrong part is never right, with a mark or without.
 
+## Blocks that look like a flat plate from above
+
+[plates.py](plates.py) makes blocks with a slope, a channel or a step that a view from above does not show, or only in dashed lines, and real plates beside them ([#382](https://github.com/mkinney/pdf2sc/issues/382)), with the same three files:
+
+```sh
+python3 -I tests/sheets/plates.py --list                   # the forms, and what has to come out
+python3 -I tests/sheets/plates.py side-slope-odd --seed 2  # side-slope-odd-2.pdf and its two files, in target/sheets
+```
+
+An even seed is in mm, an odd one in inch, and two of four seeds have no hidden lines. No sheet forbids to scale it. The forms that end with `-tall` are as high as they are deep, so that the view from the front is as large as the one from above. The importer tries a flat plate only when the views make no part, so each block is there four times: with all its sizes, without one (`-unsaid`), with one that contradicts the others (`-odd`), and with a letter for one (`-letter`). The truth has the volume of the wrong part too, as `flat_plate_mm3`. [test_plates.py](../../plugin/importer/ci/test_plates.py) opens four of each with SolidCraft, those with a trouble once more with a typed thickness. It is red when a block comes as a flat plate, also as one with a mark, and when a real plate does not come.
+
 ## Sheets whose note is easily misread
 
 [notes.py](notes.py) makes sheets of one block whose note at the hole has one form each that was misread in silence ([#317](https://github.com/mkinney/pdf2sc/issues/317)), with the same three files:

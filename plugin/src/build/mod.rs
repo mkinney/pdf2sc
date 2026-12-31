@@ -80,6 +80,7 @@ mod mouth_cuts;
 mod mouths;
 pub mod net;
 mod no_drill;
+mod no_flat_side;
 pub mod no_round;
 pub mod not_to_scale;
 pub mod num;
@@ -145,6 +146,7 @@ mod which_side;
 pub mod windows;
 pub mod work;
 mod zigzag;
+mod zigzag_index;
 
 use crate::file::Kind;
 use num::Num;

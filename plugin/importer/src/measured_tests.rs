@@ -9,12 +9,13 @@ use crate::sizes::Read;
 use crate::tried::{Answers, Doubt, tried};
 use pdf2sc_plugin::file::read;
 
-/// The places of the hole and of the window are missing, and how large the hole is: nothing measures a round by itself.
+/// The places of the hole and of the window are missing, and how large the hole is: nothing measures a round by itself. The size at the
+/// thin line of the third view is gone too, or that would be the first reason.
 fn as_read(told: &str) -> Read {
     let mut file = read(&sheet()).expect("a file");
     file.unread = Some(Vec::new());
     file.texts.push(told.into());
-    for i in [8, 7, 6, 5, 4, 3, 2] {
+    for i in [10, 8, 7, 6, 5, 4, 3, 2] {
         file.dimensions.remove(i);
     }
     Read {

@@ -50,6 +50,12 @@ fn has_a_depth(file: &File) -> bool {
 /// The view that would make a part if it were the outline of a flat plate, or None. The file is as it was then. `middle`: as in
 /// `assume`.
 pub fn plate_of(file: &mut File, middle: bool) -> Option<Plate> {
+    let mut against = None;
+    plate_or_view(file, middle, &mut against)
+}
+
+/// The same. `against`: which view says that it is none, when only that stands against it.
+pub fn plate_or_view(file: &mut File, middle: bool, against: &mut Option<String>) -> Option<Plate> {
     if file.plate.is_some() || !file.picked.is_empty() {
         return None;
     }
@@ -76,6 +82,7 @@ pub fn plate_of(file: &mut File, middle: bool) -> Option<Plate> {
         if chosen.no_plate(middle_of, &sizes) {
             continue;
         }
+        let shape = chosen.no_flat_side(file, middle_of);
         let (beside, edges_only) = chosen.thick_beside(file, &sizes, middle_of);
         // Two numbers contradict each other.
         let one = Some(&beside).filter(|b| b.len() == 1).map(|b| b[0]);
@@ -98,6 +105,7 @@ pub fn plate_of(file: &mut File, middle: bool) -> Option<Plate> {
         // What is still missing is the next question: one length, or the list of all of them.
         let is_next = stop.as_ref().is_some_and(|s| {
             next.is_none()
+                && shape.is_none()
                 && (s.gap.is_some() || matches!(s.lack.as_deref(), Some(Lack::Round(..))))
         });
         let n = file.dimensions.len();
@@ -108,6 +116,7 @@ pub fn plate_of(file: &mut File, middle: bool) -> Option<Plate> {
         }
         file.plate = None;
         match stop {
+            None if shape.is_some() => *against = against.take().or(shape),
             None => return Some(plate),
             Some(_) if helps => {
                 next = Some(Plate {

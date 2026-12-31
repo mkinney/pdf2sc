@@ -24,7 +24,7 @@ jobs:
       - run: python3 scripts/test_text_only.py
       - run: python3 tests/sheets/test_make.py
       - run: python3 tests/sheets/test_old.py
-      - run: python3 tests/sheets/test_causes.py && python3 tests/sheets/test_turned.py
+      - run: python3 tests/sheets/test_causes.py && python3 tests/sheets/test_plates.py && python3 tests/sheets/test_turned.py
       - run: python3 tests/sheets/test_notes.py && python3 tests/sheets/test_judge.py
       - run: python3 tests/plain/test_make.py && python3 tests/bars/test_make.py
       - run: python3 tests/charts/test_charts.py
@@ -320,8 +320,8 @@ jobs:
       # All pairs run once a day: made-up-sheets.yml.
       - name: Untidy made-up sheets, each part once and each style once, against the list of what is not right yet (#266)
         run: python3 plugin/importer/ci/test_styles.py target/pdf2sc-open "$RUNNER_TEMP/made-up" --small
-      - name: Made-up sheets on which not each shape is a view of the part (#301), and turned parts (#376)
-        run: python3 plugin/importer/ci/test_causes.py target/pdf2sc-open "$RUNNER_TEMP/causes" && python3 plugin/importer/ci/test_turned.py target/pdf2sc-open "$RUNNER_TEMP/turned"
+      - name: Made-up sheets on which not each shape is a view of the part (#301), blocks that look like a flat plate from above (#382), and turned parts (#376)
+        run: for so in causes plates turned; do python3 plugin/importer/ci/test_$so.py target/pdf2sc-open "$RUNNER_TEMP/$so" || exit 1; done
       - name: Whole parts, each with one thing that a drawing standard allows, against the list of what is not right yet (#301)
         run: python3 -I tests/charts/whole/run.py target/pdf2sc-open
       - name: Sheets that were made to get a wrong part, 24 of 138, against the list of those that do (#301)

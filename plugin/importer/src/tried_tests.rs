@@ -281,7 +281,7 @@ fn a_thickness_that_is_nowhere_is_asked_for() {
     assert!(summary.ends_with(next), "{summary}");
     let why = [
         "Look here: Its views alone make no part",
-        "One size was not found on the drawing",
+        "One length stands at no view of the part",
         "With a thickness it is built as one flat plate, cut right through",
     ];
     assert_eq!(rows[1..4], why);

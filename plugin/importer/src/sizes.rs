@@ -68,6 +68,7 @@ struct List {
     unusable: Vec<Unusable>,
     /// Those that have a count on the sheet, also of 1.
     counted: BTreeSet<usize>,
+    by_fit: BTreeSet<usize>,
     /// Those that the sheet calls not to scale, by a line under them or by a text near them.
     not_to_scale: BTreeSet<usize>,
     unit: &'static str,
@@ -201,6 +202,10 @@ impl List {
         if size.reference || size.basic {
             more["role"] = json!(if size.reference { "reference" } else { "basic" });
         }
+        // Also one whose number was chosen by its line.
+        if size.by_fit || size.value.is_none() {
+            self.by_fit.insert(self.all.len());
+        }
         if size.counted {
             self.counted.insert(self.all.len());
         }
@@ -289,6 +294,7 @@ pub fn read_in(
         lost: Vec::new(),
         unusable: Vec::new(),
         counted: BTreeSet::new(),
+        by_fit: BTreeSet::new(),
         not_to_scale: BTreeSet::new(),
         unit_doubt: taken.doubt.map(Question::of_unit),
         sheet_doubt: guesses.several.as_deref().map(several::question),
@@ -366,7 +372,7 @@ pub fn read_in(
         }
     }
     (file.unusable, file.counted) = (list.unusable, list.counted);
-    file.not_to_scale = list.not_to_scale;
+    (file.not_to_scale, file.by_fit) = (list.not_to_scale, list.by_fit);
     // Putting a detail back or a broken view together is read from the lines, and still counts as a guess: the name says CHECK (#312).
     let drawn = as_drawn(&mut file);
     guesses.of_the_sheet |= !drawn.is_empty();

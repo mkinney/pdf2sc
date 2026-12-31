@@ -70,6 +70,7 @@ mod tests {
             basic: false,
             doubts: Vec::new(),
             told: Vec::new(),
+            by_fit: false,
             alike: Vec::new(),
             corners: [[0.0; 2]; 4],
             at: [0.0; 2],

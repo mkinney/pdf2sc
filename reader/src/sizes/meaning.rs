@@ -61,6 +61,7 @@ fn size(main: Reading, r: &Run) -> Size {
         basic: false,
         doubts: main.doubts,
         told: main.told,
+        by_fit: false,
         alike: Vec::new(),
         corners: r.corners(0.0).map(round),
         at: round(r.middle()),

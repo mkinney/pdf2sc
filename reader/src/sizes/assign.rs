@@ -36,6 +36,8 @@ pub struct Got {
     pub pushed: bool,
     /// Another place that is just as long stands on the same line, and has no number (twin.rs).
     pub twin: bool,
+    /// Its number had a say in which line it got: without it, another line would have been as good.
+    pub by_fit: bool,
 }
 
 /// By the number of the item.
@@ -82,6 +84,7 @@ pub fn assign(
                 moved: false,
                 pushed: false,
                 twin: false,
+                by_fit: c.place.pair.is_some_and(|p| drawn.pairs[p].none),
             };
             (c.item, got)
         })
@@ -160,7 +163,11 @@ fn moved(
         *least = least.min(c.bare);
     }
     for (item, c) in sorted {
-        let Some(mine) = done.get(item) else { continue };
+        let Some(mine) = done.get_mut(item) else {
+            continue;
+        };
+        mine.by_fit |= c.off && !mine.off && c.bare < mine.bare + 0.25;
+        let mine = *mine;
         // A narrow place without a number, right beside the line that this one was given to.
         let next = c.place.pair.is_some_and(|p| {
             let d = &drawn.pairs[p];

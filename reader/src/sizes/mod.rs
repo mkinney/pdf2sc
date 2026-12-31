@@ -241,6 +241,8 @@ pub struct Size {
     pub points: Vec<Point>,
     /// Does the number fit the length of its line? None: the scale is not known.
     pub fits: Option<bool>,
+    /// The number had a say in which line it got, so that this line is no witness for it (#319).
+    pub by_fit: bool,
     /// Only for reference, by brackets or by REF.
     pub reference: bool,
     /// In a box: its tolerance stands in a frame.

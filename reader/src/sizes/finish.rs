@@ -279,6 +279,7 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
         doubts: main.doubts,
         told: main.told,
         alike: Vec::new(),
+        by_fit: got.is_some_and(|g| g.by_fit),
         corners: item.own.unwrap_or_else(|| r.corners(0.0).map(round)),
         at: round(r.middle()),
     };

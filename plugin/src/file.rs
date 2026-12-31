@@ -97,6 +97,9 @@ pub struct File {
     /// The sizes beside which the sheet says how often they are there, also once, by their numbers. Never in a file.
     #[serde(skip)]
     pub counted: BTreeSet<usize>,
+    /// The sizes whose line was picked because their number fits it. Not in a file.
+    #[serde(skip)]
+    pub by_fit: BTreeSet<usize>,
     /// The sizes that the sheet calls not to scale by a line or a text at them (build/not_to_scale.rs). Never in a file.
     #[serde(skip)]
     pub not_to_scale: BTreeSet<usize>,

@@ -96,6 +96,7 @@ impl Row {
             basic: false,
             doubts: Vec::new(),
             told: vec![format!("From the row {} of the table of holes.", self.name)],
+            by_fit: false,
             alike: Vec::new(),
             corners: [at; 4],
             at,

@@ -130,7 +130,7 @@ fn steps(page: &Page, source: &Source, times: &mut String) {
             let solid = &made.built.solid;
             timed("volume", times, || solid.volume());
             let skin = crate::edges::Skin::new(solid);
-            timed("edges", times, || skin.edges().is_some());
+            timed("edges", times, || skin.curves().is_some());
         }
     }
 }

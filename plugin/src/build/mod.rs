@@ -11,6 +11,7 @@ pub mod alike;
 pub mod all_through;
 pub mod angles;
 pub mod apart;
+mod apart_curves;
 pub mod aside;
 mod axes;
 pub mod axis_holes;
@@ -52,8 +53,10 @@ pub mod frame;
 pub mod from_lines;
 pub mod given;
 pub mod harmless;
+pub mod hatched;
 mod heads;
 pub mod heaps;
+mod hole_ends;
 pub mod in_line;
 mod in_pieces;
 mod inside;
@@ -66,6 +69,7 @@ pub mod levels;
 pub mod look;
 pub mod look_ask;
 mod look_bend;
+mod look_curve;
 pub mod look_hidden;
 pub mod look_middle;
 mod look_mouth;
@@ -285,14 +289,6 @@ impl Given {
     fn name(&self) -> String {
         format!("{{{}}}", self.size)
     }
-
-    fn what(&self) -> &'static str {
-        if self.kind == Kind::Radius {
-            "radius"
-        } else {
-            "diameter"
-        }
-    }
 }
 
 /// What a builder makes of the views.
@@ -325,6 +321,8 @@ pub struct Draft {
     drilled: BTreeSet<usize>,
     /// The floors that a question names (sheet.rs).
     asked: Vec<(usize, f64)>,
+    /// Those whose depth a note says.
+    deep: Vec<(usize, f64)>,
     /// Which other parts these views fit too (levels/).
     levels: Option<levels::Fits>,
 }
@@ -347,6 +345,7 @@ impl Draft {
             bosses: 0,
             drilled: BTreeSet::new(),
             asked: Vec::new(),
+            deep: Vec::new(),
             levels: None,
         }
     }
@@ -361,6 +360,12 @@ impl Draft {
         if !all.contains(&told) {
             all.push(told);
         }
+    }
+
+    /// Keeps the last floor when it is that of a hole whose note says how deep it is: the axis, and how far along it on the page.
+    fn noted(&mut self, views: &[page::View], given: &Given, floors: &[explain::Floor]) {
+        let floor = floors.last().filter(|_| given.depth.is_some());
+        self.deep.extend(floor.and_then(|f| f.on_page(views)));
     }
 
     /// What was taken for the holes, asked about or not: unseen.rs looks for what speaks against each of them.

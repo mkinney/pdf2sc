@@ -111,12 +111,16 @@ fn alone(file: &File) -> Option<usize> {
     }
 }
 
-/// The plan, and in it what nobody could compare. When a sheet calls itself not to scale and its sizes do not fit its lines, these are
-/// no witness, and the report says so. When all of them do, the part has to look like the drawing as any other one.
+/// The text of a sheet that calls itself not to scale and whose sizes do not fit its lines. Then these are no witness, and nobody
+/// compares the part with them.
+pub fn no_witness(file: &File) -> Option<&String> {
+    whole(file).filter(|_| is_uneven(file))
+}
+
+/// The plan, and in it what nobody could compare. When the lines are no witness, the report says so. When all sizes fit them, the part
+/// has to look like the drawing as any other one.
 pub fn by_sizes_alone(file: &File, mut plan: Plan) -> Plan {
-    if let Some(text) = whole(file)
-        && is_uneven(file)
-    {
+    if let Some(text) = no_witness(file) {
         let text = short(text, 16).replace(['{', '}', '<', '>'], " ");
         plan.sheet.no_witness = true;
         plan.assumed.push(format!("\"{text}\"{NOT_COMPARED}"));

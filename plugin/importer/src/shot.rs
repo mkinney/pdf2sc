@@ -2,14 +2,16 @@
 //! the lines of the drawing (`look::unlike` in the plugin). SolidCraft gives an importer no pictures of a part.
 //! Provenance: original code; the fields of a picture are those that `plugin/src/build/look.rs` reads.
 
+use crate::curves::Curve;
 use crate::edges::{Piece, Skin};
-use crate::path::{Path, go, unit};
+use crate::path::{Path, at_axis, go, unit};
 use crate::solid::{P3, Solid, others};
+use crate::surfaces::Surface;
 use pdf2sc_plugin::build::page::Role;
 use pdf2sc_plugin::build::sheet::Sheet;
 use pdf2sc_plugin::build::sides::{runs, toward, upward};
 use serde_json::{Value, json};
-use std::f64::consts::TAU;
+use std::f64::consts::{PI, TAU};
 
 /// mm: how far beside a place is looked past what stands before it.
 const BESIDE: f64 = 2e-4;
@@ -131,13 +133,58 @@ fn drawn(eye: &Eye, piece: &Piece) -> Option<(Value, Vec<[f64; 2]>)> {
     Some((arc, all))
 }
 
+/// A curve as the eye sees it, in runs that are seen or hidden: what each is drawn as, its places, and whether it is seen. Along
+/// its own round it lies on a circle, and that is an edge like others. Elsewhere it is marked as a curve (look_curve.rs).
+fn bent(eye: &Eye, solid: &Solid, curve: &Curve) -> Vec<(Value, Vec<[f64; 2]>, bool)> {
+    let mut out = Vec::new();
+    for run in curve.runs(eye.way) {
+        let sees = |i: usize| eye.sees(solid, go(run[i], go(run[i + 1], run[i], -1.0), 0.5));
+        let looks: Vec<bool> = (0..run.len() - 1).map(sees).collect();
+        let mut from = 0;
+        for to in 1..=looks.len() {
+            if to < looks.len() && looks[to] == looks[from] {
+                continue;
+            }
+            let places: Vec<[f64; 2]> = run[from..=to].iter().map(|p| eye.at(*p)).collect();
+            let path = match curve.round {
+                Surface::Round {
+                    axis,
+                    centre,
+                    radius,
+                } if axis == eye.way => {
+                    let middle = eye.at(at_axis(centre, axis, 0.0));
+                    json!([part_of_circle(middle, radius, &places)])
+                }
+                _ => {
+                    let line = |p: &[[f64; 2]]| json!({"type": "line", "a": p[0], "b": p[1]});
+                    places.windows(2).map(line).collect()
+                }
+            };
+            out.push((path, places, looks[from]));
+            from = to;
+        }
+    }
+    out
+}
+
+/// The arc through places that follow each other on a circle.
+fn part_of_circle(centre: [f64; 2], radius: f64, places: &[[f64; 2]]) -> Value {
+    let turn = |p: &[f64; 2]| (p[1] - centre[1]).atan2(p[0] - centre[0]);
+    let step = |p: &[[f64; 2]]| {
+        let by = (turn(&p[1]) - turn(&p[0])).rem_euclid(TAU);
+        if by > PI { by - TAU } else { by }
+    };
+    let sweep: f64 = places.windows(2).map(step).sum();
+    json!({"type": "arc", "center": centre, "radius": radius, "start": turn(&places[0]), "sweep": sweep})
+}
+
 /// What one view shows of the part, or `None` when it has an edge that cannot be drawn.
 fn shot(solid: &Solid, role: Role) -> Option<Value> {
     let eye = Eye::new(role);
     let skin = Skin::new(solid);
     let [low, high] = solid.ends;
     let size = (0..3).map(|k| high[k] - low[k]).fold(0.0, f64::max);
-    let mut pieces = skin.edges()?;
+    let mut pieces = skin.edges();
     pieces.extend(skin.outlines(eye.way));
     let (mut lines, mut min, mut max) = (Vec::new(), [f64::MAX; 2], [f64::MIN; 2]);
     for piece in &pieces {
@@ -154,6 +201,21 @@ fn shot(solid: &Solid, role: Role) -> Option<Value> {
             let seen = if seen { "visible" } else { "hidden" };
             lines.push(json!({
                 "source": {"tangent": piece.smooth}, "pieces": [{"visibility": seen, "path": [path]}],
+            }));
+        }
+    }
+    for curve in skin.curves()? {
+        let is_curve = !matches!(curve.round, Surface::Round { axis, .. } if axis == eye.way);
+        for (path, places, seen) in bent(&eye, solid, &curve) {
+            for p in places {
+                for k in 0..2 {
+                    min[k] = min[k].min(p[k]);
+                    max[k] = max[k].max(p[k]);
+                }
+            }
+            let seen = if seen { "visible" } else { "hidden" };
+            lines.push(json!({
+                "source": {"tangent": false, "curve": is_curve}, "pieces": [{"visibility": seen, "path": path}],
             }));
         }
     }

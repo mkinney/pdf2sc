@@ -69,7 +69,7 @@ impl StandIn {
     pub fn new(solid: &Solid) -> Self {
         let skin = Skin::new(solid);
         let ends = skin.ends().expect("a box");
-        let pieces = skin.edges().expect("edges");
+        let pieces = skin.edges();
         let edges: Vec<Value> = pieces
             .iter()
             .map(|p| json!({"mid": p.path.at((p.from + p.to) / 2.0), "length": p.long()}))

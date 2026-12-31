@@ -11,7 +11,6 @@
   "two-holes-3": {"is": "asked", "says": "No part: its sizes make another shape than the drawing shows."},
   "bar-3": {"is": "asked", "says": "No part: one size was not found on the drawing."},
   "rounded-3": {"is": "asked", "says": "No part: how thick it is was not found."},
-  "cbore-3": {"is": "asked", "says": "No part: its sizes make another shape than the drawing shows."},
   "disc-4": {"is": "asked", "says": "No part: the text that says how thick it is was not used."},
   "tapped-4": {"is": "asked", "says": "No part: it does not say if it is first or third angle projection."},
   "cbore-4": {"is": "asked", "says": "No part: no view shows what one of its sides looks like."},

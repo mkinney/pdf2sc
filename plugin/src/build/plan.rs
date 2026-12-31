@@ -4,6 +4,7 @@
 
 use super::across::across;
 use super::alike::level;
+use super::apart_curves::without_curves;
 use super::aside::said_aside;
 use super::axis_holes::{either, side_of, turned_with_holes};
 use super::beside::beside_the_views;
@@ -16,14 +17,16 @@ use super::flat::{is_flat, no_thickness};
 use super::flat_plan::flat_plan;
 use super::follows::{COUNT, EITHER, MIDDLE, WHICH};
 use super::given::{Sizes, Turn, sizes_of};
+use super::hatched::HATCH;
 use super::lack::with_lack;
 use super::levels::{Fits, levels};
 use super::look_hidden::{ASSUMED, bare};
+use super::look_thread::without_signs;
 use super::lost::no_shared_width;
 use super::mouths::restored;
 use super::not_to_scale::by_sizes_alone;
 use super::noted_turns::strange;
-use super::over::{HATCH, hidden_in_face, passed_over};
+use super::over::{hidden_in_face, passed_over};
 use super::page::{P, Role, bounds, views_of};
 use super::places::NO_SIZE;
 use super::prism::prism;
@@ -47,6 +50,8 @@ use super::{Given, Res, Stop, known, stop, work};
 use crate::file::{File, Kind, Unit};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+
+pub use super::plan_told::Which;
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Plan {
@@ -101,15 +106,6 @@ pub struct Plan {
 /// With more steps than this the part is built with fewer of the dimensions that only carry a tolerance: one click has
 /// room for only so many calls, and the part comes first.
 const MANY: usize = 200;
-
-/// Which tolerances go onto dimensions. Fewer make a shorter plan; the others stay in the comments.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum Which {
-    All,
-    /// Not the general one.
-    Own,
-    None,
-}
 
 /// `first`: in first-angle projection.
 pub(super) fn drawn(file: &File, chosen: &Chosen, first: bool, which: Which) -> Res<Plan> {
@@ -249,6 +245,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
                 at: 0.0,
             });
             threads_inside(&all.threads, &views, i, by, &mut sizes, &mut assumed)?;
+            without_signs(&mut views, &sizes);
             let known = (edges.edges.as_slice(), &all.angles);
             let draft = turned_with_holes(groups, &views, i, &sizes, known);
             let lacks = |why| with_lack(hint(why), file, turn, &views, &all, side);
@@ -261,6 +258,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
             let found = side_holes::place(&mut views, groups, &all, first, by, &mut assumed);
             let lacks = |why| with_lack(why, file, turn, &views, &all, None);
             (side_found, sizes) = found.map_err(lacks)?;
+            without_signs(&mut views, &sizes);
             let thick = all.thick.as_ref();
             let on_page = (views.as_mut_slice(), groups);
             let known = (sizes.as_slice(), side_found.holes.as_slice(), &all.angles);
@@ -337,7 +335,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     sheet.with_side_holes(&side_found.holes, &sizes);
     let thick = all.thick.iter().map(|s| Marked::Thick(s.size, s.value));
     sheet.sizes.extend(thick);
-    sheet.asked = draft.asked;
+    (sheet.asked, sheet.noted, sheet.cut) = (draft.asked, draft.deep, cut.is_some());
     sheet.rounded = by_its_print(file, &sizes);
     sheet.beyond = super::look_middle::beyond(d);
     // Of a plate the other views are left out, with their dashed lines.
@@ -387,8 +385,10 @@ pub fn plan_with(file: &File, which: Which) -> Res<Plan> {
 
 fn new_plan(file: &File, which: Which) -> Res<Plan> {
     work::planned();
-    let chosen = Turn::new(file.drawing.turn).and_then(|turn| Chosen::new(file, &turn));
+    let turn = Turn::new(file.drawing.turn)?;
+    let chosen = Chosen::new(file, &turn);
     let out = chosen.and_then(|c| another_way(file, c, which));
+    let out = out.or_else(|why| without_curves(file, &turn, which).ok_or(why));
     let out = out.map(|plan| crate::whole_sheet::told(file, by_sizes_alone(file, plan)));
     out.map_err(|why| Stop {
         about: on_part(&why.about, &file.drawing),

@@ -3,12 +3,14 @@
 
 mod common;
 
-use common::sheet::{Drawing, across, box_of, down, pin};
+use common::sheet::{Drawing, across, box_of, down, pin, round};
 use pdf2sc_plugin::build::not_to_scale::{ALONE, NOT_COMPARED, as_drawn, sizes, whole};
 use pdf2sc_plugin::build::plan::plan;
 use pdf2sc_plugin::build::sane::odd;
+use pdf2sc_plugin::build::sheet::Shown;
 use pdf2sc_plugin::file::{File, read};
 use serde_json::{Value, json};
+use std::f64::consts::{PI, TAU};
 
 const DEEP: usize = 2;
 
@@ -134,4 +136,57 @@ fn a_size_that_nothing_can_contradict_is_named() {
     let mut block = block();
     block["dimensions"][DEEP]["words"] = json!("NTS");
     assert!(said(block).is_empty(), "the others still speak");
+}
+
+/// A block of 70 x 40 x 35 mm whose upper right corner is cut off aslant, and a hole down through the slanted face, 3 points for a mm. In
+/// the view from the front stands a narrow slot between the walls of the hole. No size says anything of it.
+fn slot_over_a_hole(deep: f64) -> Value {
+    let mut d = Drawing::new();
+    let outline = [
+        [100.0, 405.0],
+        [310.0, 405.0],
+        [310.0, 360.0],
+        [220.0, 300.0],
+        [100.0, 300.0],
+    ];
+    for (i, a) in outline.iter().enumerate() {
+        let b = outline[(i + 1) % outline.len()];
+        d.solid.push([a[0], a[1], b[0], b[1]]);
+    }
+    // The walls go up to the slanted face, which falls by 2 for each 3.
+    d.dashed.push([250.0, 405.0, 250.0, 320.0]);
+    d.dashed.push([280.0, 405.0, 280.0, 340.0]);
+    d.solid.push([261.0, 390.0, 261.0, 370.0]);
+    d.solid.push([269.0, 390.0, 269.0, 370.0]);
+    d.arcs.push([265.0, 390.0, 4.0, 0.0, PI]);
+    d.arcs.push([265.0, 370.0, 4.0, PI, PI]);
+    d.solid.extend(box_of(100.0, 100.0, 310.0, 220.0));
+    d.solid.push([220.0, 100.0, 220.0, 220.0]);
+    d.arcs.push([265.0, 166.0, 15.0, 0.0, TAU]);
+    d.sizes.push(across(70.0, 100.0, 310.0, 450.0));
+    d.sizes.push(across(40.0, 100.0, 220.0, 280.0));
+    d.sizes.push(down(deep, 100.0, 220.0, 80.0));
+    d.sizes.push(down(35.0, 300.0, 405.0, 80.0));
+    d.sizes.push(down(15.0, 360.0, 405.0, 340.0));
+    d.sizes.push(across(55.0, 100.0, 265.0, 240.0));
+    d.sizes.push(down(18.0, 166.0, 220.0, 60.0));
+    let hole = round("diameter", 10.0, [265.0, 166.0], 15.0, [0.0, 2.0, 4.0]);
+    d.sizes.push(hole.words("THRU"));
+    d.file()
+}
+
+/// Lines that can be the end of a hole are set aside only where the part is compared with them afterwards (#373).
+#[test]
+fn no_line_is_set_aside_on_a_sheet_that_nobody_compares() {
+    let to_scale = plan(&file(slot_over_a_hole(40.0)));
+    let to_scale = to_scale.unwrap_or_else(|why| panic!("{}: {}", why.rule, why.about));
+    let views = &to_scale.sheet.views;
+    let rounds = |v: &Shown| v.seen.arcs.iter().filter(|c| !c.whole()).count();
+    assert_eq!(views.iter().map(rounds).sum::<usize>(), 2, "for the look");
+    let mut drawing = slot_over_a_hole(50.0);
+    drawing["drawing"]["title_block"]["scale"] = json!("NOT TO SCALE");
+    let why = plan(&file(drawing))
+        .err()
+        .expect("the slot is no part of it");
+    assert!(why.rule.contains("without a size"), "{}", why.rule);
 }

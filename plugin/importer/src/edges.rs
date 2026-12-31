@@ -2,10 +2,11 @@
 //! of its round faces.
 //! Provenance: original code; plane geometry. A place is looked at by asking what is inside close around it.
 
+use crate::curves::Curve;
 use crate::meet::meet;
 use crate::path::{Path, SAME, dot, go, once, unit};
 use crate::solid::{P3, Solid};
-use crate::surfaces::{Surface, outline, rulings, surfaces};
+use crate::surfaces::{Surface, outline, surfaces};
 use std::cell::OnceCell;
 use std::f64::consts::{FRAC_PI_2, GOLDEN_RATIO, TAU};
 
@@ -74,7 +75,9 @@ pub struct Skin<'a> {
     ways: Vec<P3>,
     size: f64,
     /// Found once: that takes long, and its box is asked for as well (#288).
-    edges: OnceCell<Option<Vec<Piece>>>,
+    edges: OnceCell<Vec<Piece>>,
+    /// The other ones (curves.rs).
+    pub(crate) bent: OnceCell<Option<Vec<Curve>>>,
 }
 
 impl<'a> Skin<'a> {
@@ -87,6 +90,7 @@ impl<'a> Skin<'a> {
             ways: ways(),
             size: dot(all, all).sqrt(),
             edges: OnceCell::new(),
+            bent: OnceCell::new(),
         }
     }
 
@@ -157,30 +161,24 @@ impl<'a> Skin<'a> {
         out
     }
 
-    /// All edges, and the lines at which a round runs into a face without one. `None`: two rounds run across each other, or a
-    /// round across a slanted face, and such an edge is neither a line nor a circle.
-    pub fn edges(&self) -> Option<Vec<Piece>> {
+    /// All edges, and the lines at which a round runs into a face without one. Where two rounds run across each other,
+    /// or a round across a slanted face, the edge is neither a line nor a circle: `curves`.
+    pub fn edges(&self) -> Vec<Piece> {
         self.edges.get_or_init(|| self.find()).clone()
     }
 
-    fn find(&self) -> Option<Vec<Piece>> {
+    fn find(&self) -> Vec<Piece> {
         // With whether the two faces only touch there: else a face goes on over the line, and it is nothing on the part.
         let mut paths: Vec<(Path, bool)> = Vec::new();
         for (i, one) in self.surfaces.iter().enumerate() {
             for other in &self.surfaces[..i] {
-                match meet(one, other) {
-                    Some(all) => {
-                        for path in all {
-                            let p = path.at(0.0);
-                            let touch = dot(one.normal(p), other.normal(p)).abs() > 1.0 - 1e-6;
-                            match paths.iter_mut().find(|p| p.0.same(&path)) {
-                                Some(known) => known.1 |= touch,
-                                None => paths.push((path, touch)),
-                            }
-                        }
+                for path in meet(one, other).unwrap_or_default() {
+                    let p = path.at(0.0);
+                    let touch = dot(one.normal(p), other.normal(p)).abs() > 1.0 - 1e-6;
+                    match paths.iter_mut().find(|p| p.0.same(&path)) {
+                        Some(known) => known.1 |= touch,
+                        None => paths.push((path, touch)),
                     }
-                    None if self.is_bent(one, other) => return None,
-                    None => {}
                 }
             }
         }
@@ -198,31 +196,22 @@ impl<'a> Skin<'a> {
                 }
             }
         }
-        Some(out)
+        out
     }
 
     /// The least and the greatest place of the part.
     pub fn ends(&self) -> Option<[P3; 2]> {
         let mut out = [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]];
-        for p in self.edges()?.iter().flat_map(Piece::farthest) {
+        let straight = self.edges();
+        let bent = self.curves()?;
+        let bent = bent.iter().flat_map(|c| c.points.iter().copied());
+        for p in straight.iter().flat_map(Piece::farthest).chain(bent) {
             for k in 0..3 {
                 out[0][k] = out[0][k].min(p[k]);
                 out[1][k] = out[1][k].max(p[k]);
             }
         }
         out[1].iter().all(|n| n.is_finite()).then_some(out)
-    }
-
-    /// Whether the part has an edge between these two faces, whose common line is no straight one and no circle.
-    fn is_bent(&self, one: &Surface, other: &Surface) -> bool {
-        let (round, other) = match one {
-            Surface::Plane { .. } => (other, one),
-            _ => (one, other),
-        };
-        rulings(round).iter().any(|line| {
-            let on = other.on(line).into_iter();
-            on.map(|t| line.at(t)).any(|p| self.spot(p) == Spot::Edge)
-        })
     }
 
     /// Whether this round face is the skin of the part beside a place on its outline, for an eye that looks along `way`.

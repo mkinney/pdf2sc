@@ -183,6 +183,64 @@ python3 -I tests/sheets/plates.py side-slope-odd --seed 2  # side-slope-odd-2.pd
 
 An even seed is in mm, an odd one in inch, and two of four seeds have no hidden lines. No sheet forbids to scale it. The forms that end with `-tall` are as high as they are deep, so that the view from the front is as large as the one from above. The importer tries a flat plate only when the views make no part, so each block is there four times: with all its sizes, without one (`-unsaid`), with one that contradicts the others (`-odd`), and with a letter for one (`-letter`). The truth has the volume of the wrong part too, as `flat_plate_mm3`. [test_plates.py](../../plugin/importer/ci/test_plates.py) opens four of each with SolidCraft, those with a trouble once more with a typed thickness. It is red when a block comes as a flat plate, also as one with a mark, and when a real plate does not come.
 
+## Sheets whose holes end in a curve
+
+[meeting.py](meeting.py) makes sheets of blocks with a hole through a slanted face (`slant`), a row of holes over a V groove (`groove`), a blind hole that ends in a cross hole (`into`), and two holes that cross, one wider (`across`) or both equal (`alike`), in mm and in inch ([#373](https://github.com/mkinney/pdf2sc/issues/373)). Even seeds are in third angle, odd ones in first:
+
+```sh
+python3 -I tests/sheets/meeting.py --list                  # the sheets, and what has to come out
+python3 -I tests/sheets/meeting.py slant-mm-drawn          # meeting-slant-mm-drawn-0.pdf and its two files, in target/sheets
+```
+
+| How | The curve at which the hole ends | What has to come out |
+|---|---|---|
+| `drawn` | is drawn as it is, as curves of the PDF or as many short lines | the part |
+| `simple` | is a straight line, or a part of a circle | the part |
+| `none` | is left out | the part |
+| `lacks` | is left out, and one straight edge of the hole too | a question |
+| `wrong` | is drawn, and one straight edge stands at another place | a question |
+| `slot` | is left out, and a narrow slot without a size is drawn between the walls of the hole. The sheet is not to scale, so nobody compares the part with its lines (only `slant`) | a question |
+
+[test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft.
+
+## Sheets that leave hidden lines out
+
+[leftout.py](leftout.py) makes sheets of a turned part with a blind bore from the back (`shaft`) and of a plate with a blind threaded hole, whose outside is a dashed circle (`plate`), in mm and in inch ([#374](https://github.com/mkinney/pdf2sc/issues/374)):
+
+```sh
+python3 -I tests/sheets/leftout.py --list                  # the sheets, and what has to come out
+python3 -I tests/sheets/leftout.py plate-mm-none           # leftout-plate-mm-none-0.pdf and its two files, in target/sheets
+```
+
+| How | The hidden lines | What has to come out |
+|---|---|---|
+| `all` | all are there | the part |
+| `view` | one view has none, and another one shows the same place | the part, and which view has none |
+| `none` | no view has any, and the note at the thread says how wide and how deep its hole is (only `plate`) | the part |
+| `line` | a single one is missing in a view that has others | a question |
+
+[test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft.
+
+## Sheets that do not name their projection
+
+[eitherway.py](eitherway.py) makes sheets without a word or a sign for first or third angle, in mm and in inch ([#375](https://github.com/mkinney/pdf2sc/issues/375)): a block with a groove on one side (`groove`), one with a slanted end (`slanted`), one that is the same from both sides (`even`), one whose two readings are mirror images (`mirrored`), one with two holes that cross in its middle (`middle`) or 0.04 mm beside it (`beside`), and two whose view from the side is a section: one that is the same from above and from below (`cut`), and one whose mirror image is another part (`saddle`). Even seeds are drawn in third angle, odd ones in first:
+
+```sh
+python3 -I tests/sheets/eitherway.py --list                # the sheets, and what has to come out
+python3 -I tests/sheets/eitherway.py groove-mm-fits        # eitherway-groove-mm-fits-0.pdf and its two files, in target/sheets
+```
+
+| How | The sheet | What has to come out |
+|---|---|---|
+| `fits` | as it is drawn | the part; of `mirrored`, `beside`, `cut` and `saddle` the question about the projection |
+| `neither` | one line of the view from the side is wrong, so neither projection fits | a question that says what does not fit |
+| `unsized` | the hole has no size | a question about the hole |
+| `behind` | the section does not show the step behind the cut (only `cut`) | the question about the projection |
+| `half-…`, `larger-…`, `double-…` | the section is 0.5, 1.5 or 2 times as large as the other views (only `saddle`). It stands `beside` the front view, `elsewhere` in line with nothing, or there with a size (`sized`); with `-bare` no view has hidden lines | a question, as if the section were a view |
+| `uncut` | the section is not there (only `saddle`) | the part: so it is the section that keeps the question |
+
+[test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft, and looks that `mirrored`, `beside`, `cut` and `saddle` are asked about their projection, and no other one. Where the section in another scale has a size, or is in line with a view by chance, the question can be about the views. One sheet of `slanted` is a question because the reader does not use its 12.
+
 ## Sheets whose note is easily misread
 
 [notes.py](notes.py) makes sheets of one block whose note at the hole has one form each that was misread in silence ([#317](https://github.com/mkinney/pdf2sc/issues/317)), with the same three files:
@@ -264,6 +322,9 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [test_old.py](test_old.py) | checks the sheets by hand and the old scans: no two signs alike, all words in their boxes, each size still to be read, the lost one gone |
 | [test_make.py](test_make.py), [test_judge.py](test_judge.py) | check the truth against arithmetic by hand, the labels against the sheet, and the judge with wrong and mirrored parts. `SEEDS=40 python3 tests/sheets/test_make.py` tries more looks than the 2 of a pull request; the daily run has 20 |
 | [causes.py](causes.py), [test_causes.py](test_causes.py) | the sheets with one trouble each, and their test |
+| [eitherway.py](eitherway.py), [test_eitherway.py](test_eitherway.py) | the sheets that do not name their projection, and their test |
+| [leftout.py](leftout.py), [test_leftout.py](test_leftout.py) | the sheets that leave hidden lines out, and their test |
+| [laid.py](laid.py), [meeting.py](meeting.py), [test_meeting.py](test_meeting.py) | how a sheet with views of its own is laid out; the sheets whose holes end in a curve, and their test |
 | [heights.py](heights.py), [areas.py](areas.py), [slants.py](slants.py), [levels.py](levels.py), [test_levels.py](test_levels.py) | parts whose places have different heights, or one slanted edge, how they look from a side, their sheets, and their test |
 | [crowded.py](crowded.py), [test_crowded.py](test_crowded.py) | the sheets with far more lines than their part has, and their test |
 | [bent.py](bent.py), [test_bent.py](test_bent.py) | the sheets with a number at the end of a bent line, and their test |

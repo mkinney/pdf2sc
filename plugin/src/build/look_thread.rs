@@ -5,7 +5,7 @@
 
 use super::Given;
 use super::given::Note;
-use super::page::{Line, P, View, dist, near};
+use super::page::{Arc, Line, P, View, dist, near};
 use super::sheet::{Lines, Marked, Sheet, Shown};
 use super::sides::{place_on, runs, toward};
 use super::threads::Tap;
@@ -80,6 +80,19 @@ pub fn threaded(views: &[View], sizes: &[Given]) -> Vec<Threaded> {
     out
 }
 
+/// Whether this dashed round is the sign of a thread: about its hole, which is seen, and no wider than the outside of the thread (#374).
+pub fn is_sign(c: &Arc, t: &Threaded) -> bool {
+    let about_it = t.side.is_none() && dist(c.centre, t.middle) < 1.0;
+    about_it && t.drawn - ROUNDED < c.radius && c.radius < t.outside + ROUNDED
+}
+
+/// Takes the signs of threads out of the hidden rounds of the views, since they do not say that a sheet shows what is hidden.
+pub fn without_signs(views: &mut [View], sizes: &[Given]) {
+    for t in threaded(views, sizes) {
+        views[t.view].dashed_arcs.retain(|c| !is_sign(c, &t));
+    }
+}
+
 /// A thread, the view that shows it from above, and the radius of the built hole in points.
 struct Hole<'a> {
     thread: &'a Threaded,
@@ -124,7 +137,7 @@ pub fn walls(sheet: &Sheet, view: usize, scale: f64, seen: &Lines) -> Lines {
     let here = |t: &&Threaded| t.side.is_none() && t.view == view;
     let mut arcs = Vec::new();
     for t in sheet.threads.iter().filter(here) {
-        let is = |c: &&super::page::Arc| {
+        let is = |c: &&Arc| {
             dist(c.centre, t.middle) < 1.0 && radius(t).is_some_and(|r| near(c.radius, r, 0.1))
         };
         arcs.extend(seen.arcs.iter().filter(is));
@@ -216,4 +229,35 @@ pub fn as_built(
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_sign_of_a_thread_is_the_circle_about_its_hole() {
+        let thread = Threaded {
+            size: 0,
+            view: 0,
+            middle: [50.0, 50.0],
+            drawn: 10.0,
+            outside: 13.0,
+            radius: [3.0, 4.0],
+            side: None,
+        };
+        let round = |x: f64, radius: f64| Arc {
+            centre: [x, 50.0],
+            radius,
+            from: 0.0,
+            sweep: std::f64::consts::TAU,
+            id: 0,
+            other: None,
+        };
+        assert!(is_sign(&round(50.0, 12.0), &thread));
+        // A counterbore from the back, a hole beside it, and one that begins behind and is narrower.
+        assert!(!is_sign(&round(50.0, 18.0), &thread));
+        assert!(!is_sign(&round(55.0, 12.0), &thread));
+        assert!(!is_sign(&round(50.0, 6.0), &thread));
+    }
 }

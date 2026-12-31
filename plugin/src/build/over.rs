@@ -16,8 +16,6 @@ use crate::file::Kind;
 /// Shorter lines and smaller rounds than these are arrows and letters; in a small view they are a share of it.
 const SHORT: f64 = 6.0;
 const SHARE: f64 = 0.2;
-/// More slanted lines than this in a view of a plate or a block are the hatching of a section.
-pub const HATCH: usize = 4;
 
 /// The same where the width does not say that the line is no edge of this view (one_width.rs). A mark at an edge needs no
 /// extension line, so a line that only ends there or goes on behind it is none. A leader does end at an edge: that of a

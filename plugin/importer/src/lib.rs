@@ -36,12 +36,14 @@ pub mod compare;
 mod component;
 #[cfg(test)]
 mod count_tests;
+mod curves;
 mod cutters;
 mod design;
 mod doubts;
 #[cfg(test)]
 mod drawn_tests;
 mod edges;
+mod either_way;
 mod features;
 #[cfg(test)]
 mod form_tests;

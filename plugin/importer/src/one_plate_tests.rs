@@ -258,9 +258,10 @@ fn a_step_that_one_view_shows_is_said_as_it_is() {
     );
 }
 
-/// The same order as on the page (plugin/src/first.rs): with the projection there is a part with its step, and the plate has none.
+/// The importer makes no part of this step in either projection: so it names the step, and does not ask for the projection first (#375).
+/// It is no flat plate either.
 #[test]
-fn a_sheet_without_its_projection_is_asked_for_that_and_not_for_a_plate() {
+fn a_step_that_no_projection_makes_is_named_and_not_a_plate() {
     let bytes = changed(&step_in_lines(), |f| {
         f["drawing"]["projection"] = Value::Null
     });
@@ -268,7 +269,7 @@ fn a_sheet_without_its_projection_is_asked_for_that_and_not_for_a_plate() {
     assert!(got.is_none());
     assert_eq!(
         rows[0],
-        "No part: it does not say if it is first or third angle projection."
+        "No part: one view has a pocket, rib or step that no other shows."
     );
     assert!(!summary.contains("flat plate"), "{summary}");
 }

@@ -1,6 +1,6 @@
 # 362: Parts whose places have different heights
 
-**Status:** proposed in the pull request that adds this file. Nobody has decided it yet.
+**Status:** [decided by the owner](https://github.com/mkinney/pdf2sc/pull/396#issuecomment-8252239350), 2026-12-31. When two parts fit the sheet, the simplest one is built with a mark, and "Stop and tell me" asks.
 
 A plate has one outline and one thickness. A part with a step on two sides, a raised pad, a rim or a pocket beside a step has neither, and there was no part. Now it is found from its lines, also when two or three views have to be read together.
 

@@ -171,6 +171,16 @@ impl Turn {
     }
 }
 
+impl Given {
+    pub(super) fn what(&self) -> &'static str {
+        if self.kind == Kind::Radius {
+            "radius"
+        } else {
+            "diameter"
+        }
+    }
+}
+
 /// A note about a thread, before it is known whether it is one of a hole that the builder needs.
 #[derive(Clone)]
 pub struct Note {

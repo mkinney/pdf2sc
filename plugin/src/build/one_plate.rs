@@ -4,8 +4,8 @@
 
 use super::flat::says_thickness;
 use super::frame::place;
+use super::hatched::HATCH;
 use super::heaps::Heap;
-use super::over::HATCH;
 use super::page::{Arc, Bounds, Group, Line, P, View, dist, near};
 use super::places::AGREE;
 use super::plate_side::{AT, Edge, edge, hidden};

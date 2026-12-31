@@ -16,7 +16,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT / "plugin/ci"), str(HERE)]
 from clicks import Host, example, opened  # noqa: E402
-from test_sheet import BUILD, HOLES, LISTED, MEASURE, has_its_holes, is_the_part, the_one  # noqa: E402
+from test_sheet import BUILD, HOLES, INCH, LISTED, MEASURE, has_its_holes, is_the_part, shop, the_one  # noqa: E402
 
 
 # The sizes of the sheet by where their dimension line begins: the page numbers them in the order in which it reads them, and
@@ -136,7 +136,7 @@ def nothing_built(host, name, change, words):
     return f"nothing is built: {words}"
 
 
-def a_floor_that_no_view_shows(file):
+def a_floor_that_only_its_note_says(file):
     """One more hole, .5 wide and .2 deep, on a sheet without hidden lines."""
     no_hidden_lines(file)
     edges(file)["arcs"].append([406, 212, 18, 0, 2 * math.pi])
@@ -150,6 +150,21 @@ def a_floor_that_no_view_shows(file):
     add("aaa2", "depth", text="↧.2", belongs_to="aaa1", points=[[440, 212]])
     add("aaa3", "foot", text="3.00", value=3, points=[[190, 160], [406, 160]])
     add("aaa4", "foot", text=".5", value=0.5, points=[[570, 176], [570, 212]])
+
+
+def built_by_its_note(host):
+    """No view shows how deep the blind hole is, neither the section, which is cut beside it, nor a hidden line. Its note says it (#374):
+    the hole is as deep as that, and what the sheet leaves out is said."""
+    file = example("shop-sheet")
+    a_floor_that_only_its_note_says(file)
+    r, error = host.run(opened(file), BUILD, MEASURE)
+    assert error is None, error
+    said = r[1]["status"]
+    volume = the_one(r[2], said)["volume_mm3"] / INCH**3
+    right = shop.volume(LISTED) - math.pi / 4 * 0.5**2 * 0.2
+    assert abs(volume - right) < 1e-6 * right, (volume, right)
+    assert "the drawing shows no hidden lines" in said, said
+    return "a floor that only its note says"
 
 
 def some_hidden_lines(file):
@@ -203,8 +218,7 @@ def three_steps(host, at, what):
 JOBS = [lambda h, c=c: same_part(h, (c,)) for c in CHANGES]
 JOBS.append(lambda h: same_part(h, CHANGES))
 JOBS.append(stairs)
-# No view shows how deep the blind hole is, neither the section, which is cut beside it, nor a hidden line.
-JOBS.append(lambda h: nothing_built(h, "shop-sheet", a_floor_that_no_view_shows, "shows no hidden lines"))
+JOBS.append(built_by_its_note)
 JOBS.append(lambda h: nothing_built(h, "shop-sheet", some_hidden_lines, "lacks a hidden line of the part"))
 JOBS.append(lambda h: nothing_built(h, "shop-sheet", rib_centered, "a size that is CENTERED"))
 JOBS.append(lambda h: nothing_built(h, "shop-sheet", five_ribs, "5 times, and 2 in the view from the right"))

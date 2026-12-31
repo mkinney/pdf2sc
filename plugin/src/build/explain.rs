@@ -5,7 +5,7 @@
 
 use super::look_thread::Threaded;
 use super::outer::Loop;
-use super::page::{Line, P, dist, near};
+use super::page::{Line, P, View, dist, near};
 use super::places::Solver;
 use super::side_drill::explains;
 use super::side_holes::SideHole;
@@ -20,6 +20,15 @@ pub const UNEXPLAINED: &str = "dashed lines that no round and no outline explain
 pub struct Floor {
     pub view: usize,
     pub share: f64,
+}
+
+impl Floor {
+    /// Its axis, and how far along it on the page.
+    pub fn on_page(&self, views: &[View]) -> Option<(usize, f64)> {
+        let axis = toward(views.get(self.view)?.role).0;
+        let long = |v: &View| Some(v.size()[(0..2).find(|k| runs(v.role)[*k].0 == axis)?]);
+        Some((axis, self.share * views.iter().find_map(long)?))
+    }
 }
 
 /// Where the bottom of a hole lies along the paper's k of a view, from the lowest end of the part; none when that is

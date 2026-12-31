@@ -3,12 +3,13 @@
 //! `@body` for the name of the part.
 //! Provenance: original code against SolidCraft's commands (docs/commands, v0.68.0).
 
-use super::Given;
 use super::corners::{Side, Spot, on_axis};
 use super::num::{Num, named};
 use super::page::Role;
+use super::places::NO_SIZE;
 use super::sides::toward;
 use super::tolerances::{CURVE, DIMENSION, Held, Owned, Owns, TOLERANCE, tolerance};
+use super::{Given, Res};
 use crate::file::Kind;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
@@ -304,5 +305,14 @@ pub fn filled(args: &Value, name: &dyn Fn(usize) -> String, made: &Made) -> Valu
             .collect::<serde_json::Map<_, _>>()
             .into(),
         other => other.clone(),
+    }
+}
+
+/// A hole from end to end of the part. It goes through wherever it begins, such as in a slanted face, whose height there no size
+/// gives (#373). Another reason why it is not known where that is stays one.
+pub fn from_anywhere(face: Res<[Num; 2]>, ends: [Num; 2]) -> Res<Cut> {
+    match face {
+        Err(why) if why.rule != NO_SIZE => Err(why),
+        _ => Ok(Cut::Through(ends)),
     }
 }

@@ -14,6 +14,15 @@ use super::views::{Chosen, NO_LINE_UP, SMALL_SHAPE};
 use serde_json::Value;
 use std::collections::BTreeSet;
 
+/// Which tolerances go onto dimensions. Fewer make a shorter plan; the others stay in the comments.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Which {
+    All,
+    /// Not the general one.
+    Own,
+    None,
+}
+
 impl Plan {
     /// Remembers which tolerances of the `full` plan are not on the dimensions of this one.
     pub fn leaves_off(&mut self, full: &Plan) {

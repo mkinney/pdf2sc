@@ -4,7 +4,7 @@
 //! Provenance: original code; plane geometry and the meaning of full and dashed lines, as every book of drawing has it.
 
 use super::look::{NEAR, steps as places_along};
-use super::look_hidden::{bare, none};
+use super::look_hidden::{bare, has_hidden};
 use super::page::{Arc, Line, P, TOUCH, dist, near};
 use super::plan::Plan;
 use super::sheet::{Lines, Shown};
@@ -190,7 +190,7 @@ pub fn is_as_drawn(plan: &Plan) -> bool {
     let bare = bare(sheet);
     sheet.views.iter().enumerate().all(|(i, v)| {
         if along(v) {
-            return none(&v.hidden);
+            return !has_hidden(sheet, i);
         }
         if sheet.section.is_some_and(|s| s.view == i) {
             // Cut along its axis, a turned part looks the same from both sides. Of another one a section shows either half.

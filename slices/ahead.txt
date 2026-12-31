@@ -68,14 +68,13 @@ plugin/src/build/levels/grid.rs plugin/src/build/lost.rs 1  # the reason ONE_PLA
 plugin/src/build/levels/mod.rs plugin/src/build/lost.rs 1  # two holes that would get one place are refused before a part is made, as prism.rs does it (#362)
 plugin/src/build/mouth_cuts.rs plugin/src/build/floors.rs 2
 plugin/src/build/no_drill.rs plugin/src/build/thread_depth.rs 2
-plugin/src/build/one_plate.rs plugin/src/build/over.rs 1
 plugin/src/build/outer.rs plugin/src/build/lost.rs 1
 plugin/src/build/pictures.rs plugin/src/build/scale.rs 1
 plugin/src/build/places.rs plugin/src/build/diagonal.rs 1
 plugin/src/build/places.rs plugin/src/build/lack.rs 1
 plugin/src/build/places.rs plugin/src/build/side_drill.rs 1
 plugin/src/build/places.rs plugin/src/build/slots.rs 1
-plugin/src/build/plate_side.rs plugin/src/build/over.rs 2
+plugin/src/build/plate_side.rs plugin/src/build/over.rs 1
 plugin/src/build/prism.rs plugin/src/build/all_through.rs 1
 plugin/src/build/prism.rs plugin/src/build/angles.rs 2
 plugin/src/build/prism.rs plugin/src/build/behind.rs 1

@@ -21,7 +21,7 @@ use super::ready::{Ready, ready};
 use super::sheet::Section;
 use super::side_holes::SideHole;
 use super::sides::{READ, roles, runs, toward};
-use super::steps::{Cut, How, Script};
+use super::steps::{Cut, How, Script, from_anywhere};
 use super::unseen::{has_step, not_cut};
 use super::walls::through;
 use super::windows::{stands_up, windows_of};
@@ -355,10 +355,11 @@ impl Prism<'_> {
             return Err(stop("a hole that is THRU and has a depth", &given.name()));
         }
         let [low, high] = self.reach(view)?;
-        let [top, end] = self.face(view, round)?;
+        let face = self.face(view, round);
         let Some(depth) = depth else {
-            return Ok(Cut::Through([low, high]));
+            return from_anywhere(face, [low, high]);
         };
+        let [top, end] = face?;
         let sign = toward(self.solver.views[view].role).1;
         let far = if sign > 0.0 { &low } else { &high };
         let room = top.sub(far).times(sign);
@@ -371,6 +372,7 @@ impl Prism<'_> {
             view,
             share: (floor.value - low.value) / (high.value - low.value),
         });
+        draft.noted(self.solver.views, given, floors);
         Ok(Cut::Blind {
             top,
             depth,

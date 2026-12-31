@@ -2,6 +2,8 @@
 
 **Status:** the three assumptions and their limits are [decided by the owner](https://github.com/mkinney/pdf2sc/issues/201#issuecomment-8163603472). Two questions about measuring were [decided later](https://github.com/mkinney/pdf2sc/issues/201#issuecomment-8171675093): it goes in although it frees no drawing by itself yet, and a diameter or a radius may be measured by the same rule. How they are built, and each number below, is proposed in the pull requests that add this file and its parts.
 
+**Status of the rule for [#374](https://github.com/mkinney/pdf2sc/issues/374):** [accepted by the owner](https://github.com/mkinney/pdf2sc/pull/402#issuecomment-8252239939) on 2026-12-31. When a view leaves out its dashed lines, SolidCraft may build the part all the same and mark it with `CHECK:`, if another view shows the same place or the note at the hole says how deep the hole is.
+
 | Missing | What is taken | Marked "check this:" with |
 |---|---|---|
 | The place of a hole | the middle of its view, when it is drawn there both ways | "is it in the middle?" |
@@ -72,6 +74,16 @@ The finished part is compared with every line and size of its drawing. Three dif
 - **A length that is printed rounded.** Where a round meets an edge, the corner follows from the round, and the sheet can give the way to it as `12.7` where it is 12.679. The length may differ by half of its last decimal, and by 0.05 mm at most. The size says "check this:" and how long it is on the part. Not for a whole number, a fraction or a size with a tolerance of its own. The corner then lies exactly on the round, also when the number is off by less than 0.004 mm. Only when the round is by so little too small to reach its side, the given place stays.
 - **One view without its hidden lines,** when other views have theirs: a CAD program can leave them out of one view. Each hidden edge of the part in that view has to be a visible line in another one. A view with some hidden lines has to have them all, and a floor that is only asked about has to be drawn. The part is built, and the report names the view under "Assumed". That is a guess like any other, so the name of the design gets `CHECK: ` for it ([#263](https://github.com/mkinney/pdf2sc/pull/263)). A section is not named: it has no hidden lines as a rule.
 - **A long cross in the middle of a hole,** up to three radii and 7 points from its middle; on a fine picture the 7 are [as many more pixels](163-pictures.md) as for any middle line. It has to be even about the hole, or it could be the middle line of something else.
+
+### What else explains a view without hidden lines
+
+*For [#374](https://github.com/mkinney/pdf2sc/issues/374), [accepted](https://github.com/mkinney/pdf2sc/pull/402#issuecomment-8252239939).* A hidden line of the part in a view that shows none is also explained by
+
+- **a hidden line of another view,** when the sheet has hidden lines there: that view has to have them all, so they have been compared;
+- **a note at the hole** that says how deep it is: for the floor of that hole, on a sheet without any hidden line too. Only the height is compared, so it also explains the floor of something else at the same height;
+- for a hidden circle: the same circle in a view from the same or the other side, or both of its sides, in one view across when it lies about the axis of a turned part, else in the views across both ways.
+
+The dashed circle of a thread about its hole is the sign of the thread. It does not make a sheet one that shows its hidden lines ([look_thread.rs](../../plugin/src/build/look_thread.rs)). A view with some hidden lines still has to have them all. **What can go wrong:** on a sheet without any hidden line nothing but the note says how deep the hole is, so a wrong number there gives a wrong depth. The design has its mark `CHECK: ` then, as for each sheet without hidden lines.
 
 ### What a view without hidden lines proves
 

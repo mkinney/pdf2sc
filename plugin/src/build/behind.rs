@@ -32,6 +32,7 @@ impl Prism<'_> {
         }
         for (view, round, face) in &holes {
             let hole = self.blind(*view, round, face, floors)?;
+            draft.noted(self.solver.views, &self.solver.sizes[round.given], floors);
             let v = &self.solver.views[*view];
             self.drill_on(v.role, hole, script, draft);
             if let Some(told) = draft.will.last_mut() {

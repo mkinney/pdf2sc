@@ -60,7 +60,7 @@ fn a_boss_is_one_piece_with_its_plate_along_each_axis() {
             *at = sign * middle.next().expect("two places");
         }
         assert_eq!(solid.along(p, axis), [[0.0, 15.0]], "{plane}");
-        let edges = Skin::new(&solid).edges().expect("lines and circles");
+        let edges = Skin::new(&solid).edges();
         let round = edges
             .iter()
             .filter(|e| matches!(e.path, Path::Circle { .. }) && !e.smooth);

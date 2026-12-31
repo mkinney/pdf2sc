@@ -69,7 +69,7 @@ fn it_has_its_volume_and_its_edges_along_each_axis() {
                 (volume / right - 1.0).abs() < 1e-3,
                 "{plane}: {volume}, not {right}"
             );
-            let edges = Skin::new(&solid).edges().expect("lines and circles");
+            let edges = Skin::new(&solid).edges();
             let round = |e: &&crate::edges::Piece| matches!(e.path, Path::Circle { .. });
             let mut long: Vec<f64> = edges.iter().filter(round).map(|e| e.long()).collect();
             long.sort_by(f64::total_cmp);

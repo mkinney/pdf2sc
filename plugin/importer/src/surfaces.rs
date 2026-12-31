@@ -4,7 +4,6 @@
 use crate::meet::meet;
 use crate::path::{Path, SAME, at_axis, dot, go, roots, turns, unit};
 use crate::solid::{P3, Shape, Side, Solid, others};
-use std::f64::consts::{PI, TAU};
 
 #[derive(Clone, Copy, Debug)]
 pub enum Surface {
@@ -28,26 +27,28 @@ pub enum Surface {
 impl Surface {
     /// How far a place is from it, about.
     pub fn off(&self, p: P3) -> f64 {
+        self.beyond(p).abs()
+    }
+
+    /// The same with a sign: greater than 0 on one side of it, less on the other.
+    pub fn beyond(&self, p: P3) -> f64 {
+        let far = |axis: usize, centre: [f64; 2]| {
+            let [a, b] = others(axis);
+            (p[a] - centre[0]).hypot(p[b] - centre[1])
+        };
         match *self {
-            Surface::Plane { normal, at } => (dot(normal, p) - at).abs(),
+            Surface::Plane { normal, at } => dot(normal, p) - at,
             Surface::Round {
                 axis,
                 centre,
                 radius,
-            } => {
-                let [a, b] = others(axis);
-                ((p[a] - centre[0]).hypot(p[b] - centre[1]) - radius).abs()
-            }
+            } => far(axis, centre) - radius,
             Surface::Cone {
                 axis,
                 centre,
                 start,
                 grow,
-            } => {
-                let [a, b] = others(axis);
-                let far = (p[a] - centre[0]).hypot(p[b] - centre[1]);
-                (far - start - grow * p[axis]).abs()
-            }
+            } => far(axis, centre) - start - grow * p[axis],
         }
     }
 
@@ -349,35 +350,34 @@ pub fn outline(surface: &Surface, way: usize) -> Vec<Path> {
     }
 }
 
-/// Lines on a round surface, from one end to the other, close enough to each other to find where another one runs across it.
-pub fn rulings(surface: &Surface) -> Vec<Path> {
-    const N: usize = 90;
-    let turn = |i: usize| (i as f64 + 0.37) * TAU / N as f64;
+/// The straight line on a round surface at this turn, as `Path::Circle` counts it.
+pub fn ruling(surface: &Surface, turn: f64) -> Option<Path> {
+    let (sin, cos) = turn.sin_cos();
     match *surface {
         Surface::Round {
             axis,
             centre,
             radius,
-        } => (0..N)
-            .map(|i| {
-                let (sin, cos) = turn(i).sin_cos();
-                let at = [centre[0] + radius * cos, centre[1] + radius * sin];
-                Path::Line {
-                    from: at_axis(at, axis, 0.0),
-                    way: unit(axis),
-                }
+        } => {
+            let at = [centre[0] + radius * cos, centre[1] + radius * sin];
+            Some(Path::Line {
+                from: at_axis(at, axis, 0.0),
+                way: unit(axis),
             })
-            .collect(),
-        Surface::Cone { axis, centre, .. } => (0..N)
-            .flat_map(|i| {
-                let (sin, cos) = (turn(i) * PI / TAU).sin_cos();
-                let through = Surface::Plane {
-                    normal: at_axis([cos, sin], axis, 0.0),
-                    at: cos * centre[0] + sin * centre[1],
-                };
-                meet(&through, surface).unwrap_or_default()
+        }
+        Surface::Cone {
+            axis,
+            centre,
+            start,
+            grow,
+        } => {
+            let long = (1.0 + grow * grow).sqrt();
+            let out = at_axis([cos, sin], axis, 0.0);
+            Some(Path::Line {
+                from: go(at_axis(centre, axis, 0.0), out, start),
+                way: go(unit(axis), out, grow).map(|n| n / long),
             })
-            .collect(),
-        Surface::Plane { .. } => Vec::new(),
+        }
+        Surface::Plane { .. } => None,
     }
 }

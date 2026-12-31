@@ -2,8 +2,9 @@
 //! blind hole or a hole from the side, in full or in dashed lines.
 //! Provenance: original code; plane geometry.
 
+use super::hatched::HATCH;
 use super::heaps::{Heap, line_up};
-use super::over::{HATCH, other_lines};
+use super::over::other_lines;
 use super::page::{Arc, Bounds, Group, Line, P, View, dist, near, outlines};
 use super::{Given, turned::hatching};
 

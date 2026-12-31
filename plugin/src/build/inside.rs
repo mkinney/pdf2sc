@@ -2,7 +2,7 @@
 //! section are no edges. Any other one can be an edge of a pocket or a step, and then the part is not whole (#301).
 //! Provenance: original code; the uses of thin lines are those of common drawing practice. Plane geometry.
 
-use super::over::HATCH;
+use super::hatched::HATCH;
 use super::page::{Arc, Line, P, TOUCH, View, dist, near};
 
 /// Points: how far from its tip the line of an arrow can begin, since the head is a shape of its own.

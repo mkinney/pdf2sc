@@ -1,0 +1,234 @@
+{
+"sturtevant-u-block": {"file":"sturtevant-u-block.png","dpi":300,"about":"A U-shaped block in three views.","level":"easy","paper":"clean","unit":"inch","unit_said":"not on the sheet; the book has a rule in its text: sizes up to two feet are given in inches","open":[],"enough":true,"box":[5.75,1.25,3.5],"volume":13.438,"sizes":[
+  {"says":"1 1/4","kind":"length","value":1.25,"at":[242,347]}, {"says":"5 3/4","kind":"length","value":5.75,"at":[639,455]}, {"says":"1","kind":"length","value":1,"at":[354,495]},
+  {"says":"3 3/4","kind":"length","value":3.75,"at":[699,494]}, {"says":"1","kind":"length","value":1,"at":[909,495]}, {"says":"3 1/2","kind":"length","value":3.5,"at":[237,747]},
+  {"says":"2 1/2","kind":"length","value":2.5,"at":[497,680]}, {"says":"1","kind":"length","value":1,"at":[496,898]}
+]},
+"sturtevant-slant-pocket": {"file":"sturtevant-slant-pocket.png","dpi":300,"about":"A block with a slanted pocket and a step.","level":"middle","paper":"clean","unit":"inch","unit_said":"inch marks at most of the numbers","open":["The 1 and the 2 1/2 at its right are drawn as about 1 1/2 and 1 7/8; the sum of 6 is right."],"enough":true,"box":[6,1.5,4],"volume":27.562,"sizes":[
+  {"says":"3/4\"","kind":"length","value":0.75,"at":[132,321]}, {"says":"3/4\"","kind":"length","value":0.75,"at":[132,399]}, {"says":"6\"","kind":"length","value":6,"at":[488,491]},
+  {"says":"2 1/2\"","kind":"length","value":2.5,"at":[327,541]}, {"says":"1\"","kind":"length","value":1,"fits":false,"at":[502,539]}, {"says":"2 1/2\"","kind":"length","value":2.5,"fits":false,"at":[666,541]},
+  {"says":"3\"","kind":"length","value":3,"at":[124,693]}, {"says":"1\"","kind":"length","value":1,"at":[124,923]}, {"says":"1 1/2","kind":"length","value":1.5,"at":[786,643]},
+  {"says":"2 1/2\"","kind":"length","value":2.5,"at":[783,846]}, {"says":"4\"","kind":"length","value":4,"at":[834,839]}, {"says":"1 1/2\"","kind":"length","value":1.5,"at":[1023,1014]}
+]},
+"sturtevant-cam-bracket": {"file":"sturtevant-cam-bracket.png","dpi":300,"about":"A cam bracket.","level":"hard","paper":"clean","unit":"inch","unit_said":"an inch mark at the bolts only","open":["The holes are named by their bolts of 1/2; they are drawn a little larger."],"enough":true,"box":[6,1.5,3.875],"volume":15.208,"sizes":[
+  {"says":"1/2\" BOLTS","kind":"diameter","value":0.5,"at":[400,157]}, {"says":"1 1/2","kind":"length","value":1.5,"at":[1235,317]}, {"says":"2 3/8","kind":"length","value":2.375,"at":[650,418]},
+  {"says":"2 3/8","kind":"length","value":2.375,"at":[929,417]}, {"says":"6","kind":"length","value":6,"at":[1012,450]}, {"says":"1 3/8","kind":"radius","value":1.375,"also":["length"],"at":[855,544]},
+  {"says":"1 1/4","kind":"diameter","value":1.25,"also":["length"],"at":[780,641]}, {"says":"2 3/4","kind":"length","value":2.75,"at":[835,765]}, {"says":"2 1/2","kind":"length","value":2.5,"at":[1034,788]},
+  {"says":"1/4 R.","kind":"radius","value":0.25,"at":[577,840]}, {"says":"1/2","kind":"length","value":0.5,"at":[1204,893]}
+]},
+"sturtevant-flat-dog": {"file":"sturtevant-flat-dog.png","dpi":300,"about":"A flat dog, a lever of flat stock.","level":"hard","paper":"clean","unit":"inch","unit_said":"not on the sheet; the book has a rule in its text: sizes up to two feet are given in inches","open":["The small roundings at the mouth of the slot have no size."],"enough":true,"box":[5,4,0.375],"volume":4.469,"left_out":"the small roundings at the mouth of the slot","sizes":[
+  {"says":"4","kind":"length","value":4,"at":[415,507]}, {"says":"1R.","kind":"radius","value":1,"at":[799,322]}, {"says":"5/8","kind":"diameter","value":0.625,"also":["length"],"at":[764,473]},
+  {"says":"3 1/4","kind":"length","value":3.25,"at":[892,518]}, {"says":"1R.","kind":"radius","value":1,"at":[529,654]}, {"says":"1R.","kind":"radius","value":1,"at":[1005,632]},
+  {"says":"3/4","kind":"radius","value":0.75,"also":["length"],"at":[721,624]}, {"says":"1/2","kind":"radius","value":0.5,"also":["length"],"at":[783,629]}, {"says":"3/4","kind":"length","value":0.75,"at":[904,693]},
+  {"says":"5","kind":"length","value":5,"at":[744,803]}, {"says":"30°","kind":"angle","value":30,"at":[528,858]}, {"says":"3/8","kind":"length","value":0.375,"at":[402,920]}
+]},
+"sturtevant-pad-eye": {"file":"sturtevant-pad-eye.png","dpi":300,"about":"A pad eye.","level":"hard","paper":"clean","unit":"inch","unit_said":"not on the sheet; the book has a rule in its text: sizes up to two feet are given in inches","open":["The thickness of the eye has no size of its own."],"enough":false,"sizes":[
+  {"says":"DRILL 5/8","kind":"diameter","value":0.625,"at":[336,175]}, {"says":"2 1/4","kind":"length","value":2.25,"at":[168,376]}, {"says":"1 1/8 R.","kind":"radius","value":1.125,"at":[1131,343]},
+  {"says":"8","kind":"length","value":8,"at":[612,555]}, {"says":"1 5/8","kind":"diameter","value":1.625,"also":["length"],"at":[683,785]}, {"says":"5/8","kind":"length","value":0.625,"at":[834,709]},
+  {"says":"3/8 R.","kind":"radius","value":0.375,"at":[951,852]}, {"says":"1 9/16","kind":"length","value":1.5625,"at":[168,869]}, {"says":"7/16","kind":"length","value":0.4375,"at":[206,933]},
+  {"says":"3/8 R","kind":"radius","value":0.375,"at":[1139,927]}
+]},
+"sturtevant-cover": {"file":"sturtevant-cover.png","dpi":300,"about":"A cover with a flange.","level":"hard","paper":"clean","unit":"inch","unit_said":"not on the sheet; the book has a rule in its text: sizes up to two feet are given in inches","open":["3 1/2 R does not fit the drawing: beside the other sizes the arc is drawn with about half of that."],"enough":false,"sizes":[
+  {"says":"3/4","kind":"length","value":0.75,"at":[959,217]}, {"says":"DRILL 3/8","kind":"diameter","value":0.375,"at":[672,262]}, {"says":"2 1/4","kind":"diameter","value":2.25,"also":["length"],"at":[270,546]},
+  {"says":"1","kind":"length","value":1,"at":[395,504]}, {"says":"1/4","kind":"length","value":0.25,"at":[520,505]}, {"says":"1 1/4","kind":"diameter","value":1.25,"also":["length"],"at":[554,539]},
+  {"says":"2 3/4","kind":"diameter","value":2.75,"also":["length"],"at":[625,562]}, {"says":"3 1/2 R","kind":"radius","value":3.5,"fits":false,"at":[879,565]}, {"says":"1/4","kind":"length","value":0.25,"at":[354,847]},
+  {"says":"1","kind":"length","value":1,"at":[419,847]}, {"says":"1 1/4","kind":"length","value":1.25,"at":[410,910]}
+]},
+"sturtevant-steering-rod": {"file":"sturtevant-steering-rod.png","dpi":300,"about":"A steering rod, a long round bar, drawn broken.","level":"middle","paper":"clean","unit":"inch","unit_said":"marks of feet and inches at the two long sizes only","open":[],"enough":true,"box":[31.875,1.375,1.375],"volume":47.121,"sizes":[
+  {"says":"DRILL 5/16","kind":"diameter","value":0.3125,"at":[725,337]}, {"says":"1 3/8","kind":"diameter","value":1.375,"also":["length"],"at":[428,491]}, {"says":"7/8","kind":"length","value":0.875,"at":[524,622]},
+  {"says":"2'-6\"","kind":"length","value":30,"at":[834,619]}, {"says":"1","kind":"length","value":1,"at":[1203,622]}, {"says":"2'-7 7/8\"","kind":"length","value":31.875,"at":[854,675]}
+]},
+"sturtevant-wrist-pin": {"file":"sturtevant-wrist-pin.png","dpi":300,"about":"A wrist pin, turned and drilled.","level":"hard","paper":"clean","unit":"inch","unit_said":"inch marks at the three sizes in words only","open":["At the left end the 1 of 1/8 runs into a dash of the hidden line and looks like a 7; the right end is drawn alike and says 1/8.","The rough size and the ground size stand in one line of words."],"enough":true,"box":[4.125,1.25,1.25],"volume":3.925,"sizes":[
+  {"says":"ROUGH TURN TO 1.265\"","kind":"diameter","value":1.265,"at":[536,312]}, {"says":"GRIND 1 1/4\" DIA. ±.0005","kind":"diameter","value":1.25,"tolerance":[0.0005,-0.0005],"at":[1226,312]}, {"says":"1/8","kind":"length","value":0.125,"at":[371,496]},
+  {"says":"1/8","kind":"length","value":0.125,"at":[855,494]}, {"says":"60°","kind":"angle","value":60,"at":[253,575]}, {"says":"1/4 R.","kind":"radius","value":0.25,"at":[541,615]},
+  {"says":"1/8","kind":"length","value":0.125,"at":[626,626]}, {"says":"13/16","kind":"length","value":0.8125,"at":[371,661]}, {"says":"1 1/4","kind":"length","value":1.25,"at":[492,661]},
+  {"says":"1 1/4","kind":"length","value":1.25,"at":[648,661]}, {"says":"13/16","kind":"length","value":0.8125,"at":[764,661]}, {"says":"DRILL 1/4\"","kind":"diameter","value":0.25,"at":[989,656]},
+  {"says":"9/16","kind":"diameter","value":0.5625,"also":["length"],"at":[1136,645]}, {"says":"2 1/16","kind":"length","value":2.0625,"at":[461,737]}, {"says":"2 1/16","kind":"length","value":2.0625,"at":[681,737]},
+  {"says":"4 1/8","kind":"length","value":4.125,"at":[553,813]}
+]},
+"sturtevant-hex-washer": {"file":"sturtevant-hex-washer.png","dpi":300,"about":"A hexagon on a round washer.","level":"middle","paper":"clean","unit":"inch","unit_said":"not on the sheet; the book has a rule in its text: sizes up to two feet are given in inches","open":["Where the slanted face of the round part begins has no size."],"enough":false,"sizes":[
+  {"says":"7/8","kind":"length","value":0.875,"at":[1235,134]}, {"says":"1/2","kind":"length","value":0.5,"at":[1206,178]}, {"says":"3/16 R","kind":"radius","value":0.1875,"at":[1324,238]},
+  {"says":"2","kind":"diameter","value":2,"also":["length"],"at":[956,495]}, {"says":"3 3/4","kind":"length","value":3.75,"at":[1039,544]}, {"says":"5","kind":"diameter","value":5,"also":["length"],"at":[1101,475]}
+]},
+"leeds09-flanged-pin": {"file":"leeds09-flanged-pin.png","dpi":300,"about":"A flanged pin with a square end.","level":"middle","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":["4 1/4 is the way to the edge of the sheet and no size of the part."],"enough":true,"box":[6.375,2.5,2.5],"volume":11.627,"left_out":"the chamfer of the square","sizes":[
+  {"says":"4 1/4\"","kind":"length","value":4.25,"at":[388,92]}, {"says":"6 3/8\"","kind":"length","value":6.375,"at":[1386,92]}, {"says":"1\"","kind":"length","value":1,"at":[815,216]},
+  {"says":"3/8\"","kind":"length","value":0.375,"at":[943,212]}, {"says":"3\"","kind":"length","value":3,"at":[1296,216]}, {"says":"2\"","kind":"length","value":2,"at":[1796,216]},
+  {"says":"1\"","kind":"length","value":1,"at":[151,416]}, {"says":"3/4\" R","kind":"radius","value":0.75,"at":[790,486]}, {"says":"2 1/2\"","kind":"diameter","value":2.5,"also":["length"],"at":[1065,588]},
+  {"says":"1 3/4\"","kind":"diameter","value":1.75,"also":["length"],"at":[1326,486]}, {"says":"1\"","kind":"diameter","value":1,"also":["length"],"at":[2048,567]}
+]},
+"leeds09-clamp": {"file":"leeds09-clamp.png","dpi":300,"about":"A clamp.","level":"middle","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":[],"enough":true,"box":[7.5,1.75,1.5],"volume":11.34,"left_out":"the roundings of 1/16","sizes":[
+  {"says":"7 1/2\"","kind":"length","value":7.5,"at":[848,104]}, {"says":"1 1/8\"","kind":"length","value":1.125,"at":[188,218]}, {"says":"5 1/4\"","kind":"length","value":5.25,"at":[836,218]},
+  {"says":"1 1/8\"","kind":"length","value":1.125,"at":[1446,218]}, {"says":"1/4\"","kind":"length","value":0.25,"at":[1664,336]}, {"says":"1/2\"","kind":"length","value":0.5,"at":[1664,412]},
+  {"says":"3/4\"","kind":"length","value":0.75,"at":[1664,534]}, {"says":"1 1/2\"","kind":"length","value":1.5,"at":[1784,434]}, {"says":"1/2\" R.","kind":"radius","value":0.5,"at":[152,536]},
+  {"says":"1/16\" R.","kind":"radius","value":0.0625,"at":[2286,612]}, {"says":"1/4\"","kind":"length","value":0.25,"at":[1912,675]}, {"says":"1 1/4\"","kind":"length","value":1.25,"at":[2060,675]},
+  {"says":"1/4\"","kind":"length","value":0.25,"at":[2209,675]}, {"says":"1 3/4\"","kind":"length","value":1.75,"at":[2070,770]}, {"says":"11/16\"","kind":"diameter","value":0.6875,"also":["length"],"at":[780,990]}
+]},
+"leeds09-sleeve": {"file":"leeds09-sleeve.png","dpi":300,"about":"A sleeve, turned, in section.","level":"hard","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":[],"enough":true,"box":[7,6,6],"volume":22.966,"left_out":"all roundings","sizes":[
+  {"says":"1\"","kind":"length","value":1,"at":[652,102]}, {"says":"1/8\" R.","kind":"radius","value":0.125,"at":[796,124]}, {"says":"7\"","kind":"length","value":7,"at":[2126,72]},
+  {"says":"1\"","kind":"length","value":1,"at":[1512,369]}, {"says":"5 3/8\"","kind":"length","value":5.375,"at":[2113,367]}, {"says":"1/8\"","kind":"length","value":0.125,"at":[2648,369]},
+  {"says":"3/8\"","kind":"length","value":0.375,"at":[2700,369]}, {"says":"1/8\"","kind":"length","value":0.125,"at":[2745,369]}, {"says":"2 1/8\"","kind":"length","value":2.125,"at":[448,524]},
+  {"says":"3/32\"","kind":"length","value":0.09375,"at":[547,547]}, {"says":"1/4\"","kind":"length","value":0.25,"at":[650,576]}, {"says":"4 1/4\"","kind":"length","value":4.25,"at":[340,689]},
+  {"says":"6\"","kind":"diameter","value":6,"also":["length"],"at":[945,563]}, {"says":"1 1/2\"","kind":"diameter","value":1.5,"also":["length"],"at":[623,720]}, {"says":"3/4\"","kind":"diameter","value":0.75,"also":["length"],"at":[1512,736]},
+  {"says":"2\"","kind":"diameter","value":2,"also":["length"],"at":[1910,734]}, {"says":"1 1/4\"","kind":"diameter","value":1.25,"also":["length"],"at":[2097,720]}, {"says":"2 1/2\"","kind":"diameter","value":2.5,"also":["length"],"at":[2356,727]},
+  {"says":"3/4\"","kind":"diameter","value":0.75,"also":["length"],"at":[2576,736]}, {"says":"2\"","kind":"diameter","value":2,"also":["length"],"at":[2810,722]}, {"says":"3/16\" R","kind":"radius","value":0.1875,"at":[1699,812]},
+  {"says":"3/16\" R.","kind":"radius","value":0.1875,"at":[2457,826]}, {"says":"1 1/4\"","kind":"length","value":1.25,"at":[1519,1049]}, {"says":"4 1/2\"","kind":"length","value":4.5,"at":[2081,1049]},
+  {"says":"1/8\" R.","kind":"radius","value":0.125,"at":[2610,1024]}, {"says":"1/8\" R.","kind":"radius","value":0.125,"at":[2786,977]}
+]},
+"leeds09-pulley": {"file":"leeds09-pulley.png","dpi":300,"about":"A flanged pulley with a hub and a set screw.","level":"hard","paper":"clean","unit":"inch","unit_said":"inch marks at most of the numbers","open":["The rounding of the edges of the flanges has no size.","The second line of the note names the set screw."],"enough":true,"box":[2.25,6,6],"volume":18.375,"left_out":"all roundings and the thread","sizes":[
+  {"says":"2\"","kind":"length","value":2,"at":[1877,58]}, {"says":"3/16\"","kind":"length","value":0.1875,"at":[1706,150]}, {"says":"1 5/8\"","kind":"length","value":1.625,"at":[1890,150]},
+  {"says":"3/16\"","kind":"length","value":0.1875,"at":[2059,146]}, {"says":"6\"","kind":"diameter","value":6,"also":["length"],"at":[1366,812]}, {"says":"5","kind":"diameter","value":5,"also":["length"],"at":[1465,808]},
+  {"says":"4 1/2\"","kind":"diameter","value":4.5,"also":["length"],"at":[1566,803]}, {"says":"1/2\"","kind":"length","value":0.5,"at":[1717,456]}, {"says":"1 1/4\"","kind":"length","value":1.25,"at":[1890,454]},
+  {"says":"1/8\" R.","kind":"radius","value":0.125,"at":[1951,574]}, {"says":"Drill 13/64\"","kind":"diameter","value":0.203125,"at":[2172,490]}, {"says":"Tap 1/4-20 Thd.","kind":"note","value":null,"about":"thread","at":[2419,490]},
+  {"says":"1/8\"","kind":"length","value":0.125,"at":[1638,1102]}, {"says":"7/8\"","kind":"length","value":0.875,"at":[1787,1100]}, {"says":"1/4\"","kind":"length","value":0.25,"at":[1884,1100]},
+  {"says":"7/8\"","kind":"length","value":0.875,"at":[1998,1100]}, {"says":"1/8\"","kind":"length","value":0.125,"at":[2152,1100]}, {"says":"2 1/4\"","kind":"length","value":2.25,"at":[1800,1201]},
+  {"says":"1/8\" R","kind":"radius","value":0.125,"at":[1954,1222]}, {"says":"1/8\" R","kind":"radius","value":0.125,"at":[2124,1240]}, {"says":"1\"","kind":"diameter","value":1,"also":["length"],"at":[664,468]},
+  {"says":"1\"","kind":"diameter","value":1,"also":["length"],"at":[581,844]}, {"says":"2\"","kind":"diameter","value":2,"also":["length"],"at":[680,834]}, {"says":"3 1/4\"","kind":"diameter","value":3.25,"also":["length"],"at":[552,936]}
+]},
+"leeds17-hex-nut": {"file":"leeds17-hex-nut.png","dpi":300,"about":"A hexagon nut.","level":"middle","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":["Whether the hole has a thread is not said."],"enough":true,"box":[2,3.125,3.6084],"volume":12.104,"left_out":"the rounding of the corners at the top","sizes":[
+  {"says":"1 3/4\"","kind":"diameter","value":1.75,"also":["length"],"at":[396,453]}, {"says":"3 1/8\"","kind":"length","value":3.125,"at":[914,442]}, {"says":"2\" R.","kind":"radius","value":2,"at":[535,1144]},
+  {"says":"2\"","kind":"length","value":2,"at":[984,1165]}
+]},
+"ontario-hole-block": {"file":"ontario-hole-block.png","dpi":300,"about":"A block with a rectangular hole.","level":"easy","paper":"worn","unit":"inch","unit_said":"inch marks at the numbers","open":["Drawn by eye: the sizes are up to about an eighth off each other."],"enough":true,"box":[3.25,8,6.5],"volume":153.0,"sizes":[
+  {"says":"3 1/4\"","kind":"length","value":3.25,"at":[714,921]}, {"says":"8\"","kind":"length","value":8,"at":[1633,921]}, {"says":"1\"","kind":"length","value":1,"at":[872,1020]},
+  {"says":"2\"","kind":"length","value":2,"at":[872,1186]}, {"says":"1\"","kind":"length","value":1,"at":[736,1362]}, {"says":"3 1/2\"","kind":"length","value":3.5,"at":[872,1543]},
+  {"says":"6 1/2\"","kind":"length","value":6.5,"at":[1000,1315]}
+]},
+"ontario-z-bar": {"file":"ontario-z-bar.png","dpi":300,"about":"A stepped bar.","level":"middle","paper":"worn","unit":"inch","unit_said":"inch marks at the numbers","open":["The 8 1/8 and the 7 1/8 are drawn about a tenth too short beside the other sizes."],"enough":true,"box":[8.125,2.375,3.375],"volume":12.469,"sizes":[
+  {"says":"8 1/8\"","kind":"length","value":8.125,"at":[1342,373]}, {"says":"7 1/8\"","kind":"length","value":7.125,"at":[1224,430]}, {"says":"1/2\"","kind":"length","value":0.5,"at":[1801,430]},
+  {"says":"2 3/8\"","kind":"length","value":2.375,"at":[1899,637]}, {"says":"1 5/8\"","kind":"length","value":1.625,"at":[1693,1091]}, {"says":"1 5/8\"","kind":"length","value":1.625,"at":[1894,1185]},
+  {"says":"1/2\"","kind":"length","value":0.5,"at":[1687,1262]}, {"says":"1 1/4\"","kind":"length","value":1.25,"at":[675,1326]}, {"says":"1 1/4\"","kind":"length","value":1.25,"at":[865,1405]}
+]},
+"ontario-rib-bracket": {"file":"ontario-rib-bracket.png","dpi":300,"about":"A cast bracket with a rib.","level":"hard","paper":"worn","unit":"inch","unit_said":"inch marks at the numbers","open":["The roundings have no size.","Not drawn to one scale: beside the other sizes the 4 is drawn as about 3, the 2 1/8 as 2 5/8, the holes of 3/4 as 1, and the rib of 5/8 as 7/8."],"enough":false,"sizes":[
+  {"says":"7 1/2\"","kind":"length","value":7.5,"at":[756,335]}, {"says":"2 1/2\"","kind":"length","value":2.5,"at":[530,394]}, {"says":"4\"","kind":"length","value":4,"fits":false,"at":[808,394]},
+  {"says":"2 1/8\"","kind":"length","value":2.125,"fits":false,"at":[320,588]}, {"says":"9 1/2\"","kind":"length","value":9.5,"at":[215,1009]}, {"says":"5 1/2\"","kind":"length","value":5.5,"at":[320,1009]},
+  {"says":"7/8\"","kind":"length","value":0.875,"at":[1150,488]}, {"says":"1 1/8\"","kind":"length","value":1.125,"at":[434,1523]}, {"says":"7\"","kind":"length","value":7,"at":[1615,336]},
+  {"says":"3 7/8\"","kind":"length","value":3.875,"at":[1666,396]}, {"says":"3/4\" Cored Holes","kind":"diameter","value":0.75,"fits":false,"at":[2210,631]}, {"says":"5/8\"","kind":"length","value":0.625,"fits":false,"at":[1615,926]},
+  {"says":"1 15/16\"","kind":"length","value":1.9375,"at":[1516,1183]}, {"says":"1 15/16\"","kind":"length","value":1.9375,"at":[1758,1183]}
+]},
+"rouillion-hollow-cylinder": {"file":"rouillion-hollow-cylinder.png","dpi":300,"about":"A hollow cylinder.","level":"easy","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":[],"enough":true,"box":[2.5,2.5,4],"volume":12.566,"sizes":[
+  {"says":"1 1/2\"","kind":"diameter","value":1.5,"also":["length"],"at":[307,572]}, {"says":"4\"","kind":"length","value":4,"at":[175,842]}, {"says":"2 1/2\"","kind":"diameter","value":2.5,"also":["length"],"at":[306,1111]}
+]},
+"rouillion-spool": {"file":"rouillion-spool.png","dpi":300,"about":"A hollow spool with two flanges.","level":"easy","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":[],"enough":true,"box":[2.5,2.5,4],"volume":9.425,"sizes":[
+  {"says":"2 1/2\"","kind":"diameter","value":2.5,"also":["length"],"at":[365,559]}, {"says":"1/2\"","kind":"length","value":0.5,"at":[130,623]}, {"says":"1 1/4\"","kind":"diameter","value":1.25,"also":["length"],"at":[296,623]},
+  {"says":"1/4\"","kind":"length","value":0.25,"at":[88,697]}, {"says":"4\"","kind":"length","value":4,"at":[199,890]}, {"says":"1/2\"","kind":"length","value":0.5,"at":[130,1153]}
+]},
+"smith-slant-block": {"file":"smith-slant-block.png","dpi":300,"about":"A block with a slanted top.","level":"middle","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":["The size in the wavy frame is the first one again."],"enough":true,"box":[2,0.75,0.75],"volume":0.844,"sizes":[
+  {"says":"3/4\"","kind":"length","value":0.75,"at":[788,185]}, {"says":"3/4\"","kind":"length","value":0.75,"at":[1003,197]}, {"says":"3/8\"","kind":"length","value":0.375,"at":[561,560]},
+  {"says":"3/4\"","kind":"length","value":0.75,"at":[1096,508]}, {"says":"2\"","kind":"length","value":2,"at":[403,711]}
+]},
+"rasmusen-stuffing-box": {"file":"rasmusen-stuffing-box.png","dpi":300,"about":"A stuffing box in section with an oval and a round flange.","level":"hard","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":["2 5/8 stands at the oval flange; the tube is drawn just as wide.","The number of threads is not given."],"enough":true,"box":[4,4.25,4.625],"volume":16.953,"left_out":"the roundings of 1/4 and the thread","sizes":[
+  {"says":"Tap 33/64\" hole","kind":"diameter","value":0.515625,"at":[2031,86]}, {"says":"for 5/8\" stud.","kind":"diameter","value":0.625,"at":[2363,86]}, {"says":"45°","kind":"angle","value":45,"at":[1590,102]},
+  {"says":"1/4\" R","kind":"radius","value":0.25,"at":[375,322]}, {"says":"3/4\"","kind":"length","value":0.75,"at":[225,603]}, {"says":"1/4\"","kind":"length","value":0.25,"at":[361,599]},
+  {"says":"3\"","kind":"length","value":3,"at":[771,599]}, {"says":"3 3/8\"","kind":"diameter","value":3.375,"also":["length"],"at":[1218,701]}, {"says":"1 1/2\"","kind":"diameter","value":1.5,"also":["length"],"at":[2381,683]},
+  {"says":"1 7/8\"","kind":"diameter","value":1.875,"also":["length"],"at":[2456,679]}, {"says":"3 5/8\"","kind":"length","value":3.625,"at":[2536,677]}, {"says":"9/16\" drill","kind":"diameter","value":0.5625,"at":[1424,1138]},
+  {"says":"1/2\" R","kind":"radius","value":0.5,"at":[1781,1110]}, {"says":"2 5/8\"","kind":"diameter","value":2.625,"also":["length"],"at":[1809,1300]}, {"says":"4 1/4\"","kind":"diameter","value":4.25,"also":["length"],"at":[1777,1386]},
+  {"says":"9/16\"","kind":"length","value":0.5625,"at":[223,1338]}, {"says":"2 15/16\"","kind":"length","value":2.9375,"at":[629,1336]}, {"says":"1/2\"","kind":"length","value":0.5,"at":[1032,1338]},
+  {"says":"4\"","kind":"length","value":4,"at":[633,1452]}
+]},
+"rasmusen-collar-bushing": {"file":"rasmusen-collar-bushing.png","dpi":300,"about":"A bushing with a collar.","level":"easy","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":[],"enough":true,"box":[1.25,1.25,1.25],"volume":0.624,"sizes":[
+  {"says":"1/2\"","kind":"diameter","value":0.5,"also":["length"],"at":[259,56]}, {"says":"7/8\"","kind":"diameter","value":0.875,"also":["length"],"at":[259,402]}, {"says":"1 1/4\"","kind":"diameter","value":1.25,"also":["length"],"at":[271,469]},
+  {"says":"3/16\"","kind":"length","value":0.1875,"at":[84,595]}, {"says":"1 1/4\"","kind":"length","value":1.25,"at":[32,705]}, {"says":"1 1/16\"","kind":"length","value":1.0625,"at":[88,729]}
+]},
+"wilson-flange-plate": {"file":"wilson-flange-plate.png","dpi":300,"about":"A flange plate with two pipe holes and four bolt holes.","level":"hard","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":["The roundings between the arcs have no size."],"enough":false,"sizes":[
+  {"says":"2 7/8\"","kind":"length","value":2.875,"at":[1001,551]}, {"says":"1 1/4\" Pipe Tap","kind":"note","value":null,"about":"thread","at":[906,371]}, {"says":"4 1/4\"","kind":"length","value":4.25,"at":[761,304]},
+  {"says":"1 7/16\"","kind":"length","value":1.4375,"at":[804,816]}, {"says":"1 3/8\"","kind":"length","value":1.375,"at":[571,285]}, {"says":"1 3/8\"","kind":"length","value":1.375,"at":[571,494]},
+  {"says":"11/16\"","kind":"radius","value":0.6875,"also":["length"],"at":[609,682]}, {"says":"1 7/16\"","kind":"length","value":1.4375,"at":[552,816]}, {"says":"2 3/4\"","kind":"length","value":2.75,"at":[464,426]},
+  {"says":"2 7/8\"","kind":"length","value":2.875,"at":[352,549]}, {"says":"11/16\" hole","kind":"diameter","value":0.6875,"at":[271,285]}, {"says":"7/8\"","kind":"length","value":0.875,"at":[455,1010]},
+  {"says":"1/4\"","kind":"length","value":0.25,"at":[354,935]}, {"says":"5/8\"","kind":"length","value":0.625,"at":[354,1013]}
+]},
+"wallis-clip": {"file":"wallis-clip.png","dpi":300,"about":"A clip bent by 60 degrees, with an auxiliary view.","level":"hard","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":[],"enough":true,"box":[7,4,4.0891],"volume":38.264,"sizes":[
+  {"says":"5\"","kind":"length","value":5,"at":[163,174]}, {"says":"1 1/4\"","kind":"length","value":1.25,"at":[32,231]}, {"says":"60°","kind":"angle","value":60,"at":[305,241]},
+  {"says":"2\"","kind":"length","value":2,"at":[327,206]}, {"says":"2\"R","kind":"radius","value":2,"at":[475,201]}, {"says":"1\"","kind":"diameter","value":1,"also":["length"],"at":[220,319]},
+  {"says":"1 1/4\"","kind":"length","value":1.25,"at":[319,389]}, {"says":"2\"","kind":"length","value":2,"at":[456,297]}, {"says":"2\"","kind":"length","value":2,"at":[515,263]},
+  {"says":"4\"","kind":"length","value":4,"at":[501,314]}
+]},
+"wallis-slot-block": {"file":"wallis-slot-block.png","dpi":300,"about":"A block with a rectangular hole, among words that explain the lines.","level":"easy","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":[],"enough":true,"box":[5,2.5,1.5],"volume":13.5,"sizes":[
+  {"says":"1\"","kind":"length","value":1,"at":[739,196]}, {"says":"2 1/2\"","kind":"length","value":2.5,"at":[804,208]}, {"says":"3 1/2\"","kind":"length","value":3.5,"at":[449,390]},
+  {"says":"5\"","kind":"length","value":5,"at":[457,447]}, {"says":"1 1/2\"","kind":"length","value":1.5,"at":[746,571]}
+]},
+"griffin-link-stud": {"file":"griffin-link-stud.png","dpi":300,"about":"A link stud with a hexagon head.","level":"middle","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":["The pitch of the thread is not given."],"enough":true,"box":[7,2,2.3094],"volume":12.798,"left_out":"the thread and the rounding of the head","sizes":[
+  {"says":"2\" ACROSS FLATS","kind":"length","value":2,"at":[459,31]}, {"says":"1 1/4\"","kind":"diameter","value":1.25,"also":["length"],"at":[31,123]}, {"says":"1 1/2\"","kind":"diameter","value":1.5,"also":["length"],"at":[370,123]},
+  {"says":"3/16\"","kind":"length","value":0.1875,"at":[56,263]}, {"says":"1 9/16\"","kind":"length","value":1.5625,"at":[177,271]}, {"says":"4 3/8\"","kind":"length","value":4.375,"at":[450,271]},
+  {"says":"7/8\"","kind":"length","value":0.875,"at":[664,271]}, {"says":"7\"","kind":"length","value":7,"at":[409,327]}
+]},
+"mclain-notched-block": {"file":"mclain-notched-block.png","dpi":300,"about":"A block with a bore and two notches.","level":"middle","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":["1/2 DIA. does not fit the drawing: beside the 2 of the block the bore is drawn with about 1.","The lower notch says 1/4 and 3/4 and is drawn about 3/8 and 5/8."],"enough":false,"sizes":[
+  {"says":"2\"","kind":"length","value":2,"at":[863,283]}, {"says":"5/8\"","kind":"length","value":0.625,"at":[943,398]}, {"says":"3/8\"","kind":"length","value":0.375,"at":[1042,398]},
+  {"says":"1\"","kind":"length","value":1,"at":[423,456]}, {"says":"1/4\" R","kind":"radius","value":0.25,"at":[761,547]}, {"says":"3/8\"","kind":"length","value":0.375,"at":[1138,525]},
+  {"says":"5/8\"","kind":"length","value":0.625,"at":[1138,616]}, {"says":"2\"","kind":"length","value":2,"at":[1240,648]}, {"says":"1\"","kind":"length","value":1,"at":[574,591]},
+  {"says":"1/2\" DIA.","kind":"diameter","value":0.5,"fits":false,"at":[882,670]}, {"says":"1\"","kind":"length","value":1,"at":[574,761]}, {"says":"3/4\"","kind":"length","value":0.75,"fits":false,"at":[643,739]},
+  {"says":"1/4\"","kind":"length","value":0.25,"fits":false,"at":[643,827]}, {"says":"1/4\"","kind":"length","value":0.25,"fits":false,"at":[720,924]}, {"says":"3/4\"","kind":"length","value":0.75,"fits":false,"at":[827,924]},
+  {"says":"2\"","kind":"length","value":2,"at":[321,965]}
+]},
+"mclain-nozzle": {"file":"mclain-nozzle.png","dpi":300,"about":"A nozzle of fire brick.","level":"middle","paper":"worn","unit":"inch","unit_said":"inch marks at the numbers","open":["The wide end of the mouth has no size: 3 R and 2 deep open to less than is drawn.","The 3/4 is drawn as about 7/8."],"enough":false,"sizes":[
+  {"says":"2\"","kind":"length","value":2,"at":[124,448]}, {"says":"3\" R.","kind":"radius","value":3,"at":[256,486]}, {"says":"1 1/2\"","kind":"diameter","value":1.5,"also":["length"],"at":[141,582]},
+  {"says":"6\"","kind":"length","value":6,"at":[347,550]}, {"says":"3/4\"","kind":"length","value":0.75,"fits":false,"at":[303,687]}, {"says":"3\"","kind":"diameter","value":3,"also":["length"],"at":[146,772]},
+  {"says":"4 1/4\"","kind":"diameter","value":4.25,"also":["length"],"at":[160,846]}
+]},
+"mclain-bearing": {"file":"mclain-bearing.png","dpi":300,"about":"A cast bearing with a foot, on its side on the page.","level":"hard","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":["The roundings beside the ears have no size.","No decimal point can be seen in the 2.000 and the .001 of the bore; the 1.750 beside it has both, and the bore is drawn as about 2."],"enough":false,"sizes":[
+  {"says":"11/16\"","kind":"length","value":0.6875,"at":[2508,801]}, {"says":"5/8\"","kind":"length","value":0.625,"at":[2382,941]}, {"says":"1 7/8\"","kind":"length","value":1.875,"at":[2134,941]},
+  {"says":"2 1/2\"","kind":"length","value":2.5,"at":[2186,1034]}, {"says":"1 7/8\"","kind":"length","value":1.875,"at":[1776,941]}, {"says":"2 1/2\"","kind":"length","value":2.5,"at":[1779,1026]},
+  {"says":"5/8\"","kind":"length","value":0.625,"at":[1493,938]}, {"says":"2000\" ±001 BORE","kind":"diameter","value":2,"tolerance":[0.001,-0.001],"at":[1898,454]}, {"says":"3\" DIA","kind":"diameter","value":3,"at":[1837,528]},
+  {"says":"1.750 ±.001\"","kind":"length","value":1.75,"tolerance":[0.001,-0.001],"at":[1270,647]}, {"says":"1/8\"","kind":"length","value":0.125,"at":[1216,930]}, {"says":"1/8\" R","kind":"radius","value":0.125,"at":[1216,1150]},
+  {"says":"7/8\"","kind":"length","value":0.875,"at":[1081,564]}, {"says":"3\"","kind":"length","value":3,"at":[654,564]}, {"says":"4 1/2\"","kind":"length","value":4.5,"at":[654,916]},
+  {"says":"4 3/4\"","kind":"length","value":4.75,"at":[712,1021]}, {"says":"5/8\" R","kind":"radius","value":0.625,"at":[528,1059]}, {"says":"7/8\"","kind":"length","value":0.875,"at":[286,564]},
+  {"says":"1/8\"","kind":"length","value":0.125,"at":[121,922]}, {"says":"1/4\" DRILL","kind":"diameter","value":0.25,"at":[1471,1315]}, {"says":"17/32\" DRILL","kind":"diameter","value":0.53125,"at":[1430,1829]},
+  {"says":"5/8\"-11 TAP","kind":"note","value":null,"about":"thread","at":[1732,1824]}, {"says":"2 1/4\"","kind":"length","value":2.25,"at":[116,1356]}, {"says":"2 1/4\"","kind":"length","value":2.25,"at":[116,1782]}
+]},
+"thorne-piston": {"file":"thorne-piston.png","dpi":300,"about":"A piston with two grooves and a tapered bore.","level":"hard","paper":"worn","unit":"inch","unit_said":"inch marks at most of the numbers","open":["The rounding of the edges has no size.","7/8 stands at the lower, wider end of the bore and fits the upper one better."],"enough":false,"sizes":[
+  {"says":"3/8","kind":"length","value":0.375,"at":[345,865]}, {"says":"5/16\"","kind":"length","value":0.3125,"at":[340,915]}, {"says":"5/8\"","kind":"length","value":0.625,"at":[342,982]},
+  {"says":"5/16\"","kind":"length","value":0.3125,"at":[342,1043]}, {"says":"3/8\"","kind":"length","value":0.375,"at":[340,1094]}, {"says":"5 1/2","kind":"diameter","value":5.5,"also":["length"],"at":[631,926]},
+  {"says":"6\"","kind":"diameter","value":6,"also":["length"],"at":[698,978]}, {"says":"2\"","kind":"length","value":2,"at":[950,993]}, {"says":"7/8\"","kind":"diameter","value":0.875,"also":["length"],"at":[500,1153]},
+  {"says":"taper 1/2\" dia. to 1 ft.","kind":"note","value":null,"about":"other","at":[788,1147]}
+]},
+"thorne-gland": {"file":"thorne-gland.png","dpi":300,"about":"A gland of brass with an oval flange.","level":"hard","paper":"worn","unit":"inch","unit_said":"inch marks at most of the numbers","open":[],"enough":true,"box":[3.875,2.25,1.5],"volume":4.526,"sizes":[
+  {"says":"9/16\"","kind":"radius","value":0.5625,"also":["length"],"at":[328,198]}, {"says":"2 1/4\"","kind":"diameter","value":2.25,"also":["length"],"at":[559,164]}, {"says":"9/16\"","kind":"radius","value":0.5625,"also":["length"],"at":[771,134]},
+  {"says":"7/8\"","kind":"length","value":0.875,"at":[536,429]}, {"says":"1 3/4\"","kind":"diameter","value":1.75,"also":["length"],"at":[586,412]}, {"says":"9/16\"","kind":"diameter","value":0.5625,"also":["length"],"at":[368,507]},
+  {"says":"5/8","kind":"length","value":0.625,"at":[534,505]}, {"says":"15/16\"","kind":"diameter","value":0.9375,"also":["length"],"at":[582,511]}, {"says":"9/16\"","kind":"diameter","value":0.5625,"also":["length"],"at":[736,507]},
+  {"says":"2 3/4\"","kind":"length","value":2.75,"at":[603,595]}
+]},
+"thorne-bushing": {"file":"thorne-bushing.png","dpi":300,"about":"A bushing of brass.","level":"middle","paper":"worn","unit":"inch","unit_said":"inch marks at two of the numbers","open":["Several numbers are blotted; both readings agree on them."],"enough":true,"box":[1.75,1.75,0.75],"volume":1.121,"sizes":[
+  {"says":"1 5/8","kind":"diameter","value":1.625,"also":["length"],"at":[122,290]}, {"says":"1/2\"","kind":"length","value":0.5,"at":[312,340]}, {"says":"15/16","kind":"diameter","value":0.9375,"also":["length"],"at":[169,361]},
+  {"says":"1/4","kind":"length","value":0.25,"at":[312,393]}, {"says":"1 3/4\"","kind":"diameter","value":1.75,"also":["length"],"at":[188,448]}
+]},
+"adler-grooved-roller": {"file":"adler-grooved-roller.png","dpi":300,"about":"A roller with two round grooves.","level":"easy","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":["The depth of the grooves has no size."],"enough":false,"sizes":[
+  {"says":"4\"","kind":"diameter","value":4,"also":["length"],"at":[143,38]}, {"says":"1\"","kind":"length","value":1,"at":[293,287]}, {"says":"1\"","kind":"length","value":1,"at":[345,287]},
+  {"says":"2\"","kind":"length","value":2,"at":[429,289]}, {"says":"1\"","kind":"length","value":1,"at":[503,287]}, {"says":"1\"","kind":"length","value":1,"at":[558,287]},
+  {"says":"6\"","kind":"length","value":6,"at":[427,322]}
+]},
+"fox-match-scratcher": {"file":"fox-match-scratcher.png","dpi":300,"about":"A flat board with two cut corners and a hole.","level":"easy","paper":"clean","unit":"inch","unit_said":"not on the sheet, in the text of the book","open":["The height of the hole has no size.","2 1/2 and 3 3/4 are the size of the sandpaper."],"enough":false,"sizes":[
+  {"says":"3","kind":"length","value":3,"at":[398,58]}, {"says":"1","kind":"length","value":1,"at":[253,95]}, {"says":"1","kind":"length","value":1,"at":[391,95]},
+  {"says":"1","kind":"length","value":1,"at":[521,95]}, {"says":"3/16 Hole","kind":"diameter","value":0.1875,"at":[438,193]}, {"says":"5/16","kind":"length","value":0.3125,"at":[736,86]},
+  {"says":"1","kind":"length","value":1,"at":[627,209]}, {"says":"5","kind":"length","value":5,"at":[667,524]}, {"says":"2 1/2","kind":"length","value":2.5,"at":[363,513]},
+  {"says":"3 3/4","kind":"length","value":3.75,"at":[421,513]}
+]},
+"fox-calendar-back": {"file":"fox-calendar-back.png","dpi":300,"about":"A flat board with a rectangular window.","level":"easy","paper":"clean","unit":"inch","unit_said":"not on the sheet, in the text of the book","open":["The words under the plate say 3/8 for the thickness; the drawing says 5/16, and it is drawn as about 3/8."],"enough":true,"box":[5,10,0.3125],"volume":12.5,"sizes":[
+  {"says":"1 1/2","kind":"length","value":1.5,"at":[333,114]}, {"says":"1 1/2","kind":"length","value":1.5,"at":[262,203]}, {"says":"2","kind":"length","value":2,"at":[388,203]},
+  {"says":"1 1/2","kind":"length","value":1.5,"at":[517,203]}, {"says":"5","kind":"length","value":5,"at":[333,363]}, {"says":"10","kind":"length","value":10,"at":[152,425]},
+  {"says":"3 1/2","kind":"length","value":3.5,"at":[334,672]}, {"says":"5","kind":"length","value":5,"at":[399,842]}, {"says":"5/16","kind":"length","value":0.3125,"fits":false,"at":[739,838]}
+]},
+"newyork-web-pulley": {"file":"newyork-web-pulley.png","dpi":300,"about":"A web pulley in section.","level":"hard","paper":"clean","unit":"inch","unit_said":"inch marks at the 1/4 and in the note only","open":["The roundings have no size.","The crown is drawn a little steeper than 2 degrees."],"enough":false,"sizes":[
+  {"says":"1 3/8","kind":"length","value":1.375,"at":[276,273]}, {"says":"2° Crown","kind":"angle","value":2,"at":[537,230]}, {"says":"1/8","kind":"length","value":0.125,"at":[469,412]},
+  {"says":"1 7/16","kind":"length","value":1.4375,"at":[370,584]}, {"says":"1 5/8 D","kind":"diameter","value":1.625,"at":[48,767]}, {"says":"7/8 Bore","kind":"diameter","value":0.875,"at":[101,804]},
+  {"says":"4 1/2 D.","kind":"diameter","value":4.5,"at":[569,772]}, {"says":"1/4\"","kind":"length","value":0.25,"at":[191,1133]}, {"says":"3/16","kind":"length","value":0.1875,"at":[504,1259]},
+  {"says":"Tap for 5/16\" Std.","kind":"note","value":null,"about":"thread","at":[843,857]}, {"says":"Drill 3/16 oil hole.","kind":"diameter","value":0.1875,"at":[911,991]}
+]},
+"johnston-gland": {"file":"johnston-gland.png","dpi":300,"about":"A gland of brass with a collar.","level":"middle","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":["The wide end of the cone in the bore has no size."],"enough":false,"sizes":[
+  {"says":"1/8\"","kind":"length","value":0.125,"at":[70,56]}, {"says":"7/8\"","kind":"length","value":0.875,"at":[128,54]}, {"says":"1/4\"","kind":"length","value":0.25,"at":[205,51]},
+  {"says":"5/8\"","kind":"length","value":0.625,"at":[263,54]}, {"says":"1 1/8\"","kind":"diameter","value":1.125,"also":["length"],"at":[128,209]}, {"says":"1 1/2\"","kind":"diameter","value":1.5,"also":["length"],"at":[259,209]},
+  {"says":"1 7/8\"","kind":"length","value":1.875,"at":[143,342]}, {"says":"1 1/2\"","kind":"diameter","value":1.5,"also":["length"],"at":[542,47]}, {"says":"5/8\"","kind":"diameter","value":0.625,"also":["length"],"at":[546,211]},
+  {"says":"1 1/8\"","kind":"diameter","value":1.125,"also":["length"],"at":[546,342]}
+]},
+"johnston-crank-shaft": {"file":"johnston-crank-shaft.png","dpi":300,"about":"A crank shaft with one throw.","level":"middle","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":["The ends of the webs are drawn as arcs without a radius."],"enough":false,"sizes":[
+  {"says":"8\"","kind":"diameter","value":8,"also":["length"],"at":[204,120]}, {"says":"10\"","kind":"length","value":10,"at":[632,99]}, {"says":"8\"","kind":"diameter","value":8,"also":["length"],"at":[982,116]},
+  {"says":"24\"","kind":"length","value":24,"at":[271,225]}, {"says":"5\"","kind":"length","value":5,"at":[492,228]}, {"says":"5\"","kind":"length","value":5,"at":[562,228]},
+  {"says":"5\"","kind":"length","value":5,"at":[638,228]}, {"says":"5\"","kind":"length","value":5,"at":[723,225]}, {"says":"12\"","kind":"length","value":12,"at":[831,190]},
+  {"says":"24\"","kind":"length","value":24,"at":[934,225]}, {"says":"8\"","kind":"diameter","value":8,"also":["length"],"at":[632,292]}, {"says":"5'-8\"","kind":"length","value":68,"at":[657,411]},
+  {"says":"8\"","kind":"diameter","value":8,"also":["length"],"at":[1331,122]}, {"says":"10\"","kind":"length","value":10,"at":[1364,228]}, {"says":"22\"","kind":"length","value":22,"at":[1457,217]}
+]},
+"longfield-cleat": {"file":"longfield-cleat.png","dpi":300,"about":"A cleat of sheet metal with its flat pattern.","level":"middle","paper":"clean","unit":"inch","unit_said":"inch marks at the numbers","open":["The thickness of the sheet has no size.","Not drawn to one scale: beside the small sizes the 5 is drawn as about 4 1/8, and both 2 1/8 as about 2 1/2."],"enough":false,"sizes":[
+  {"says":"5\"","kind":"length","value":5,"fits":false,"at":[515,240]}, {"says":"11/16\"","kind":"length","value":0.6875,"at":[506,585]}, {"says":"13/16\"","kind":"length","value":0.8125,"at":[62,660]},
+  {"says":"2 1/8\"","kind":"length","value":2.125,"fits":false,"at":[227,660]}, {"says":"13/16\"","kind":"length","value":0.8125,"at":[432,660]}, {"says":"13/16\"","kind":"length","value":0.8125,"at":[608,504]},
+  {"says":"11/16\"","kind":"length","value":0.6875,"at":[691,504]}, {"says":"2 1/8\"","kind":"length","value":2.125,"fits":false,"at":[889,504]}, {"says":"11/16\"","kind":"length","value":0.6875,"at":[1052,504]},
+  {"says":"13/16\"","kind":"length","value":0.8125,"at":[1140,506]}
+]}
+}

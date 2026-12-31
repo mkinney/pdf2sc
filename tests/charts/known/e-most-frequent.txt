@@ -1,9 +1,4 @@
 # name | alone | on the sheet | why
 count-front-inch-typewriter | marked, not at its place | marked, not at its place | 2X Ø.250: 2X stands a little away from the number, and is taken as its number of times.; Not joined to a line of the drawing.
 arc-angle-12-outside-hand | marked, not at its place | marked, not at its place | 12°: Not joined to a line of the drawing.
-pulled-down-right | marked, not at its place | marked, not at its place | 4: Not joined to a line of the drawing.
-pulled-down-left-serif | marked, not at its place | marked, not at its place | 5: Not joined to a line of the drawing.
-pulled-up-round | marked, not at its place | marked, not at its place | 3.5: Not joined to a line of the drawing.
-pulled-from-upright-narrow | marked, not at its place | marked, not at its place | 4.5: Not joined to a line of the drawing.
-pulled-inch-typewriter | marked, not at its place | marked, not at its place | .156: Not joined to a line of the drawing.; Something is drawn beside this number that cannot be read. Compare it with the drawing.
-pulled-far-hand | marked, not at its place | marked, not at its place | 4: Not joined to a line of the drawing.
+pulled-inch-typewriter | marked | marked | .156: Something is drawn beside this number that cannot be read. Compare it with the drawing.

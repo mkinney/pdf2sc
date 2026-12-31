@@ -5,6 +5,7 @@
 
 use super::Given;
 use super::given::Turn;
+use super::limits::limits;
 use super::not_to_scale;
 use super::page::{P, View, bounds, circle, dist, near, views_of};
 use super::true_scale::{LIMIT, against, all};
@@ -87,7 +88,9 @@ fn seen(file: &File, turn: &Turn, views: &[View], i: usize) -> Option<Seen> {
     let band = d
         .tolerance
         .map_or(0.0, |t| t.upper.abs().max(t.lower.abs()));
-    let rounded = rounded(file, i) + band * factor;
+    // Drawn at the other limit, or at the plain size beside both (limits.rs).
+    let apart = limits(d, factor).map_or(0.0, |both| both[1] - both[0]);
+    let rounded = rounded(file, i) + (band * factor).max(apart);
     // On a turned part a diameter stands from edge to edge.
     let round = circle(&given.points).filter(|_| given.kind == Kind::Diameter);
     let across = round.into_iter().flat_map(|([x, y], r)| {

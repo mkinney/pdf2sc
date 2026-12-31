@@ -37,7 +37,7 @@
 7 reader/tests: round_or_flat.rs
 
 8 plugin/importer/src: choice.rs mixed.rs not_to_scale.rs unit.rs
-8 plugin/src/build: not_to_scale.rs rounding.rs sane.rs scale.rs straight.rs sure_scale.rs true_scale.rs which_end.rs which_side.rs
+8 plugin/src/build: limits.rs not_to_scale.rs rounding.rs sane.rs scale.rs straight.rs sure_scale.rs true_scale.rs which_end.rs which_side.rs
 8 reader/src/sizes: convert.rs dual.rs dual_text.rs kinds.rs main_unit.rs named.rs said.rs scale.rs tries.rs unit.rs unit_scale.rs words_of.rs
 8 reader/tests: said.rs
 

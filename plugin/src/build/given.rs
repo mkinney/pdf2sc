@@ -6,6 +6,7 @@ use super::angles::Angles;
 use super::counts::counts;
 use super::deep::depth_of;
 use super::flat::{is_thickness, slack};
+use super::limits::limits;
 use super::not_to_scale::without_it;
 use super::num::plain;
 use super::own::{Own, fit};
@@ -318,6 +319,7 @@ pub fn sizes_of(file: &File, turn: &Turn, skip: &BTreeSet<usize>, flat: bool) ->
             wider,
             own,
             general,
+            limits: limits(d, factor),
             measured: is_measured(d),
             one_reading: d.other_readings.is_empty(),
             ..Given::new(size, d.kind)

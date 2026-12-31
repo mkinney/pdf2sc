@@ -3,8 +3,9 @@
 //! Provenance: original code; plane geometry. The rules are docs/decisions/201-assumed.md.
 
 use super::Given;
+use super::limits::can_be;
 use super::page::{View, near};
-use super::true_scale::{LIMIT, all, longest};
+use super::true_scale::{Compared, LIMIT, all, longest};
 use crate::file::{File, PageUnit};
 
 /// What the sizes of a view say about its scale.
@@ -59,13 +60,22 @@ pub fn scale_with(v: &View, sizes: &[&Given], stated: Option<f64>) -> Scale {
     // A number with a second reading may have been read by the length of its line: it cannot prove that line.
     let witnesses = || all.iter().filter(|c| c.given.one_reading);
     let no_size = || Scale::Unknown(format!("no size at {} says its scale", v.called()));
-    let Some(first) = longest(witnesses()).or_else(|| longest(all.iter())) else {
+    let plain = longest(witnesses().filter(|c| c.given.limits.is_none()));
+    let other = || longest(witnesses()).or_else(|| longest(all.iter()));
+    let Some(first) = plain.or_else(other) else {
         return no_size();
     };
     let by = first.mm / first.points;
+    let slip = |c: &Compared| LIMIT * (1.0 + c.points / first.points) * by;
+    let fits = |c: &Compared| near(c.points * by, c.mm, slip(c));
+    // CAD may draw another size than the limit that is written first (limits.rs). Then it does not speak against a plain size, nor
+    // for it.
+    let may_be = |c: &Compared| {
+        let both = c.given.limits.filter(|_| plain.is_some());
+        both.is_some_and(|both| can_be(both, c.points * by, slip(c)))
+    };
     for c in &all {
-        let slip = LIMIT * (1.0 + c.points / first.points);
-        if !near(c.points * by, c.mm, slip * by) {
+        if !fits(c) && !may_be(c) {
             let why = format!(
                 "{} and {} are not drawn in one scale in {}",
                 first.given.name(),
@@ -75,10 +85,13 @@ pub fn scale_with(v: &View, sizes: &[&Given], stated: Option<f64>) -> Scale {
             return Scale::Wrong(why);
         }
     }
+    let witnesses = || witnesses().filter(|c| fits(c));
     if witnesses().next().is_none() {
         return no_size();
     }
     // Two sizes that are as long agree in any scale, such as those of two small holes that are drawn larger than they are.
+    // A size with limits is never the only one that says it (#376).
+    let stated = stated.filter(|_| plain.is_some());
     let said_too = stated.is_some_and(|by| near(first.points * by, first.mm, 2.0 * LIMIT * by));
     if !said_too && witnesses().all(|c| near(c.points, first.points, 1.0)) {
         let why = format!(
@@ -192,6 +205,37 @@ mod tests {
         // 0.2 points of the paper are 0.4 mm of this part, and a little more for the long one.
         assert!(!is_wrong(&[wide(200.0), part(80.4)]));
         assert!(is_wrong(&[wide(200.0), part(80.7)]));
+    }
+
+    #[test]
+    fn a_size_with_limits_may_be_drawn_beside_them_and_proves_nothing_then() {
+        let limited = |value: f64, both| Given {
+            limits: Some(both),
+            ..high(value)
+        };
+        let beside = limited(99.0, [98.0, 99.0]); // its line says 100
+        let Scale::Sure(s) = scale(&[wide(200.0), part(80.0), beside.clone()]) else {
+            panic!("two plain ones agree");
+        };
+        assert!(s.runs(0) && !s.runs(1), "it is no witness across");
+        let is_wrong = |sizes: &[Given]| matches!(scale(sizes), Scale::Wrong(_));
+        assert!(is_wrong(&[
+            wide(200.0),
+            part(80.0),
+            limited(98.0, [97.5, 98.0])
+        ]));
+        assert!(is_wrong(&[wide(200.0), part(81.0), beside.clone()]));
+        // One plain size and this one are too little, and so is this one with the scale that the sheet states.
+        let is_unknown = |sizes: &[Given]| matches!(scale(sizes), Scale::Unknown(_));
+        assert!(is_unknown(&[wide(200.0), beside]));
+        let alone = limited(100.0, [99.0, 100.0]);
+        let said = scale_with(&view(), &[&alone], Some(2.0));
+        assert!(matches!(said, Scale::Unknown(_)));
+        // Drawn as it is written it counts as before.
+        let Scale::Sure(s) = scale(&[wide(200.0), alone]) else {
+            panic!("they agree");
+        };
+        assert!(s.runs(1));
     }
 
     #[test]

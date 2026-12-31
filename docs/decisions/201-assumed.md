@@ -49,6 +49,8 @@ Each size of a view, also one for reference, is compared with the lines that it 
 - no size of the view disagrees, whichever way it runs;
 - the sizes that prove it have one reading only. A number that was read with doubt can speak against the scale, not for it.
 
+**A size that is given as two limits** (*proposed* for [#376](https://github.com/mkinney/pdf2sc/issues/376), not decided), such as `Ø35.80/35.60` or a tolerance to one side: CAD may draw it at the one, at the other, or at the plain size beside both. So its line speaks against the scale only when it misses both limits by more than they are apart ([limits.rs](../../plugin/src/build/limits.rs)). When its line is not as long as the number that the part keeps, it does not speak for the scale either, and it is never the only size that does. Which number the part has does not change, and a plain size that does not fit still stops the measuring.
+
 The scale of another view, or the one in the title block, proves nothing here: a detail often has a scale of its own.
 
 **The limit is 0.2 points of the paper** (0.07 mm), and in proportion more for a length, compared with the longest size that proves the scale the same way. It was chosen from 141 comparisons of a size with its lines on real drawings: 120 were within 0.12 points, one was at 0.25, one at 0.7, and 19 were off by more than 15. So 0.2 lies in the gap between how exactly CAD programs draw and what is not drawn to scale. A limit in per cent would let a long size be off by more than a small step is long.

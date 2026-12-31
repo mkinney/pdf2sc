@@ -60,6 +60,7 @@ pub mod known;
 pub mod lack;
 mod lengths;
 pub mod letters;
+mod limits;
 pub mod look;
 pub mod look_ask;
 mod look_bend;
@@ -229,6 +230,8 @@ pub struct Given {
     pub own: Option<own::Own>,
     /// The tolerance is the general one of the drawing.
     pub general: bool,
+    /// The lower and the upper one in mm, when it is given as two limits (limits.rs).
+    pub limits: Option<[f64; 2]>,
     /// It was measured from the lines (assume.rs).
     pub measured: bool,
     /// Its text can be read in one way only.
@@ -257,6 +260,7 @@ impl Given {
             tap: None,
             own: None,
             general: false,
+            limits: None,
             measured: false,
             one_reading: true,
             bolt: None,

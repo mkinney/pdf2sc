@@ -77,9 +77,43 @@ impl Surface {
         }
     }
 
+    /// Whether a place is on the side to which its normal goes.
+    fn beyond(&self, p: P3) -> bool {
+        match *self {
+            Surface::Plane { normal, at } => dot(normal, p) > at,
+            Surface::Round {
+                axis,
+                centre,
+                radius,
+            } => {
+                let [a, b] = others(axis);
+                (p[a] - centre[0]).hypot(p[b] - centre[1]) > radius
+            }
+            Surface::Cone {
+                axis,
+                centre,
+                start,
+                grow,
+            } => {
+                let [a, b] = others(axis);
+                (p[a] - centre[0]).hypot(p[b] - centre[1]) > start + grow * p[axis]
+            }
+            Surface::Ring(ring) => ring.beyond(p),
+        }
+    }
+
     /// Where a path runs through it. A path that lies in it gives nothing, or places that are no harm.
     pub fn on(&self, path: &Path) -> Vec<f64> {
         match (*self, *path) {
+            (_, Path::Mouth(m)) => {
+                let lies = [0.3, 1.9, 4.4]
+                    .into_iter()
+                    .all(|t| self.off(m.at(t)) < SAME);
+                if lies {
+                    return Vec::new();
+                }
+                path.changes([0.0, TAU], &|p| self.beyond(p))
+            }
             (Surface::Ring(ring), _) => ring.on(path),
             (Surface::Plane { normal, at }, Path::Line { from, way }) => {
                 let by = dot(normal, way);
@@ -185,19 +219,8 @@ impl Surface {
                 };
                 round.on(path)
             }
-            (
-                Surface::Cone {
-                    axis,
-                    centre,
-                    start,
-                    grow,
-                },
-                Path::Circle { .. },
-            ) => {
-                let [a, b] = others(axis);
-                path.changes([0.0, TAU], &|p| {
-                    (p[a] - centre[0]).hypot(p[b] - centre[1]) > start + grow * p[axis]
-                })
+            (Surface::Cone { .. }, Path::Circle { .. }) => {
+                path.changes([0.0, TAU], &|p| self.beyond(p))
             }
         }
     }

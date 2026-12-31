@@ -1,6 +1,7 @@
-//! Straight lines and circles in space.
+//! Straight lines and circles in space, and the mouth of a cross hole (mouth.rs).
 //! Provenance: original code; schoolbook geometry.
 
+use crate::mouth::Mouth;
 use crate::solid::{P3, others};
 use std::f64::consts::TAU;
 
@@ -19,6 +20,8 @@ pub enum Path {
         centre: P3,
         radius: f64,
     },
+    /// Around a hole, where it goes through another round face.
+    Mouth(Mouth),
 }
 
 pub fn dot(a: P3, b: P3) -> f64 {
@@ -91,6 +94,7 @@ impl Path {
                 let out = go(centre, unit(a), radius * t.cos());
                 go(out, unit(b), radius * t.sin())
             }
+            Path::Mouth(m) => m.at(t),
         }
     }
 
@@ -115,11 +119,25 @@ impl Path {
         exact.collect()
     }
 
-    /// mm for a step of 1 in t.
+    /// Whether it comes back to where it began.
+    pub fn is_closed(&self) -> bool {
+        !matches!(self, Path::Line { .. })
+    }
+
+    /// How long it is from t to t.
+    pub fn long(&self, from: f64, to: f64) -> f64 {
+        match self {
+            Path::Mouth(m) => m.long(from, to),
+            _ => (to - from) * self.speed(),
+        }
+    }
+
+    /// mm for a step of 1 in t, about.
     pub fn speed(&self) -> f64 {
         match self {
             Path::Line { .. } => 1.0,
             Path::Circle { radius, .. } => *radius,
+            Path::Mouth(m) => m.hole.radius,
         }
     }
 
@@ -145,6 +163,7 @@ impl Path {
                 let off = go(p, q, -1.0);
                 a == b && (r - s).abs() < SAME && dot(off, off).sqrt() < SAME
             }
+            (Path::Mouth(a), Path::Mouth(b)) => a.same(&b),
             _ => false,
         }
     }

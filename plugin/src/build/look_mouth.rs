@@ -87,7 +87,7 @@ pub fn through_the_mouth(hidden: &Lines) -> Lines {
     }
     Lines {
         lines,
-        arcs: Vec::new(),
+        ..Lines::default()
     }
 }
 
@@ -98,7 +98,7 @@ mod tests {
     fn lines(all: &[[f64; 4]]) -> Lines {
         Lines {
             lines: all.iter().map(|l| ([l[0], l[1]], [l[2], l[3]])).collect(),
-            arcs: Vec::new(),
+            ..Lines::default()
         }
     }
 

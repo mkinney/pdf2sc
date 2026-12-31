@@ -69,6 +69,7 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [201-always-a-file.md](201-always-a-file.md) | A SolidCraft file also without a part |
 | [288-picture-palette.md](288-picture-palette.md) | A smaller original-sheet picture, with bounded gray and red error |
 | [377-round-edges.md](377-round-edges.md) | Round edges of a turned part (proposed) |
+| [378-cross-holes.md](378-cross-holes.md) | Holes and slots across the axis of a turned part (proposed) |
 
 ## The web page
 

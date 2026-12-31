@@ -9,7 +9,7 @@ use super::bolt_circle::Bolt;
 use super::diagonal::{aslant, each_way, holes};
 use super::look_middle::usual;
 use super::look_thread::{Threaded, threaded};
-use super::page::{Arc, Group, Line, P, Role, View, circle, dist, near};
+use super::page::{Arc, Bounds, Group, Line, P, Role, View, circle, dist, near};
 use crate::file::Kind;
 use serde::{Deserialize, Serialize};
 
@@ -18,6 +18,8 @@ use serde::{Deserialize, Serialize};
 pub struct Lines {
     pub lines: Vec<Line>,
     pub arcs: Vec<Arc>,
+    /// Where any line is right: the mouths of cross holes, as left, top, right and bottom. Only for the comparison (look.rs).
+    pub free: Vec<Bounds>,
 }
 
 /// The same, in hundredths of a point, and the angles in 1/100,000: for the record between two clicks.
@@ -62,6 +64,7 @@ impl<'de> Deserialize<'de> for Lines {
         Ok(Lines {
             lines: places.map(|[x, y, u, v]| ([x, y], [u, v])).collect(),
             arcs: arcs.collect(),
+            free: Vec::new(),
         })
     }
 }
@@ -266,6 +269,7 @@ fn shown(groups: &[Group], v: &View) -> Shown {
         seen: Lines {
             lines: v.lines.iter().filter(long).copied().collect(),
             arcs: v.arcs.clone(),
+            free: Vec::new(),
         },
         hidden,
         middles,

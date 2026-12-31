@@ -64,6 +64,7 @@ mod mixed;
 #[cfg(test)]
 mod mixed_tests;
 mod model;
+mod mouth;
 #[cfg(test)]
 mod mouth_tests;
 #[cfg(test)]

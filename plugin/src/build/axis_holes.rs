@@ -80,17 +80,22 @@ pub fn side_of(views: &[View], beside: bool) -> Res<Option<usize>> {
     side.map(Some).ok_or_else(|| stop(OFF_THE_MIDDLE, ""))
 }
 
-/// Whether a diameter is that of a circle beside the middle of a view: the side view is not where it is measured.
+/// Whether a diameter is that of a circle beside the middle of a view, or of a hole across the axis: the side view is not where it is measured.
 pub fn is_at_a_hole(views: &[View], s: &Given) -> bool {
-    circle(&s.points).is_some_and(|(c, r)| without(views).1.iter().any(|(_, a)| is_at(a, c, r)))
+    let across = views.iter().filter(|v| !v.lines.is_empty());
+    let across = across.flat_map(|v| v.arcs.iter().filter(|a| a.whole()));
+    let mut all = across
+        .copied()
+        .chain(without(views).1.into_iter().map(|(_, a)| a));
+    circle(&s.points).is_some_and(|(c, r)| all.any(|a| is_at(&a, c, r)))
 }
 
 pub(super) fn is_at(hole: &Arc, centre: P, radius: f64) -> bool {
     dist(hole.centre, centre) < TOUCH && near(hole.radius, radius, TOUCH)
 }
 
-/// The part as it was built before, or when there is none the one with holes beside its axis. The question is the one of the first
-/// way, unless the other one knows what can be measured, or that a hole can go through one flange or through more.
+/// The part as it was built before, or when there is none the one with holes beside its axis, or with cuts across it. The question is the one of the first
+/// way, unless another one knows what can be measured, or that a hole can go through one flange or through more.
 pub fn either(sizes: &Sizes, made: impl Fn(Sizes) -> Res<Plan>) -> Res<Plan> {
     let first = match made(sizes.clone()) {
         Err(why) => why,
@@ -102,8 +107,15 @@ pub fn either(sizes: &Sizes, made: impl Fn(Sizes) -> Res<Plan>) -> Res<Plan> {
     let by_itself = can(&first) && !matches!(first.lack.as_deref(), Some(Lack::Round(..)));
     let mut beside = sizes.clone();
     beside.beside_axis = true;
-    match made(beside) {
-        Err(other) if known(&other) && !by_itself => Err(other),
+    let second = match made(beside) {
+        Err(why) => why,
+        plan => return plan,
+    };
+    let mut across = sizes.clone();
+    across.across = true;
+    match made(across) {
+        Err(_) if known(&second) && !by_itself => Err(second),
+        Err(third) if can(&third) && !by_itself => Err(third),
         Err(_) => Err(first),
         plan => plan,
     }

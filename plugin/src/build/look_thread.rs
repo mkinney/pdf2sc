@@ -130,7 +130,11 @@ pub fn walls(sheet: &Sheet, view: usize, scale: f64, seen: &Lines) -> Lines {
         arcs.extend(seen.arcs.iter().filter(is));
     }
     let lines = Vec::new();
-    Lines { lines, arcs }
+    Lines {
+        lines,
+        arcs,
+        ..Lines::default()
+    }
 }
 
 impl Hole<'_> {

@@ -39,13 +39,13 @@ pub struct Piece {
 
 impl Piece {
     pub fn long(&self) -> f64 {
-        (self.to - self.from) * self.path.speed()
+        self.path.long(self.from, self.to)
     }
 
     /// Its two ends, and where a circle goes farthest to a side.
     pub fn farthest(&self) -> Vec<P3> {
         let mut all = vec![self.from, self.to];
-        if let Path::Circle { .. } = self.path {
+        if self.path.is_closed() {
             let first = (self.from / FRAC_PI_2).ceil() as i64;
             let last = (self.to / FRAC_PI_2).floor() as i64;
             all.extend((first..=last).map(|i| i as f64 * FRAC_PI_2));
@@ -127,12 +127,12 @@ impl<'a> Skin<'a> {
                 let far = dot(middle, middle).sqrt() + 2.0 * self.size;
                 (-far, far)
             }
-            Path::Circle { .. } => (0.0, TAU),
+            _ => (0.0, TAU),
         };
         let cuts = self.surfaces.iter().flat_map(|s| s.on(path));
         let mut at: Vec<f64> = match path {
             Path::Line { .. } => cuts.filter(|t| *t > first && *t < last).collect(),
-            Path::Circle { .. } => cuts.map(once).collect(),
+            _ => cuts.map(once).collect(),
         };
         at.extend([first, last]);
         at.sort_by(f64::total_cmp);
@@ -148,7 +148,7 @@ impl<'a> Skin<'a> {
             }
         }
         // A circle has no first place: what goes on over it is one piece.
-        if let (Path::Circle { .. }, [first, .., last]) = (path, out.as_slice())
+        if let (true, [first, .., last]) = (path.is_closed(), out.as_slice())
             && first.2 == last.2
         {
             let whole = (last.0, first.1 + TAU, last.2);
@@ -158,8 +158,8 @@ impl<'a> Skin<'a> {
         out
     }
 
-    /// All edges, and the lines at which a round runs into a face without one. `None`: two rounds run across each other, or a
-    /// round across a slanted face, and such an edge is neither a line nor a circle.
+    /// All edges, and the lines at which a round runs into a face without one. `None`: a hole breaks out at the side of a round,
+    /// or a round runs across a slanted face, and such an edge is none that path.rs knows.
     pub fn edges(&self) -> Option<Vec<Piece>> {
         self.edges.get_or_init(|| self.find()).clone()
     }

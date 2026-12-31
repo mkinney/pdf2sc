@@ -3,13 +3,14 @@
 //! Provenance: original code; the fields of a picture are those that `plugin/src/build/look.rs` reads.
 
 use crate::edges::{Piece, Skin};
+use crate::mouth::Mouth;
 use crate::path::{Path, go, unit};
 use crate::solid::{P3, Solid, others};
 use pdf2sc_plugin::build::page::Role;
 use pdf2sc_plugin::build::sheet::Sheet;
 use pdf2sc_plugin::build::sides::{runs, toward, upward};
 use serde_json::{Value, json};
-use std::f64::consts::TAU;
+use std::f64::consts::{PI, TAU};
 
 /// mm: how far beside a place is looked past what stands before it.
 const BESIDE: f64 = 2e-4;
@@ -91,11 +92,46 @@ fn split(eye: &Eye, solid: &Solid, piece: &Piece, step: f64) -> Vec<(Piece, bool
     out
 }
 
+/// The mouth of a cross hole: along one of the two axes it lies on a circle, and across both it is a curve of its own, as many short
+/// lines with the word `mouth`.
+fn mouth(eye: &Eye, piece: &Piece, m: &Mouth) -> Option<(Vec<Value>, Vec<[f64; 2]>)> {
+    if eye.way == m.hole.axis {
+        let path = m.circle();
+        return drawn(eye, &Piece { path, ..*piece });
+    }
+    let all: Vec<[f64; 2]> = m
+        .pieces(piece.from, piece.to)
+        .iter()
+        .map(|p| eye.at(*p))
+        .collect();
+    if eye.way == m.across() {
+        let lines = all
+            .windows(2)
+            .map(|p| json!({"type": "line", "a": p[0], "b": p[1], "mouth": true}));
+        return Some((lines.collect(), all));
+    }
+    let ([a, b], centre, radius) = m.rim();
+    let mut middle = [0.0; 3];
+    (middle[a], middle[b]) = (centre[0], centre[1]);
+    let middle = eye.at(middle);
+    // From the middle of the mouth to both sides: it is less than half of the circle.
+    let turn = |p: &[f64; 2]| (p[1] - middle[1]).atan2(p[0] - middle[0]);
+    let first = turn(all.first()?);
+    let off = |p: &[f64; 2]| (turn(p) - first + PI).rem_euclid(TAU) - PI;
+    let low = all.iter().map(off).fold(0.0, f64::min);
+    let high = all.iter().map(off).fold(0.0, f64::max);
+    let arc = json!({"type": "arc", "center": middle, "radius": radius, "start": first + low, "sweep": high - low});
+    (high - low > 1e-6).then_some((vec![arc], all))
+}
+
 /// The piece as the eye sees it: a line or an arc, with the places it reaches to. None when it is only a point.
-fn drawn(eye: &Eye, piece: &Piece) -> Option<(Value, Vec<[f64; 2]>)> {
+fn drawn(eye: &Eye, piece: &Piece) -> Option<(Vec<Value>, Vec<[f64; 2]>)> {
+    if let Path::Mouth(m) = &piece.path {
+        return mouth(eye, piece, m);
+    }
     let line = |a: [f64; 2], b: [f64; 2]| {
         let long = (a[0] - b[0]).hypot(a[1] - b[1]);
-        (long > 1e-6).then(|| (json!({"type": "line", "a": a, "b": b}), vec![a, b]))
+        (long > 1e-6).then(|| (vec![json!({"type": "line", "a": a, "b": b})], vec![a, b]))
     };
     let at = |t: f64| eye.at(piece.path.at(t));
     let Path::Circle {
@@ -128,7 +164,7 @@ fn drawn(eye: &Eye, piece: &Piece) -> Option<(Value, Vec<[f64; 2]>)> {
         "type": "arc", "center": centre, "radius": radius, "start": turn(piece.from),
         "sweep": sign * (piece.to - piece.from),
     });
-    Some((arc, all))
+    Some((vec![arc], all))
 }
 
 /// What one view shows of the part, or `None` when it has an edge that cannot be drawn.
@@ -153,7 +189,7 @@ fn shot(solid: &Solid, role: Role) -> Option<Value> {
             }
             let seen = if seen { "visible" } else { "hidden" };
             lines.push(json!({
-                "source": {"tangent": piece.smooth}, "pieces": [{"visibility": seen, "path": [path]}],
+                "source": {"tangent": piece.smooth}, "pieces": [{"visibility": seen, "path": path}],
             }));
         }
     }

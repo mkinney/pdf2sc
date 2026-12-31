@@ -5,11 +5,12 @@
 //! Provenance: original code; plane geometry. The rules of tools/roundtrip/looks.py, and more for a slight bend.
 
 use super::look_bend::slight;
+use super::look_cross::mouth;
 use super::look_hidden::{bare, none, shown_elsewhere};
 use super::look_middle::{on_middle, pitch, ring};
 use super::look_mouth::through_the_mouth;
 use super::look_thread::{as_built, in_place, reach, walls};
-use super::page::{Arc, Line, P, View, dist, near};
+use super::page::{Arc, Bounds, Line, P, View, dist, near};
 use super::places::AGREE;
 use super::rounded::nearest;
 use super::sheet::{Lines, Marked, Sheet};
@@ -50,7 +51,12 @@ pub fn steps(long: f64) -> Vec<f64> {
 
 impl Lines {
     pub fn has(&self, p: P) -> bool {
-        self.lines.iter().any(|l| beside(p, l) < NEAR)
+        let within = |b: &Bounds| {
+            let [low, high] = [[b[0], b[1]], [b[2], b[3]]];
+            (0..2).all(|k| p[k] > low[k] - NEAR && p[k] < high[k] + NEAR)
+        };
+        self.free.iter().any(within)
+            || self.lines.iter().any(|l| beside(p, l) < NEAR)
             || self
                 .arcs
                 .iter()
@@ -121,7 +127,13 @@ impl Built {
                 .and_then(Value::as_bool);
             for piece in line.get("pieces")?.as_array()? {
                 let seen = piece.get("visibility")?.as_str()? == "visible";
-                for step in piece.get("path")?.as_array()? {
+                let path = piece.get("path")?.as_array()?;
+                if let Some(free) = mouth(path, |p| out.place(p)) {
+                    out.smooth.free.push(free);
+                    out.smooth_hidden.free.push(free);
+                    continue;
+                }
+                for step in path {
                     out.add(step, seen, tangent == Some(true))?;
                 }
             }
@@ -310,14 +322,16 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
             let there = |l: &Line| {
                 let one = Lines {
                     lines: vec![*l],
-                    arcs: Vec::new(),
+                    ..Lines::default()
                 };
                 one.all_on(&own)
             };
             as_built(lines, i, &part.view, sheet, scale, there)
         };
-        let seen = moved(&on.seen, [&part.seen, &part.smooth]);
-        let hidden = moved(&on.hidden, [&part.hidden, &part.smooth_hidden]);
+        let mut seen = moved(&on.seen, [&part.seen, &part.smooth]);
+        let mut hidden = moved(&on.hidden, [&part.hidden, &part.smooth_hidden]);
+        seen.free.clone_from(&part.smooth.free);
+        hidden.free.clone_from(&part.smooth.free);
         if !seen.all_on(&[&part.seen, &part.smooth]) {
             return wrong("has a line that the part lacks");
         }

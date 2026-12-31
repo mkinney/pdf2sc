@@ -1,6 +1,7 @@
 //! The lines and circles in which two faces meet.
 //! Provenance: original code; the geometry of planes, cylinders and cones, as in any schoolbook.
 
+use crate::mouth::{Tube, mouths};
 use crate::path::{Path, SAME, at_axis, cross, dot, go, unit};
 use crate::solid::others;
 use crate::surfaces::Surface;
@@ -106,7 +107,12 @@ pub fn meet(one: &Surface, other: &Surface) -> Option<Vec<Path>> {
             },
         ) => {
             if a != b {
-                return None;
+                let tube = |axis, centre, radius| Tube {
+                    axis,
+                    centre,
+                    radius,
+                };
+                return mouths(tube(a, p, r), tube(b, q, s));
             }
             let (u, v) = (q[0] - p[0], q[1] - p[1]);
             let far = u.hypot(v);

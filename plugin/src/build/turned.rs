@@ -129,7 +129,8 @@ fn is_so_deep(bore: &[Vec<[Num; 2]>], ends: [f64; 2], wide: f64, depth: f64) -> 
     })
 }
 
-/// `at`: which of the views is the one from the side. Alone, without a view of an end, its dashed lines could be anything.
+/// `at`: which of the views is the one from the side. Alone, without a view of an end, its dashed lines could be anything, unless each
+/// has a diameter with its sign.
 /// `chamfers`: the edges that a note is for. `bends`: the round ones, which the views have as sharp corners.
 pub fn turned(
     groups: &[Group],
@@ -186,8 +187,9 @@ pub fn turned(
         Ok(r.add(&s.sub(&r).mul(&share)))
     };
     let hatch = hatching(groups, side) > 0;
-    // Without a section the dashed lines are the walls of a bore, when a view of an end shows that all is round.
-    let dashed: &[Line] = if hatch || alone { &[] } else { &side.dashed };
+    // Without a section the dashed lines are the walls of a bore, when a view of an end or the sign of a diameter says that all is round.
+    let unknown = alone && !known.are_walls(&side.dashed);
+    let dashed: &[Line] = if hatch || unknown { &[] } else { &side.dashed };
     let lines = || side.lines.iter().chain(dashed);
     let upper: Vec<Line> = lines()
         .filter(|(a, b)| a[1].min(b[1]) < middle - 0.5 && a[1].max(b[1]) < middle + 0.5)

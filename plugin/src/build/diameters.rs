@@ -7,7 +7,7 @@ use super::given::Note;
 use super::lack::Open;
 use super::look_thread::shown_as;
 use super::num::Num;
-use super::page::{Arc, Group, P, TOUCH, View, circle, dist, near};
+use super::page::{Arc, Group, Line, P, TOUCH, View, circle, dist, near};
 use super::round_sizes::ONLY_DASHED;
 use super::thread_depth::deep_told;
 use super::threads::{Thread, drill_told};
@@ -229,6 +229,21 @@ impl<'a> Diameters<'a> {
                 &k.given.name(),
             )),
         }
+    }
+
+    /// Whether each of these dashed lines runs along the part, or across it from one such line to the other side, as wide as a diameter
+    /// that the drawing gives: the sign says that they are the walls of a bore (#378).
+    pub fn are_walls(&self, dashed: &[Line]) -> bool {
+        let y = self.side.1[1];
+        let at_one = |p: P| {
+            let mut given = self.all.iter().filter(|k| !k.given.measured);
+            given.any(|k| near((p[1] - y).abs(), k.on_page, TOUCH))
+        };
+        let is_wall = |(a, b): &Line| {
+            let straight = near(a[0], b[0], 0.05) || near(a[1], b[1], 0.05);
+            straight && at_one(*a) && at_one(*b)
+        };
+        dashed.iter().all(is_wall)
     }
 
     /// The outside of a thread is drawn beside its drilled wall: that is no wall of the part.

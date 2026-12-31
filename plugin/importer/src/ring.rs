@@ -143,10 +143,15 @@ impl Ring {
         })
     }
 
+    pub fn beyond(&self, p: P3) -> bool {
+        (p[1].hypot(p[2]) - self.far).hypot(p[0] - self.at) > self.radius
+    }
+
     /// Where a path runs through it.
     pub fn on(&self, path: &Path) -> Vec<f64> {
-        let is = |p: P3| (p[1].hypot(p[2]) - self.far).hypot(p[0] - self.at) < self.radius;
+        let is = |p: P3| self.beyond(p);
         match *path {
+            Path::Mouth(_) => path.changes([0.0, TAU], &is),
             Path::Line { from, way } => {
                 let side = if way[1].hypot(way[2]) > from[1].hypot(from[2]) * 1e-9 {
                     way
@@ -244,7 +249,7 @@ mod tests {
     fn circles(all: Option<Vec<Path>>) -> Vec<[f64; 2]> {
         let one = |p: Path| match p {
             Path::Circle { centre, radius, .. } => [centre[0], radius],
-            Path::Line { .. } => [f64::NAN; 2],
+            _ => [f64::NAN; 2],
         };
         all.unwrap_or_default().into_iter().map(one).collect()
     }

@@ -216,6 +216,8 @@ pub struct Sizes {
     pub noted: bool,
     /// The part is tried as a turned one with holes beside its axis (axis_holes.rs).
     pub beside_axis: bool,
+    /// The part is tried as a turned one with cuts across its axis (cross_cuts.rs).
+    pub across: bool,
 }
 
 impl Sizes {

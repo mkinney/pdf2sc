@@ -73,7 +73,7 @@ pub fn on_middle(
         let is_cross = || {
             let mirrored = Lines {
                 lines: vec![(there(a), there(b))],
-                arcs: Vec::new(),
+                ..Lines::default()
             };
             reach < CROSS * r * part.scale + beyond && mirrored.all_on(&[marks])
         };

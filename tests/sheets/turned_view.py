@@ -12,6 +12,7 @@ from paper import CAP, DIA
 from parts import Long, Rod
 
 SAME = 1e-9
+SINK = "\u2335"  # the sign of a countersink; it is drawn here, as the pen does not know it
 
 
 @dataclass(frozen=True)
@@ -25,7 +26,7 @@ class Limits(Long):
 
 @dataclass(frozen=True)
 class Radius:
-    """A radius at the end of a leader; `rod`: the round of the front view as a rod along y. `hollow`: the round of a shoulder, whose
+    """A radius at the end of a leader, in one row or more; `rod`: the round of the front view as a rod along y. `hollow`: the round of a shoulder, whose
     leader comes from outside through its middle."""
     rod: Rod
     text: str
@@ -153,11 +154,18 @@ class Turned(View):
         if not isinstance(one, Radius):
             return super().round(one, rows, nth)
         s, size = self.s, self.look["size"]
-        x, y = self.leader(one, rows, nth, one.hollow, 1)
-        x += 3 if one.way == "right" else -3 - s.wide(one.text)
-        put = s.put(x, y - CAP / 2 * size, one.text)
+        said = one.text.split("\n")
+        x, y = self.leader(one, rows, nth, one.hollow, len(said))
+        wide = [s.wide(row.removeprefix(SINK)) + size * row.startswith(SINK) for row in said]
+        x += 3 if one.way == "right" else -3 - max(wide)
         middle = self.flat(one.rod.point(one.rod.a))
-        s.is_size(one.text, one.value, one.kind, put, {"circle": [*s.shown(*middle), round(one.rod.d / 2 * self.k, 2)]}, count=one.count)
+        for i, row in enumerate(said):
+            u, v = x, y - CAP / 2 * size - i * 1.5 * size
+            if row.startswith(SINK):
+                s.path([(u + a * size, v + b * size) for a, b in ((0.1, 0.6), (0.45, 0.02), (0.8, 0.6))], 0.5)
+                u += size
+            put = s.put(u, v, row.removeprefix(SINK))
+            s.is_size(row, None if i else one.value, one.kind, put, {"circle": [*s.shown(*middle), round(one.rod.d / 2 * self.k, 2)]}, count=one.count)
 
 
 def long(view, a, b, side, row=0):

@@ -3,7 +3,7 @@
 python3 -I tests/sheets/turned.py <case> [--seed 0] [--out folder]    three files, as make.py writes them
 python3 -I tests/sheets/turned.py --list                              the cases, and what has to come out
 
-The looks, the paper and the title block are those of make.py; the parts are in turned_*.py and crosscuts.py. Original code, no packages.
+The looks, the paper and the title block are those of make.py; the parts are in turned_*.py, crosscuts.py and sinks.py. Original code, no packages.
 """
 
 import argparse
@@ -14,6 +14,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import crosscuts  # noqa: E402
+import sinks  # noqa: E402
 import turned_limits  # noqa: E402
 import turned_rounds  # noqa: E402
 from make import FORMAT, moved, placed, save  # noqa: E402
@@ -24,7 +25,7 @@ from title import MARGIN, Title, fields, frame  # noqa: E402
 from turned_view import Turned  # noqa: E402
 
 PAPER = 1191, 842  # A3
-GROUPS = turned_limits, turned_rounds, crosscuts
+GROUPS = turned_limits, turned_rounds, crosscuts, sinks
 # What has to come out: "part" is the right part, with a mark or without; "marked" is the right part with a mark; "question" is no part.
 CASES = {name: case for group in GROUPS for name, case in group.cases().items()}
 
@@ -32,11 +33,16 @@ CASES = {name: case for group in GROUPS for name, case in group.cases().items()}
 def views_of(s, part, k):
     side = "right" if s.look["angle"] == "third" else "left"
     named = [(side if v == "side" else v, v) for v in part.views]
-    return {n: Turned(s, part, n, [one for one in part.sizes if one.view == v], k) for n, v in named}
+    drawer = part.drawer() if hasattr(part, "drawer") else Turned
+    return {n: drawer(s, part, n, [one for one in part.sizes if one.view == v], k) for n, v in named}
 
 
-def with_axis(part):
-    """The part with a round along its axis and its cross holes, so that each view gets its middle lines."""
+def with_axis(part, angle):
+    """The part with a round along its axis and its cross holes, so that each view gets its middle lines. A plate has its own."""
+    if hasattr(part, "for_angle"):
+        part = part.for_angle(angle)
+    if part.lathe is None:
+        return part
     r = part.lathe.widest()
     return dataclasses.replace(part, adds=(Rod(0, (r, r), 2 * r, 0, part.lathe.long()),), cuts=tuple(h for cut in part.across for h in cut.holes()))
 
@@ -45,7 +51,8 @@ def sheet(name, seed=0):
     """(the sheet, the truth of its part)"""
     _, comes, part, why = CASES[name]
     luck = Luck(f"turned/{name}/{seed}")
-    look, part = looks("tidy", luck), with_axis(part)
+    look = looks("tidy", luck)
+    part = with_axis(part, look["angle"])
     k = pen.MM if part.unit == "mm" else pen.INCH
     scratch, s = Paper(*PAPER, look), Paper(*PAPER, look)
     reach = {}

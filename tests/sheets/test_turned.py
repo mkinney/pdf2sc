@@ -11,6 +11,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from crosscuts import CrossHole, EndSlot  # noqa: E402
 from lathe import turned  # noqa: E402
 from paper import apart  # noqa: E402
+from sinks import Sink, deep  # noqa: E402
 from turned import CASES, sheet  # noqa: E402
 
 SEEDS = range(3)
@@ -51,6 +52,24 @@ class Shapes(unittest.TestCase):
         half = math.asin(4 / 15)
         area = 15**2 * half * 2 + 8 * 15 * math.cos(half)
         self.assertAlmostEqual(EndSlot(30, 8, 20, 60).volume(), area * 20, 5)
+
+    def test_a_countersink_is_a_cone_without_its_tip(self):
+        # 90 degrees: as deep as it goes in. The whole cone to its tip is 6 deep, and the tip that lies in the hole 3.
+        self.assertAlmostEqual(deep(12, 6, 90), 3, 9)
+        cone = Sink(1, (0, 0), 12, 6, 0, 3)
+        self.assertAlmostEqual(cone.volume(), math.pi / 3 * (6**2 * 6 - 3**2 * 3), 6)
+        # The middle of a cone is a quarter of its height above its base.
+        self.assertAlmostEqual(cone.middle()[1], (6**2 * 6 * 6 / 4 - 3**2 * 3 * (3 + 3 / 4)) / (6**2 * 6 - 3**2 * 3), 9)
+        self.assertAlmostEqual(deep(20, 10, 60), 5 * math.sqrt(3), 9)
+
+    def test_a_plate_and_a_ring_lose_the_cone(self):
+        plain = 70 * 45 * 12 - rod(6, 12)
+        cone = math.pi / 3 * (6**2 * 6 - 3**2 * 3) - rod(6, 3)
+        for name, many in (("word", 1), ("back", 1), ("both", 2), ("plain", 0)):
+            self.assertAlmostEqual(sheet(f"sink-plate-{name}-mm")[1]["volume_mm3"], plain - many * cone, 4, name)
+        ring = rod(40, 30) - rod(10, 30) - (math.pi / 3 * (8**2 * 8 - 5**2 * 5) - rod(10, 3))
+        for name in ("sign", "back", "bare"):
+            self.assertAlmostEqual(sheet(f"sink-ring-{name}-mm")[1]["volume_mm3"], ring, 4, name)
 
 
 class Sheets(unittest.TestCase):

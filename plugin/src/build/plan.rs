@@ -25,6 +25,7 @@ use super::page::{P, Role, bounds, views_of};
 use super::places::NO_SIZE;
 use super::prism::prism;
 use super::reference::{by_reference, only_for_reference};
+use super::round_edges::RoundEdges;
 use super::rounded::by_its_print;
 use super::rounding::with_rounding;
 use super::scale::{drawn_otherwise, on_part, scale};
@@ -184,6 +185,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
         (groups, page, stands) = (&r.groups, r.page, r.stands);
         (views, left.loose, assumed) = (r.views.clone(), r.loose.clone(), r.told.clone());
     }
+    let (rounds, drawn) = RoundEdges::taken(&mut views, &all.used, file.plate.is_some());
     // What the person calls a flat plate is no turned part, though one without holes looks like it.
     let side = side_of(&views, all.beside_axis)?.filter(|_| file.plate.is_none());
     // Only a part from one view needs the thickness said: elsewhere a view shows it, and it belongs to a place there.
@@ -219,7 +221,6 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let is_section = |i: &usize| file.plate.is_none() && hatching(groups, &views[*i]) >= HATCH;
     let hatched = (0..views.len()).find(is_section);
     let by = by.or_else(|| all.scale());
-    let drawn = views.clone();
     let edges = chamfers(file, &chosen.skip, &mut views, side, by)
         .map_err(|why| with_lack(why, file, turn, &views, &all, side))?;
     let mut side_found = side_holes::Found::default();
@@ -229,9 +230,9 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
             if let Some(s) = sizes.iter().find(|s| s.points.is_empty()) {
                 return Err(stop("a size without a place on the drawing", &s.name()));
             }
-            if let Some(s) = sizes.iter().find(|s| s.kind == Kind::Radius) {
-                return Err(stop("a radius on a turned part", &s.name()));
-            }
+            let sized = rounds.sized(&drawn, &mut sizes, &mut assumed);
+            let (bends, radii) =
+                sized.map_err(|why| with_lack(why, file, turn, &drawn, &all, side))?;
             let (axis, sign) = toward(Role::Front);
             let section = (hatching(groups, &views[i]) > 0).then_some(Section {
                 view: i,
@@ -240,10 +241,13 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
                 at: 0.0,
             });
             threads_inside(&all.threads, &views, i, by, &mut sizes, &mut assumed)?;
-            let known = (edges.edges.as_slice(), &all.angles);
+            let known = (edges.edges.as_slice(), &all.angles, bends.as_slice());
             let draft = turned_with_holes(groups, &views, i, &sizes, known);
             let lacks = |why| with_lack(hint(why), file, turn, &views, &all, side);
-            (draft.map_err(lacks)?, section)
+            let draft = draft.map_err(lacks)?;
+            sizes.extend(radii);
+            rounds.restored(&mut views, &drawn);
+            (draft, section)
         }
         None => {
             let told = level(&mut views, &all, file);

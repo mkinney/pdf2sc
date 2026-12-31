@@ -16,6 +16,7 @@ use super::num::Num;
 use super::page::{Arc, Group, Line, P, TOUCH, View, circle, dist, near};
 use super::places::{AGREE, NO_SIZE};
 use super::plan::Plan;
+use super::profile::Bend;
 use super::steps::{Cut, How, Script};
 use super::turned::{hatching, turned, turned_view};
 use super::unseen::taken;
@@ -223,7 +224,7 @@ pub fn turned_with_holes(
     views: &[View],
     at: usize,
     sizes: &[Given],
-    known: (&[Edge], &Angles),
+    known: (&[Edge], &Angles, &[Bend]),
 ) -> Res<Draft> {
     let (mut clean, mut found) = without(views);
     let mut rest = sizes.to_vec();

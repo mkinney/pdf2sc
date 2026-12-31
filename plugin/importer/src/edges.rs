@@ -3,9 +3,10 @@
 //! Provenance: original code; plane geometry. A place is looked at by asking what is inside close around it.
 
 use crate::meet::meet;
+use crate::outlines::{outline, rulings};
 use crate::path::{Path, SAME, dot, go, once, unit};
 use crate::solid::{P3, Solid};
-use crate::surfaces::{Surface, outline, rulings, surfaces};
+use crate::surfaces::{Surface, surfaces};
 use std::cell::OnceCell;
 use std::f64::consts::{FRAC_PI_2, GOLDEN_RATIO, TAU};
 
@@ -204,7 +205,12 @@ impl<'a> Skin<'a> {
     /// The least and the greatest place of the part.
     pub fn ends(&self) -> Option<[P3; 2]> {
         let mut out = [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]];
-        for p in self.edges()?.iter().flat_map(Piece::farthest) {
+        let mut all = self.edges()?;
+        // A ball or a round rim has no edge where it is farthest out.
+        if self.surfaces.iter().any(|s| matches!(s, Surface::Ring(_))) {
+            all.extend([1, 2].into_iter().flat_map(|way| self.outlines(way)));
+        }
+        for p in all.iter().flat_map(Piece::farthest) {
             for k in 0..3 {
                 out[0][k] = out[0][k].min(p[k]);
                 out[1][k] = out[1][k].max(p[k]);
@@ -215,8 +221,9 @@ impl<'a> Skin<'a> {
 
     /// Whether the part has an edge between these two faces, whose common line is no straight one and no circle.
     fn is_bent(&self, one: &Surface, other: &Surface) -> bool {
-        let (round, other) = match one {
-            Surface::Plane { .. } => (other, one),
+        // On a round edge the lines are circles: where any other face runs through a circle is known.
+        let (round, other) = match (one, other) {
+            (Surface::Plane { .. }, _) | (_, Surface::Ring(_)) => (other, one),
             _ => (one, other),
         };
         rulings(round).iter().any(|line| {

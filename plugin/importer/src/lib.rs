@@ -87,6 +87,7 @@ mod one_size;
 #[cfg(test)]
 mod open_tolerance_tests;
 mod opened;
+mod outlines;
 #[cfg(test)]
 mod over_round_tests;
 mod pages;
@@ -100,6 +101,7 @@ mod plain_report_tests;
 mod plain_tests;
 mod points;
 mod report;
+mod ring;
 mod rows;
 #[cfg(test)]
 mod said_tests;

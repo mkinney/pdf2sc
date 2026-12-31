@@ -8,6 +8,8 @@ use crate::surfaces::Surface;
 /// The lines and circles that two surfaces have in common; `None` when it is a line of another kind.
 pub fn meet(one: &Surface, other: &Surface) -> Option<Vec<Path>> {
     Some(match (*one, *other) {
+        (Surface::Ring(ring), _) => return ring.meet(other),
+        (_, Surface::Ring(ring)) => return ring.meet(one),
         (Surface::Plane { normal: a, at: p }, Surface::Plane { normal: b, at: q }) => {
             let way = cross(a, b);
             let square = dot(way, way);

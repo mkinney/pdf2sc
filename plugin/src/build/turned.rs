@@ -5,7 +5,7 @@
 use super::all_through::floor_against;
 use super::angles::{Angles, apart_round};
 use super::chamfers::Edge;
-use super::corners::{Side, Spot};
+use super::corners::Spot;
 use super::diameters::Diameters;
 use super::follows::on_a_turned_part;
 use super::letters::LETTERS;
@@ -13,6 +13,7 @@ use super::lost::{no_flat_cone, no_short_edge, stops};
 use super::num::Num;
 use super::page::{Group, Line, Role, TOUCH, View, dist, near};
 use super::places::Solver;
+use super::profile::{Bend, Bends, polygon};
 use super::steps::{How, Script};
 use super::unseen::{drawn_there, unseen_bore};
 use super::which_end::seen_from;
@@ -105,32 +106,6 @@ fn diameters(profile: &[Spot]) -> String {
     }
 }
 
-/// Straight sides from place to place, without those that have no length, and one side for two that go on
-/// in the same direction.
-fn polygon(places: Vec<[Num; 2]>) -> Vec<Side> {
-    let same = |a: &[Num; 2], b: &[Num; 2]| {
-        (a[0].value - b[0].value).abs() < 1e-6 && (a[1].value - b[1].value).abs() < 1e-6
-    };
-    let mut all: Vec<[Num; 2]> = Vec::new();
-    for p in places {
-        if all.last().is_some_and(|q| same(q, &p)) {
-            continue;
-        }
-        let on = |k: usize, n: &[[Num; 2]]| n[0][k] == n[1][k] && n[1][k] == p[k];
-        if all.len() > 1 && (0..2).any(|k| on(k, &all[all.len() - 2..])) {
-            all.pop();
-        }
-        all.push(p);
-    }
-    if all.len() > 1 && same(&all[0], &all[all.len() - 1]) {
-        all.pop();
-    }
-    let next = |i: usize| all[(i + 1) % all.len()].clone();
-    (0..all.len())
-        .map(|i| Side::Line(all[i].clone(), next(i)))
-        .collect()
-}
-
 /// Whether a bore with this diameter ends so far from an end of the part where it is open. The part goes by the lengths of
 /// the drawing, and a depth only says one of them once more. `ends`: where the part begins and ends.
 fn is_so_deep(bore: &[Vec<[Num; 2]>], ends: [f64; 2], wide: f64, depth: f64) -> bool {
@@ -155,13 +130,13 @@ fn is_so_deep(bore: &[Vec<[Num; 2]>], ends: [f64; 2], wide: f64, depth: f64) -> 
 }
 
 /// `at`: which of the views is the one from the side. Alone, without a view of an end, its dashed lines could be anything.
-/// `chamfers`: the edges that a note is for.
+/// `chamfers`: the edges that a note is for. `bends`: the round ones, which the views have as sharp corners.
 pub fn turned(
     groups: &[Group],
     all_views: &[View],
     at: usize,
     sizes: &[Given],
-    (chamfers, angles): (&[Edge], &Angles),
+    (chamfers, angles, bends): (&[Edge], &Angles, &[Bend]),
 ) -> Res<Draft> {
     let (side, alone) = (&all_views[at], all_views.len() == 1);
     let middle = (side.y0 + side.y1) / 2.0;
@@ -340,6 +315,11 @@ pub fn turned(
     let at_end = unseen.and_then(|s| Some((s.size, drawn_there(all_views, at, s)?, true)));
     draft.drawn.extend(at_end);
     draft.ends = seen_from(&outer, &bore, ends_open);
+    let place = |[x, y]: [f64; 2]| -> Res<Spot> {
+        let (_, along) = solver.place(0, 0, x)?;
+        Ok([along, known.radius(middle - y, &[x], true)?])
+    };
+    let mut rounds = Bends::new(bends, place)?;
     let mut script = Script::new(sizes);
     let closed = |mut places: Vec<[Num; 2]>| {
         if let (Some(first), Some(last)) = (places.first().cloned(), places.last().cloned()) {
@@ -361,7 +341,7 @@ pub fn turned(
         span.text(),
         diameters(&outer)
     ));
-    script.revolve(&closed(outer), How::New, "outline");
+    script.revolve(&rounds.on(closed(outer), false)?, How::New, "outline");
     let bores = bore.len();
     for (n, places) in bore.into_iter().enumerate() {
         let name = if bores == 1 {
@@ -382,15 +362,16 @@ pub fn turned(
         draft
             .will
             .push(format!("a {name}{how}, {}{thread}", diameters(&places)));
-        script.revolve(&closed(places), How::Cut, &name);
+        script.revolve(&rounds.on(closed(places), true)?, How::Cut, &name);
     }
     for (n, places) in rings.into_iter().enumerate() {
         let name = format!("inner groove {}", n + 1);
         draft
             .will
             .push(format!("an {name}, {}", diameters(&places)));
-        script.revolve(&polygon(places), How::Cut, &name);
+        script.revolve(&rounds.on(polygon(places), true)?, How::Cut, &name);
     }
+    draft.will.extend(rounds.told()?);
     draft.tolerated = script.tolerated.into_iter().collect();
     draft.steps = script.steps;
     solver.name_lengths(&mut draft, true);

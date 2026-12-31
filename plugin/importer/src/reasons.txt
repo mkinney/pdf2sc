@@ -80,6 +80,10 @@ a size that ends at no edge | one size ends at no edge of the part | there: chec
 a length that belongs to no view | one length stands at no view of the part | there: check the size that is named below
 a length that lies aslant | it has a slanted length | yourself
 a radius on a turned part | it is a turned part with a radius | yourself
+a round edge between sides that are not square | a round is at a corner that is not square | yourself
+a round edge that goes to another side than its corner | a round bends the other way than its corner | yourself
+a round edge that is at no corner of the part | a round edge is at no corner of the part | yourself
+round edges that have no room beside each other | its round edges are too large for it | there: check the sizes of the rounds
 a diameter off the middle of a turned part | it is a turned part with a hole off its middle | yourself
 holes around the axis that are not drawn evenly | no size says at which angles its holes stand | yourself
 a diameter that the side view does not show | the side view does not show one of the diameters | there: check the size that is named below

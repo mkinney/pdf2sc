@@ -1,10 +1,10 @@
 //! The faces of a part without their ends, and where a line or a circle runs through one.
 //! Provenance: original code; the geometry of planes, cylinders and cones, as in any schoolbook.
 
-use crate::meet::meet;
-use crate::path::{Path, SAME, at_axis, dot, go, roots, turns, unit};
+use crate::path::{Path, SAME, at_axis, dot, roots, turns, unit};
+use crate::ring::Ring;
 use crate::solid::{P3, Shape, Side, Solid, others};
-use std::f64::consts::{PI, TAU};
+use std::f64::consts::TAU;
 
 #[derive(Clone, Copy, Debug)]
 pub enum Surface {
@@ -23,6 +23,8 @@ pub enum Surface {
         start: f64,
         grow: f64,
     },
+    /// A round edge around X.
+    Ring(Ring),
 }
 
 impl Surface {
@@ -48,6 +50,7 @@ impl Surface {
                 let far = (p[a] - centre[0]).hypot(p[b] - centre[1]);
                 (far - start - grow * p[axis]).abs()
             }
+            Surface::Ring(ring) => ring.off(p),
         }
     }
 
@@ -59,6 +62,7 @@ impl Surface {
         };
         match *self {
             Surface::Plane { normal, .. } => normal,
+            Surface::Ring(ring) => one(ring.normal(p)),
             Surface::Round { axis, centre, .. } => {
                 let [a, b] = others(axis);
                 one(at_axis([p[a] - centre[0], p[b] - centre[1]], axis, 0.0))
@@ -76,6 +80,7 @@ impl Surface {
     /// Where a path runs through it. A path that lies in it gives nothing, or places that are no harm.
     pub fn on(&self, path: &Path) -> Vec<f64> {
         match (*self, *path) {
+            (Surface::Ring(ring), _) => ring.on(path),
             (Surface::Plane { normal, at }, Path::Line { from, way }) => {
                 let by = dot(normal, way);
                 if by.abs() < 1e-12 {
@@ -190,7 +195,7 @@ impl Surface {
                 Path::Circle { .. },
             ) => {
                 let [a, b] = others(axis);
-                path.changes(&|p| {
+                path.changes([0.0, TAU], &|p| {
                     (p[a] - centre[0]).hypot(p[b] - centre[1]) > start + grow * p[axis]
                 })
             }
@@ -232,6 +237,7 @@ impl Surface {
                 let even = (r - s).abs() < SAME && (g - h).abs() < 1e-9;
                 even && a == b && (p[0] - q[0]).hypot(p[1] - q[1]) < SAME
             }
+            (Surface::Ring(a), Surface::Ring(b)) => a.same(&b),
             _ => false,
         }
     }
@@ -279,7 +285,14 @@ pub fn surfaces(solid: &Solid) -> Vec<Surface> {
             }
             Shape::Around(sides) => {
                 for side in sides {
-                    let Side::Line(p, q) = *side else { continue };
+                    let (p, q) = match *side {
+                        Side::Line(p, q) => (p, q),
+                        Side::Arc { centre, radius, .. } => {
+                            let [at, far] = centre;
+                            add(Surface::Ring(Ring { at, far, radius }));
+                            continue;
+                        }
+                    };
                     if p[1].max(q[1]) < SAME {
                         continue; // the axis itself
                     }
@@ -320,64 +333,4 @@ pub fn surfaces(solid: &Solid) -> Vec<Surface> {
         }
     }
     out
-}
-
-/// The lines on a surface along which it turns away from an eye that looks along `way`.
-pub fn outline(surface: &Surface, way: usize) -> Vec<Path> {
-    match *surface {
-        Surface::Round {
-            axis,
-            centre,
-            radius,
-        } if axis != way => {
-            let side = 3 - axis - way;
-            let middle = at_axis(centre, axis, 0.0);
-            let line = |s: f64| Path::Line {
-                from: go(middle, unit(side), s * radius),
-                way: unit(axis),
-            };
-            vec![line(-1.0), line(1.0)]
-        }
-        Surface::Cone { axis, centre, .. } if way != axis => {
-            let through = Surface::Plane {
-                normal: unit(way),
-                at: at_axis(centre, axis, 0.0)[way],
-            };
-            meet(&through, surface).unwrap_or_default()
-        }
-        _ => Vec::new(),
-    }
-}
-
-/// Lines on a round surface, from one end to the other, close enough to each other to find where another one runs across it.
-pub fn rulings(surface: &Surface) -> Vec<Path> {
-    const N: usize = 90;
-    let turn = |i: usize| (i as f64 + 0.37) * TAU / N as f64;
-    match *surface {
-        Surface::Round {
-            axis,
-            centre,
-            radius,
-        } => (0..N)
-            .map(|i| {
-                let (sin, cos) = turn(i).sin_cos();
-                let at = [centre[0] + radius * cos, centre[1] + radius * sin];
-                Path::Line {
-                    from: at_axis(at, axis, 0.0),
-                    way: unit(axis),
-                }
-            })
-            .collect(),
-        Surface::Cone { axis, centre, .. } => (0..N)
-            .flat_map(|i| {
-                let (sin, cos) = (turn(i) * PI / TAU).sin_cos();
-                let through = Surface::Plane {
-                    normal: at_axis([cos, sin], axis, 0.0),
-                    at: cos * centre[0] + sin * centre[1],
-                };
-                meet(&through, surface).unwrap_or_default()
-            })
-            .collect(),
-        Surface::Plane { .. } => Vec::new(),
-    }
 }

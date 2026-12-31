@@ -32,7 +32,7 @@ plugin/src/build/beyond.rs plugin/src/build/side_drill.rs 1
 plugin/src/build/broken.rs plugin/src/build/scale.rs 1
 plugin/src/build/corners.rs plugin/src/build/lost.rs 1
 plugin/src/build/cut.rs plugin/src/build/explain.rs 4
-plugin/src/build/cut.rs plugin/src/build/places.rs 2
+plugin/src/build/cut.rs plugin/src/build/places.rs 1
 plugin/src/build/cut.rs plugin/src/build/sheet.rs 1
 plugin/src/build/diameters.rs plugin/src/build/axis_holes.rs 1
 plugin/src/build/diameters.rs plugin/src/build/lack.rs 1

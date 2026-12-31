@@ -91,7 +91,7 @@ class View(Handwork):
                 asked = [one for one in asked if one not in its]
         for one in asked:
             if isinstance(one, Long):
-                self.long(one)
+                one.draw(self) if hasattr(one, "draw") else self.long(one)  # a bent line draws itself (bent.py)
                 rows[one.side] = max(rows.get(one.side, -1), one.row)
         s.reaches(*(self.box()[:2], self.box()[2:]))
         ways = {"left": 0, "right": 0}

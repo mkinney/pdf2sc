@@ -106,6 +106,24 @@ python3 -I tests/sheets/causes.py detail --seed 3          # detail-3.pdf and it
 
 [test_causes.py](../../plugin/importer/ci/test_causes.py) opens four of each with SolidCraft.
 
+## Turned parts
+
+[turned.py](turned.py) makes sheets of turned parts with one trouble each ([#376](https://github.com/mkinney/pdf2sc/issues/376)), in mm and in inches, with the same three files:
+
+```sh
+python3 -I tests/sheets/turned.py --list                          # the cases, and what has to come out
+python3 -I tests/sheets/turned.py limits-plain-mm --seed 3        # turned-limits-plain-mm-3.pdf and its two files, in target/sheets
+```
+
+| Cases | Their trouble | What has to come out |
+|---|---|---|
+| `limits-upper`, `-lower`, `-plain`, `-stack` | a diameter given as two limits, drawn at one of them or at the plain size, and another diameter without a size | the part, with a mark |
+| `limits-all` | the same, and no size is missing | the part |
+| `limits-wrong` | the same, and a plain size does not fit its line | a question |
+| `limits-alone` | only the diameter with two limits has a size | a question |
+
+[test_turned.py](../../plugin/importer/ci/test_turned.py) opens four of each with SolidCraft. How many are right stands in [turned.json](../../plugin/importer/ci/turned.json); a wrong part is never right, with a mark or without.
+
 ## Sheets whose note is easily misread
 
 [notes.py](notes.py) makes sheets of one block whose note at the hole has one form each that was misread in silence ([#317](https://github.com/mkinney/pdf2sc/issues/317)), with the same three files:
@@ -186,6 +204,7 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [test_old.py](test_old.py) | checks the sheets by hand and the old scans: no two signs alike, all words in their boxes, each size still to be read, the lost one gone |
 | [test_make.py](test_make.py), [test_judge.py](test_judge.py) | check the truth against arithmetic by hand, the labels against the sheet, and the judge with wrong and mirrored parts. `SEEDS=40 python3 tests/sheets/test_make.py` tries more looks than the 2 of a pull request; the daily run has 20 |
 | [causes.py](causes.py), [test_causes.py](test_causes.py) | the sheets with one trouble each, and their test |
+| [turned.py](turned.py), [lathe.py](lathe.py), [turned_view.py](turned_view.py), [turned_limits.py](turned_limits.py), [test_turned.py](test_turned.py) | the turned parts: the sheets, the shape with its volume, its views, the cases, and their test |
 | [notes.py](notes.py), [unsigned.py](unsigned.py), [test_notes.py](test_notes.py) | the sheets whose note is easily misread, and their test |
 
 What was decided, and why: [266-made-up-sheets.md](../../docs/decisions/266-made-up-sheets.md).

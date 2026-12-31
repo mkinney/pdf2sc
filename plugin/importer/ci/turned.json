@@ -1,0 +1,16 @@
+{
+ "limits-upper-mm": 4,
+ "limits-lower-mm": 0,
+ "limits-plain-mm": 0,
+ "limits-stack-mm": 0,
+ "limits-all-mm": 4,
+ "limits-wrong-mm": 0,
+ "limits-alone-mm": 0,
+ "limits-upper-inch": 4,
+ "limits-lower-inch": 0,
+ "limits-plain-inch": 0,
+ "limits-stack-inch": 0,
+ "limits-all-inch": 4,
+ "limits-wrong-inch": 0,
+ "limits-alone-inch": 0
+}

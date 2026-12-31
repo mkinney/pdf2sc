@@ -2,16 +2,17 @@
 //! Provenance: port of `atPair`, `atLeader`, `above`, `apart` and `candidates` in `web/page/read-join.js`, of this repository.
 
 use super::angles::{self, Fan, Turn};
-use super::arrows::{Arrows, far_end};
+use super::arrows::Arrows;
+use super::bends::{Bend, bends_of};
 use super::doubt::Doubt;
-use super::geometry::{along, around, box_of, cross, dot, holds, minus};
+use super::geometry::{along, box_of, cross, dot, holds, minus};
 use super::ground::Ground;
 use super::leaders::Circle;
 use super::pairs::{Open, Pair};
 use super::reading::{Reading, Sort};
 use super::run::{Run, over};
 use super::synonyms::is_spacing;
-use crate::shapes::{Point, distance};
+use crate::shapes::Point;
 use std::collections::HashSet;
 
 /// A text with what it says. `id`: which of the runs of the page it is.
@@ -95,6 +96,10 @@ pub struct Candidate {
     pub score: f64,
 }
 
+/// In heights of the text, of which a digit has about 0.72: so far before a number its bent line can end when it touches nothing else
+/// there. Sheets have up to 1.5 heights of a digit (#419).
+const FAR: f64 = 1.3;
+
 /// How well a run stands at a dimension line, if it does.
 fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<f64> {
     let em = r.size;
@@ -140,14 +145,14 @@ fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<f64> {
         (d.from - t1).abs()
     });
     if beside < 1.3 * em && centre < 0.9 * em {
-        return Some(0.15 + beside / em / 2.0);
+        return Some(beside_end(beside / em));
     }
     let over = (t0 > d.long - 0.5 * em && t1 < d.to + 0.8 * em)
         || (t1 < 0.5 * em && t0 > d.from - 0.8 * em);
     if away < 1.1 * em && over {
         return Some(0.4 + away / em);
     }
-    bent(r, d, ground, arrows).then_some(0.7).or_else(|| {
+    at_bend(r, &bends_of(ground, arrows, d)).or_else(|| {
         // A slanted line that goes on over its arrow and ends at the number, or under it.
         let ends = [(d.from, before, -d.from), (d.to, after, d.to - d.long)];
         ends.into_iter().find_map(|(s, shut, over)| {
@@ -157,22 +162,25 @@ fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<f64> {
     })
 }
 
-/// Does the line go on to the number with a bend? The line itself, which runs back to its other end, is none; one that goes
-/// on almost straight is.
-fn bent(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> bool {
+/// How well a number stands so far from the end of a line, in heights of the text. The same for a straight line and a bent one, so that two
+/// that are as near are a question.
+fn beside_end(near: f64) -> f64 {
+    0.15 + near / 2.0
+}
+
+/// How well a run stands at the end of a line that goes on to it with a bend. A corner, from which the line may go on to another number,
+/// says less than an end, however near it is.
+fn at_bend(r: &Run, bends: &[Bend]) -> Option<f64> {
     let area = box_of(&r.corners(0.9 * r.size));
-    let ends = [(d.from, d.shut[0], -1.0), (d.to, d.shut[1], 1.0)];
-    ends.into_iter().any(|(s, shut, out)| {
-        let end = along(d.p, d.way, s);
-        !shut
-            && arrows.ends.within(around(end, 0.6)).into_iter().any(|l| {
-                let far = far_end(ground.lines[l].ends, end);
-                let on = minus(far, end);
-                distance(far, end) > 2.0
-                    && (cross(d.way, on).abs() > 0.6 || dot(d.way, on) * out > 0.0)
-                    && holds(area, far, 0.0)
-            })
-    })
+    let scores = bends.iter().filter_map(|b| {
+        let near = gap_to(r, b.at) / r.size;
+        if b.free {
+            (near < FAR).then_some(beside_end(near))
+        } else {
+            holds(area, b.at, 0.0).then_some(0.7)
+        }
+    });
+    scores.min_by(f64::total_cmp)
 }
 
 /// How far a point is from the letters of a run.

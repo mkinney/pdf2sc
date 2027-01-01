@@ -42,6 +42,22 @@ impl Work {
     }
 }
 
+impl Work {
+    /// Does this with at most this much work of its own, which the page can do without, and counts none of it for the page: a page
+    /// that had its sizes without it keeps them. None when it was too much.
+    pub fn aside<T>(&self, most: u64, what: impl FnOnce() -> T) -> Option<T> {
+        let before = self.0.get();
+        if self.is_too_much() {
+            return None;
+        }
+        self.0.set(MOST_LOOKS.saturating_sub(most));
+        let out = what();
+        let is_done = !self.is_too_much();
+        self.0.set(before);
+        is_done.then_some(out)
+    }
+}
+
 /// Finds what lies near a place without going through all of it.
 pub struct Near<T> {
     cells: HashMap<(i64, i64), Vec<usize>>,
@@ -135,6 +151,18 @@ mod tests {
         // It was too much before: that stays so.
         work.add(most);
         work.is_done_in_time(|| ());
+        assert!(work.is_too_much());
+    }
+
+    #[test]
+    fn work_that_is_done_aside_is_not_counted_and_has_its_own_end() {
+        let work = Work::default();
+        work.add(MOST_LOOKS as usize - 5);
+        assert_eq!(work.aside(100, || work.add(50)), Some(()));
+        assert_eq!(work.aside(100, || work.add(101)), None);
+        assert!(!work.is_too_much() && work.0.get() == MOST_LOOKS - 5);
+        work.add(10);
+        assert_eq!(work.aside(100, || ()), None);
         assert!(work.is_too_much());
     }
 }

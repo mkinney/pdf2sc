@@ -15,6 +15,7 @@ mod assign;
 mod at_ends;
 mod balloons;
 mod bare;
+mod bare_ends;
 mod beside;
 mod bits;
 mod blocks;

@@ -66,6 +66,7 @@ In the labels, places are points of 1/72 inch from the top left corner of the pa
 | `large-arrows` | arrows as long as those of a large sheet that was printed small |
 | `zero-edge` | each length is counted from one zero edge: a row of numbers along a side of a view, each at the end of a thin line without arrows, and one of them is `0`. Where two places are close, a line steps aside. The 0 is at the low or at the high end of the row. The part is the same as in `tidy` |
 | `one-pen-strokes` | `one-pen` and `strokes` at once, as simple CAD programs draw: each dash of a hidden line or a centre line is a line of its own, and its pen, which draws the sizes too, is 0.82 of the edges, 0.9 of them, or just as wide |
+| `no-ends` | dimension lines and leaders with nothing at their ends: no arrow, no slash and no dot. Only the number at the line and the extension lines that go a little past it say what it is |
 
 ## Troubles of pictures
 
@@ -319,7 +320,7 @@ python3 -I tests/sheets/score_dual.py target/release/examples/sizes --seeds 3 --
 
 | When | What |
 |---|---|
-| in each pull request that changes more than text | a small set: each part once, each style once, and each part in first angle, 39 sheets |
+| in each pull request that changes more than text | a small set: each part once, each style once, and each part in first angle, 41 sheets |
 | once a day on `main`, and by hand, [made-up-sheets.yml](../../.github/workflows/made-up-sheets.yml) | each part in each style, with a table of part by style; and the same in five looks that no day had before, where only a wrong part without a mark fails. Of the kinds that fail most on real sheets there are more looks: 20 with one pen for all lines, and 10 of each kind of scan |
 | in a pull request that changes the sheets or the test | all pairs too |
 

@@ -174,6 +174,21 @@ fn is_narrow(place: &Place, drawn: &Drawn) -> bool {
     its.is_some_and(|p| drawn.pairs[p].long < APART)
 }
 
+/// Does its line end with nothing there (bare_ends.rs)? Of a size on a picture pictured.rs says it.
+fn is_bare(place: &Place, whole: &Whole) -> bool {
+    let Drawn {
+        arrows,
+        pairs,
+        leaders,
+        ..
+    } = whole.drawn;
+    let of_pair = place.pair.map(|p| &pairs[p]).filter(|d| !d.row);
+    let led = place.leader.map(|l| leaders[l].arrow);
+    let mut its = of_pair.iter().flat_map(|d| d.of).chain(led);
+    let bare = &whole.ground.bare;
+    !whole.ground.pictured && its.any(|a| bare.iter().any(|end| end[0] == arrows.all[a].tip))
+}
+
 /// Is this number put together from one that has decimals already, and a second one? Then the second can be another size, whose
 /// text touches it (#78): so few digits more do not show in the length of its line.
 fn is_glued(first: &str, second: &str, whole: &str) -> bool {
@@ -249,6 +264,9 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
         main.doubt(Doubt::Narrow);
     } else if let Some(sign) = unproved(item, fits, at_round, whole.ground) {
         main.doubt(Doubt::ByShape(sign));
+    }
+    if got.is_some_and(|g| is_bare(&g.place, whole)) {
+        main.doubt(Doubt::NoArrows);
     }
     if r.odd && r.frame.is_none() {
         main.doubt(Doubt::OddSign);

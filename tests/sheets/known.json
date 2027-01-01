@@ -97,6 +97,7 @@
  "block/zero-edge": {"is": "marked", "why": "It asks at the counterbored hole, whose leader ends at the larger circle: which of two circles does .406 mean, and does \"THRU\" belong to .688?"},
  "slotted/zero-edge": {"is": "right", "why": "In a row from a zero edge each number has a line of its own, so nothing is asked"},
  "post/zero-edge": {"is": "marked", "why": "It asks if 23, 15 and 40 are diameters: they have no sign, and the views show them as such. It asks what sign stands before 15. There is none"},
+ "*/no-ends": {"is": "marked", "why": "It asks at each size whether its line is a dimension line or an edge: the line has nothing at its ends (#560)"},
  "*/one-pen-strokes": {"is": "question", "why": "No part: its views do not line up with each other. Each dash is a line of its own there, just as wide as the edges, and the builder takes the dashes and the lines of the sizes for edges. At the cover it says that no view shows what one of its sides looks like, and at the post that two places are too close to tell apart"},
  "washer/one-pen-strokes": {"is": "right", "why": "The pen of the sizes is a little thinner than the edges, or the views are still found: a right part, and nothing is asked"},
  "bushing/one-pen-strokes": {"is": "right", "why": "The pen of the sizes is a little thinner than the edges, or the views are still found: a right part, and nothing is asked"},

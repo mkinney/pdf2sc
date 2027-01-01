@@ -174,7 +174,7 @@ class View(Handwork):
         look, level = self.look, one.side in ("below", "above")
         a, b = sorted(self.flat(p)[0 if level else 1] for p in (one.a, one.b))
         takes = self.takes(one, self.words(one)) if level or not (look["words"] == "gap" and look["upright"]) else self.size_of(one)
-        return a, b, b - a - (2 * look["arrow"] if look["arrows"] not in ("slash", "dot") else 0) - (takes + 5)
+        return a, b, b - a - (2 * look["arrow"] if look["arrows"] not in ("slash", "dot", "none") else 0) - (takes + 5)
 
     def long(self, one):
         """A dimension beside the view: two extension lines, a line with arrows, and the number."""
@@ -217,7 +217,7 @@ class View(Handwork):
             else:
                 s.line(*turned(there, at), *turned(there - out * tail, at), thin)
             s.line(*turned(here, at), *turned(here + out * tail, at), thin)
-            if not gap or look["arrows"] in ("slash", "dot"):
+            if not gap or look["arrows"] in ("slash", "dot", "none"):
                 s.line(*turned(a, at), *turned(b, at), thin)
             m = here + out * (tail + 3 + takes / 2)
         for u, angle in ends:

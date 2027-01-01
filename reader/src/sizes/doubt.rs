@@ -172,7 +172,7 @@ pub enum Doubt {
     Sign(char, Option<char>),
     /// Two digits of it stand so far apart on the picture that a decimal point can be lost between them.
     LostPoint,
-    /// Its line on the picture ends without arrows, as an edge of the part does.
+    /// Its line ends with nothing there, as an edge of the part does.
     NoArrows,
     /// The file has comments that are not looked at.
     MoreComments,

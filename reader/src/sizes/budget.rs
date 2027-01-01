@@ -42,10 +42,36 @@ pub fn is_spent() -> bool {
     LEFT.get() == 0
 }
 
+/// Does this with a tenth of the steps of a page for itself, which the page can do without, and takes none of them from the page. None
+/// when it was too much.
+pub fn aside<T>(what: impl FnOnce() -> T) -> Option<T> {
+    let before = LEFT.get();
+    if before == 0 {
+        return None;
+    }
+    LEFT.set(MOST_STEPS / 10);
+    let out = what();
+    let is_done = !is_spent();
+    LEFT.set(before);
+    is_done.then_some(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::pattern::Pattern;
-    use super::{Budget, LEFT, MOST_STEPS, spend};
+    use super::{Budget, LEFT, MOST_STEPS, aside, spend};
+
+    #[test]
+    fn steps_that_are_taken_aside_are_none_of_the_page() {
+        let budget = Budget::begin();
+        spend(MOST_STEPS as usize - 5);
+        assert_eq!(aside(|| spend(50)), Some(()));
+        assert_eq!(aside(|| spend(MOST_STEPS as usize / 10)), None);
+        assert!(!budget.is_spent() && LEFT.get() == 5);
+        spend(5);
+        assert_eq!(aside(|| ()), None);
+        assert!(budget.is_spent());
+    }
 
     #[test]
     fn nothing_is_found_when_the_steps_are_spent() {

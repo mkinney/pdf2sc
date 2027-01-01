@@ -9,7 +9,7 @@ use super::near::Near;
 use crate::shapes::{Point, distance};
 
 /// Points: the shortest head, and the smallest and the largest dot.
-const LEAST: f64 = 1.0;
+pub const LEAST: f64 = 1.0;
 const DOT: [f64; 2] = [0.8, 6.0];
 
 /// Does a line that is longer than the end go through its tip, across the dimension line?
@@ -144,12 +144,12 @@ pub fn dots(ground: &Ground, ends: &Near<usize>) -> Vec<Arrow> {
     out
 }
 
-/// Where a line ends without any arrow: only a picture says so (pictured.rs), and the size has a doubt for it.
+/// Where a line ends without any arrow: a picture says it, or bare_ends.rs, and the size has a doubt for it.
 pub fn without(ground: &Ground) -> Vec<Arrow> {
-    let both = ground.bare.iter().flat_map(|[a, b]| [[*a, *b], [*b, *a]]);
-    both.map(|[tip, other]| Arrow {
-        tip,
-        way: unit(minus(tip, other)),
+    let all = ground.bare.iter();
+    all.map(|[tip, other]| Arrow {
+        tip: *tip,
+        way: unit(minus(*tip, *other)),
         long: LEAST,
         slash: true,
     })

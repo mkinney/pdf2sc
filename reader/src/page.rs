@@ -22,7 +22,7 @@ const MOST_LINES: usize = 60_000;
 /// Points: a line that ends farther away than this ends nowhere (as LONGEST in lib.rs, on both sides).
 const FARTHEST: f64 = 100_000.0;
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Page {
     pub width: f64,
     pub height: f64,

@@ -111,7 +111,7 @@ impl Heap {
     }
 
     /// Whether each end meets something else, as in the outline of a view. An arrow or a letter has loose ends.
-    fn closed(&self) -> bool {
+    pub fn closed(&self) -> bool {
         self.loose() == 0
     }
 

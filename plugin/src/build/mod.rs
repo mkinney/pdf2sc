@@ -54,6 +54,7 @@ pub mod floors;
 pub mod follows;
 pub mod frame;
 pub mod from_lines;
+pub mod gaps;
 pub mod given;
 pub mod harmless;
 pub mod hatched;
@@ -143,6 +144,7 @@ pub mod thread_table;
 mod thread_words;
 pub mod threads;
 mod title_block;
+pub mod together;
 pub mod tolerances;
 mod too_full;
 pub mod true_scale;
@@ -157,15 +159,24 @@ pub mod walls;
 pub mod which_end;
 mod which_side;
 pub mod windows;
+pub mod witnesses;
 pub mod work;
 mod zigzag;
 mod zigzag_index;
 
-use crate::file::Kind;
+use crate::file::{File, Kind};
 use num::Num;
 use std::collections::{BTreeMap, BTreeSet};
 use stopped::measured;
 pub use stopped::{Gap, Res, Stop, stop};
+
+/// Closes the gaps in the edges of the views (gaps.rs), and says where each was, as large as it is on the part.
+pub fn gaps_closed(file: &mut File) -> Vec<String> {
+    let told = gaps::close_gaps(file);
+    told.iter()
+        .map(|t| scale::on_part(t, &file.drawing))
+        .collect()
+}
 
 /// How deep a hole is.
 #[derive(Clone, Debug, PartialEq)]

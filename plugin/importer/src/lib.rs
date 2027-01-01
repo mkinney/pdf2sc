@@ -39,6 +39,7 @@ mod bite_tests;
 mod boss_tests;
 #[cfg(test)]
 mod both_tests;
+mod built;
 #[cfg(test)]
 mod by_shape_tests;
 #[cfg(test)]
@@ -110,6 +111,7 @@ mod not_to_scale_tests;
 mod nothing;
 #[cfg(test)]
 mod odd_tests;
+mod one_or_several;
 mod one_pen;
 #[cfg(test)]
 mod one_pen_tests;
@@ -150,6 +152,7 @@ pub mod saved;
 mod saved_circles_tests;
 #[cfg(test)]
 mod saved_tests;
+mod second;
 mod several;
 #[cfg(test)]
 mod several_tests;
@@ -195,18 +198,19 @@ mod words;
 #[cfg(test)]
 mod work_tests;
 
+use built::{ANOTHER, built};
 use choice::{Choice, in_each_unit};
-use compare::{Host, compare};
-use design::{FIRST, More, design};
-use features::written;
-use opened::{Seen, by_one_pen, seen};
+use compare::Host;
+use design::{More, design};
+use opened::{Again, Seen, by_one_pen, seen};
 use part::Why;
 use pdf2sc_plugin::build::known::Open;
 use pdf2sc_reader::Refusal;
 use report::Report;
+use second::{End, Look, OTHER_VIEWS, Way};
 use serde_json::Value;
 use sizes::{Source, read};
-use tried::{Doubt, Tried, tried};
+use tried::{Doubt, tried};
 pub use want::{Then, Want};
 use without::Without;
 
@@ -214,34 +218,6 @@ use without::Without;
 pub struct Opened {
     pub design: String,
     pub report: Value,
-}
-
-/// The design of this part, once SolidCraft has built it as its sizes say. `whole`: the design with it, for that look. `name`: that
-/// of the drawing.
-fn built(
-    tried: &Tried,
-    name: Option<&str>,
-    whole: &dyn Fn(&More) -> String,
-    host: &mut dyn Host,
-) -> Result<More, Why> {
-    let built = &tried.built;
-    let body = tried.guesses.body(built);
-    let made = written(&built.features, &built.params.names, &body, FIRST);
-    let params = [built.params.all.as_slice(), &made.params].concat();
-    let more = More {
-        params,
-        unit: tried.unit.clone(),
-        features: made.features,
-        body: Some(body.clone()),
-        from: Some(built.ends()[0][0]),
-        title: tried.guesses.title(built, name),
-        ..More::default()
-    };
-    compare(host, &whole(&more), &body, (&built.solid, built.stood)).map_err(|why| Why {
-        more: format!("What it made was not kept: {why}."),
-        ..Why::new("SolidCraft makes something else from its sizes")
-    })?;
-    Ok(more)
 }
 
 /// `name`: that of the file.
@@ -254,31 +230,44 @@ pub fn open(
     let _known = Open::new();
     let sha256 = sha256::sha256(&bytes);
     let (seen, drawing) = seen(bytes, name)?;
-    let (first, is_part) = one_way(seen, &sha256, 0, name, want, host)?;
+    let again = Again::of(&seen).filter(|_| one_pen::may(&want));
+    let first = one_way(seen, &sha256, Look::default(), name, want, host)?;
+    let end = first.end;
+    // A picture without a part: once more with its views alone. Only a part of the same views counts (second.rs).
+    let again = again.filter(|_| end == End::NoPart && first.sketches.is_some());
+    if let Some((again, taken)) = again.and_then(Again::alone) {
+        let before = first.sketches.as_ref();
+        let second = one_way(again, &sha256, Look { taken, before }, name, want, host).ok();
+        if let Some(second) = second.filter(|way| way.end == End::Part) {
+            return Ok(second.opened);
+        }
+    }
     // No part from a PDF: are the lines of the sizes as thick as the edges? Then they are told apart by their arrows, and the part
-    // is marked. A picture is read one way only. When the second look fails, the report of the first one stands.
-    let Some(drawing) = drawing.filter(|_| !is_part && one_pen::may(&want)) else {
-        return Ok(first);
+    // is marked. When the second look fails, the report of the first one stands.
+    let Some(drawing) = drawing.filter(|_| end != End::Part && one_pen::may(&want)) else {
+        return Ok(first.opened);
     };
     let Ok(Some((again, taken))) = by_one_pen(&drawing) else {
-        return Ok(first);
+        return Ok(first.opened);
     };
-    match one_way(again, &sha256, taken, name, want, host) {
-        Ok((second, true)) => Ok(second),
-        _ => Ok(first),
-    }
+    let look = Look {
+        taken,
+        before: None,
+    };
+    let second = one_way(again, &sha256, look, name, want, host).ok();
+    let second = second.filter(|way| way.end == End::Part);
+    Ok(second.unwrap_or(first).opened)
 }
 
-/// One way through the page. `taken`: how many lines of one pen were told apart before, on the second way.
-/// The flag says if there is a part.
+/// One way through the page.
 fn one_way(
     seen: Seen,
     sha256: &str,
-    taken: usize,
+    look: Look<'_>,
     name: &str,
     want: Want,
     host: &mut dyn Host,
-) -> Result<(Opened, bool), Refusal> {
+) -> Result<Way, Refusal> {
     let Seen {
         mut page,
         painted,
@@ -313,9 +302,15 @@ fn one_way(
         (Ok(sizes), Ok(choice)) => read(&page, sizes, &source, choice.as_ref(), want.answers.doubt),
         (Err(why), _) | (_, Err(why)) => Err(why.clone()),
     };
+    let without = || match (&sizes, &choice) {
+        (Ok(sizes), Ok(choice)) => {
+            without::without(&page, sizes, &source, choice.as_ref(), want.answers.doubt)
+        }
+        _ => Without::default(),
+    };
     let read = read.map(|mut read| {
-        if taken > 0 {
-            one_pen::mark(&mut read, taken);
+        if look.taken > 0 {
+            one_pen::mark(&mut read, look.taken, look.before.is_some());
         }
         read
     });
@@ -327,12 +322,6 @@ fn one_way(
         Some(why) => Err(why),
         None => read,
     };
-    let without = || match (&sizes, &choice) {
-        (Ok(sizes), Ok(choice)) => {
-            without::without(&page, sizes, &source, choice.as_ref(), want.answers.doubt)
-        }
-        _ => Without::default(),
-    };
     let look_at_unit = |report: &mut Report, why: &Why| {
         if let (Some(against), Ok(Some(choice))) = (&mut report.against, &choice) {
             let same = in_each_unit(why, choice, &page, &source, want, &report.asides);
@@ -340,6 +329,7 @@ fn one_way(
         }
     };
     let mut more = More::default();
+    let mut end = End::NoPart;
     let whole = |more: &More, picture| design(Some(&page), picture, more).to_string();
     match (read, want.then) {
         (Err(why), _) => {
@@ -365,15 +355,22 @@ fn one_way(
             let (typed, made) = tried(read, want.answers, &report.asides);
             report.typed = typed;
             let made = made.and_then(|tried| {
+                let now = look.before.and_then(|_| without().sketches);
+                if !look.counts(now.as_ref(), &tried.picked) {
+                    return Err(Why::new(OTHER_VIEWS));
+                }
                 let with = built(&tried, Some(name), &|more| whole(more, None), host)?;
                 Ok((tried, with))
             });
             match made {
                 Ok((tried, with)) => {
                     report.part(&tried);
-                    more = with;
+                    (more, end) = (with, End::Part);
                 }
                 Err(why) => {
+                    if why.rule == ANOTHER {
+                        end = End::Another;
+                    }
                     look_at_unit(&mut report, &why);
                     let why = match &sizes {
                         Ok(sizes) => nothing::in_pictures(why, &page, sizes),
@@ -390,5 +387,9 @@ fn one_way(
         design: whole(&more, picture.as_ref()),
         report: report.json(),
     };
-    Ok((opened, more.body.is_some()))
+    Ok(Way {
+        opened,
+        end,
+        sketches: more.sketches,
+    })
 }

@@ -167,7 +167,7 @@ fn a_view_full_of_dashed_lines_is_no_sketch_and_ends_soon() {
     assert_eq!(with(3000).count(), 2);
     let left = with(60_000).features(5).0;
     assert_eq!(left.len(), 1);
-    assert_eq!(left[0]["name"], "View 2 (no part)");
+    assert_eq!(left[0]["name"], "View 2, from the right (no part)");
 }
 
 #[test]

@@ -39,6 +39,9 @@ fn the_lines_and_the_picture_of_a_shop_sheet() {
     assert_eq!((count("line"), count("arc"), count("circle")), (196, 7, 6));
     let canvas = &design["canvases"][0];
     let width = canvas["width"].as_f64().expect("a width");
+    // The sheet stands beside its views, which lie on their own planes.
+    let left = canvas["center"][0].as_f64().expect("a place") - width / 2.0;
+    assert!(left + width < 0.0, "beside the views: {left}");
     for curve in curves {
         assert_eq!(curve["construction"], true, "no profile for a part");
         for end in ["a", "b", "c"] {
@@ -47,9 +50,10 @@ fn the_lines_and_the_picture_of_a_shop_sheet() {
             }
         }
     }
-    for point in points {
+    // The first one is the origin of the sketch.
+    for point in &points[1..] {
         let x = point["pos"][0].as_f64().expect("a place");
-        assert!((0.0..=width).contains(&x), "on the sheet: {x}");
+        assert!((left..=left + width).contains(&x), "on the sheet: {x}");
     }
     let png = canvas["data"].as_str().expect("a picture");
     assert!(png.starts_with("iVBORw0KGgo"), "the first bytes of a PNG");

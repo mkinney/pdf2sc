@@ -75,7 +75,7 @@ mod worn;
 
 pub use light::Light;
 pub use open::{Format, format_of};
-pub use sheet::{Doubtful, Quality};
+pub use sheet::{CAPITAL_HIGH, Doubtful, Quality};
 
 use crate::{Page, Refusal};
 use grey::{Grey, Ink};

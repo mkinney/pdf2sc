@@ -2,12 +2,14 @@
 //! sketch has a parameter of its own, whose formula is the name of the size, as in a finished part.
 //! Provenance: original code; the fields are those of SolidCraft's design format (crates/sketch and crates/doc, v0.78.0).
 
+use super::folded::Place;
 use super::held::{Dim, Held, How};
 use super::solve::{Curve, Rule, Shape};
 use crate::CHECK;
 use crate::build::page::{Arc, Line, P, dist};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
+use std::f64::consts::PI;
 
 /// Points of the page: ends that are one corner. Files round their places, and an outline with gaps encloses nothing.
 const CORNER: f64 = 0.1;
@@ -23,33 +25,24 @@ pub struct Called {
 
 /// The lines of a view, on the way to a sketch.
 pub struct Pen {
-    /// Left, upper, right and lower end of the page.
-    page: [f64; 4],
-    /// mm for one unit of it.
-    by: f64,
+    place: Place,
     spots: Vec<P>,
     /// Which of them are in a square of the page as wide as `CORNER`.
     cells: BTreeMap<[i64; 2], Vec<usize>>,
+    /// The lines that are there, by their ends.
+    drawn: BTreeSet<[usize; 2]>,
     pub shape: Shape,
 }
 
 impl Pen {
-    pub fn new(page: [f64; 4], by: f64) -> Self {
+    pub fn new(place: Place) -> Self {
         Pen {
-            page,
-            by,
+            place,
             spots: Vec::new(),
             cells: BTreeMap::new(),
+            drawn: BTreeSet::new(),
             shape: Shape::default(),
         }
-    }
-
-    /// The page has y down, the sketch y up.
-    pub fn at(&self, p: P) -> P {
-        [
-            (p[0] - self.page[0]) * self.by,
-            (self.page[3] - p[1]) * self.by,
-        ]
     }
 
     fn spot(&mut self, p: P) -> usize {
@@ -61,7 +54,7 @@ impl Pen {
         there.copied().unwrap_or_else(|| {
             self.cells.entry([x, y]).or_default().push(self.spots.len());
             self.spots.push(p);
-            self.shape.spots.push(self.at(p));
+            self.shape.spots.push(self.place.at(p));
             self.spots.len() - 1
         })
     }
@@ -74,18 +67,24 @@ impl Pen {
     pub fn draw(&mut self, lines: &[Line], arcs: &[Arc]) {
         for (a, b) in lines {
             let (a, b) = (self.spot(*a), self.spot(*b));
-            if a != b {
+            // The same edge once more is no other one.
+            if a != b && self.drawn.insert([a.min(b), a.max(b)]) {
                 self.add(Curve::Line(a, b), 0.0);
             }
         }
         for arc in arcs {
             let c = self.spot(arc.centre);
-            if arc.whole() {
-                self.add(Curve::Circle(c), arc.radius * self.by);
+            let ends = arc.ends();
+            // All of a circle but a gap that nobody sees is one too.
+            if arc.whole() || arc.sweep > PI && dist(ends[0], ends[1]) < CORNER {
+                self.add(Curve::Circle(c), arc.radius * self.place.by());
                 continue;
             }
-            // With y up the arc runs the other way round.
-            let [b, a] = arc.ends().map(|p| self.spot(p));
+            // Where the sketch has y up and the page has it down the arc runs the other way round.
+            let [mut a, mut b] = ends.map(|p| self.spot(p));
+            if !self.place.is_same_way() {
+                (a, b) = (b, a);
+            }
             if a != b && a != c && b != c {
                 self.add(Curve::Arc(c, a, b), 0.0);
             }
@@ -235,4 +234,43 @@ pub fn sketch(held: &Held, edges: usize, called: &Called, n: &mut usize) -> (Val
     let curves: Vec<Value> = shape.curves.iter().enumerate().map(curve).collect();
     let sketch = json!({"points": points, "curves": curves, "constraints": constraints});
     (sketch, params)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pen() -> Pen {
+        Pen::new(Place::flat([0.0, 0.0, 800.0, 600.0], 1.0))
+    }
+
+    /// Also from its other end, and when its places are rounded.
+    #[test]
+    fn the_same_edge_is_drawn_once() {
+        let mut pen = pen();
+        let (a, b) = ([100.0, 100.0], [200.0, 100.0]);
+        pen.draw(&[(a, b), (b, a), ([100.02, 100.0], b)], &[]);
+        assert_eq!(pen.shape.curves, [Curve::Line(0, 1)]);
+    }
+
+    #[test]
+    fn a_circle_with_a_gap_that_nobody_sees_is_a_circle() {
+        let arc = |gap: f64| Arc {
+            centre: [300.0, 300.0],
+            radius: 3.0,
+            from: 0.0,
+            sweep: 2.0 * PI - gap,
+            id: 0,
+            other: None,
+        };
+        let drawn = |gap: f64| {
+            let mut pen = pen();
+            pen.draw(&[], &[arc(gap)]);
+            pen.shape.curves
+        };
+        // 0.09 points wide, and more than what counts as whole by its angle.
+        assert!(!arc(0.03).whole());
+        assert_eq!(drawn(0.03), [Curve::Circle(0)]);
+        assert!(matches!(drawn(0.1)[..], [Curve::Arc(..)]));
+    }
 }

@@ -4,10 +4,11 @@
 use pdf2sc_reader::picture::Painted;
 use pdf2sc_reader::scan::{Format, Shot, format_of};
 use pdf2sc_reader::{Drawing, Page, Refusal, Turn};
+use std::rc::Rc;
 
 pub struct Seen {
     pub page: Page,
-    pub painted: Option<Painted>,
+    pub painted: Option<Rc<Painted>>,
     pub pages: usize,
     /// As docs/format.md names it.
     pub kind: &'static str,
@@ -39,7 +40,7 @@ pub fn seen(bytes: Vec<u8>, name: &str) -> Result<(Seen, Option<Drawing>), Refus
         drop(bytes);
         let page = shot.read()?;
         let seen = Seen {
-            painted: shot.paint(),
+            painted: shot.paint().map(Rc::new),
             page,
             pages: 1,
             kind: match format {
@@ -60,11 +61,30 @@ pub fn seen(bytes: Vec<u8>, name: &str) -> Result<(Seen, Option<Drawing>), Refus
 
 fn of_pdf(drawing: &Drawing, (page, turn): (Page, Option<Turn>)) -> Result<Seen, Refusal> {
     Ok(Seen {
-        painted: drawing.paint_turned(0, turn)?,
+        painted: drawing.paint_turned(0, turn)?.map(Rc::new),
         page,
         pages: drawing.pages(),
         kind: "pdf",
     })
+}
+
+/// A picture once more, as it was read.
+pub struct Again(Seen);
+
+impl Again {
+    pub fn of(seen: &Seen) -> Option<Self> {
+        Some(Again(Seen {
+            page: seen.page.copy_of_picture()?,
+            painted: seen.painted.clone(),
+            ..*seen
+        }))
+    }
+
+    /// With all but its views in the pen of the sizes, and how many lines that were (reader/src/views_alone.rs). None when there are none.
+    pub fn alone(mut self) -> Option<(Seen, usize)> {
+        let taken = self.0.page.views_alone();
+        (taken > 0).then_some((self.0, taken))
+    }
 }
 
 /// The same page once more, with the lines of its sizes told from the edges by their arrows, and how many they are (one_pen.rs).

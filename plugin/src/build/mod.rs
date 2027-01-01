@@ -127,6 +127,7 @@ mod side_walls;
 pub mod sides;
 pub mod signs;
 mod slots;
+pub mod small_lines;
 pub mod small_sides;
 pub mod speaks;
 pub mod steps;

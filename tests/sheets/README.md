@@ -79,13 +79,13 @@ A trouble that keeps the reader of pictures from finding the lines of real pictu
 | `wide-heads` | a clean picture of the screen, 150 or 200 dots per inch: the arrow heads are filled, short, and as wide as 80 to 90 degrees |
 | `watermark` | a clean picture of the screen, 130 to 200 dots per inch: the black drawing lies over large, pale words in wide strokes, from corner to corner |
 | `worn-heads` | a clean picture of the screen, 130 to 200 dots per inch: each second arrow head is worn to a lump that has grown together with the line at its tip |
+| `coloured-sizes` | a picture of the screen in colors ([#361](https://github.com/mkinney/pdf2sc/issues/361)): thin black edges and sizes in one color, all lines of one width. The frame is wider |
+| `coloured-edges` | the same the other way round: the edges have a color, the sizes are black |
+| `one-colour` | the sheet of `coloured-sizes` with edges and sizes in one color: only the form of the lines tells them apart |
+| `red-stamp` | thin black edges, blue sizes, and a red stamp that lies over the edges of a view |
 | `zero-edge-seen` | a clean picture of the screen of a sheet as in `zero-edge`. The `0` is not read there, because a hole looks like one: see [zero_edge_seen.rs](../../reader/tests/zero_edge_seen.rs) |
 
-On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`.
-
-Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there.
-
-Widths of lines, arrows, letters, gaps and the title block differ from seed to seed in every style, also in `tidy`.
+On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`. Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there. Widths of lines, arrows, letters, gaps and the title block differ from seed to seed in every style, also in `tidy`.
 
 ## Sheets on which not each shape is a view
 
@@ -361,6 +361,7 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [script.py](script.py) | writing by hand: a few shapes for each sign as strokes, drawn anew each time |
 | [ruler.py](ruler.py) | lines, circles, dashes and arrows as a ruling pen, a compass and a hand leave them |
 | [wording.py](wording.py), [byhand.py](byhand.py) | how an old sheet says a size and what its title block says; where the words stand, and a size that is crossed out |
+| [aslant.py](aslant.py) | one more trouble of pictures, which no part of the styles has: a plate that stands aslant, with its numbers along its sides, where `60` from the other side is a clean `09`. Its test and those of the pictures in color are in [colored_pictures.rs](../../reader/tests/colored_pictures.rs), each as a PNG and as a JPEG |
 | [aged.py](aged.py), [wear.py](wear.py) | an old scan: what happens to the ink, the paper and the picture; folds, stains, a torn corner, a stamp over a size |
 | [asides.py](asides.py) | what is no view: logos, stamps, symbols, pictures, aslant notes |
 | [test_old.py](test_old.py) | checks the sheets by hand and the old scans: no two signs alike, all words in their boxes, each size still to be read, the lost one gone |

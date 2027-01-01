@@ -3,11 +3,13 @@
 //! Provenance: port of `web/page/scan.js` and what it uses, of this repository. The letters are read by a net of our own.
 
 mod arrows;
+mod aslant;
 mod axes;
 mod bare;
 mod beside;
 mod blunt;
 mod closed;
+mod colored;
 mod continued;
 mod crowd;
 mod cut;
@@ -22,6 +24,7 @@ mod heights;
 mod is_text;
 mod joined;
 mod leader;
+mod leftover;
 mod letters;
 mod light;
 mod lines;
@@ -32,6 +35,7 @@ mod meant;
 mod meet;
 mod mirror;
 mod net;
+mod on_lines;
 mod open;
 #[cfg(feature = "picture")]
 mod paint;
@@ -60,6 +64,7 @@ mod text;
 mod thin;
 mod through;
 mod tidy;
+mod tint;
 #[cfg(test)]
 mod tips;
 mod tones;
@@ -78,7 +83,9 @@ pub use sheet::{CAPITAL_HIGH, Doubtful, Quality};
 use crate::{Page, Refusal};
 use grey::{Grey, Ink};
 use letters::Lettered;
+use sheet::Trace;
 use spent::{ANEW, PIXELS, Spent};
+use tint::Tint;
 
 /// Pixels: letters are made at least this high before they are looked at.
 const CAP: f64 = 24.0;
@@ -93,6 +100,8 @@ const FIRST_LOOK: usize = 2000;
 /// A picture that is open.
 pub struct Shot {
     pic: Grey,
+    /// None: it is all in black and grey.
+    tint: Option<Tint>,
     /// It was light on dark.
     pub dark: bool,
 }
@@ -100,8 +109,8 @@ pub struct Shot {
 impl Shot {
     pub fn open(bytes: &[u8]) -> Result<Self, Refusal> {
         let format = format_of(bytes).ok_or(Refusal::BadPicture)?;
-        let (pic, dark) = open::open(bytes, format)?;
-        Ok(Self { pic, dark })
+        let ((pic, tint), dark) = open::open(bytes, format)?;
+        Ok(Self { pic, tint, dark })
     }
 
     /// How many pixels wide and high it is, and each in grey, row by row: dark lines on light paper.
@@ -130,8 +139,11 @@ impl Shot {
         let by = |cap: f64| (CAP / cap).min(3.0).min(most).max(1.0);
         let mut spent = Spent::default();
         let soft = (pic.edge_blur(&inked.ink, paper), pic.has_no_grey());
+        // The color of a watermark is still in the tint, and would be that of each line over it.
+        let tint = self.tint.as_ref().filter(|_| washed.is_none());
         let as_it_came = |seen: Lettered| -> Result<Page, Refusal> {
-            let trace = traced(pic, seen, paper, (pic, 1.0), soft.0)?;
+            let trace = traced(pic, seen, paper, (pic, 1.0), tint.is_some(), soft.0)?;
+            let trace = told(trace, tint, (pic, 1.0), paper);
             Ok(trace.page(pic.clone(), paper, soft.1))
         };
         // The letters of the sizes are to be large enough. With several heights, which ones those are is known when they are read.
@@ -140,13 +152,15 @@ impl Shot {
             let seen = letters::lettered(pic, inked, paper, &mut spent)?;
             let k = by(seen.cap);
             if k > ENLARGED {
-                larger(pic, k, paper, &mut spent.of_first_look(), soft)?
+                // All is read anew, and both together need more room than a plugin has.
+                drop(seen);
+                larger((pic, tint), k, paper, &mut spent.of_first_look(), soft)?
             } else {
                 as_it_came(seen)?
             }
         } else if by(first) > ENLARGED {
             drop(inked);
-            match larger(pic, by(first), paper, &mut spent, soft) {
+            match larger((pic, tint), by(first), paper, &mut spent, soft) {
                 // It can still be read as it came: each speck of a larger one is a larger piece of ink.
                 Err(Refusal::TooMuch) if !is_quick => {
                     let inked = specks::inked(pic, paper, REACH).ok_or(Refusal::TooMuch)?;
@@ -176,7 +190,7 @@ impl Shot {
 /// The page from a picture that is made `k` times larger. `spent`: what was done before, and then this too. `soft`: how wide its edges
 /// are, and whether it has no grey.
 fn larger(
-    pic: &Grey,
+    (pic, tint): (&Grey, Option<&Tint>),
     k: f64,
     paper: u8,
     spent: &mut Spent,
@@ -186,8 +200,17 @@ fn larger(
     let reach = (REACH as f64 * k).round() as usize;
     let inked = specks::inked(&large, paper, reach).ok_or(Refusal::TooMuch)?;
     let seen = letters::lettered(&large, inked, paper, spent)?;
-    let trace = traced(&large, seen, paper, (pic, k), soft.0)?;
+    let trace = traced(&large, seen, paper, (pic, k), tint.is_some(), soft.0)?;
+    let trace = told(trace, tint, (pic, k), paper);
     Ok(trace.page(large, paper, soft.1))
+}
+
+/// The trace with the color of each line. `first`: the picture as it came, and how many times as large the traced one is.
+fn told(mut trace: Trace, tint: Option<&Tint>, first: (&Grey, f64), paper: u8) -> Trace {
+    if let Some(tint) = tint {
+        tint.tell(&mut trace, first.0, paper, first.1);
+    }
+    trace
 }
 
 /// The ink of a picture in pieces, how high its letters are, and the most common one of these heights.
@@ -219,17 +242,19 @@ impl<'a> Look<'a> {
     }
 }
 
-/// `first`: the picture as it came, but without its watermark, and how many times as large `pic` is.
+/// `first`: the picture as it came, but without its watermark, and how many times as large `pic` is. `is_colored`: it has
+/// colors, which are told (colored.rs).
 fn traced(
     pic: &Grey,
     seen: Lettered,
     paper: u8,
     first: (&Grey, f64),
+    is_colored: bool,
     edge_blur: f64,
-) -> Result<sheet::Trace, Refusal> {
+) -> Result<Trace, Refusal> {
     let Lettered {
-        ink,
-        lines,
+        ink: whole,
+        lines: pieces,
         tones,
         mut said,
         bars,
@@ -239,6 +264,7 @@ fn traced(
         mut unread,
         frame,
         has_time,
+        specked,
     } = seen;
     lies.upright()?;
     // Behind all that says what is a letter and what is a line: a number from here changes nothing of the drawing.
@@ -247,7 +273,7 @@ fn traced(
         second::added(&mut said, &more, first.1);
         unread.retain(|place| !second::has_read(&said, place));
     }
-    let is_line = |i: usize| lines[i] != 0;
+    let is_line = |i: usize| pieces[i] != 0;
     let look = Look {
         pic,
         paper,
@@ -263,7 +289,7 @@ fn traced(
     // Arrows and dots belong to the sizes, so they are in their tone.
     let (mut found, part, ink) = match &tones {
         Some(t) => (follow(&t.pale), Some(follow(&t.black)), &t.pale),
-        None => (follow(&ink), None, &ink),
+        None => (follow(&whole), None, &whole),
     };
     let dots = dots::dots(ink, cap, is_line);
     if let Some(p) = &part {
@@ -295,7 +321,7 @@ fn traced(
         found.bows.extend(p.bows);
     }
     leader::unweighed(&mut found.strokes, &arrows);
-    let unread = unread::places(&unread, &found.strokes, &found.bows, &arrows, cap);
+    let places = unread::places(&unread, &found.strokes, &found.bows, &arrows, cap);
     let (fit_px, skew) = sheet::measure_strokes(&found.strokes, [pic.w, pic.h], cap);
     let slack = tidy::Slack::of(cap);
     tidy::levelled(&mut found, &slack, &sight);
@@ -306,6 +332,9 @@ fn traced(
     // What the thinning makes of a wide head looks like a sign before the number.
     let of_head = |s: &lines::Stroke| arrows.iter().any(|a| a.has_barb([s.a, s.b]));
     found.strokes.retain(|s| !of_head(s));
+    let reader = text::Reader::new().ok_or(Refusal::BadPicture)?;
+    let slanted = aslant::aslant(&reader, (pic, paper, cap), specked, &arrows, &mut said);
+    let unread = unread::not_aslant(places, &unread, &slanted);
     let pens = pens::Pens::of(&found);
     let mut lines = pens::drawn(&found.strokes, &pens, cap);
     axes::centered(&mut lines, &found.bows, cap);
@@ -324,23 +353,34 @@ fn traced(
         })
     });
     lines.extend(bars.collect::<Vec<_>>());
-    Ok(sheet::Trace {
+    let mut trace = Trace {
         size: [pic.w, pic.h],
         cap,
         enlarged: first.1,
         edge_blur,
         fit_px,
         skew,
+        line_colors: vec![None; lines.len()],
         lines,
         left: found.left,
+        bow_colors: vec![None; found.bows.len()],
         bows: found.bows,
         arrows,
         dots,
         bare,
         said,
+        slanted,
         outside,
         pens,
         shaded,
+        unexplained: Vec::new(),
         unread,
-    })
+    };
+    // Nobody builds from the colors of a picture without them, so only then the ink that nothing explains is asked for.
+    if is_colored {
+        // It needs as much room as these, and a plugin has not much.
+        drop(tones);
+        trace.unexplained = leftover::leftover((pic, paper), (whole, pieces), &trace, first.1);
+    }
+    Ok(trace)
 }

@@ -12,15 +12,17 @@ use crate::holes;
 use crate::mixed;
 use crate::nothing;
 use crate::one_or_several;
-use crate::one_size::{is_doubtful, unusable, words};
+use crate::one_size::{is_doubtful, not_to_scale_alone, unusable, words};
 pub use crate::opened::Source;
 use crate::pages::not_read;
 use crate::part::Why;
 use crate::several;
-use crate::sheet::{About as Row, assumed, basic, far, general, general_open, known, lines, title};
+use crate::sheet::{
+    About as Row, assumed, basic, colors_and_forms, far, general, general_open, known, lines, title,
+};
 use crate::unit::{self, Taken};
 use pdf2sc_plugin::build::in_line::set_in_line;
-use pdf2sc_plugin::build::not_to_scale::{only_it, without_it};
+use pdf2sc_plugin::build::not_to_scale::only_it;
 use pdf2sc_plugin::build::true_scale::no_scale_in_two;
 use pdf2sc_plugin::file::{self, File, UnitFrom};
 use pdf2sc_plugin::unit_named::Named;
@@ -321,16 +323,7 @@ pub fn read_in(
     })?;
     // All that is in no size of the file, as the page hands it over too (web/page/make.js): a depth can stand in any of it.
     // NTS near a size is about that size, and not about the whole sheet. Another one can still be.
-    let is_its =
-        |d: &Doubt| matches!(d, Doubt::Near(t) | Doubt::NearBoth(t) if without_it(t).is_some());
-    let its = sizes.sizes.iter().filter(|s| s.doubts.iter().any(is_its));
-    let nearest = |s: &Size| {
-        let all = sizes.left.iter().enumerate();
-        let all = all.filter(|(_, l)| only_it(&l.text));
-        let apart = all.map(|(i, l)| (i, far([s.at, l.corners[0]]).min(far([s.at, l.corners[2]]))));
-        apart.min_by(|a, b| a.1.total_cmp(&b.1)).map(|a| a.0)
-    };
-    let its: BTreeSet<usize> = its.filter_map(nearest).collect();
+    let its = not_to_scale_alone(sizes);
     let left = sizes.left.iter().enumerate();
     let left = left.filter(|(i, _)| !its.contains(i)).map(|(_, l)| &l.text);
     let comments = page.comments.iter().map(|c| &c.text);
@@ -344,7 +337,7 @@ pub fn read_in(
     let cells = sizes.left.iter().filter(|l| l.why.is_in_cell());
     let cells = cells.map(|l| l.middle());
     file.in_cells = Some(cells.chain(sizes.projections.iter().copied()).collect());
-    file.by_color = page.by_color;
+    colors_and_forms(&mut file, page, sizes);
     file.drawing.pixel = page.quality.map(|q| q.pixel);
     file.drawing.general_open = general_open(sizes);
     file.drawing.all_basic = sizes.general.basic.is_some();

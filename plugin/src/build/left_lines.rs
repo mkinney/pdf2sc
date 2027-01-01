@@ -10,6 +10,9 @@ const FRAME: &str = "of the sheet (its frame, what lies outside of it or touches
 const SIGNS: &str = "of the signs of the sheet and of its texts, such as a stamp, the sign of the projection or a drawn \u{d8}";
 const MARKS: &str = "in small marks beside the views, such as the ends of a section line";
 
+/// The importer makes its row from this one.
+pub const AT_VIEW: &str = "that close nothing right at the edge of a view (if they are edges of the part, this is not the whole part)";
+
 /// How the text ends about lines that are known for something else (inside.rs).
 pub const KNOWN: &str =
     "that are no edges, such as a leader, a middle line or the hatching of a section";
@@ -38,6 +41,8 @@ pub struct Left {
     pub frame: usize,
     pub single: usize,
     pub small: usize,
+    /// Small open shapes that touch a view: a boss can be drawn so.
+    pub at_view: usize,
     /// The lines of the turns of threads (drawn_turns.rs).
     pub turns: usize,
     /// No note names a thread as wide as some of them, so they can be a shape of the part (noted_turns.rs).
@@ -71,6 +76,9 @@ impl Left {
         }
         if self.small > 0 {
             out.push(format!("{} {MARKS}", line(self.small)));
+        }
+        if self.at_view > 0 {
+            out.push(format!("{} {AT_VIEW}", line(self.at_view)));
         }
         if self.turns > 0 {
             let sure = if self.strange { STRANGE } else { "" };

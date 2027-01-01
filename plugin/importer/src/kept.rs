@@ -3,6 +3,7 @@
 //! Provenance: original code; the reasons and their next steps are those of reasons.txt.
 
 use crate::words::Next;
+use pdf2sc_plugin::size_lines::Counted;
 
 /// What is there, when there is no part.
 #[derive(Clone, Default)]
@@ -15,6 +16,8 @@ pub struct Kept {
     /// How many views are sketches, and at how many of them the scale is not sure.
     pub views: usize,
     pub unsure: usize,
+    /// The lines of the sizes that would have been edges of these sketches by their width.
+    pub of_sizes: Counted,
     /// What was found out about the views: which are of one part, and from where they are seen.
     pub of_views: Vec<[String; 2]>,
     /// What was closed or assumed for the whole sheet: the sketches and the reason rest on it.
@@ -122,6 +125,20 @@ impl Kept {
                 format!("Check the sketches: the scale of {n} of {all} is not sure"),
                 more,
             ),
+        }
+        let Counted { left_out, doubtful } = self.of_sizes;
+        if doubtful > 0 {
+            let row = format!(
+                "{} for construction: is it an edge?",
+                many(doubtful, "line")
+            );
+            let more = "These lines of the sketches hang on the lines of a size, have their color or stand in a row as dashes do, and can still be edges. If one is an edge, make it a real line.";
+            add("size_lines", row, more);
+        }
+        if left_out > 0 {
+            let row = format!("Not in the sketches: {} of sizes", many(left_out, "line"));
+            let more = "They have an arrow, end at a text, or lead to such a line. The sketch \"Original drawing\" has them all. If an edge is missing, copy it from there.";
+            add("size_lines", row, more);
         }
         for [row, more] in &self.dimensions {
             add("about", row.clone(), more);

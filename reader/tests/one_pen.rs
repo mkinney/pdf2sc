@@ -50,6 +50,17 @@ fn a_sheet_without_arrows_is_left_alone() {
     assert_eq!(edges(&with(VIEWS)), (9, 0));
 }
 
+/// A frame, and the sign in a title block, can have a wider pen than the part. No arrow is near them, so the part's own pen is asked.
+#[test]
+fn a_wider_sign_far_from_all_arrows_is_not_the_pen_of_the_edges() {
+    let count = |sign: &str| {
+        let page = with(&format!("{sign}{}{VIEWS}", two())).read().unwrap();
+        page.of_sizes().lines.iter().filter(|l| l.1).count()
+    };
+    assert_eq!(count(""), 6);
+    assert_eq!(count("3 w 560 10 20 14 re S 1 w "), 6);
+}
+
 /// Strokes in one line, each from its first to its second number, at this height.
 fn strokes(y: f64, all: &[[f64; 2]]) -> String {
     let one = |[a, b]: &[f64; 2]| format!("{a} {y} m {b} {y} l S\n");

@@ -4,7 +4,8 @@
 //! Provenance: original code; plane geometry, and the usual forms of an arrow head: long, narrow, and with its line behind it.
 
 use crate::one_pen::{AT, Line, SAME_WAY, cross, dot, minus, off, way_of};
-use crate::shapes::{Point, distance};
+use crate::shapes::{Arc, Point, distance};
+use crate::size_lines::has_round_shaft;
 
 /// Points: a head is so long. Those of a large sheet that was printed small are longer than the usual 3 mm.
 const LONG: [f64; 2] = [2.0, 24.0];
@@ -192,19 +193,71 @@ fn slashes(lines: &[Line], ticks: &[Line], rounds: &[(Point, f64)]) -> Vec<Head>
 pub(crate) fn heads(
     lines: &[Line],
     ticks: &[Line],
-    rounds: &[(Point, f64)],
+    arcs: &[&Arc],
     fills: &[Vec<Point>],
 ) -> Vec<Head> {
     let pointed = filled(fills).chain(open(lines));
-    let mut out: Vec<Head> = pointed.filter(|h| has_shaft(h, lines)).collect();
-    out.extend(slashes(lines, ticks, rounds));
+    let is = |h: &Head| has_shaft(h, lines) || arcs.iter().any(|arc| has_round_shaft(h, arc));
+    let mut out: Vec<Head> = pointed.filter(is).collect();
+    let rounds: Vec<(Point, f64)> = arcs.iter().map(|a| (a.centre, a.radius)).collect();
+    out.extend(slashes(lines, ticks, &rounds));
     out.truncate(MOST);
     out
+}
+
+/// Does this line end at both of its ends where another one ends that goes elsewhere? So does a side of an outline. A dimension line
+/// ends on its extension lines, and they go on a little.
+fn is_side(line: &Line, lines: &[Line]) -> bool {
+    line.iter().all(|end| {
+        lines.iter().any(|other| {
+            let meets = other.iter().any(|e| distance(*e, *end) < AT);
+            meets && cross(way_of(*line), way_of(*other)).abs() > SAME_WAY
+        })
+    })
+}
+
+/// Without the corners of an outline that look like a filled head on a picture: the ink of two edges runs together there. Such a head lies
+/// along a side of the outline with its tip at the corner, and is the only one on it.
+pub(crate) fn without_corners(heads: Vec<Head>, lines: &[Line]) -> Vec<Head> {
+    let is_on = |h: &Head, line: &Line| {
+        !h.slash && off(h.tip, *line) < AT && cross(way_of(*line), h.way).abs() < SAME_WAY
+    };
+    let is_corner = |h: &Head| {
+        h.filled
+            && lines.iter().any(|line| {
+                is_on(h, line)
+                    && line.iter().any(|end| distance(*end, h.tip) < AT)
+                    && heads.iter().filter(|o| is_on(o, line)).count() == 1
+                    && is_side(line, lines)
+            })
+    };
+    let keep: Vec<bool> = heads.iter().map(|h| !is_corner(h)).collect();
+    let all = heads.into_iter().zip(keep);
+    all.filter(|(_, keep)| *keep).map(|(h, _)| h).collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_dark_corner_of_an_outline_is_no_head() {
+        let (a, b, c, d) = ([0.0, 0.0], [130.0, 0.0], [130.0, 100.0], [0.0, 100.0]);
+        let outline = [[a, b], [b, c], [c, d], [d, a]];
+        let dark = vec![b, [121.0, 1.5], [121.0, -1.5]];
+        let left = |lines: &[Line], fills: &[Vec<Point>]| {
+            let all = heads(lines, &[], &[], fills);
+            assert_eq!(all.len(), fills.len());
+            without_corners(all, lines).len()
+        };
+        assert_eq!(left(&outline, std::slice::from_ref(&dark)), 0);
+        // With a head at each end it is a dimension line, also between extension lines that end at it.
+        let other = vec![a, [9.0, 1.5], [9.0, -1.5]];
+        assert_eq!(left(&outline, &[dark.clone(), other]), 2);
+        // Extension lines go on behind the dimension line.
+        let size = [[a, b], [[130.0, -5.0], c], [[0.0, -5.0], d]];
+        assert_eq!(left(&size, &[dark]), 1);
+    }
 
     /// An open head at (100, 50) with its line to the right, so long, and an edge that it points at.
     fn arrow(behind: f64) -> Vec<Line> {
@@ -259,7 +312,13 @@ mod tests {
         assert!(all.len() == 1 && all[0].own.is_empty());
         let pattern = vec![cross[0]; MOST + 1];
         assert!(heads(&cross[1..], &pattern, &[], &[]).is_empty());
-        let round = [([120.0, 50.0], 20.0)];
-        assert_eq!(heads(&cross[1..2], &cross[..1], &round, &[]).len(), 1);
+        let round = Arc {
+            centre: [120.0, 50.0],
+            radius: 20.0,
+            from: 0.0,
+            sweep: std::f64::consts::TAU,
+            off: 0.0,
+        };
+        assert_eq!(heads(&cross[1..2], &cross[..1], &[&round], &[]).len(), 1);
     }
 }

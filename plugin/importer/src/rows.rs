@@ -8,6 +8,7 @@ use pdf2sc_plugin::build::all_through::HAS_FLOOR;
 use pdf2sc_plugin::build::not_to_scale::{ALONE, NOT_COMPARED};
 use pdf2sc_plugin::build::over::BY_COLOR;
 use pdf2sc_plugin::build::over_round::OVER_ROUND;
+use pdf2sc_plugin::build::small_lines::NOT_READ;
 use pdf2sc_plugin::build::turned_reading::{ANYWHERE, NO_SIGN};
 use pdf2sc_reader::sizes::{Aside, Topic};
 use serde_json::Value;
@@ -202,6 +203,8 @@ pub fn assumed(text: &str, params: &Params) -> Option<String> {
         format!("{size} is used, though it is only for reference")
     } else if let Some((lines, _)) = text.split_once(BY_COLOR) {
         format!("{lines} by color")
+    } else if let Some((marks, _)) = text.split_once(NOT_READ) {
+        marks.into()
     } else if let Some((hole, _)) = text.split_once(" goes through: ") {
         format!("{hole} goes through")
     } else if let Some((hole, _)) = text.split_once(HAS_FLOOR) {

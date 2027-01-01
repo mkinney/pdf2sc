@@ -25,7 +25,7 @@ use super::lost::no_shared_width;
 use super::mouths::restored;
 use super::not_to_scale::by_sizes_alone;
 use super::noted_turns::strange;
-use super::over::{hidden_in_face, passed_over};
+use super::over::{hidden_in_face, passed_over, unread_marks};
 use super::page::{P, Role, bounds, views_of};
 use super::places::NO_SIZE;
 use super::prism::prism;
@@ -260,7 +260,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let arrows: Vec<[P; 2]> = file.arrows.iter().map(|a| a.map(|p| turn.at(p))).collect();
     let inside = passed_over(groups, &known, &views, &threads, cut, (&arrows, side))?;
     over.extend(inside.told);
-    assumed.extend(inside.by_color);
+    assumed.extend([inside.by_color, unread_marks(file, turn, &views)].concat());
     if file.plate.is_some() {
         over.extend(views.iter().filter_map(|v| hidden_in_face(v, &threads)));
     }

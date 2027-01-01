@@ -5,7 +5,7 @@
     python3 scripts/ahead.py --write    takes out of the list what went; it never adds a line and never raises a number
     python3 scripts/ahead.py --all      prints each use of a later slice, with its line
 
-What a use is, and which are not seen: scripts/rust_uses.py. Which file is in which slice: slices/today.txt, by one_slice.py.
+What a use is, and which are not seen: scripts/rust_uses.py. Which file is in which slice: slices/today.tsv, by one_slice.py.
 A use of or by a file of the shared road is counted apart. Tests are free. Original code."""
 import pathlib, re, subprocess, sys
 
@@ -30,7 +30,7 @@ class Count:
     """`pairs`: {(from, to): {item: line}} of the uses of a later slice."""
 
     def __init__(self, folder):
-        self.slices = one_slice.read((folder / "slices/today.txt").read_text(encoding="utf-8"))[0]
+        self.slices = one_slice.listed(folder)[0]
         self.gone = [path for path in self.slices if not (folder / path).is_file()]
         rust = rust_uses.Rust(folder)
         self.files, self.pairs = set(rust.files), {}
@@ -63,7 +63,8 @@ class Count:
                 f"Counted apart: {self.of_road} uses of the shared road by a slice, {self.by_road} of a slice by the road.",
                 f"Not counted: {self.unclear} calls of a method that several files have, one of them in a later slice."]
         if self.nowhere:
-            said.append("Not counted, in no slice yet: " + ", ".join(sorted(self.nowhere)))
+            said.append(f"Not counted, in no slice yet. These lines are missing in {one_slice.LIST}:")
+            said += [f"    {path} <slice>" for path in sorted(self.nowhere)]
         return "\n".join(said)
 
 
@@ -100,7 +101,7 @@ def more(count, rows):
         said += [f"    {path}:{line}: {item}" for item, line in sorted(items.items(), key=lambda i: i[1])]
         old = [p for pair in rows for p in pair if p not in count.files and {path, other} & set(pair)]
         if old and not listed:
-            said.append(f"    {old[0]} is gone. Renamed? Then write the new name into its lines here and in slices/today.txt")
+            said.append(f"    {old[0]} is gone. Renamed? Then write the new name into its lines here and in slices/today.tsv")
     return said
 
 
@@ -151,7 +152,7 @@ def check(folder, commit=None, write=False):
         ("A slice uses a later slice, and that is new:", more(count, rows), WAYS),
         ("Good, uses of a later slice went. Bring the list up to date:", fewer(count, rows), "    python3 scripts/ahead.py --write"),
         ("A line of slices/ahead.txt is new or larger, and does not say why:", without_reason(rows, old or rows), WAYS),
-        ("Files that slices/today.txt names and that are gone. Renamed or taken out? Say so there:", count.gone, ""),
+        ("Files that slices/today.tsv names and that are gone. Renamed or taken out? Say so there:", count.gone, ""),
     ]
     said = ["\n".join([title, *("  " + line for line in lines), *([end] if end else [])]) for title, lines, end in parts if lines]
     return not said, "\n\n".join([*said, count.told()])

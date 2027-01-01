@@ -4,7 +4,7 @@ python3 tools/measure/profile_report.py [--json out.json] [--top 25] <file.folde
 
 Only what runs inside the importer's `open` is counted. A sample belongs to the innermost function of ours on its stack
 (reader/src, plugin/src, plugin/importer/src): so the time that a function spends in the standard library or in another
-crate is its own. The slice is that of the function's file (slices/today.txt). "With what it calls" counts each stack
+crate is its own. The slice is that of the function's file (slices/today.tsv). "With what it calls" counts each stack
 once in which the function is anywhere. Original code."""
 
 import argparse

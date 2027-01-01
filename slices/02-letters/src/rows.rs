@@ -98,12 +98,14 @@ fn near<'a>(here: &Span, leads: &'a [Lead]) -> Option<&'a Lead> {
 }
 
 type SpanOf<'a> = &'a dyn Fn(&[usize], &Frame) -> Span;
+/// The way in which a piece is read, where that is known before: a whole fraction that stands for one piece.
+type StandsOf<'a> = &'a dyn Fn(usize) -> Option<Frame>;
 
 /// The rows as their pieces stand: each piece is read the way in which more pieces stand with it, and of two ways with
 /// as many, the way in which its neighbour is nearer. A piece alone is level.
 fn drafts(
     count: usize,
-    span: SpanOf,
+    (span, stands): (SpanOf, StandsOf),
     named: &[Lead],
     pairs: &mut usize,
 ) -> Result<Vec<Draft>, Refusal> {
@@ -126,8 +128,9 @@ fn drafts(
         }
         found.push(all);
     }
-    let upright = |i: usize| {
-        size[i][1] > size[i][0] || (size[i][1] == size[i][0] && tight[i][1] > tight[i][0])
+    let upright = |i: usize| match stands(i) {
+        Some(frame) => frame == UPRIGHT,
+        None => size[i][1] > size[i][0] || (size[i][1] == size[i][0] && tight[i][1] > tight[i][0]),
     };
     let way: Vec<usize> = (0..count).map(|i| usize::from(upright(i))).collect();
     let chosen = found.iter().enumerate().flat_map(|(o, all)| {
@@ -143,7 +146,10 @@ fn drafts(
         .collect();
     // Two pieces that are a row one way and one sign the other way (±, =) are read as the text near them is read. Where
     // nothing is near, they are level when one of them lies flat: a bar below a plus, and not two digits on their side.
-    for d in drafts.iter_mut().filter(|d| d.members.len() == 2) {
+    // A fraction says itself which way it stands.
+    let two =
+        |d: &&mut Draft| d.members.len() == 2 && d.members.iter().all(|p| stands(*p).is_none());
+    for d in drafts.iter_mut().filter(two) {
         let here = span(&d.members, &LEVEL);
         let lead = near(&here, named);
         let wanted = lead.map_or(LEVEL, |l| l.frame);
@@ -162,7 +168,7 @@ fn drafts(
 /// of an inch sign) go only to a row that is much higher, so that two small letters stay a text of their own.
 fn marks(
     drafts: &mut Vec<Draft>,
-    span: SpanOf,
+    (span, stands): (SpanOf, StandsOf),
     named: &[Lead],
     pairs: &mut usize,
 ) -> Result<(), Refusal> {
@@ -180,7 +186,7 @@ fn marks(
         .enumerate()
         .filter(|(_, d)| d.members.len() <= 2);
     for (from, small) in few {
-        for piece in &small.members {
+        for piece in small.members.iter().filter(|p| stands(**p).is_none()) {
             let here = span(&[*piece], &LEVEL);
             let mut best: Option<(f64, usize)> = None;
             for (to, host) in drafts.iter().enumerate().filter(|(to, _)| *to != from) {
@@ -238,13 +244,13 @@ fn marks(
 /// knows it. `named`: the texts that the PDF names, which lead a sign that stands alone beside them.
 pub fn rows(
     count: usize,
-    span: SpanOf,
+    (span, stands): (SpanOf, StandsOf),
     cap: Option<f64>,
     named: &[Lead],
 ) -> Result<Vec<Row>, Refusal> {
     let mut pairs = 0;
-    let mut drafts = drafts(count, span, named, &mut pairs)?;
-    marks(&mut drafts, span, named, &mut pairs)?;
+    let mut drafts = drafts(count, (span, stands), named, &mut pairs)?;
+    marks(&mut drafts, (span, stands), named, &mut pairs)?;
     // A sign alone does not say how high a capital is, nor which way it is read: the one who asks does, or what is near.
     let rows_lead = drafts.iter().filter(|d| d.lines.placed).map(|d| Lead {
         area: span(&d.members, &LEVEL),
@@ -271,7 +277,8 @@ pub fn rows(
         }
         if signs.len() > 1 {
             let cap = lines.cap();
-            signs.retain(|s| s.span.wide() <= WIDEST * cap && s.span.high() <= HIGHEST * cap);
+            let fits = |s: &Made| s.span.wide() <= WIDEST * cap && s.span.high() <= HIGHEST * cap;
+            signs.retain(|s| fits(s) || s.read.iter().any(|p| stands(*p).is_some()));
         }
         let here = span(&d.members, &LEVEL);
         // Two small marks beside a named text are one sign of the size of its letters: the two strokes of an inch sign.
@@ -337,6 +344,7 @@ pub fn rows(
             led,
             beside,
             guests: d.guests.clone(),
+            fractions: Vec::new(),
         });
     }
     Ok(out)

@@ -1,6 +1,7 @@
 //! A row of signs as the reader gets it, and what leads a sign that stands alone.
 //! Provenance: original code.
 
+use crate::fraction::Fraction;
 use crate::frame::{Frame, Lines, Span};
 
 /// A row of signs, in the order in which they are read.
@@ -21,6 +22,8 @@ pub struct Row {
     pub crossed: bool,
     /// The small marks that were put to this row from elsewhere: when the row says nothing, they are read by themselves.
     pub guests: Vec<usize>,
+    /// Its fractions with a level bar. Their digits and bars stand among `signs`, each as wide as its whole fraction.
+    pub fractions: Vec<Fraction>,
 }
 
 impl Row {

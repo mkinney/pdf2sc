@@ -1,0 +1,1 @@
+- A fraction with a level bar is one text with the whole number before it and the words behind it (`1 3/4`, `3/8 DRILL`), and one that no rule in inches has gets a mark. Of 246 whole sizes by hand 94 are read right, where 14 were (#491).

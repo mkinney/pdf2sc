@@ -35,6 +35,8 @@ pub enum Doubt {
     Beside,
     /// A sign is wider than the same sign elsewhere on the page: it can be two that hang together (`2.` or `IN`).
     Joined,
+    /// A fraction with a level bar that no rule in inches has (`3/7`, `9/8`): one of its digits can be read wrong.
+    Fraction,
 }
 
 impl Doubt {
@@ -61,6 +63,7 @@ impl Doubt {
             Self::Joined => {
                 "Two signs of this text can hang together and be read as one. Compare it with the drawing."
             }
+            Self::Fraction => "No rule in inches has this fraction. Compare it with the drawing.",
             Self::Crossed => {
                 "A line runs through this text, and a sign can be hidden in it. Compare it with the drawing."
             }

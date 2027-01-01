@@ -17,6 +17,8 @@ pub enum Verdict {
 pub struct Answer {
     /// The texts from the left, without blanks.
     pub letters: String,
+    /// The same with the blanks of each text.
+    pub spaced: String,
     pub sure: bool,
 }
 
@@ -24,12 +26,13 @@ pub fn answer(reader: &Reader, page: &Page) -> Answer {
     let mut texts: Vec<Found> = reader.read(page).expect("a small page is read").texts;
     let left = |f: &Found| f.claim.value().area.left;
     texts.sort_by(|a, b| left(a).total_cmp(&left(b)));
-    let letters = texts
+    let spaced: String = texts
         .iter()
-        .map(|t| t.claim.value().letters.replace(' ', ""))
+        .map(|t| t.claim.value().letters.as_str())
         .collect();
     Answer {
-        letters,
+        letters: spaced.replace(' ', ""),
+        spaced,
         sure: texts.iter().all(|t| t.claim.is_sure()),
     }
 }
@@ -41,6 +44,13 @@ fn same_ink(c: char) -> char {
         'I' | 'l' => '1',
         c => c,
     }
+}
+
+/// How many blanks stand between two digits: `1 3/4` has one.
+fn whole_numbers(text: &str) -> usize {
+    let c: Vec<char> = text.chars().collect();
+    let parts = |w: &&[char]| w[0].is_ascii_digit() && w[1] == ' ' && w[2].is_ascii_digit();
+    c.windows(3).filter(parts).count()
 }
 
 fn is_bar(c: char) -> bool {
@@ -72,10 +82,14 @@ pub fn judge(cut: &Cut, answer: &Answer) -> Verdict {
     if !known {
         return Verdict::Nothing;
     }
+    // One text that says the fraction has to say it in its order, and a whole number before it apart: `31/4` is no `3 1/4`.
+    let in_order = has_fraction(&answer.letters);
     let right = if cut.level == "sign" {
         let mut signs = answer.letters.chars();
         let first = signs.next().map(same_ink);
         signs.next().is_none() && first == says.chars().next().map(same_ink)
+    } else if has_fraction(&says) && in_order {
+        says == answer.letters && whole_numbers(&cut.says) == whole_numbers(&answer.spaced)
     } else if has_fraction(&says) {
         loose(&says) == loose(&answer.letters)
     } else {

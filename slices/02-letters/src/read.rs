@@ -7,7 +7,8 @@ use crate::alone::{Alone, beside, kept, unlike, usual};
 use crate::claim::{Said, claim};
 use crate::doubt::Doubt;
 use crate::form::bar;
-use crate::frame::{LEVEL, Span, UPRIGHT};
+use crate::fraction::Fraction;
+use crate::frame::{Frame, LEVEL, Span, UPRIGHT};
 use crate::ink::{Named, Page, Refusal};
 use crate::joined::{cut, joined};
 use crate::judge::{Judge, Way};
@@ -20,6 +21,7 @@ use crate::signs::{plain, small};
 use crate::stubs::{all_stubs, at_ends};
 use crate::turn::{as_two, on_its_head, on_its_side};
 use pdf2sc_sheet::{Area, Claim, Text};
+use std::collections::BTreeSet;
 
 static LETTERS: &[u8] = include_bytes!("letters.bin");
 static EXAMPLES: &[u8] = include_bytes!("examples.bin");
@@ -117,7 +119,9 @@ impl Reader {
         // else is no text; at the ends of a row they are no signs of it, and the row gets its mark for the line.
         let cap = row.lines.cap();
         let torn = |which: &Vec<usize>| sheet.torn(which, &row.frame, cap);
-        let torn: Vec<bool> = row.signs.iter().map(torn).collect();
+        // A fraction is no stub: its digits and its bar vouch for each other.
+        let torn = row.signs.iter().map(torn).zip(row.stacked());
+        let torn: Vec<bool> = torn.map(|(torn, stacked)| torn && !stacked).collect();
         if all_stubs(&line.signs, &line.slim, &torn) {
             return Err(Left::Line);
         }
@@ -150,7 +154,8 @@ impl Reader {
         let mut other: Option<String> = None;
         let alone = row.signs.len() == 1 && !row.lines.placed;
         let upright = (45.0..135.0).contains(&row.frame.turned().abs());
-        if !line.is_sure() || (upright && !alone) {
+        // A fraction says itself which way it stands.
+        if row.fractions.is_empty() && (!line.is_sure() || (upright && !alone)) {
             // From its other end; a sign alone that nothing leads also on each of its sides, and two pieces above each
             // other also as two signs of a row on its side.
             let mut turned = vec![on_its_head(&row)];
@@ -186,7 +191,8 @@ impl Reader {
         );
         let framed = row.rings.iter().any(|r| !r.is_empty());
         // One sign in its ring with a mark put to it that makes no text with it: the mark is the tick of a line.
-        if !row.guests.is_empty() && (!framed || all == 1) && 2 * sure <= all {
+        let host = !row.fractions.is_empty();
+        if !row.guests.is_empty() && !host && (!framed || all == 1) && 2 * sure <= all {
             return Err(Left::Apart);
         }
         // A bar (true) or a shape that is not known (false) which stands alone and which nothing leads.
@@ -247,28 +253,33 @@ impl Reader {
         let gaps: Vec<f64> = std::iter::once(0.0)
             .chain(row.spans.windows(2).map(|w| (w[1].u0 - w[0].u1) / cap))
             .collect();
+        let stacked = row.stacked();
         let claim = claim(&Said {
             signs: &line.signs,
             breaks: &line.breaks,
             gaps: &gaps,
+            stacked: &stacked,
             area,
             other,
             coarse: line.pixels.is_some_and(|p| p < COARSE),
             faint: line.pixels.is_some_and(|p| p < FAINT),
             framed,
             crossed: row.crossed || sheet.crossed(&row.signs.concat(), &frame, cap),
+            odd: line.is_odd(row),
         });
         let lost = line.signs.iter().zip(&row.signs);
         let lost = lost.filter(|(s, _)| s.letter == NONE).map(|(_, which)| {
             let s = sheet.span(which, &LEVEL);
             Area::of([s.u0, s.v0, s.u1, s.v1])
         });
+        // The digits of a fraction are smaller than those of the row: their width says nothing about these.
         let wide = line.signs.iter().zip(&row.spans).zip(&row.rings);
         let wide = wide
-            .filter(|((s, _), ring)| {
-                s.letter != NONE && !s.bare && !bar(s.letter) && ring.is_empty()
+            .zip(&stacked)
+            .filter(|(((s, _), ring), stacked)| {
+                s.letter != NONE && !s.bare && !bar(s.letter) && ring.is_empty() && !**stacked
             })
-            .map(|((s, span), _)| (s.letter, span.wide() / cap));
+            .map(|(((s, span), _), _)| (s.letter, span.wide() / cap));
         let found = Found {
             claim,
             turned: frame.turned(),
@@ -290,12 +301,15 @@ impl Reader {
         let (sheet, large) = Sheet::of(page)?;
         let mut left = large;
         let leads: Vec<Lead> = page.named.iter().map(lead).collect();
-        let found = rows(
-            sheet.count(),
-            &|which, frame| sheet.span(which, frame),
-            page.cap,
-            &leads,
-        )?;
+        // A fraction with a level bar stands in its row as one sign, whose number comes after those of all pieces.
+        let fractions = self.fractions(&sheet);
+        let pieces = sheet.count();
+        let of_page = |which: &[usize], frame: &Frame| sheet.span(which, frame);
+        let whole =
+            |piece: usize| -> Option<&Fraction> { fractions.get(piece.checked_sub(pieces)?) };
+        let inside: BTreeSet<usize> = fractions.iter().flat_map(Fraction::pieces).collect();
+        let mut again: Vec<usize> = (0..pieces + fractions.len()).collect();
+        again.retain(|piece| !inside.contains(piece));
         let mut texts: Vec<Found> = Vec::new();
         for named in &page.named {
             let text = Text {
@@ -317,11 +331,32 @@ impl Reader {
         let mut caps: Vec<f64> = page.named.iter().map(box_high).collect();
         let asked = page.cap.is_some();
         let mut rows_read = 0;
-        let mut waiting = found;
         // Small marks that were put to a row which says nothing (lines of the drawing) are read by themselves: at most
         // three times, as each time fewer are left.
         for _ in 0..3 {
-            let mut again: Vec<usize> = Vec::new();
+            let own = |which: &[usize]| -> Vec<usize> {
+                which
+                    .iter()
+                    .filter_map(|i| again.get(*i).copied())
+                    .collect()
+            };
+            let span = |which: &[usize], frame: &Frame| {
+                let one = |piece: usize| match whole(piece) {
+                    Some(fraction) => fraction.in_row(frame, &of_page),
+                    None => sheet.span(&[piece], frame),
+                };
+                let all = own(which).into_iter().map(one);
+                all.fold(Span::NOTHING, |all, s| all.and(&s))
+            };
+            let stands = |i: usize| whole(*again.get(i)?).map(|f| f.frame);
+            let mut waiting = rows(again.len(), (&span, &stands), page.cap, &leads)?;
+            for row in waiting.iter_mut() {
+                let all = row.signs.iter_mut().chain(row.rings.iter_mut());
+                all.chain(std::iter::once(&mut row.guests))
+                    .for_each(|sign| *sign = own(sign));
+                row.with_fractions(&whole, &of_page);
+            }
+            again = Vec::new();
             while let Some(mut row) = waiting.pop() {
                 row.ringed_are_hosts();
                 rows_read += 1;
@@ -343,19 +378,6 @@ impl Reader {
             }
             if again.is_empty() {
                 break;
-            }
-            let own = |which: &[usize]| -> Vec<usize> {
-                which
-                    .iter()
-                    .filter_map(|i| again.get(*i).copied())
-                    .collect()
-            };
-            let span = |which: &[usize], frame: &_| sheet.span(&own(which), frame);
-            waiting = rows(again.len(), &span, page.cap, &leads)?;
-            for row in waiting.iter_mut() {
-                let all = row.signs.iter_mut().chain(row.rings.iter_mut());
-                all.chain(std::iter::once(&mut row.guests))
-                    .for_each(|sign| *sign = own(sign));
             }
         }
         let usual = usual(&caps);

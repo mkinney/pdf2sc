@@ -4,7 +4,7 @@
 
 use crate::kept::{Kept, Measure};
 use crate::net::{INPUT, NONE, Net, SIDE};
-use crate::signs::twins;
+use crate::signs::{digit_at_bar, twins};
 
 /// The network is sure of a sign and its twins together from this share on.
 pub const SURE: f32 = 0.98;
@@ -48,6 +48,17 @@ pub struct Sign {
 }
 
 impl Sign {
+    pub fn sure(letter: char) -> Self {
+        Self {
+            letter,
+            alts: Vec::new(),
+            sure: true,
+            open: false,
+            bare: false,
+            nothing: false,
+        }
+    }
+
     /// The row has chosen this one among the twins; what the sign was is a candidate.
     pub fn take(&mut self, letter: char) {
         if letter != self.letter {
@@ -154,6 +165,65 @@ impl Judge {
             _ => false,
         };
         sign
+    }
+
+    /// A sign above or below the bar of a fraction, where only digits stand: the shares of all signs that look like a digit are
+    /// its own. That chooses the digit and makes none sure but the 1, which is the only one that is a mere stroke.
+    pub fn digit(&self, input: &[f32; INPUT]) -> Sign {
+        let sign = Sign {
+            bare: false,
+            ..self.sign(input)
+        };
+        if sign.sure && !sign.open && sign.letter.is_ascii_digit() {
+            return sign;
+        }
+        if bar(&input[..SIDE * SIDE]) {
+            return Sign::sure('1');
+        }
+        let likely = self.net.likely(input);
+        let share = |digit: char| -> f32 {
+            let own = self.net.signs.iter().zip(&likely);
+            let own = own.filter(|(c, _)| digit_at_bar(**c) == Some(digit));
+            own.map(|(_, share)| share).sum()
+        };
+        let mut all: Vec<(char, f32)> = ('0'..='9').map(|d| (d, share(d))).collect();
+        all.retain(|d| d.1 >= WORTH);
+        all.sort_by(|a, b| b.1.total_cmp(&a.1));
+        let near = self.kept.nearest(input, Measure::Map);
+        let near = near.iter().filter(|(_, far)| *far <= FAR);
+        let near = near.into_iter().find_map(|(c, _)| digit_at_bar(*c));
+        let stroke = slim(input).then_some('1');
+        // Where the network sees no digit at all, what is slim is a 1, and else the nearest example says it.
+        let mut found: Vec<char> = all.iter().take(4).map(|d| d.0).collect();
+        for c in stroke.into_iter().chain(near) {
+            if !found.contains(&c) {
+                found.push(c);
+            }
+        }
+        let letter = found.first().copied().unwrap_or(NONE);
+        let alts = found.into_iter().skip(1).collect();
+        Sign {
+            alts,
+            sure: false,
+            ..Sign::sure(letter)
+        }
+    }
+
+    /// Two strokes high behind a fraction, where an inch sign stands and no comma: what the shape says else is a candidate.
+    pub fn inch(&self, input: &[f32; INPUT]) -> Sign {
+        let mut sign = self.sign(input);
+        if sign.letter != '"' {
+            sign.alts.retain(|c| *c != '"');
+            sign.alts.extend(Some(sign.letter).filter(|c| *c != NONE));
+            sign.sure = false;
+        }
+        Sign {
+            letter: '"',
+            open: false,
+            bare: false,
+            nothing: false,
+            ..sign
+        }
     }
 
     fn by_both(&self, input: &[f32; INPUT]) -> Sign {

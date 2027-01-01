@@ -37,7 +37,7 @@ fn middle(mut all: Vec<f64>) -> f64 {
 }
 
 /// The heads and feet of the capitals of a row: the middle one of its high signs.
-fn lines(spans: &[Span], placed: bool) -> Lines {
+pub fn heads_and_feet(spans: &[Span], placed: bool) -> Lines {
     let highest = spans.iter().map(Span::high).fold(0.0, f64::max);
     let high = || spans.iter().filter(|s| s.high() >= 0.75 * highest);
     Lines {
@@ -94,7 +94,7 @@ impl Draft {
         }
         let mut order: Vec<usize> = (0..members.len()).collect();
         order.sort_by(|a, b| spans[*a].u0.total_cmp(&spans[*b].u0));
-        let lines = lines(&spans, members.len() > 1);
+        let lines = heads_and_feet(&spans, members.len() > 1);
         Self {
             frame,
             lines,

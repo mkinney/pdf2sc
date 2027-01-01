@@ -50,8 +50,8 @@ fn main() -> Result<(), String> {
         }
         let leads: Vec<Lead> = case.page.named.iter().map(lead).collect();
         let span = |which: &[usize], frame: &_| sheet.span(which, frame);
-        let found =
-            rows(sheet.count(), &span, case.page.cap, &leads).map_err(|e| format!("{e:?}"))?;
+        let found = rows(sheet.count(), (&span, &|_| None), case.page.cap, &leads)
+            .map_err(|e| format!("{e:?}"))?;
         for row in &found {
             println!(
                 "  row turned {:.0} cap {:.1} placed {} led {} guests {:?}: {:?}",

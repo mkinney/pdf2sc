@@ -23,6 +23,8 @@ pub struct Said<'a> {
     pub breaks: &'a [bool],
     /// The gap before each sign, in heights of a capital.
     pub gaps: &'a [f64],
+    /// Which signs are of a fraction with a level bar: its digits are no others, and no point is lost before it.
+    pub stacked: &'a [bool],
     pub area: Area,
     /// What the row says when it is read from its other end, where that is a reading too.
     pub other: Option<String>,
@@ -31,6 +33,16 @@ pub struct Said<'a> {
     pub faint: bool,
     pub framed: bool,
     pub crossed: bool,
+    /// It has a fraction that no rule in inches has.
+    pub odd: bool,
+}
+
+impl Said<'_> {
+    /// The gap before a sign; none before a sign of a fraction.
+    fn gap(&self, i: usize) -> Option<f64> {
+        let stacked = self.stacked.get(i).copied().unwrap_or(false);
+        self.gaps.get(i).copied().filter(|_| !stacked)
+    }
 }
 
 /// The text with a point in each gap before a digit where one can have been lost; none when there is no such gap.
@@ -39,7 +51,7 @@ fn with_points(said: &Said, text: &str, places: &[usize]) -> Option<String> {
     let mut found = false;
     for i in (1..said.signs.len()).rev() {
         let (before, here) = (said.signs[i - 1].letter, said.signs[i].letter);
-        let room = said.gaps.get(i).is_some_and(|g| *g > ROOM);
+        let room = said.gap(i).is_some_and(|g| g > ROOM);
         if !(room && here.is_ascii_digit() && !".,".contains(before)) {
             continue;
         }
@@ -58,7 +70,7 @@ fn without_blanks(said: &Said, text: &str, places: &[usize]) -> Option<String> {
     let digit = |i: usize| said.signs[i].letter.is_ascii_digit();
     let mut found = false;
     for i in (1..said.signs.len()).rev() {
-        let near = said.gaps.get(i).is_some_and(|g| *g < LOOSE);
+        let near = said.gap(i).is_some_and(|g| g < LOOSE);
         if said.breaks[i] && near && digit(i - 1) && digit(i) {
             out.remove(places[i] - 1);
             found = true;
@@ -72,7 +84,7 @@ fn with_b(said: &Said, text: &str, places: &[usize]) -> Option<String> {
     let mut out: Vec<char> = text.chars().collect();
     let mut found = false;
     for i in (1..said.signs.len()).rev() {
-        let close = said.gaps.get(i).is_some_and(|g| *g < CUT);
+        let close = said.gap(i).is_some_and(|g| g < CUT);
         if close && bar(said.signs[i - 1].letter) && said.signs[i].letter == '3' {
             out[places[i]] = 'B';
             out.remove(places[i - 1]);
@@ -137,6 +149,7 @@ pub fn claim(said: &Said) -> Claim<Text, Doubt> {
         (pointed.is_some(), Doubt::Point),
         (said.framed, Doubt::Framed),
         (said.crossed, Doubt::Crossed),
+        (said.odd, Doubt::Fraction),
     ];
     for (_, doubt) in doubts.into_iter().filter(|(is, _)| *is) {
         claim.doubt(Slice::Letters, doubt);
@@ -165,12 +178,14 @@ mod tests {
             signs,
             breaks,
             gaps,
+            stacked: &[],
             area: Area::of([0.0, 0.0, 1.0, 1.0]),
             other: None,
             coarse: false,
             faint: false,
             framed: false,
             crossed: false,
+            odd: false,
         }
     }
 

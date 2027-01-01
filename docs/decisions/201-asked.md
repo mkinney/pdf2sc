@@ -54,6 +54,27 @@ Up to 40 missing lengths are [measured without a question](201-assumed.md), each
 
 The list has all sizes that the part needs from the lines, also those that would be taken without it: the person sees them all before the yes. The depth of a drill behind its thread and the angle of its point are shown there as what they are, `a drill, 20 mm deep` and `the point of a drill: 118°`. The page writes no size for them: a yes is for them too, and the builder takes them at their thread, with their marks ([#371](https://github.com/mkinney/pdf2sc/issues/371)). When nothing else is missing, the list is not asked for them alone. When measured sizes do not add up, even by a hundredth of a mm, there is no part.
 
+## A middle line without a round
+
+*[Decided by the owner on 2026-12-31](https://github.com/mkinney/pdf2sc/pull/451#issuecomment-8268539584) ([#384](https://github.com/mkinney/pdf2sc/issues/384)).* Such a line stopped the part before. Now the finished part is compared with each straight chain line of its views, inside of them and beyond ([look_chain.rs](../../plugin/src/build/look_chain.rs)):
+
+| The line | Then |
+|---|---|
+| is a side of a closed box of four, and no corner is the middle of a round | nothing is said: a frame for a note |
+| goes through the middle of the outline, or between two equal holes that lie evenly about it | nothing is said: both sides are alike |
+| belongs to a round of the part | nothing is said, as before |
+| is none of these, and another view shows that nothing is there: it looks along the line, the sheet has hidden lines in one of the two views, and no middle line stands at that place | a remark under "Not in the part" |
+| is none of these, and no view shows it | a mark: the sizes that lead there say "is a hole missing near it?" |
+| crosses another one inside of the view, and the part has no hole there | the same mark, at the sizes of both ways |
+
+**When a crossing counts.** Both lines have to lead there. One that belongs to nothing does. One through a row of holes does when it goes on past its last hole. One that shows that both sides are alike does when the other line belongs to nothing, or when it has holes itself, goes on past them, and the holes on the other line are not even about it: then the one that is missing is the one that would make them even.
+
+**What still stops the part.** A round chain line through no holes. A line along the middle of a bar that is as high as it is deep, when the line ends inside of the view and no view shows the end of the bar: it could be round. When the line goes on beyond the view, nothing is said, as before. And with "Stop and tell me" each place that would get the mark, whichever way built the part.
+
+**What a person sees.** A part instead of a question, and where a hole can be missing "check this" at the sizes that lead there, or no part with "Stop and tell me". The importer and the web page show this mark at the sizes. The panel in SolidCraft compares the part when it is built, so there the message after that names them: `Check`, the sizes and "Is a hole missing?".
+
+**What can go wrong.** A hole that is missing on the drawing in the middle of an even pattern, or in a row whose line goes on far beyond the view, is missing in the part too, and nothing is said, because nothing tells the sheet from one of a part without that hole.
+
 ## One line that does not fit
 
 Only a line that is there and should not be: when it is taken away, and nothing else, each view looks like the part. The question names the view, how long the line is and how far from its end, and the page lights it up. The view has the number that its sketch has in the browser of SolidCraft, such as "View 2 (from above)". A yes is for that line only. When another line does not fit after a change, it is asked again.

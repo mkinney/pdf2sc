@@ -11,6 +11,7 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [309-letters-slice.md](309-letters-slice.md) | In part proposed: one reader for letters that the file does not name |
 | [314-ties-slice.md](314-ties-slice.md) | Proposed: the sizes of a sheet get their places all at once |
 | [317-features-slice.md](317-features-slice.md) | In part proposed: features and their depth are found by what explains the lines |
+| [361-lines-of-sizes.md](361-lines-of-sizes.md) | Proposed: lines of sizes are known by their form, then by their color, and are no edges of a sketch |
 | [319-check-slice.md](319-check-slice.md) | The check draws the part again, and counts what the sizes fix |
 
 ## Reading a drawing
@@ -37,6 +38,7 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [201-more-sheets-read.md](201-more-sheets-read.md) | Sheets that lie, letters without a table, the projection symbol, and a chamfer around a hole |
 | [301-round-or-flat.md](301-round-or-flat.md) | When a number without the sign Ø is a diameter, a length or a question |
 | [370-zero-edge.md](370-zero-edge.md) | When a number in a row from a zero edge is sure |
+| [572-hole-edges.md](572-hole-edges.md) | Proposed: when a size goes to the edge of a hole and not to its middle |
 | [303-assumed-about-the-sheet.md](303-assumed-about-the-sheet.md) | What was assumed about the whole sheet goes with the work |
 | [311-sheet-facts.md](311-sheet-facts.md) | What the texts say about the whole sheet, each fact with how sure it is |
 | [495-short-forms.md](495-short-forms.md) | Proposed: `4-Ø5`, `C0.5` and the words of other languages are taken without a question |
@@ -99,3 +101,4 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [458-merge-and-daily.md](458-merge-and-daily.md) | Which tests run on each merge, which once a day, and who tells a red run |
 | [415-kernel-for-tests.md](415-kernel-for-tests.md) | The LGPL geometry kernel below build123d, for tests only |
 | [417-old-books.md](417-old-books.md) | Proposed: plates from textbooks that were printed before 1931 |
+| [378-cross-holes.md](378-cross-holes.md) | Proposed: round holes across the axis of a turned part |

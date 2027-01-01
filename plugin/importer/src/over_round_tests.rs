@@ -14,7 +14,7 @@ fn made(file: Value) -> Result<Built, String> {
     with(file, Doubt::Build).map_err(|w| w.rule)
 }
 
-fn with(mut file: Value, doubt: Doubt) -> Result<Built, Why> {
+pub fn with(mut file: Value, doubt: Doubt) -> Result<Built, Why> {
     for size in file["dimensions"].as_array_mut().expect("sizes") {
         size["confirmed"] = true.into();
     }

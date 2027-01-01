@@ -276,6 +276,11 @@ impl Ground {
         self.blot_shapes.get(i).map_or(&[], Vec::as_slice)
     }
 
+    /// The corners of all of them.
+    pub fn blot_shapes(&self) -> &[Vec<Point>] {
+        &self.blot_shapes
+    }
+
     fn index(&mut self) {
         for (i, b) in self.blot_boxes.iter().enumerate() {
             self.blots.add(i, *b);

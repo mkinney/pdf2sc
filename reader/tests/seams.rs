@@ -46,10 +46,12 @@ fn the_five_steps_give_what_read_gives() {
                 continue;
             }
             // A sheet whose words name no unit is read again in the one that its lines say (tries.rs): the five steps once more. So is
-            // one on which a single word names it, without that word.
+            // one on which a single word names it, without that word, and one whose stated unit the scale of the sheet does not fit.
             let is_open =
                 |all: &Sizes| (all.unit.is_none() || all.word.is_some()) && all.foreign.is_none();
-            if unit.is_none() && steps != whole && steps.as_ref().is_ok_and(is_open) {
+            let is_stated = |all: &Sizes| all.word.as_ref().is_some_and(|w| w.is_stated);
+            let is_again = steps.as_ref().is_ok_and(is_open) || whole.as_ref().is_ok_and(is_stated);
+            if unit.is_none() && steps != whole && is_again {
                 again += 1;
                 continue;
             }

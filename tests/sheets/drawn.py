@@ -141,6 +141,11 @@ class View(Handwork):
         for circle in self.part.circles:
             if abs(eye[circle.axis]) > 0.5:
                 s.ring(*self.flat(circle.point(circle.a)), circle.d / 2 * self.k, thin, chain)
+        for name, a, b, *own in self.part.chains:
+            if name == self.name:
+                p, q = self.flat(a), self.flat(b)
+                u, v = ((n - m) / math.dist(p, q) * (own[0] if own else over) for m, n in zip(p, q))
+                s.line(p[0] - u, p[1] - v, q[0] + u, q[1] + v, thin, chain)
         ways = {}
         for (x1, y1), (x2, y2) in axes:  # pieces of one axis are one line
             level = abs(y1 - y2) < 1e-6
@@ -167,7 +172,8 @@ class View(Handwork):
     def words(self, one):
         if self.look["by_hand"]:
             return wording.long(self.value(one), one.round and one.sign, self.part.unit, self.look, self.luck(one, "words"))
-        return (DIA if one.round and one.sign else "") + (one.letter or number(self.value(one) if one.said is None else one.said, self.part.unit, self.look))
+        words = (DIA if one.round and one.sign else "") + (one.letter or number(self.value(one) if one.said is None else one.said, self.part.unit, self.look))
+        return f"({words})" if one.reference else words
 
     def along(self, one):
         """Where a size begins and ends along its line, and how much of that is to spare: less than nothing, and the arrows come from outside."""

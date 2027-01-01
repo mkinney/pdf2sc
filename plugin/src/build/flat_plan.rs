@@ -111,6 +111,7 @@ pub fn flat_plan(
         can_be_edge: strange,
         otherwise: Vec::new(),
         rounded: Vec::new(),
+        even: Default::default(),
         levels: None,
         assumed,
         taps: Vec::new(),

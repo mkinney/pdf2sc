@@ -5,6 +5,7 @@ use super::corners::{Side, outline, spot};
 use super::explain::Floor;
 use super::far_side::{Boss, question};
 use super::floors::{Face, fits};
+use super::hollows::Bored;
 use super::num::Num;
 use super::places::Round;
 use super::prism::{Hole, Prism};
@@ -32,6 +33,11 @@ impl Prism<'_> {
         }
         for (view, round, face) in &holes {
             let hole = self.blind(*view, round, face, floors)?;
+            draft.bored.push(Bored {
+                view: *view,
+                round: (*round).clone(),
+                cut: hole.cut.clone(),
+            });
             draft.noted(self.solver.views, &self.solver.sizes[round.given], floors);
             let v = &self.solver.views[*view];
             self.drill_on(v.role, hole, script, draft);

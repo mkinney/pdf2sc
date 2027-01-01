@@ -21,8 +21,8 @@ from test_import import LIST, MARK, MEASURE, Importer  # noqa: E402
 
 SKETCH = 3  # after the picture of the sheet and its sketch
 THICK = 5
-# What the reader does not read in a picture yet: a size along a slope, and an angle. The sketch says that places have no size.
-NOT_READ = {"slope.png": ["40 mm"], "angle.png": ["60 deg"]}
+# What the reader does not read in a picture yet: an angle. The sketch says that places have no size.
+NOT_READ = {"angle.png": ["60 deg"]}
 # With a typed thickness too these give no part. The first: "it has a slanted length", which the rules of a plate do not use yet.
 NO_PART = {"slope.pdf", "slope.png", "contradiction.pdf", "contradiction.png"}
 LENGTHS = ("distance", "distance_x", "distance_y", "diameter", "angle")

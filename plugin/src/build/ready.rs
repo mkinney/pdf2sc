@@ -4,6 +4,7 @@
 
 use super::chamfers::Chamfers;
 use super::follows::follow;
+use super::hole_edges::Paper;
 use super::outer::{Loop, outer_loops};
 use super::page::View;
 use super::places::{Round, Solver};
@@ -21,12 +22,14 @@ pub struct Ready<'a> {
     pub bent: Vec<String>,
 }
 
-/// `views`: with their roles.
+/// `views`: with their roles. `cut`: one of them is a section. `paper`: of the sheet.
 pub fn ready<'a>(
     views: &'a [View],
     sizes: &'a [Given],
     side: &[SideHole],
     chamfers: &Chamfers,
+    cut: bool,
+    paper: Paper,
 ) -> Res<Ready<'a>> {
     let mut solver = Solver::new(views, sizes)?;
     let edges = chamfers.edges.iter();
@@ -46,10 +49,11 @@ pub fn ready<'a>(
         }
         solver.slot_tips(v);
     }
+    solver.hole_edges(paper);
     solver.solve()?;
     let bent = solver.bent(open, &mut rounds)?;
     let loops = outer_loops(views)?;
-    let follows = follow(&mut solver, &loops)?;
+    let follows = follow(&mut solver, &loops, cut)?;
     Ok(Ready {
         solver,
         rounds,

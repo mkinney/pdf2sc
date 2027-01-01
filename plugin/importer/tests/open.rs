@@ -100,9 +100,19 @@ fn each_drawing_says_why_there_is_no_part() {
     });
 }
 
+/// Only the second look, for a sheet with one pen, gives a part here (#582). Nothing builds it in this test, and then the reason of
+/// the first look stands.
+const BY_ONE_PEN: (&str, &str) = (
+    "cadcraft/plain-one-pen.pdf",
+    "it has a slanted face that is not made yet",
+);
+
 fn says_why((name, why): &(String, Option<String>)) {
     let opened = open(drawing(name)).expect("opened");
-    let built = "SolidCraft made another shape than the drawing shows";
+    let built = match BY_ONE_PEN {
+        (sheet, first) if sheet == name => first,
+        _ => "SolidCraft made another shape than the drawing shows",
+    };
     let why = why.as_deref().unwrap_or(built);
     let summary = opened.report["summary"].as_str().expect("a line");
     assert!(

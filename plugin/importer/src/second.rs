@@ -26,6 +26,8 @@ pub enum End {
 pub struct Way {
     pub opened: Opened,
     pub end: End,
+    /// The colors of the sheet said which lines are edges.
+    pub by_color: bool,
     /// The views, when there is no part.
     pub sketches: Option<Sketches>,
 }

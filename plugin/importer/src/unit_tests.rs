@@ -101,6 +101,7 @@ fn a_likely_unit_is_to_be_checked_at_each_size() {
         let read = read_in(&name, None).unwrap_or_else(|w| panic!("{name}: {}", w.rule));
         let why = match name.as_str() {
             "both-named" => "names mm and inches",
+            name if name.starts_with("stated-") => "The drawing says ",
             name if name.starts_with("word-") => " only by the word \"",
             _ => "does not name its unit",
         };

@@ -1,7 +1,7 @@
 // The unit and the scale that the page fills in by itself (#30), for a new work and for one that goes over to another
 // drawing (#7), and the largest size with them. Original code.
 
-import { fillAssumed } from "./assumed.js";
+import { chosen, fillAssumed } from "./assumed.js";
 import { isThickness } from "./thickness.js";
 import { unitChanged } from "./general.js";
 import { distance } from "./geometry.js";
@@ -44,14 +44,23 @@ export function setUnit(work, unit) {
   return kept.join("");
 }
 
-// The unit that is filled in, for a new work or an old one that was saved without a unit. Returns what setUnit does.
+// The same by a press of the person, wherever it is: then nothing is assumed about the unit any more.
+export function unitByPerson(work, unit) {
+  const kept = setUnit(work, unit);
+  work.drawing.unit_from = "person";
+  chosen(work, "unit");
+  return kept;
+}
+
+// The unit that is filled in, for a new work or an old one that was saved without a unit. `other`: the drawing on the page before,
+// whose reading is still in app.result; or that of this work, when its scan is read again. Returns what setUnit does.
 export function giveUnit(work, result, other) {
-  const { unit, unit_from } = firstUnit(result, other);
+  const { unit, unit_from, doubt } = firstUnit(result, other, other === work.drawing ? null : app.result);
   app.result = result;
   const kept = setUnit(work, unit);
   if (unit_from) work.drawing.unit_from = unit_from;
   else delete work.drawing.unit_from; // from an older file: nobody knows
-  fillAssumed(work, result);
+  fillAssumed(work, result, doubt);
   return kept;
 }
 

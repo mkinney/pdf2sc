@@ -47,6 +47,7 @@ fn by_hand(more: Vec<Finding>) -> Again {
         count: 1,
         view: 0,
         place: Place::NoWord,
+        from_nothing: false,
         not_to_scale: false,
         words: words.into(),
     };

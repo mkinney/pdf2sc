@@ -50,7 +50,7 @@ Lines and branches that ran, in four stages that add up. "Lines" are lines with 
 | in no slice | 79 | 7931 | 87.5 | 79.8 | 88.0 | 80.9 | 88.0 | 80.9 | 88.0 | 81.3 |
 | **all** | 359 | 41738 | **94.5** | **85.6** | 95.0 | 87.3 | 95.1 | 87.4 | 95.5 | 88.5 |
 
-"In no slice" is what `slices/today.txt` does not name: the plugin's window and file (`plugin/src/*.rs`), `plugin/save`, `plugin/page`, `reader/page` and seven files of `reader/src`. Files by file: `python3 tools/measure/cover_report.py --json`.
+"In no slice" is what `slices/today.tsv` does not name: the plugin's window and file (`plugin/src/*.rs`), `plugin/save`, `plugin/page`, `reader/page` and seven files of `reader/src`. Files by file: `python3 tools/measure/cover_report.py --json`.
 
 **What no test reaches** (stages 1 to 3), in the slices and the road: 1,086 lines of 33,807. A machine sorted them; the first three kinds were then looked at by hand, the last one was not.
 

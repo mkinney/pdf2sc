@@ -9,10 +9,17 @@ from drawn import half_round
 from parts import Bar, Long, Part, Rod, Round
 
 
+# The parts with a middle line across a whole view, and along which ways (x, y, z) their two sides are even about it. One length that way
+# follows from the others and the line, so the right part needs no question (#383). A wrong part is a fault there as on any sheet.
+EVEN = {"CLAMP HALF": (0, 1)}
+
+
 def missing(part, luck):
-    """One of the sizes is not on the sheet. Each part has only those that it needs."""
+    """One of the sizes is not on the sheet. Each part has only those that it needs, but for a length that a middle line gives."""
     out = int(luck.chance.random() * len(part.sizes))
-    return dataclasses.replace(part, sizes=part.sizes[:out] + part.sizes[out + 1:]), f"one size is missing: {told(part.sizes[out])}"
+    one = part.sizes[out]
+    given = isinstance(one, Long) and way(one) in EVEN.get(part.title, ())
+    return dataclasses.replace(part, sizes=part.sizes[:out] + part.sizes[out + 1:]), None if given else f"one size is missing: {told(one)}"
 
 
 def told(one):
@@ -69,13 +76,16 @@ def lettered(part, luck):
     return dataclasses.replace(part, sizes=tuple(sizes), table=rows), "a table has the sizes of three parts"
 
 
-def length(one):
-    """What a size measures: along x, y or z, as its view and its side say."""
+def way(one):
+    """Along x, y or z, as its view and its side say."""
     if one.side in ("below", "above"):
-        axis = 1 if one.view == "side" else 0
-    else:
-        axis = 1 if one.view == "above" else 2
-    return abs(one.a[axis] - one.b[axis])
+        return 1 if one.view == "side" else 0
+    return 1 if one.view == "above" else 2
+
+
+def length(one):
+    """What a size measures."""
+    return abs(one.a[way(one)] - one.b[way(one)])
 
 
 CHANGES = {"missing": missing, "contradicting": contradicting, "lettered": lettered}

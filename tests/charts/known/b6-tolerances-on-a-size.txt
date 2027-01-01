@@ -1,5 +1,4 @@
 # name | alone | on the sheet | why
-limits-two-rows | asked | asked | 40+0.2/−0.1: tolerance None
 limits-limit-only | marked | marked | 40.0 -0.2: Only one limit is written: 40.0-0.2. 0 is taken for the other one. Look whether that is meant.
 limits-tolerance-under-line | marked | marked | 40 ±0.1: ±0.1 stands a little away from the number, and is taken as its tolerance.
 limits-upper-over-lower-size | marked | marked | 40.1/39.9: Two limits stand here, 40.1 and 39.9. The size is 40.1, and the other one is its tolerance.

@@ -3,7 +3,8 @@
 
 pub use crate::fields::{New, given};
 use crate::fields::{maybe, nothing};
-pub use crate::file_views::{Along, LinesUp, View, ViewKind};
+pub use crate::file_unit::{Unit, UnitFrom};
+pub use crate::file_views::{Along, LinesUp, Projection, View, ViewKind};
 use crate::unusable::Unusable;
 use crate::whole_sheet::Assumed;
 use crate::with_picture::{WITH_PICTURE, has_picture, too_large};
@@ -22,40 +23,6 @@ pub enum Kind {
     Radius,
     Angle,
     Note,
-}
-
-#[derive(Deserialize, Serialize, Clone, Copy, PartialEq, Eq, Debug)]
-#[serde(rename_all = "lowercase")]
-pub enum Unit {
-    Mm,
-    Inch,
-    Degree,
-}
-
-impl Unit {
-    /// The unit as SolidCraft's expressions write it.
-    pub fn sign(self) -> &'static str {
-        match self {
-            Unit::Mm => "mm",
-            Unit::Inch => "in",
-            Unit::Degree => "deg",
-        }
-    }
-
-    /// How many mm or degrees one of it is: SolidCraft replies in these.
-    pub fn factor(self) -> f64 {
-        if self == Unit::Inch { 25.4 } else { 1.0 }
-    }
-}
-
-/// Who said the unit of the drawing.
-#[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
-#[serde(rename_all = "snake_case")]
-pub enum UnitFrom {
-    Person,
-    Drawing,
-    LastTime,
-    Default,
 }
 
 #[derive(Deserialize, Serialize, Clone, Copy, PartialEq, Debug)]
@@ -85,12 +52,22 @@ pub struct File {
     /// The person has said to build the part all the same, though one line does not fit the others (look_odd.rs). Never in a file.
     #[serde(skip)]
     pub despite: Option<crate::build::look_odd::Yes>,
+    /// A view that says no scale may be measured by the scale of another one that lines up with it (build/lack.rs). Never in a file.
+    #[serde(skip)]
+    pub other_scale: bool,
     /// What else stands on the sheet and is in no size, as the importer or the page has read it. Never in a file.
     #[serde(skip)]
     pub texts: Vec<String>,
+    /// Those of them that are marks by their place, such as the 3 at the edge of the sheet or in a circle. Never in a file.
+    #[serde(skip)]
+    pub of_the_sheet: BTreeSet<usize>,
     /// The ends of dimension lines whose number nobody could read. None: the sheet is not there, as with a saved file.
     #[serde(skip)]
     pub unread: Option<Vec<[[f64; 2]; 2]>>,
+    /// The person wants each guess marked, so what such a line is for may be measured (build/lack.rs). A yes to one odd line is not that,
+    /// and never where a table has the numbers of sizes that the sheet names by letters. Never in a file.
+    #[serde(skip)]
+    pub past_unread: bool,
     /// The tip of each arrow on the sheet, and a place one point before it, out of the arrow (build/inside.rs). Never in a file.
     #[serde(skip)]
     pub arrows: Vec<[[f64; 2]; 2]>,
@@ -113,6 +90,12 @@ pub struct File {
     /// All whole lines are equally wide on the sheet, and the importer has made some thinner for their color alone. Never in a file.
     #[serde(skip)]
     pub by_color: bool,
+    /// The boxes of marks on such a sheet, a picture, that nobody could read: no line and no size says what they are. Never in a file.
+    #[serde(skip)]
+    pub unexplained: Vec<[f64; 4]>,
+    /// The lines in the pen of the edges that belong to a size by their form (size_lines.rs). Never in a file.
+    #[serde(skip)]
+    pub size_lines: crate::size_lines::SizeLines,
     /// What the sheet says about how many parts it shows (build/together.rs). Never in a file.
     #[serde(skip)]
     pub how_many: crate::build::together::Signs,
@@ -168,14 +151,6 @@ impl Drawing {
     pub fn is_picture(&self) -> bool {
         self.page.unit == PageUnit::Px
     }
-}
-
-/// Where the view from above stands: above the front view, or below it.
-#[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
-#[serde(rename_all = "lowercase")]
-pub enum Projection {
-    Third,
-    First,
 }
 
 #[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]

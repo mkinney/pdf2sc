@@ -3,12 +3,13 @@
 //! has none, those of the row. Where they speak against a shape that was clear, the sign stays unsure.
 //! Provenance: original code. That a ring between digits is a zero follows `tests/signs/answers.py`.
 
-use crate::alike::{company, doubtful};
+use crate::alike::{company, zero_among_letters};
 use crate::decimal::{as_digit, in_number};
 use crate::judge::Sign;
 use crate::net::NONE;
 use crate::rings::ring_or_bar;
 use crate::signs::{capital_for, digit_for, twins};
+use crate::stroke::bar_by_its_neighbours;
 
 /// A letter whose small form is the same ink is the capital from this part of a capital's height on, and the small one
 /// below the second number. Between them the height does not say it.
@@ -61,12 +62,23 @@ pub fn small(c: char) -> char {
     other_size(capital).unwrap_or(capital)
 }
 
+/// Letters whose height says whether they are the large or the small one. Not P and Y: the small ones reach below the line and
+/// are as high as the large ones.
+const BY_HEIGHT: &str = "SsZzCcVvWwXxUu";
+
+/// A letter alone whose small form is the same ink, and no height says which one it is. `tall`: its height, where the height
+/// of a capital is known.
+pub fn any_size(c: char, tall: Option<f64>) -> bool {
+    let said = tall.is_some_and(|t| !(SMALL..LARGE).contains(&t)) && BY_HEIGHT.contains(c);
+    digit_for(c).is_none() && c != '0' && other_size(c).is_some() && !said
+}
+
 /// A letter whose small form is the same ink: as high as a capital it is the capital, where the row shows how high that
 /// is; else as large as the letters beside it; else what the shape said.
 fn large_or_small(sign: &mut Sign, seen: Seen, tall: Option<f64>, two_heights: bool) {
     let c = sign.letter;
     let shown = two_heights || seen.digits + seen.capitals > 0;
-    let by_height = tall.filter(|_| "SsZzCcVvWwXxUu".contains(c) && shown);
+    let by_height = tall.filter(|_| BY_HEIGHT.contains(c) && shown);
     let wanted = match by_height {
         Some(tall) if tall >= LARGE => Some(large(c)),
         Some(tall) if tall < SMALL && seen.smalls > 0 => Some(small(c)),
@@ -103,27 +115,14 @@ fn brackets(signs: &mut [Sign]) {
     }
 }
 
-/// A ring that was read as a zero in a word of letters alone, where each of them is the same ink large and small (`OZ`, `OX`):
-/// they are no witnesses for how large a letter is, but none of them is a digit either. The zero is not sure, and an O is a
-/// candidate. A bar beside it (`10X`) can be a one, so the word is left as it is.
-fn zero_among_letters(word: &mut [Sign]) {
-    let letter = |s: &Sign| twins(s.letter).next().is_some() && s.letter.is_alphabetic();
-    let only = |s: &Sign| letter(s) && digit_for(s.letter).is_none();
-    let mut zeros = (0..word.len()).filter(|i| word[*i].letter == '0');
-    if let (Some(at), None) = (zeros.next(), zeros.next()) {
-        let others = word.iter().enumerate().filter(|(i, _)| *i != at);
-        if word.len() > 1 && others.map(|(_, s)| s).all(only) {
-            doubtful(&mut word[at], 'O');
-        }
-    }
-}
-
 /// `tall`: how high each sign is, in heights of a capital of its row; nothing where the row does not show that height.
 pub fn settle(signs: &mut [Sign], breaks: &[bool], tall: &[f64]) {
     brackets(signs);
     let row = Seen::of(signs);
     // A row with high and low signs shows how high a capital is, also without a capital that has no twin.
-    let two_heights = tall.iter().any(|t| *t < SMALL) && tall.iter().any(|t| *t >= LARGE);
+    // Of a sign alone the height is given only where that of a capital is known.
+    let two_heights =
+        tall.len() == 1 || tall.iter().any(|t| *t < SMALL) && tall.iter().any(|t| *t >= LARGE);
     let mut first = 0;
     while first < signs.len() {
         let next = (first + 1..signs.len()).find(|i| breaks[*i]);
@@ -167,6 +166,7 @@ pub fn settle(signs: &mut [Sign], breaks: &[bool], tall: &[f64]) {
             }
         }
         zero_among_letters(&mut signs[first..last]);
+        bar_by_its_neighbours(&mut signs[first..last]);
         company(&mut signs[first..last]);
         first = last;
     }
@@ -297,6 +297,14 @@ mod tests {
             "too low for a capital between capitals: open"
         );
         assert_eq!(read_at("Scale", "", &[1.0, 0.7, 0.7, 1.0, 0.7]), "Scale||");
+    }
+
+    #[test]
+    fn a_letter_alone_is_taken_by_its_height_where_that_is_known() {
+        assert_eq!(read_at("s", "", &[1.1]), "S||");
+        assert_eq!(read_at("S", "", &[0.7]), "s||");
+        assert!(any_size('s', None) && any_size('S', Some(0.8)) && any_size('p', Some(1.0)));
+        assert!(!any_size('S', Some(1.1)) && !any_size('R', None) && !any_size('0', None));
     }
 
     #[test]

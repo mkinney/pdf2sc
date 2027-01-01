@@ -4,7 +4,6 @@
 use super::geometry::box_of;
 use super::ground::Ground;
 use super::run::Run;
-use crate::Text;
 use crate::scan::Doubtful;
 
 /// The signs of a run that were not clear, wherever it stands by now: they go with its texts and not with their place, so none is lost
@@ -33,18 +32,13 @@ pub fn has_clear_numbers(r: &Run, all: &[Run], ground: &Ground) -> bool {
     !signs.into_iter().any(Doubtful::is_of_number)
 }
 
-/// Did only the second reader see this text (scan/second.rs)? Each number of it has a doubt.
-fn is_second(text: &Text) -> bool {
-    text.unclear.iter().any(|d| d.second)
-}
-
 /// Has it a text that only the second reader saw? It finds its line when the others have theirs: it takes none from a number that was
 /// read. Only the rows from a zero edge are tied all at once (read_steps.rs).
 pub fn has_second(r: &Run, ground: &Ground) -> bool {
-    r.from.iter().any(|t| is_second(&ground.texts[*t]))
+    r.from.iter().any(|t| ground.texts[*t].is_second())
 }
 
 /// Are all its texts such ones? Then it does not say the unit of the sheet: a letter of a unit has no doubt that a person would see.
 pub fn is_of_second(r: &Run, ground: &Ground) -> bool {
-    !r.from.is_empty() && r.from.iter().all(|t| is_second(&ground.texts[*t]))
+    !r.from.is_empty() && r.from.iter().all(|t| ground.texts[*t].is_second())
 }

@@ -59,21 +59,21 @@ A blank is not judged, nor whether an x is small.
 
 | | right | right, marked | right, in pieces | wrong, marked | WRONG | nothing | all |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| each by itself | 666 | 279 | 73 | 364 | 56 | 23 | 1461 |
-| all mixed, seeds 1 to 3000 | 308 | 520 | 58 | 1824 | 173 | 117 | 3000 |
+| each by itself | 668 | 299 | 73 | 373 | 28 | 20 | 1461 |
+| all mixed, seeds 1 to 3000 | 311 | 581 | 63 | 1826 | 102 | 117 | 3000 |
 
-The mixed ones are hard on purpose, most have several troubles at once; they are no measure of real sheets. 35 of their 173 WRONG ones, those in which no text has a mark, are in the fixed set too, which so has 1,496 values, 91 of them WRONG.
+The mixed ones are hard on purpose, most have several troubles at once; they are no measure of real sheets. 35 of them are in the fixed set too, those that were WRONG with no mark at any text when the set was made; 29 of these are WRONG today. So the set has 1,496 values, 57 of them WRONG. Before the repair of [#515](https://github.com/mkinney/pdf2sc/issues/515) it was 91, and 173 of the mixed ones.
 
 `run.py` prints a table for each font, size, quality, trouble, angle and door, and the patterns with the most faults. What they show today:
 
-- **An extension line that touches a number is read as a minus** (`9` as `-9`), often without a mark, above all from lines: 22 of the 173.
-- **Typewriter fonts are cut in the middle** (`26.84` as `26.` and `84`), one piece or both sure: 126 of the 173 are in the five fonts of this kind.
+- **An extension line that touches a number is read as a minus** (`9` as `-9`), often without a mark, above all from lines.
+- **Typewriter fonts are cut in the middle** (`26.84` as `26.` and `84`), one piece or both sure: 64 of the 102 are in the five fonts of this kind.
 - **A limit of 0 is read as the letter o**, marked. When it is nearly as high as its size, it is pulled into it: `89` with 0 as `890`, without a mark.
 - **A surface sign beside a number** is read as part of it: of 368 values five are right.
 - **Angles,** in the fixed set: up to 3° all 30 are right, and from 85° to 95° 114 of 116, half of them with a mark. At all others it is 158 of 320, and on its head (180°) 6 of 11 are WRONG.
 - Of 477 turned values of the fixed set 307 are read as the same value level. This needs no answer key.
 
-None of it is repaired here.
+None of these is repaired yet.
 
 ## When it is red
 

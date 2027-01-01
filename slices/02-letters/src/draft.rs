@@ -20,6 +20,8 @@ pub struct Draft {
     pub spans: Vec<Span>,
     /// The small marks that were put to this row from elsewhere.
     pub guests: Vec<usize>,
+    /// A small mark that stands in this row was put to another one.
+    pub robbed: bool,
 }
 
 /// One sign of a row: the pieces that are read, the pieces of a ring or box around them, and the box of all of them.
@@ -101,6 +103,7 @@ impl Draft {
             members: order.iter().map(|i| members[*i]).collect(),
             spans: order.iter().map(|i| spans[*i]).collect(),
             guests: Vec::new(),
+            robbed: false,
         }
     }
 

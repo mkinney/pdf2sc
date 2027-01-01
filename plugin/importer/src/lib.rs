@@ -20,6 +20,7 @@ mod again_strokes_tests;
 mod again_tests;
 #[cfg(test)]
 mod all_outputs;
+mod also_said;
 mod answers;
 #[cfg(test)]
 mod answers_tests;
@@ -39,6 +40,7 @@ mod bite_tests;
 mod boss_tests;
 #[cfg(test)]
 mod both_tests;
+mod brief;
 mod built;
 #[cfg(test)]
 mod by_shape_tests;
@@ -74,6 +76,12 @@ mod formula;
 #[cfg(test)]
 mod guessed_unit_tests;
 mod guesses;
+#[cfg(test)]
+mod heard_tests;
+#[cfg(test)]
+mod hole_edges_chance_tests;
+#[cfg(test)]
+mod hole_edges_tests;
 mod holes;
 #[cfg(test)]
 mod holes_tests;
@@ -86,6 +94,8 @@ mod kept;
 #[cfg(test)]
 mod let_pass_tests;
 mod levels;
+mod looked;
+mod looks;
 mod mark;
 mod measured;
 #[cfg(test)]
@@ -127,6 +137,8 @@ mod params;
 mod part;
 mod path;
 #[cfg(test)]
+mod pictured_color_tests;
+#[cfg(test)]
 mod pictured_tests;
 #[cfg(test)]
 mod pitches_tests;
@@ -162,6 +174,15 @@ mod side_holes_tests;
 #[cfg(test)]
 mod silent_tests;
 mod sizes;
+#[cfg(test)]
+mod small_drawn_tests;
+mod small_hole;
+#[cfg(test)]
+mod small_pixels_tests;
+#[cfg(test)]
+mod small_plates_tests;
+#[cfg(test)]
+mod small_shapes_tests;
 #[cfg(test)]
 mod small_sides_tests;
 mod solid;
@@ -202,9 +223,9 @@ use built::{ANOTHER, built};
 use choice::{Choice, in_each_unit};
 use compare::Host;
 use design::{More, design};
-use opened::{Again, Seen, by_one_pen, seen};
+pub use looks::open;
+use opened::Seen;
 use part::Why;
-use pdf2sc_plugin::build::known::Open;
 use pdf2sc_reader::Refusal;
 use report::Report;
 use second::{End, Look, OTHER_VIEWS, Way};
@@ -218,45 +239,6 @@ use without::Without;
 pub struct Opened {
     pub design: String,
     pub report: Value,
-}
-
-/// `name`: that of the file.
-pub fn open(
-    bytes: Vec<u8>,
-    name: &str,
-    want: Want,
-    host: &mut dyn Host,
-) -> Result<Opened, Refusal> {
-    let _known = Open::new();
-    let sha256 = sha256::sha256(&bytes);
-    let (seen, drawing) = seen(bytes, name)?;
-    let again = Again::of(&seen).filter(|_| one_pen::may(&want));
-    let first = one_way(seen, &sha256, Look::default(), name, want, host)?;
-    let end = first.end;
-    // A picture without a part: once more with its views alone. Only a part of the same views counts (second.rs).
-    let again = again.filter(|_| end == End::NoPart && first.sketches.is_some());
-    if let Some((again, taken)) = again.and_then(Again::alone) {
-        let before = first.sketches.as_ref();
-        let second = one_way(again, &sha256, Look { taken, before }, name, want, host).ok();
-        if let Some(second) = second.filter(|way| way.end == End::Part) {
-            return Ok(second.opened);
-        }
-    }
-    // No part from a PDF: are the lines of the sizes as thick as the edges? Then they are told apart by their arrows, and the part
-    // is marked. When the second look fails, the report of the first one stands.
-    let Some(drawing) = drawing.filter(|_| end != End::Part && one_pen::may(&want)) else {
-        return Ok(first.opened);
-    };
-    let Ok(Some((again, taken))) = by_one_pen(&drawing) else {
-        return Ok(first.opened);
-    };
-    let look = Look {
-        taken,
-        before: None,
-    };
-    let second = one_way(again, &sha256, look, name, want, host).ok();
-    let second = second.filter(|way| way.end == End::Part);
-    Ok(second.unwrap_or(first).opened)
 }
 
 /// One way through the page.
@@ -311,6 +293,9 @@ fn one_way(
     let read = read.map(|mut read| {
         if look.taken > 0 {
             one_pen::mark(&mut read, look.taken, look.before.is_some());
+        }
+        if page.without_colors {
+            one_pen::mark_without_colors(&mut read);
         }
         read
     });
@@ -390,6 +375,7 @@ fn one_way(
     Ok(Way {
         opened,
         end,
+        by_color: page.by_color,
         sketches: more.sketches,
     })
 }

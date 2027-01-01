@@ -35,7 +35,7 @@ Each slice has one question, one input and one output, its own tests and its own
 
 A folder holds all of its slice: `src/` (a crate), `tests/`, `sheets/` with its test sheets and what is known to fail, and `changes/` with one file for each change. The types between the slices are in `sheet/`. The numbers stay as they are in #301, so depth is 10b and no other slice gets a new number.
 
-Until a slice has its folder, [slices/today.txt](../../slices/today.txt) says for each file of `reader/src/`, `reader/src/scan/`, `reader/src/sizes/`, `plugin/src/build/` and `plugin/importer/src/`, and for some tests in `reader/tests/`, which slice it belongs to: 416 files, each in one line. The files that the plan does not name were sorted by their first line, by an agent, and two lines differ from the plan on purpose: `symbol.rs` and `symbol_alone.rs` read the sign of the projection and are in slice 5, not 2; `meets.rs` finds closed shapes and is in slice 5, not 11. Thirty-two files and a test are the one road through all slices (`read.rs`, `mod.rs`, `lib.rs`, `plan.rs` and their like, and `pattern.rs` and `num.rs`, which know nothing of drawings) and belong to none.
+Until a slice has its folder, [slices/today.tsv](../../slices/today.tsv) says for each file of `reader/src/`, `reader/src/scan/`, `reader/src/sizes/`, `plugin/src/build/` and `plugin/importer/src/`, and for some tests in `reader/tests/`, which slice it belongs to: 416 files, each in one line. The files that the plan does not name were sorted by their first line, by an agent, and two lines differ from the plan on purpose: `symbol.rs` and `symbol_alone.rs` read the sign of the projection and are in slice 5, not 2; `meets.rs` finds closed shapes and is in slice 5, not 11. Thirty-two files and a test are the one road through all slices (`read.rs`, `mod.rs`, `lib.rs`, `plan.rs` and their like, and `pattern.rs` and `num.rs`, which know nothing of drawings) and belong to none.
 
 ## The rules
 
@@ -48,7 +48,7 @@ Until a slice has its folder, [slices/today.txt](../../slices/today.txt) says fo
 
 ## The CI rule: one pull request, one slice
 
-A pull request changes files of one slice. One that must touch two gives its reason, as settled above. [scripts/one_slice.py](../../scripts/one_slice.py) says which slices a change touches, from `slices/today.txt` and later from the folder.
+A pull request changes files of one slice. One that must touch two gives its reason, as settled above. [scripts/one_slice.py](../../scripts/one_slice.py) says which slices a change touches, from `slices/today.tsv` and later from the folder.
 
 - What is in no slice is free: documents, the workflows, the made-up sheets that all slices use, the web page, the send service.
 - The road is a class of its own: a change of `read.rs` or `plan.rs` is not made together with a change of a slice.
@@ -64,6 +64,7 @@ A pull request changes files of one slice. One that must touch two gives its rea
 - [scripts/gather.py](../../scripts/gather.py) is that script. A change is one small file with its rows for the changelog, and the rows are gathered in the order of the names of the files, so that the list is the same whichever pull request is merged first. A known sheet `block/tidy` is the file `block/tidy.json`. `split` writes the list of today into such files, and the test holds that they say the same when they are gathered again.
 - **The changelog is switched** ([#600](https://github.com/mkinney/pdf2sc/issues/600)): a change is a file in `plugin/changes/`, and `plugin/ci/release.py` gathers them for a release. `plugin/CHANGELOG.md` keeps the rows that it had.
 - **The known sheets are not switched yet.** `test_styles.py` reads `known.json`, which open pull requests touch. `tests/sheets/known/` is proposed as the folder, until each slice has its own.
+- **`slices/today.tsv` has one line for each file**, sorted ([#393](https://github.com/mkinney/pdf2sc/issues/393)). Until then it was `slices/today.txt`, with one long line for many files. A pull request that still brings that one clashes with `main` once: keep its `today.txt`, run `python3 -I scripts/one_slice.py --write`, which takes its lines into the new list and the old list away, and commit both.
 - The lists of modules end when each slice is a crate.
 
 ## The way there
@@ -72,7 +73,7 @@ A pull request changes files of one slice. One that must touch two gives its rea
 |---|---|
 | The board: an issue for each slice, the table in #301 | done |
 | The crate `sheet` with `Claim`, the seam types and the test that no doubt gets lost; nobody uses it | [#321](https://github.com/mkinney/pdf2sc/pull/321) |
-| `slices/today.txt` and the script of the CI rule, not switched on | [#321](https://github.com/mkinney/pdf2sc/pull/321) |
+| `slices/today.txt` (now `today.tsv`) and the script of the CI rule, not switched on | [#321](https://github.com/mkinney/pdf2sc/pull/321) |
 | The script that gathers one file for each change and each known sheet | [#321](https://github.com/mkinney/pdf2sc/pull/321) |
 | The release reads the gathered changes | [#600](https://github.com/mkinney/pdf2sc/issues/600) |
 | `read()` of the reader is five public functions, each of which shows what it found in the seam types; the same output byte for byte | [#324](https://github.com/mkinney/pdf2sc/pull/324) |

@@ -7,7 +7,7 @@
 use crate::again_marks::{differs, unproved};
 use crate::answers::{BELOW, BEYOND, NOTHING, answered};
 use crate::as_drawn::or_a_gap;
-use crate::circles::asked;
+use crate::circles::{has_all_circles, with_all_holes};
 use crate::compare::are_alike;
 use crate::either_way::either_way;
 use crate::guesses::{Guesses, misfit};
@@ -223,9 +223,10 @@ fn by_each_way(read: Read, typed: Answers, asides: &[Aside]) -> Went {
     };
     // Places of different height, when nothing else explains the lines of all views. They are not made in both projections: more than
     // one part is tried, so that one of them fits in one projection says nothing against the other.
-    let found = first.as_ref().err();
+    let (found, stops) = (first.as_ref().err(), typed.doubt == Doubt::Stop);
     let found = found.and_then(|why| heights(views.as_ref().unwrap_or(why)));
     let first = match found {
+        Some(Ok((rows, made))) if stops => return (rows, with_all_holes(made)),
         Some(Ok((rows, made))) => return (rows, Ok(made)),
         Some(Err(why)) => Err(why),
         None => first,
@@ -318,14 +319,6 @@ pub fn agrees(made: Tried) -> Result<Tried, Why> {
     }
 }
 
-/// The same for circles in its views that were left out: each can be a hole.
-fn has_all_circles(made: Tried) -> Result<Tried, Why> {
-    match &made.guesses.circles {
-        Some(circles) => Err(asked(circles)),
-        None => Ok(made),
-    }
-}
-
 /// From the sizes to a part, in the projection of the sheet or in the one that fits.
 fn by_one_way(read: Read, typed: Answers, way: Way, asides: &[Aside]) -> Went {
     either_way(read, way, &|read| {
@@ -349,10 +342,7 @@ fn by_all_shapes(
             let lost = lost.or_else(|| made.guesses.straight.clone());
             lost.map_or(Ok(made), |its| Err(small_side(&its)))
         });
-        let made = made.and_then(|made| match &made.guesses.circles {
-            Some(circles) => Err(asked(circles)),
-            None => Ok(made),
-        });
+        let made = made.and_then(with_all_holes).and_then(has_all_circles);
         return (rows, made, None);
     }
     let views = |read| go(read, Way::Views);

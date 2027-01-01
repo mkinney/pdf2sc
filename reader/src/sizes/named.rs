@@ -12,7 +12,7 @@ use super::read_texts::{Try, take};
 use super::run::Run;
 use super::second::second_units;
 use super::unclear::is_of_second;
-use super::unit_word::{UnitWord, alone};
+use super::unit_word::{UnitWord, alone, stated};
 use super::{Both, Unit, unit, unit_rule};
 use std::collections::HashSet;
 
@@ -58,7 +58,9 @@ pub fn named(
         in_words = vec![Unit::Mm, Unit::Inch];
     }
     let word = match in_words[..] {
-        [one] => alone(runs, &texts, one, tried.heard),
+        [one] => {
+            alone(runs, &texts, one, tried.heard).or_else(|| stated(runs, &texts, one, tried.heard))
+        }
         _ => None,
     };
     let is_deaf = tried.is_deaf && word.is_some();
@@ -114,7 +116,8 @@ pub fn named(
         units,
         marks,
         foreign,
-        word: word.filter(|_| is_deaf || unit.is_some_and(|u| u.1 == unit::By::Words)),
+        word: word
+            .filter(|w| is_deaf || (!w.is_stated && unit.is_some_and(|u| u.1 == unit::By::Words))),
         dual,
     }
 }

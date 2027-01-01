@@ -32,6 +32,14 @@ fn is_named_as_picture(name: &str) -> bool {
     PICTURES.iter().any(|end| name.ends_with(end))
 }
 
+fn kind_of(format: Format) -> &'static str {
+    match format {
+        Format::Png => "png",
+        Format::Jpeg => "jpeg",
+        Format::Webp => "webp",
+    }
+}
+
 /// What a file is stands in its first bytes. Only when they say nothing its name tells which sentence helps. A PDF comes with its
 /// drawing, which can be read once more.
 pub fn seen(bytes: Vec<u8>, name: &str) -> Result<(Seen, Option<Drawing>), Refusal> {
@@ -43,11 +51,7 @@ pub fn seen(bytes: Vec<u8>, name: &str) -> Result<(Seen, Option<Drawing>), Refus
             painted: shot.paint().map(Rc::new),
             page,
             pages: 1,
-            kind: match format {
-                Format::Png => "png",
-                Format::Jpeg => "jpeg",
-                Format::Webp => "webp",
-            },
+            kind: kind_of(format),
         };
         return Ok((seen, None));
     }
@@ -68,7 +72,7 @@ fn of_pdf(drawing: &Drawing, (page, turn): (Page, Option<Turn>)) -> Result<Seen,
     })
 }
 
-/// A picture once more, as it was read.
+/// A picture once more, as it was read. Its file is not kept for that: it can be large, and the reader needs the room.
 pub struct Again(Seen);
 
 impl Again {
@@ -78,6 +82,15 @@ impl Again {
             painted: seen.painted.clone(),
             ..*seen
         }))
+    }
+
+    /// Without the colors (by_color.rs in the reader). None when it has none.
+    pub fn without_colors(&self) -> Option<Seen> {
+        Some(Seen {
+            page: self.0.page.colorless()?,
+            painted: self.0.painted.clone(),
+            ..self.0
+        })
     }
 
     /// With all but its views in the pen of the sizes, and how many lines that were (reader/src/views_alone.rs). None when there are none.

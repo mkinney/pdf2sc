@@ -15,6 +15,7 @@ use super::plan::{Plan, Which};
 use super::sheet::{Lines, Shown};
 use super::views::Chosen;
 use super::which_end::of_chosen;
+use super::work;
 use crate::file::File;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
@@ -131,18 +132,23 @@ fn from_wall_to_wall(l: &Line, hidden: &[Line]) -> bool {
     ends_at(l.0) && ends_at(l.1)
 }
 
-/// The way across a circle where one straight line ends at its two sides.
+/// The way across a circle where one straight line ends at its two sides. Few lines end at a circle, so only those are compared with
+/// each other (#492).
 fn bridges(group: &Group) -> Vec<Line> {
     let mut out = Vec::new();
     for c in group.arcs.iter().filter(|c| c.whole()) {
-        let on = |p: P| near(dist(p, c.centre), c.radius, ONE);
-        for (n, one) in group.lines.iter().enumerate() {
-            for other in &group.lines[..n] {
-                for (p, way) in ends(one) {
-                    for (q, back) in ends(other) {
+        let on = |(p, _): &(P, f64)| near(dist(*p, c.centre), c.radius, ONE);
+        let at = |l: &Line| -> Vec<(P, f64)> { ends(l).into_iter().filter(on).collect() };
+        let all: Vec<_> = group.lines.iter().map(at).collect();
+        let all: Vec<_> = all.iter().filter(|ends| !ends.is_empty()).collect();
+        for (n, one) in all.iter().enumerate() {
+            work::compared(n);
+            for other in &all[..n] {
+                for &(p, way) in *one {
+                    for &(q, back) in *other {
                         let across = (q[1] - p[1]).atan2(q[0] - p[0]);
                         let straight = turn(way, across) < 0.01 && turn(back + PI, across) < 0.01;
-                        if on(p) && on(q) && dist(p, q) > ONE && straight {
+                        if dist(p, q) > ONE && straight {
                             out.push((p, q));
                         }
                     }
@@ -293,4 +299,36 @@ pub(super) fn without_curves(file: &File, turn: &Turn, which: Which) -> Option<P
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An edge over a hole, in two pieces from rim to rim; a line that ends at the rim and points elsewhere; and 200 lines that end
+    /// at no circle.
+    #[test]
+    fn only_lines_that_end_at_a_circle_are_compared() {
+        let rim = Arc {
+            centre: [100.0, 50.0],
+            radius: 10.0,
+            from: 0.0,
+            sweep: TAU,
+            id: 0,
+            other: None,
+        };
+        let far = (0..200).map(|i| ([0.0, 200.0 + f64::from(i)], [90.0, 200.0 + f64::from(i)]));
+        let mut lines: Vec<Line> = far.collect();
+        lines.insert(50, ([0.0, 50.0], [90.0, 50.0]));
+        lines.insert(90, ([100.0, 0.0], [100.0, 40.0]));
+        lines.insert(150, ([200.0, 50.0], [110.0, 50.0]));
+        let group = Group {
+            lines,
+            arcs: vec![rim],
+            ..Group::default()
+        };
+        let before = work::done().compared;
+        assert_eq!(bridges(&group), [([110.0, 50.0], [90.0, 50.0])]);
+        assert_eq!(work::done().compared - before, 3);
+    }
 }

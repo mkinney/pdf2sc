@@ -6,6 +6,7 @@ use super::flat_holes::{Bore, bores, have_room, is_round};
 use super::flat_plan::in_the_middle;
 use super::floors::taken_through;
 use super::given::Sizes;
+use super::hole_edges::{Paper, on_a_plate};
 use super::lengths::name_flat;
 use super::net::{Known, Net, ONE, Tie};
 use super::num::Num;
@@ -148,6 +149,13 @@ pub fn flat(file: &File, groups: &[Group], all: &Sizes, per_mm: Option<f64>) -> 
     let mut ties: Vec<(Tie, Known)> = Vec::new();
     let mut named: Vec<usize> = Vec::new();
     let mut thick = None;
+    // With its edges: what stands at one of them can be about it, and not about a hole.
+    let view = View::new(groups[0].lines.clone(), arcs);
+    let (paper, mut at_edges) = (Paper::of(&file.drawing).joining(ONE), Vec::new());
+    let mut radii = vec![None; arcs.len()];
+    for b in &bores {
+        b.circles.iter().for_each(|c| radii[*c] = Some(b.num()));
+    }
     // Those for reference last: a place goes by one of them only when nothing else gives it, and the thickness never does.
     let for_reference = all.aside.iter().filter(|s| s.1).map(|s| &s.0);
     let for_reference = for_reference.filter(|s| !s.points.is_empty());
@@ -165,7 +173,9 @@ pub fn flat(file: &File, groups: &[Group], all: &Sizes, per_mm: Option<f64>) -> 
             thick = Some(s);
             continue;
         }
-        let tie = net.tie(&s.points);
+        let (points, num, said) = on_a_plate(&view, &radii, s, paper)?;
+        at_edges.extend(said);
+        let tie = net.tie(&points);
         let mut tie = tie.ok_or_else(|| stop("a size that ends at no edge", &s.name()))?;
         // The file does not say from which arm to which an angle goes: its number does.
         if let Tie::Angle(i, k, sweep) = tie {
@@ -175,7 +185,6 @@ pub fn flat(file: &File, groups: &[Group], all: &Sizes, per_mm: Option<f64>) -> 
             }
         }
         let slack = slack(file, s.kind == Kind::Angle);
-        let num = s.num();
         ties.push((tie, Known { num, slack }));
         named.push(s.size);
     }
@@ -259,12 +268,7 @@ pub fn flat(file: &File, groups: &[Group], all: &Sizes, per_mm: Option<f64>) -> 
     for b in &bores {
         draft.drilled.insert(b.given.size);
         let number = draft.next_hole();
-        let half = if b.given.kind == Kind::Radius {
-            1.0
-        } else {
-            0.5
-        };
-        let radius = b.given.num().times(half);
+        let radius = b.num();
         let circle = |c: &usize| Side::Circle(places[n + c].clone(), radius.clone());
         let circles: Vec<Side> = b.circles.iter().map(circle).collect();
         let through = Cut::Through(whole.clone());
@@ -294,7 +298,7 @@ pub fn flat(file: &File, groups: &[Group], all: &Sizes, per_mm: Option<f64>) -> 
             "{name} is for reference only, and it is taken because no other size gives this place"
         )
     });
-    let assumed = assumed.collect();
+    let assumed = assumed.chain(at_edges).collect();
     // The person has said that all of one flat plate is cut right through. In a picture that alone is not enough.
     let open = file.plate.is_none() || file.drawing.is_picture();
     for b in bores.iter().filter(|b| open && !b.given.through) {

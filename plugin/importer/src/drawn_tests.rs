@@ -2,7 +2,7 @@
 //! The sheets are those of tests/unit/make.py. Original code.
 
 use crate::not_to_scale::part;
-use crate::tests::{MODEL, StandIn};
+use crate::tests::{MODEL, StandIn, read_from};
 use crate::unit_tests::{read_in, sheet, summary};
 use crate::{Then, Want, open};
 use pdf2sc_plugin::CHECK;
@@ -93,9 +93,45 @@ fn an_angle_beside_drawn_letters_still_contradicts_the_lengths() {
 /// Where the reason itself says it, and on a sheet without such letters, no row does.
 #[test]
 fn it_is_told_once_and_only_where_it_is_so() {
-    for name in ["letters-as-lines", "letters-as-shapes", "mm-by-title"] {
+    for name in ["letters-as-lines", "mm-by-title"] {
         let (line, rows) = report(name, Then::Model);
         assert!(!line.contains(SAID), "{line}");
         assert!(!rows.iter().any(|r| r.starts_with(TOLD)), "{rows:#?}");
     }
+}
+
+const READ: &str = "Check each size: they were read from drawn letters";
+
+/// Letters that are filled shapes are read (#492). The reason stays the first row, and that they were read is told once.
+#[test]
+fn letters_that_were_read_are_told_once_below_the_reason() {
+    let (_, rows) = report("letters-as-shapes", Then::Model);
+    assert!(rows[0].starts_with("No part: "), "{rows:#?}");
+    assert_eq!(rows[1], READ);
+    assert_eq!(rows.iter().filter(|r| *r == READ).count(), 1);
+}
+
+/// A part whose sizes were read from drawn letters says so in its name and at each size.
+#[test]
+fn a_part_from_drawn_letters_is_marked_at_each_size() {
+    let here = env!("CARGO_MANIFEST_DIR");
+    let path = format!("{here}/../../tests/drawn-letters/032-slotted-tidy.outlines.pdf");
+    let bytes = std::fs::read(path).expect("the sheet");
+    let plate = part(read_from(bytes.clone())).expect("a part");
+    // The volume that the maker of the sheet says.
+    assert!((plate.solid.volume() / 44_089.646 - 1.0).abs() < 1e-3);
+    let sizes = plate.params.all.iter();
+    for p in sizes.filter(|p| {
+        p["comment"]
+            .as_str()
+            .is_some_and(|c| !c.contains("Assumed"))
+    }) {
+        let comment = p["comment"].as_str().unwrap_or_default();
+        assert!(comment.starts_with(CHECK), "{p}");
+    }
+    let mut host = StandIn::new(&plate.solid);
+    let opened = open(bytes, "x.pdf", MODEL, &mut host).expect("opened");
+    assert!(opened.design.contains("CHECK:"), "the name");
+    let rows = opened.report["items"].as_array().expect("rows");
+    assert!(rows.iter().any(|r| r["title"] == READ), "{rows:#?}");
 }

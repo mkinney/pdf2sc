@@ -109,7 +109,12 @@ fn by_word(page: &Page, sizes: &Sizes, word: &UnitWord) -> Fact<UnitSaid> {
     let mut by = vec![word.text.clone()];
     by.extend(page.against_word(sizes, word));
     let its = word.unit;
-    let why = format!("one word alone names {its}, and the rest of the sheet speaks against it");
+    let why = match word.is_stated {
+        true => {
+            format!("words name {its}, but the scale of the sheet fits its lines only in {unit}")
+        }
+        false => format!("one word alone names {its}, and the rest of the sheet speaks against it"),
+    };
     Fact::new(Some(UnitSaid { unit, kind }), Sure::Marked, by, why)
 }
 

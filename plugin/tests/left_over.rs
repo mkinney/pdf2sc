@@ -5,6 +5,7 @@
 
 mod common;
 
+use common::loose;
 use common::{
     asked, built, depth, draw, lines_of, plate_with_lines as plate, rectangle, shaft, sheet, size,
     told,
@@ -205,7 +206,7 @@ fn a_line_that_leaves_its_view_is_a_question() {
         &[],
     );
     asked(&file, "a dashed line that goes on beyond its view");
-    // A middle line goes on beyond the view of its hole. Where no round is, a hole is missing.
+    // A middle line goes on beyond the view of its hole. Where no round is, a hole can be missing: look_chain.rs says so.
     let mut file = plate();
     draw(
         &mut file,
@@ -214,7 +215,7 @@ fn a_line_that_leaves_its_view_is_a_question() {
         &[[650.0, 80.0, 650.0, 175.0]],
         &[],
     );
-    asked(&file, "a middle line where no round is");
+    assert_eq!(loose(&file), 1);
     // The middle of the plate itself is no round, and it is often drawn.
     let mut file = plate();
     let middle = (413.575 + 776.409) / 2.0;

@@ -7,7 +7,8 @@
 
 use super::diagonal::aslant;
 use super::equal::equal;
-use super::lack::told_middle;
+use super::heard;
+use super::middle_line::from_middle_lines;
 use super::num::Num;
 use super::outer::Loop;
 use super::page::{Arc, View, near};
@@ -59,7 +60,7 @@ pub fn long(solver: &Solver, given: &Given) -> Option<Long> {
 }
 
 /// From where to where a view goes along the paper's k.
-fn reach(v: &View, k: usize) -> [f64; 2] {
+pub fn reach(v: &View, k: usize) -> [f64; 2] {
     [[v.x0, v.x1], [v.y0, v.y1]][k]
 }
 
@@ -80,14 +81,14 @@ fn doubt(solver: &mut Solver, view: usize, k: usize, ends: [f64; 2], why: &Stop)
 }
 
 /// Says it once, also when it is found again.
-fn tell(told: &mut Vec<String>, text: String) {
+pub fn tell(told: &mut Vec<String>, text: String) {
     if !told.contains(&text) {
         told.push(text);
     }
 }
 
 /// So far from the low end of the page to the high one, with the sign of the axis.
-fn step(solver: &mut Solver, view: usize, k: usize, [a, b]: [f64; 2], by: &Num) {
+pub fn step(solver: &mut Solver, view: usize, k: usize, [a, b]: [f64; 2], by: &Num) {
     let (axis, from) = solver.on(view, k, a);
     let (_, to) = solver.on(view, k, b);
     let sign = runs(solver.views[view].role)[k].1;
@@ -233,6 +234,15 @@ fn in_the_middle(
     Ok(())
 }
 
+/// What is told about a hole whose middle is that of its view.
+fn told_middle(s: &Given, v: &View) -> String {
+    let (name, view) = (s.name(), v.called());
+    if s.centered.as_deref() == Some(AS_DRAWN) {
+        return format!("{name} is drawn in the middle of {view}, and no text says where it is");
+    }
+    format!("{name} is CENTERED: its middle is that of {view}")
+}
+
 /// Comes back with the counts that say nothing to the builder.
 fn counted(solver: &mut Solver, loops: &[Loop], told: &mut Vec<String>) -> Res<Vec<String>> {
     let sizes = solver.sizes;
@@ -346,9 +356,10 @@ fn at_the_end(solver: &mut Solver, told: &mut Vec<String>) -> Res<()> {
     Ok(())
 }
 
-/// Finds the places that follow. In what comes back stands how, and which counts say nothing to the builder.
-pub fn follow(solver: &mut Solver, loops: &[Loop]) -> Res<(Vec<String>, Vec<String>)> {
+/// Finds the places that follow. `cut`: a view is a section. In what comes back stands how, and which counts say nothing to the builder.
+pub fn follow(solver: &mut Solver, loops: &[Loop], cut: bool) -> Res<(Vec<String>, Vec<String>)> {
     let mut told = std::mem::take(&mut solver.taken);
+    let mut open = None;
     loop {
         // One of them can give the other what it needs. Each time a new place has to be reached, so this comes to an end.
         let before = solver.reached();
@@ -356,7 +367,14 @@ pub fn follow(solver: &mut Solver, loops: &[Loop]) -> Res<(Vec<String>, Vec<Stri
         centered(solver, &mut told)?;
         let unclear = counted(solver, loops, &mut told)?;
         at_the_end(solver, &mut told)?;
+        if solver.reached() > before {
+            continue;
+        }
+        // The numbers give no more places. What the middle lines add is compared with the lengths for reference.
+        let open = open.get_or_insert_with(|| heard::open(solver));
+        from_middle_lines(solver, cut, &mut told)?;
         if solver.reached() <= before {
+            heard::agree(solver, std::mem::take(open))?;
             return Ok((told, unclear));
         }
     }

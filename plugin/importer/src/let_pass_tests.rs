@@ -159,18 +159,23 @@ fn one_view_without_its_hidden_lines_is_named() {
     assert!(why.contains("lacks a hidden line of the part"), "{why}");
 }
 
-/// Its arms go beyond what a middle line may, and have to be even.
+/// Its arms go beyond what a middle line may, and have to be even. Else it is said (look_chain.rs).
 #[test]
 fn a_long_cross_belongs_to_its_hole_when_it_is_even() {
-    assert!(built(&file_of(&saddle(12.68, ARMS))).is_ok());
+    let said = |arms: [f64; 2]| {
+        let part = built(&file_of(&saddle(12.68, arms))).expect("a part");
+        let marks = part.params.checks.iter();
+        let marks = marks.filter(|c| c.ask == "is a hole missing near it?");
+        let remarks = part
+            .not
+            .iter()
+            .filter(|t| t.contains("no round of the part"));
+        (marks.count(), remarks.count())
+    };
+    assert_eq!(said(ARMS), (0, 0));
     for arms in [[24.0, 20.0], [28.0, 28.0]] {
-        let why = built(&file_of(&saddle(12.68, arms)))
-            .err()
-            .expect("no part");
-        assert!(
-            why.contains("a middle line where the part has no round"),
-            "{why}"
-        );
+        let (marks, _) = said(arms);
+        assert!(marks > 0, "{arms:?}");
     }
 }
 

@@ -9,6 +9,8 @@ The crate in this folder gets the **true answer of the slices before it**: the l
 | `damage.py` | Puts one fault into the true input: one wrong number, one missing number, one view too many. |
 | `score.py` | Makes the sheets, runs the tool, prints the table. Ends with 1 when one tie is wrong without a mark, when a size of the labels is missing from the table, or when fewer sizes were counted than `--at-least`. |
 | `test_score.py` | The tests of the judge and of the gate. |
+| `values_made.py`, `test_values.py`, `values.tsv` | [One value with its line](#one-value-with-its-line): made-up cases, their test, and what is not right today. |
+| `values_cut.py`, `values.py`, `values_eye.py` | The same for real pages, by hand: gather the lines of one value, judge, draw the pictures (Pillow). |
 | `known/` | What is known to fail, one file for each sheet, as `scripts/gather.py known` reads it. |
 
 The makers are in `main` (`tests/sheets`, `tests/charts`):
@@ -65,6 +67,60 @@ The charts of dimensions (64 large sheets, 1022 sizes without the depths and 104
 There is no fair count of the reader before the slices: `main` has no tool for it.
 
 **No real drawing** went through this slice: nothing makes its input from one yet.
+
+## One value with its line
+
+**What does it measure?** ([#525](https://github.com/mkinney/pdf2sc/issues/525), kind B.) The crate gets one value with its true text, only the lines that hang on it, and the true scale of the view. So a case fails for one reason. What a value says is tested in [slice 2](../../02-letters/tests/VALUES.md).
+
+The made-up cases, each way with sizes of our own:
+
+| way | right | right, marked | asked | wrong, marked | WRONG | of |
+|---|---|---|---|---|---|---|
+| over its line | 5 | 0 | 0 | 0 | 0 | 5 |
+| under its line | 5 | 0 | 0 | 0 | 0 | 5 |
+| upright beside its line | 5 | 0 | 0 | 0 | 0 | 5 |
+| in its line | 5 | 0 | 0 | 0 | 0 | 5 |
+| upright in its line | 5 | 0 | 0 | 0 | 0 | 5 |
+| outside, its arrows from outside | 5 | 0 | 0 | 0 | 0 | 5 |
+| outside over a tail | 5 | 0 | 0 | 0 | 0 | 5 |
+| outside over a tail, upright | 5 | 0 | 0 | 0 | 0 | 5 |
+| over its line, its arrows from outside | 5 | 0 | 0 | 0 | 0 | 5 |
+| with a tolerance | 5 | 0 | 0 | 0 | 0 | 5 |
+| with a count | 5 | 0 | 0 | 0 | 0 | 5 |
+| a diameter between two lines | 10 | 0 | 0 | 0 | 0 | 10 |
+| from a zero | 0 | 0 | 10 | 0 | 0 | 10 |
+| with slashes for arrows | 5 | 0 | 0 | 0 | 0 | 5 |
+| on a sheet with one pen | 0 | 0 | 5 | 0 | 0 | 5 |
+| shorter than 2.5 points | 0 | 0 | 5 | 0 | 0 | 5 |
+| a long line, its arrows rounded to a tenth of a point | 0 | 0 | 5 | 0 | 0 | 5 |
+| an angle | 0 | 0 | 5 | 0 | 0 | 5 |
+| a chamfer at a leader | 5 | 0 | 0 | 0 | 0 | 5 |
+| a diameter at a leader | 5 | 0 | 0 | 0 | 0 | 5 |
+| a diameter at a leader without a shelf | 5 | 0 | 0 | 0 | 0 | 5 |
+| a radius at a leader | 5 | 0 | 0 | 0 | 0 | 5 |
+| a count at a leader | 5 | 0 | 0 | 0 | 0 | 5 |
+| a thread at a leader | 5 | 0 | 0 | 0 | 0 | 5 |
+| a small round at a leader | 3 | 0 | 0 | 3 | 0 | 6 |
+| a thread of two rounds at a leader | 0 | 5 | 0 | 0 | 0 | 5 |
+| a note of two rows at a leader | 3 | 2 | 0 | 0 | 0 | 5 |
+| all | 106 | 7 | 30 | 3 | 0 | 146 |
+
+The 3 right ones of "a small round at a leader" are threads: their arrow is at the hole, but its round was not found, and nothing says so ([#549](https://github.com/mkinney/pdf2sc/issues/549)).
+
+**Private drawings, counts only.** 440 values were picked on 220 sheets. AI agents said twice, without seeing the other answer, which arrows belong to each; no person checked it. 77 are no test: 65 measure something else (a note, a table), 9 have no line, 2 were answered in two ways and 1 was unsure. The other 363:
+
+| measured at | right | right, marked | asked | wrong, marked | WRONG | of |
+|---|---|---|---|---|---|---|
+| a line between two places | 177 | 0 | 16 | 6 | 0 | 199 |
+| a round | 58 | 12 | 16 | 17 | 0 | 103 |
+| an edge (chamfers) | 18 | 0 | 0 | 0 | 0 | 18 |
+| an angle | 0 | 0 | 1 | 0 | 0 | 1 |
+| from a common zero | 0 | 0 | 42 | 0 | 0 | 42 |
+| all | 253 | 12 | 75 | 23 | 0 | 363 |
+
+A thread is right when its arrow is at its hole, as in `judge.py`. It is also counted so when the round of the hole was not found, and nothing says that ([#549](https://github.com/mkinney/pdf2sc/issues/549)).
+
+The causes: sizes from a zero ([#370](https://github.com/mkinney/pdf2sc/issues/370) has the rules), small rounds at a leader ([#549](https://github.com/mkinney/pdf2sc/issues/549)), long lines with rounded arrows ([#550](https://github.com/mkinney/pdf2sc/issues/550)), sizes drawn shorter than 2.5 points, sheets with one pen, and angles.
 
 ## What is known to fail
 

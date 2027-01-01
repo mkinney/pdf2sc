@@ -281,6 +281,7 @@ pub fn sizes_of(ties: Ties<'_>) -> Result<Sizes, Refusal> {
             corners: r.corners(0.0).map(round),
             // What stands above or behind it was not looked at there.
             used: used.contains(&i) && text == r.text,
+            lined: sheet.lined.contains(&i),
             text,
         })
     });

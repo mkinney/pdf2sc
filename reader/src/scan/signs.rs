@@ -3,6 +3,7 @@
 
 use super::grey::{Grey, Piece};
 use super::net::{EXTRA, INPUT, SIDE};
+use std::collections::{HashMap, HashSet};
 
 /// Where a row goes on in the picture, y down.
 pub type Way = [isize; 2];
@@ -85,12 +86,23 @@ impl Frame {
     }
 }
 
+/// What is known of pieces that are no ink of a picture but shapes of a file (drawn.rs).
+#[derive(Default)]
+pub struct Known {
+    /// The sign that the form of a piece is, without the net.
+    pub signs: HashMap<u16, char>,
+    /// The pieces that have more corners than a line that is drawn as a box: none of them is a stroke or a hole of the part.
+    pub letters: HashSet<u16>,
+}
+
 /// The picture and the number of its piece for each pixel.
 #[derive(Clone, Copy)]
 pub struct Sheet<'a> {
     pub pic: &'a Grey,
     pub id: &'a [u16],
     pub paper: u8,
+    /// None: it is a picture, and nothing is known.
+    pub known: Option<&'a Known>,
     /// The picture had specks, so a point is never sure.
     pub specked: bool,
 }

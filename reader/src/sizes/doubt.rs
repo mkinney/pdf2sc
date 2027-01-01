@@ -118,7 +118,8 @@ pub enum Doubt {
     NoScale,
     /// The file names a font that it does not have.
     FontMissing,
-    AsNear,
+    /// Which one, when that is known: then it has no number, and this size stands at the end of a bent line (nearest.rs).
+    AsNear(Option<String>),
     OnlyFits,
     Pushed,
     /// A place beside it is just as long and has no number.
@@ -331,6 +332,10 @@ impl fmt::Display for Doubt {
                 "Check this: on the picture its {c} is not clear, and can also be {o}."
             ),
             Self::Sign(c, None) => write!(f, "Check this: on the picture its {c} is not clear."),
+            Self::AsNear(Some(t)) => write!(
+                f,
+                "Another dimension line is as near to this number: {t}. It has no number of its own."
+            ),
             Self::Left(t) => write!(f, "In its text also stands {t}, and that is not read."),
             Self::Row(t) => write!(
                 f,

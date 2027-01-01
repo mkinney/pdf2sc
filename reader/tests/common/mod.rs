@@ -5,7 +5,9 @@ pub mod drawn;
 pub mod font;
 pub mod holes;
 pub mod page;
+pub mod plane;
 pub mod symbol;
+pub mod ways;
 pub mod zero;
 
 use pdf2sc_reader::{Drawing, Page, Refusal};

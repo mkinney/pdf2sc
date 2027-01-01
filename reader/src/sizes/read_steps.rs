@@ -12,6 +12,7 @@ use super::geometry::middle;
 use super::ground::Ground;
 use super::join::{Candidate, Candidates, Drawn, Item, Leader, candidates};
 use super::leaders::{circle_at, circles_of, leaders_of};
+use super::nearest::nearest;
 use super::pairs::pairs_of;
 use super::places::at_lines;
 use super::run::Run;
@@ -147,6 +148,7 @@ pub fn join(
             }
         }
     }
+    nearest(&mut done, &items, drawn, ground, per_point);
     Joined {
         items,
         done,

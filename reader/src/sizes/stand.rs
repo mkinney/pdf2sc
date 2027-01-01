@@ -2,9 +2,10 @@
 //! Provenance: original code; plane geometry.
 
 use super::bends::Bend;
-use super::geometry::{along, box_of, holds};
+use super::geometry::{along, box_of, holds, minus};
 use super::pairs::Pair;
 use super::run::Run;
+use crate::shapes::Point;
 
 /// In heights of the text, of which a digit has about 0.72: so far before a number its bent line can end when its end is
 /// free. Sheets have up to 1.5 heights of a digit (#419).
@@ -32,7 +33,8 @@ impl Stand {
     }
 
     pub fn straight(score: f64, r: &Run, d: &Pair) -> Self {
-        let rival = score.min(beside_end(away(r, d) / r.size));
+        let ends = [d.from, d.to].map(|s| along(d.p, d.way, s));
+        let rival = score.min(beside_end(away(r, ends) / r.size));
         Self {
             rival,
             ..Self::plain(score)
@@ -91,21 +93,27 @@ pub fn at_bend(r: &Run, bends: &[Bend]) -> Option<Stand> {
             holds(area, b.at, 0.0).then(|| Stand::plain(0.7))
         }
     });
-    stands.reduce(Stand::best)
+    // The end that is free can also be the first corner, and score better as that one when the number stands off it at its own corner.
+    let is_end = |b: &Bend| b.free && gap_to(r, b.at) < FAR * r.size;
+    stands.reduce(Stand::best).map(|s| Stand {
+        bent: bends.iter().any(is_end),
+        ..s
+    })
 }
 
 /// How far a point is from the letters of a run.
-pub fn gap_to(r: &Run, p: [f64; 2]) -> f64 {
+pub fn gap_to(r: &Run, p: Point) -> f64 {
     let [x, y] = r.local(p);
     let across = (r.x0 - x).max(x - r.x1).max(0.0);
     across.hypot((r.low - y).max(y - r.high).max(0.0))
 }
 
-/// How far the letters are from the nearest point of a straight line, with what goes on past its arrows. Along a line the distance to
-/// a box falls and then grows, so each step can leave out a third of it.
-fn away(r: &Run, d: &Pair) -> f64 {
-    let gap = |s: f64| gap_to(r, along(d.p, d.way, s));
-    let (mut from, mut to) = (d.from, d.to);
+/// How far the letters are from the nearest point of a straight piece of line. Along it the distance to a box falls and then grows, so
+/// each step can leave out a third of it.
+pub fn away(r: &Run, [a, b]: [Point; 2]) -> f64 {
+    let way = minus(b, a);
+    let gap = |s: f64| gap_to(r, along(a, way, s));
+    let (mut from, mut to) = (0.0, 1.0);
     for _ in 0..40 {
         let third = (to - from) / 3.0;
         if gap(from + third) <= gap(to - third) {

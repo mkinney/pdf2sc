@@ -18,7 +18,7 @@ fn left_by(doubt: &Doubt) -> f64 {
         Doubt::NotTheSame { .. } | Doubt::Rough(_) => 0.6,
         Doubt::OddSign | Doubt::Hidden(_) => 0.7,
         Doubt::Among(_) | Doubt::TimesOrBy(..) => 0.75,
-        Doubt::AsNear
+        Doubt::AsNear(_)
         | Doubt::OnlyFits
         | Doubt::Pushed
         | Doubt::LetterN

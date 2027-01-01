@@ -37,7 +37,7 @@ fn number_near_unlabelled_misfitting_line_keeps_its_only_fits_mark() {
             size.points
         );
         let marked = if closer_to_fit {
-            size.doubts.contains(&Doubt::OnlyFits) || size.doubts.contains(&Doubt::AsNear)
+            size.doubts.contains(&Doubt::OnlyFits) || size.doubts.contains(&Doubt::AsNear(None))
         } else {
             size.doubts.contains(&Doubt::OnlyFits)
         };

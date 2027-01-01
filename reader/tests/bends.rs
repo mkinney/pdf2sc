@@ -101,7 +101,10 @@ fn between_two_lines_that_are_as_near_it_is_a_question() {
         number(&mut page, "8", [200.0, 170.0]);
         let sizes = page.sizes().unwrap();
         let size = one(&sizes, "8");
-        assert!(size.doubts.contains(&Doubt::AsNear), "{gap}: {size:?}");
+        assert!(
+            size.doubts.iter().any(|d| matches!(d, Doubt::AsNear(_))),
+            "{gap}: {size:?}"
+        );
         assert_eq!(sizes.bare.len(), 1, "{gap}: {:?}", sizes.bare);
     }
 }
@@ -123,7 +126,10 @@ fn a_neighbour_that_is_a_straight_line_can_be_as_near() {
         number(&mut page, "8", [200.0, 170.0]);
         let sizes = page.sizes().unwrap();
         let size = one(&sizes, "8");
-        assert!(size.doubts.contains(&Doubt::AsNear), "{gap}: {size:?}");
+        assert!(
+            size.doubts.iter().any(|d| matches!(d, Doubt::AsNear(_))),
+            "{gap}: {size:?}"
+        );
     }
 }
 
@@ -135,7 +141,10 @@ fn it_belongs_to_the_line_that_is_clearly_nearer() {
         let sizes = page.sizes().unwrap();
         let size = one(&sizes, "8");
         assert!(is_at(size, x, 16.0), "{ends:?}: {size:?}");
-        assert!(!size.doubts.contains(&Doubt::AsNear), "{ends:?}: {size:?}");
+        assert!(
+            !size.doubts.iter().any(|d| matches!(d, Doubt::AsNear(_))),
+            "{ends:?}: {size:?}"
+        );
     }
 }
 

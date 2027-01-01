@@ -76,6 +76,7 @@ mod measure;
 mod measured_at;
 mod named;
 mod near;
+mod nearest;
 mod no_sizes;
 mod none;
 mod notation;

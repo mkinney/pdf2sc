@@ -67,7 +67,7 @@ impl Doubt {
             Self::FontMissing => {
                 "The file names letters that it does not have, so a sign can be missing here. Compare this size with the drawing."
             }
-            Self::AsNear => "Another dimension line is as near to this number.",
+            Self::AsNear(None) => "Another dimension line is as near to this number.",
             Self::OnlyFits => {
                 "The number fits this line, but it also stands at another one, which it does not fit."
             }

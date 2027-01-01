@@ -151,7 +151,7 @@ impl Whole<'_> {
         let Some(either) = main.either.clone() else {
             return;
         };
-        let clear = got.filter(|g| g.next.is_none() && !g.moved && !g.pushed);
+        let clear = got.filter(|g| g.next.is_none() && g.near.is_none() && !g.moved && !g.pushed);
         if !clear.is_some_and(|g| self.counts.is_count(main, &g.place)) {
             main.doubt(Doubt::TimesOrBy(either.n, either.number));
             main.others.push(either.n.to_string());
@@ -202,8 +202,11 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
     let mut at_round = false;
     if let Some(got) = got {
         let mut place = got.place;
-        if got.next.is_some_and(|next| next - got.score < 0.25) {
-            main.doubt(Doubt::AsNear);
+        if let Some(other) = got.near {
+            let name = other.name(whole.drawn, whole.per_point);
+            main.doubt(Doubt::AsNear(Some(name)));
+        } else if got.next.is_some_and(|next| next - got.score < 0.25) {
+            main.doubt(Doubt::AsNear(None));
         } else if got.moved {
             main.doubt(Doubt::OnlyFits);
         } else if got.pushed {

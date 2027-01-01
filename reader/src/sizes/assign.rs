@@ -3,6 +3,7 @@
 
 use super::angles::FanId;
 use super::join::{Candidate, Drawn, Item, Place};
+use super::nearest::Other;
 use super::stand::Stand;
 use crate::shapes::distance;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -29,7 +30,7 @@ pub struct Got {
     pub place: Place,
     pub score: f64,
     bare: f64,
-    stand: Stand,
+    pub stand: Stand,
     off: bool,
     pub next: Option<f64>,
     /// It also stands at a line that it does not fit.
@@ -38,6 +39,8 @@ pub struct Got {
     pub pushed: bool,
     /// Another place that is just as long stands on the same line, and has no number (twin.rs).
     pub twin: bool,
+    /// It stands at the end of a bent line, and this one, which has no number, is as near (nearest.rs).
+    pub near: Option<Other>,
 }
 
 impl Got {
@@ -58,6 +61,7 @@ impl Got {
             moved: false,
             pushed: false,
             twin: false,
+            near: None,
         }
     }
 
@@ -76,6 +80,11 @@ type Taken = HashMap<Key, Option<usize>>;
 /// Of each item its places with their scores.
 type Ways = BTreeMap<usize, HashMap<Key, f64>>;
 
+/// Is a number clearly not the length of a line? `long`: in points.
+pub fn is_misfit(value: f64, long: f64, per_point: f64) -> bool {
+    (long * per_point - value).abs() > (0.02 * value).max(1.5 * per_point)
+}
+
 /// `before`: the places that are taken already.
 pub fn assign(
     items: &[Item],
@@ -88,8 +97,7 @@ pub fn assign(
         let main = &items[c.item].main;
         let scale = per_point.filter(|_| c.place.turn.is_none());
         scale.zip(main.value).is_some_and(|(scale, value)| {
-            let long = drawn.length_of(main.sort, &c.place) * scale;
-            (long - value).abs() > (0.02 * value).max(1.5 * scale)
+            is_misfit(value, drawn.length_of(main.sort, &c.place), scale)
         })
     };
     let known = |c: &Candidate| per_point.is_some() && items[c.item].main.value.is_some();
@@ -113,6 +121,7 @@ pub fn assign(
                 moved: false,
                 pushed: false,
                 twin: false,
+                near: None,
             };
             (c.item, got)
         })

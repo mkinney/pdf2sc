@@ -65,6 +65,7 @@ In the labels, places are points of 1/72 inch from the top left corner of the pa
 | `one-pen` | the lines of the sizes are drawn with the pen of the edges: no width tells them apart |
 | `large-arrows` | arrows as long as those of a large sheet that was printed small |
 | `zero-edge` | each length is counted from one zero edge: a row of numbers along a side of a view, each at the end of a thin line without arrows, and one of them is `0`. Where two places are close, a line steps aside. The 0 is at the low or at the high end of the row. The part is the same as in `tidy` |
+| `one-pen-strokes` | `one-pen` and `strokes` at once, as simple CAD programs draw: each dash of a hidden line or a centre line is a line of its own, and its pen, which draws the sizes too, is 0.82 of the edges, 0.9 of them, or just as wide |
 
 ## Troubles of pictures
 

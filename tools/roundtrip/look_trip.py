@@ -92,22 +92,26 @@ class Trip:
         return now, why, [reply["loss_report"]["summary"], *(f"[{i['code']}] {i['title']}" for i in reply["loss_report"]["items"]), f"built: {built}"]
 
 
-def one_part(job):
-    """The rows of one part, in each of these looks."""
+def look_of(name):
+    return LOOKS.get(name) or mixed(name.split("+"))
+
+
+def one_part(job, kind=Trip, look_of=look_of):
+    """The rows of one part, in each of these looks. Another program that draws (#566) has a Trip and looks of its own."""
     from test_import import Importer
 
     number, names, folder, package = job
     rows = []
     with tempfile.TemporaryDirectory(prefix="look-trip-") as scratch:
         try:
-            trip = Trip(number, folder)
+            trip = kind(number, folder)
         except (LeftOut, CadError) as why:
             return [{"part": look_parts.name_of(number), "number": number, "look": n, "is": "left out", "why": str(why)} for n in names]
         host = Importer("solidcraft-cli", pathlib.Path(package), pathlib.Path(scratch) / "host")
         for name in names:
             row = {"part": trip.name, "number": number, "look": name}
             try:
-                pdf, sheet = trip.sheet(name, LOOKS.get(name) or mixed(name.split("+")))
+                pdf, sheet = trip.sheet(name, look_of(name))
             except (LeftOut, CadError) as why:
                 rows.append({**row, "is": "left out", "why": str(why)})
                 continue
@@ -116,11 +120,11 @@ def one_part(job):
     return rows
 
 
-def trips(jobs, folder, package, tell=print):
-    """{(number, look): row}. `jobs`: {number: [look]}."""
+def trips(jobs, folder, package, tell=print, one_part=one_part, more=()):
+    """{(number, look): row}. `jobs`: {number: [look]}; `more`: what else one_part needs."""
     out = {}
     with ProcessPoolExecutor(WORKERS) as pool:
-        for rows in pool.map(one_part, [(n, names, str(folder), str(package)) for n, names in jobs.items()]):
+        for rows in pool.map(one_part, [(n, names, str(folder), str(package), *more) for n, names in jobs.items()]):
             for row in rows:
                 out[row["number"], row["look"]] = row
                 tell(f"{row['part']}/{row['look']}: {row['is']}. {row['why']}")

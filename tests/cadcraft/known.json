@@ -1,0 +1,53 @@
+{
+ "about": "What the importer gives for each sheet of this folder today (tools/roundtrip/test_cadcraft.py). `number`: the part in look_parts.py.",
+ "sheets": {
+  "plain-usual": {
+   "number": -1,
+   "is": "marked",
+   "issue": "#581",
+   "why": "CADCraft's usual sheet: filled arrows, a layout at 2:1. Its dashes are strokes of their own, so the hole in the view from above is not seen as hidden"
+  },
+  "plain-tick": {
+   "number": -1,
+   "is": "no part",
+   "issue": "#577",
+   "why": "thick slashes, each drawn as two filled triangles"
+  },
+  "plain-open-90": {
+   "number": -1,
+   "is": "no part",
+   "issue": "#578",
+   "why": "open arrows of 90 degrees"
+  },
+  "plain-origin": {
+   "number": -1,
+   "is": "no part",
+   "issue": "#579",
+   "why": "a circle around the end of each dimension line, as for an origin"
+  },
+  "plain-dot": {
+   "number": -1,
+   "is": "no part",
+   "issue": "#558",
+   "why": "dots, each drawn as 24 filled triangles"
+  },
+  "plain-one-pen": {
+   "number": -1,
+   "is": "no part",
+   "issue": "#582",
+   "why": "one width for all lines, and the line of the diameter runs through the hole"
+  },
+  "plain-stroke": {
+   "number": -1,
+   "is": "no part",
+   "issue": "#492",
+   "why": "the letters of CADCraft's own font are strokes, as in each new drawing"
+  },
+  "009-flat-inch-feet": {
+   "number": 9,
+   "is": "no part",
+   "issue": "#580",
+   "why": "feet and inches: 0'-3 7/8\""
+  }
+ }
+}

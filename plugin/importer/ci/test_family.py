@@ -44,6 +44,7 @@ family = maker()
 WORKERS = int(os.environ.get("WORKERS", "3"))
 KNOWN = ROOT / "tests/plain/known.json"
 SILENT = "WRONG WITHOUT A MARK"
+DIFFERS = "Built although the drawing differs"  # guesses.rs, by the check of slice 11: "Stop and tell me" gives no part then
 STATES = ("right", "marked", "asked", "wrong, marked", SILENT)  # from good to bad
 
 
@@ -85,6 +86,8 @@ def against(known, found, whole):
         listed = known.get(name, {}).get("is")
         if now == SILENT:
             out.append(f"{name}: {SILENT}. {why}")
+        elif now in ("right", "marked") and DIFFERS in why:
+            out.append(f"{name}: the part is right, and the report says that the drawing differs. {why}")
         elif listed not in (None, "asked", "wrong, marked"):
             out.append(f"{name}: \"{listed}\" can not be a known failure")
         elif listed is None and now not in ("right", "marked"):

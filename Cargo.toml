@@ -2,7 +2,7 @@
 # and its own release.
 [workspace]
 resolver = "3"
-members = ["reader", "reader/page", "plugin/importer", "sheet", "slices/02-letters"]
+members = ["reader", "reader/page", "plugin/importer", "sheet", "slices/02-letters", "slices/11-check"]
 exclude = ["plugin"]
 
 [workspace.package]

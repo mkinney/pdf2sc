@@ -6,7 +6,7 @@
 use crate::draw::Frame;
 use crate::flat::Path;
 use crate::given::{Cut, Given, Kind, Look, Place, Size, Stroke};
-use crate::part::{Body, Corner, Num, Shape};
+use crate::part::{Body, Corner, Does, Num, Shape};
 use pdf2sc_sheet::Area;
 
 pub const HEAD: &str = "pdf2sc check case 1";
@@ -221,9 +221,9 @@ pub fn read(text: &str) -> Result<Case, String> {
                 });
             }
             "body" => {
-                let cut = match w.word()? {
-                    "add" => false,
-                    "cut" => true,
+                let does = match w.word()? {
+                    "add" => Does::Add,
+                    "cut" => Does::Cut,
                     other => {
                         return Err(format!(
                             "line {}: a body is added or cut, not \"{other}\"",
@@ -260,7 +260,7 @@ pub fn read(text: &str) -> Result<Case, String> {
                         return Err(format!("line {}: \"{other}\" is no shape of a body", n + 2));
                     }
                 };
-                case.given.part.bodies.push(Body { shape, cut });
+                case.given.part.bodies.push(Body { shape, does });
             }
             "stroke" => {
                 let path = match w.word()? {

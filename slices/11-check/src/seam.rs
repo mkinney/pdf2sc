@@ -1,5 +1,5 @@
 //! What the check gives to the seams: it may close a doubt about a size, and only with a reason. It closes one where the
-//! size has a second witness (other sizes of the sheet say the same thing in another way, and agree), the part drawn from
+//! size has a second witness (other sizes of the sheet say the same number in another way), the part drawn from
 //! it shows the sheet, and nothing is marked at it. Every other doubt is handed on as it came.
 //! Provenance: original code. The right to close and the test `lost` are those of the crate `sheet` (issue #301).
 
@@ -12,11 +12,16 @@ pub fn proved(given: &Given, verdict: &Verdict, size: usize) -> Option<Reason> {
     if verdict.state() == State::Asked {
         return None;
     }
-    let marked = |f: &Finding| f.weight() >= Weight::Mark && f.size().is_none_or(|s| s == size);
-    if verdict.findings.iter().any(marked) {
+    // What is marked at no size may be about any of them.
+    let of_the_sheet = |f: &Finding| f.weight() >= Weight::Mark && f.size().is_none();
+    if verdict.marked_at(size) || verdict.findings.iter().any(of_the_sheet) {
         return None;
     }
-    let with = verdict.others_say(size)?;
+    let with = verdict.others_say_the_same(size)?;
+    // Who is doubted itself is no witness.
+    if with.iter().any(|w| verdict.marked_at(*w)) {
+        return None;
+    }
     let name = |i: &usize| {
         given
             .sizes
@@ -83,10 +88,12 @@ mod tests {
                 Finding::Twice {
                     size: 0,
                     with: vec![1, 2],
+                    same: true,
                 },
                 Finding::Twice {
                     size: 1,
                     with: vec![0, 2],
+                    same: true,
                 },
             ],
             exact: 0.0,
@@ -126,6 +133,16 @@ mod tests {
             close(&mut claims[1], &given, &asked, 1, |_| true, &mut closed),
             0
         );
+        // It may stand at the place of another size, whichever of the two the finding names first; or its witness may.
+        for (size, other) in [(1, 2), (2, 1), (2, 3)] {
+            let another = Finding::Another { size, other };
+            let swapped = Verdict {
+                findings: vec![verdict.findings[1].clone(), another],
+                exact: 0.0,
+            };
+            assert_eq!(proved(&given, &swapped, 1), None);
+            assert!(swapped.marked_at(size) && swapped.marked_at(other) && !swapped.marked_at(0));
+        }
         // No witness for it, though it is one for another size: open too.
         let alone = Verdict {
             findings: vec![verdict.findings[0].clone()],

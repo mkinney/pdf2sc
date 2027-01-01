@@ -76,6 +76,12 @@ pub fn far(a: P2, b: P2) -> f64 {
     (a[0] - b[0]).hypot(a[1] - b[1])
 }
 
+/// Is `p` nearer to `c` than `r`? Asked for each point of a drawing, so without a root.
+pub fn within(p: P2, c: P2, r: f64) -> bool {
+    let (u, v) = (p[0] - c[0], p[1] - c[1]);
+    r > 0.0 && u * u + v * v < r * r
+}
+
 /// An angle as one between 0 and a full turn.
 pub fn turn(a: f64) -> f64 {
     let a = a % FULL;

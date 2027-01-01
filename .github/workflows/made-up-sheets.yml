@@ -29,6 +29,7 @@ on:
       - "scripts/daily.py"
       - "scripts/daily_plan.py"
       - "scripts/groups.py"
+      - "slices/02-letters/tests/own/**"
       - "tests/bars/**"
       - "tests/groups.json"
       - "tests/sheets/aged.py"

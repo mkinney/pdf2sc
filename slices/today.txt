@@ -54,10 +54,11 @@
 10b slices/10b-depth/src: doubt.rs lib.rs material.rs witness.rs
 10b slices/10b-depth/tests: depth.rs notes.rs settled.rs
 
-11 plugin/importer/src: compare.rs curves.rs cutters.rs edges.rs meet.rs path.rs shot.rs solid.rs surfaces.rs volume.rs
-11 plugin/src/build: apart_curves.rs fine_sides.rs hole_ends.rs in_rows.rs inside.rs look.rs look_ask.rs look_bend.rs look_curve.rs look_hidden.rs look_middle.rs look_mouth.rs look_odd.rs look_thread.rs lost.rs over.rs rounded.rs sheet.rs small_sides.rs
+11 plugin/importer/src: again.rs again_drawn.rs again_loops.rs again_num.rs again_part.rs again_sheet.rs again_strokes.rs compare.rs curves.rs cutters.rs edges.rs meet.rs path.rs shot.rs solid.rs surfaces.rs volume.rs
+11 plugin/src/build: apart_curves.rs fine_sides.rs hole_ends.rs in_rows.rs inside.rs look.rs look_ask.rs look_bend.rs look_curve.rs look_hidden.rs look_middle.rs look_mouth.rs look_odd.rs look_thread.rs looked.rs lost.rs over.rs rounded.rs sheet.rs small_sides.rs
 
-12 plugin/importer/src: ask.rs circles.rs design.rs doubts.rs features.rs formula.rs guesses.rs holes.rs hollow.rs kept.rs mark.rs measured.rs model.rs not_built.rs nothing.rs one_plate.rs pages.rs points.rs reasons.txt report.rs rows.rs sha256.rs stands.rs texts.rs thoughts.rs unread.rs without.rs words.rs
+12 plugin/importer/src: again_marks.rs ask.rs circles.rs design.rs doubts.rs features.rs formula.rs guesses.rs holes.rs hollow.rs kept.rs mark.rs measured.rs model.rs not_built.rs nothing.rs one_plate.rs pages.rs params.rs points.rs reasons.txt report.rs rows.rs sha256.rs stands.rs texts.rs thoughts.rs unread.rs without.rs words.rs
+12 plugin/src: sketches.rs
 
 road plugin/importer/src: all_outputs.rs component.rs either_way.rs levels.rs lib.rs one_size.rs opened.rs part.rs saved.rs sheet.rs sizes.rs some_views.rs tried.rs want.rs
 road plugin/src/build: given.rs known.rs mod.rs num.rs plan.rs plan_told.rs stopped.rs work.rs

@@ -13,6 +13,8 @@ pub struct Work {
     pub grouped: u64,
     /// How often a plan of the part was made.
     pub planned: u64,
+    /// How often the hidden lines of a view were looked through for the mouths of its holes.
+    pub mouths: u64,
 }
 
 thread_local! {
@@ -21,6 +23,7 @@ thread_local! {
             compared: 0,
             grouped: 0,
             planned: 0,
+            mouths: 0,
         })
     };
 }
@@ -41,6 +44,10 @@ pub fn grouped() {
 
 pub fn planned() {
     add(|w| w.planned += 1);
+}
+
+pub fn mouths() {
+    add(|w| w.mouths += 1);
 }
 
 pub fn done() -> Work {

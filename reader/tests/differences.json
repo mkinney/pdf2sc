@@ -14,7 +14,7 @@
     "small": "A bar that is thinner on the paper than 0.8 points. The page finds no line for such a size, or the space between two sizes, and so no scale. The library ties it to its line, and is not sure of it: each small number fits so short a line (#78).",
     "crowded": "A crowded sheet on which the page offers a number as fitting at a wrong line: digits of its neighbour are read with it, it fits the round of another number, or two wrong lines agree on a scale. The library asks (#78).",
     "weak": "The sheet says no scale, at most five sizes and no more than three quarters of them agree on one, and each of these numbers stands near another line as well. Numbers at wrong lines can do that together, and nothing on the sheet is against it. The page offers them as fitting, the library asks (#78).",
-    "tongue": "A note in Chinese or German, such as `2 X Ø6.6 完全贯穿` over `⌴ 2 X Ø11 ↧ 6`. The page does not know the word and asks about it. The library has it in its table and reads the note as it reads the English one (#495). The size keeps its other doubts."
+    "tongue": "A note in Chinese or German, such as `4 X Ø6.6 完全贯穿` over `⌴ 4 X Ø12.5 ↧ 4`. The page does not know the word and asks about it. The library has it in its table and reads the note as it reads the English one (#495). The size keeps its other doubts."
   },
   "files": {
     "bars/sheets/L-0.4mm-1to1-full.pdf": [
@@ -210,16 +210,16 @@
       {"size":"length 69 at 150,436","what":"asks: WeakScale","why":"weak"}
     ],
     "tongues/both-faces-de.pdf": [
-      {"size":"diameter Ø6,60 at 1103,213","what":"does not say Among","why":"tongue"},
-      {"size":"diameter Ø11 at 1095,230","what":"does not say Near","why":"tongue"},
-      {"size":"diameter Ø6,60 at 1089,657","what":"does not say Among","why":"tongue"},
-      {"size":"diameter Ø13 at 1086,675","what":"does not say Near","why":"tongue"}
+      {"size":"diameter Ø6,60 at 1111,213","what":"does not say Among","why":"tongue"},
+      {"size":"diameter Ø12.5 at 1107,230","what":"does not say Near","why":"tongue"},
+      {"size":"diameter Ø6,60 at 1097,657","what":"does not say Among","why":"tongue"},
+      {"size":"diameter Ø10.5 at 1093,675","what":"does not say Near","why":"tongue"}
     ],
     "tongues/both-faces-zh.pdf": [
-      {"size":"diameter Ø6.6 at 1102,213","what":"does not say Among","why":"tongue"},
-      {"size":"diameter Ø11 at 1095,230","what":"does not say Near","why":"tongue"},
-      {"size":"diameter Ø6.6 at 1088,657","what":"does not say Among","why":"tongue"},
-      {"size":"diameter Ø13 at 1086,675","what":"does not say Near","why":"tongue"}
+      {"size":"diameter Ø6.6 at 1110,213","what":"does not say Among","why":"tongue"},
+      {"size":"diameter Ø12.5 at 1107,230","what":"does not say Near","why":"tongue"},
+      {"size":"diameter Ø6.6 at 1096,657","what":"does not say Among","why":"tongue"},
+      {"size":"diameter Ø10.5 at 1093,675","what":"does not say Near","why":"tongue"}
     ],
     "unit/bevel-against-lines.pdf": [
       {"size":"angle 37.3° at 452,183","what":"asks: DrawnText, Beside","why":"drawn"}

@@ -297,7 +297,7 @@ python3 -I tests/sheets/score_dual.py target/release/examples/sizes --seeds 3 --
 
 ## Sheets whose note is in another language
 
-[tongues.py](tongues.py) makes the same block with its note in English, in Chinese and in German ([#495](https://github.com/mkinney/pdf2sc/issues/495)): `Ø6.6 THRU ALL`, `Ø6.6 完全贯穿` and `Ø6,60 DURCH`, a depth, `4-Ø6.6 贯穿`, a counterbore, a countersink, and two holes with a counterbore in each face, each noted at the view of its own face. One seed gives one look in all three. Three notes are not sure in any language, and the reader has to ask: a word that is not in the table, not through, and through to the pocket. No one who speaks Chinese or German from home has looked at the words yet.
+[tongues.py](tongues.py) makes the same block with its note in English, in Chinese and in German ([#495](https://github.com/mkinney/pdf2sc/issues/495)): `Ø6.6 THRU ALL`, `Ø6.6 完全贯穿` and `Ø6,60 DURCH`, a depth, `4-Ø6.6 贯穿`, a counterbore, a countersink, and four holes with a counterbore in each face, each noted at the view of its own face. One seed gives one look in all three. Three notes are not sure in any language, and the reader has to ask: a word that is not in the table, not through, and through to the pocket. No one who speaks Chinese or German from home has looked at the words yet.
 
 ```sh
 python3 -I tests/sheets/tongues.py --list                                                    # the forms, and what has to come out

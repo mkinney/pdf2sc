@@ -28,7 +28,7 @@ fn same_in_all(sheet: &str, right: f64) {
 
 #[test]
 fn a_note_at_the_back_does_not_replace_the_one_at_the_front() {
-    // Two holes of 6.6, each 11 wide for 6 mm from above and 13 wide for 2.5 mm from below.
-    let one = disc(11.0, 6.0) + disc(13.0, 2.5) + disc(6.6, 21.5);
-    same_in_all("both-faces", BLOCK - 2.0 * one);
+    // Four holes of 6.6, each 12.5 wide for 4 mm from above and 10.5 wide for 5 mm from below.
+    let one = disc(12.5, 4.0) + disc(10.5, 5.0) + disc(6.6, 21.0);
+    same_in_all("both-faces", BLOCK - 4.0 * one);
 }

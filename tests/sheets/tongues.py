@@ -26,7 +26,7 @@ from notes import sheet as noted  # noqa: E402
 from paper import Paper  # noqa: E402
 
 LANGUAGES = {"en": "English", "zh": "Chinese", "de": "German"}
-HOLE, BORE, LOW, SINK, DEPTH = 6.6, 11, 6, 12.6, 12
+HOLE, BORE, LOW, SINK, DEPTH = 6.6, 10.5, 5, 12.6, 12
 # The signs in the font, in its order. A new sign goes to the end, and the font is cut once more.
 SIGNS = "完全贯穿通孔深度沉埋头不底至腔未盲钻螺纹倒角半径直典型两侧面均匀分布剖视图比例厚材料公差"
 O = f"{DIA}6.6"
@@ -40,13 +40,13 @@ SURE = {
     "four": (THROUGH, 4, {"en": f"4X {O} THRU", "zh": f"4-{O} 贯穿", "de": f"4X {K} DURCH"}),
     "blind": (BLIND, 1, {"en": f"{O} {DEEP}12", "zh": f"{O} 深12", "de": f"{K} TIEFE 12"}),
     "blind-behind": (BLIND, 1, {"en": f"{O} X 12 DEEP", "zh": f"{O} 深度 12", "de": f"{K} 12 TIEF"}),
-    "bore": (MOUTH, 4, {"en": f"4 x {O} THRU ALL/{CBORE} {DIA}11 {DEEP} 6", "zh": f"4 x {O} 完全贯穿/{CBORE} {DIA}11 {DEEP} 6", "de": f"4 x {K} DURCH/{CBORE} {DIA}11 {DEEP} 6"}),
-    "bore-words": (MOUTH, 1, {"en": f"{O} THRU/C'BORE {DIA}11 X 6 DEEP", "zh": f"{O} 贯穿/沉孔 {DIA}11 深6", "de": f"{K} DURCH/ZYLINDERSENKUNG {DIA}11 6 TIEF"}),
+    "bore": (MOUTH, 4, {"en": f"4 x {O} THRU ALL/{CBORE} {DIA}10.5 {DEEP} 5", "zh": f"4 x {O} 完全贯穿/{CBORE} {DIA}10.5 {DEEP} 5", "de": f"4 x {K} DURCH/{CBORE} {DIA}10.5 {DEEP} 5"}),
+    "bore-words": (MOUTH, 1, {"en": f"{O} THRU/C'BORE {DIA}10.5 X 5 DEEP", "zh": f"{O} 贯穿/沉孔 {DIA}10.5 深5", "de": f"{K} DURCH/ZYLINDERSENKUNG {DIA}10,5 5 TIEF"}),
     "sink": (CONE, 1, {"en": f"{O} THRU/CSK {DIA}12.6 X 90{DEG}", "zh": f"{O} 贯穿/埋头孔 {DIA}12.6 X 90{DEG}", "de": f"{K} DURCH/SENKUNG {DIA}12,6 X 90{DEG}"}),
 }
-# The same two holes have a counterbore in each face, and each note stands at the view of its own face: neither takes the place of the other.
-FACES = ((BORE, LOW), (HOLE, 27.5), (13, None))
-AT_FACES = {"en": f"2 X {O} THRU ALL", "zh": f"2 X {O} 完全贯穿", "de": f"2 X {K} DURCH"}
+# The same four holes have a counterbore in each face, and each note stands at the view of its own face: neither takes the place of the other.
+FACES = ((12.5, 4), (HOLE, 30 - LOW), (BORE, None))
+AT_FACES = {"en": f"4 X {O} THRU ALL", "zh": f"4 X {O} 完全贯穿", "de": f"4 X {K} DURCH"}
 NOT_SURE = {
     "unknown-word": (BLIND, 1, {"en": f"{O} 12 DEEP WHAT", "zh": f"{O} 深12 底孔", "de": f"{K} 12 TIEF WOZU"}),
     "not-through": (BLIND, 1, {"en": f"{O} NOT THRU", "zh": f"{O} 不贯穿", "de": f"{K} NICHT DURCH"}),
@@ -101,11 +101,11 @@ def forms():
                 read[name] = {"diameters": [HOLE, *(d for d, deep in cut[:-1])], "depths": [deep for _, deep in cut if deep and not sink],
                               "angle": 90 if sink else None, "count": times}
     for tongue, said in AT_FACES.items():
-        name, mouths = f"both-faces-{tongue}", (f"{CBORE} 2 X {DIA}11 {DEEP} 6", f"{CBORE} 2 X {DIA}13 {DEEP} 2.5")
+        name, mouths = f"both-faces-{tongue}", (f"{CBORE} 4 X {DIA}12.5 {DEEP} 4", f"{CBORE} 4 X {DIA}10.5 {DEEP} 5")
         notes = tuple((f"{said}\n{mouth}", HOLE, 1, {"view": view}) for mouth, view in zip(mouths, ("above", "below")))
-        out[name] = Form(f"{LANGUAGES[tongue]}: {said} / {' and from below '.join(mouths)}", "part", "mm", FACES, notes, hidden=True, times=2,
+        out[name] = Form(f"{LANGUAGES[tongue]}: {said} / {' and from below '.join(mouths)}", "part", "mm", FACES, notes, hidden=True, times=4,
                          views=("front", "side", "above", "below"), paper=(1684, 1191))
-        read[name] = {"diameters": [HOLE, BORE, HOLE, 13], "depths": [LOW, 2.5], "angle": None, "count": 2}
+        read[name] = {"diameters": [HOLE, 12.5, HOLE, BORE], "depths": [4, LOW], "angle": None, "count": 4}
     return out, read
 
 

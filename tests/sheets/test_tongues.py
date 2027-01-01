@@ -39,10 +39,10 @@ class Tongues(unittest.TestCase):
         for name, gone in {
             "four-zh": 4 * disc(6.6, 30),
             "blind-de": disc(6.6, 12),
-            "bore-words-zh": disc(11, 6) + disc(6.6, 24),
+            "bore-words-zh": disc(10.5, 5) + disc(6.6, 25),
             # A countersink of 90 degrees from 6.6 to 12.6 is 3 deep.
             "sink-de": math.pi / 12 * 3 * (12.6**2 + 12.6 * 6.6 + 6.6**2) + disc(6.6, 27),
-            "both-faces-zh": 2 * (disc(11, 6) + disc(6.6, 21.5) + disc(13, 2.5)),
+            "both-faces-zh": 4 * (disc(12.5, 4) + disc(6.6, 21) + disc(10.5, 5)),
         }.items():
             self.assertAlmostEqual(sheet(name)[1]["volume_mm3"], block - gone, 2, name)
 

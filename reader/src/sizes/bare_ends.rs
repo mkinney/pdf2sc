@@ -264,11 +264,28 @@ fn is_empty(ground: &Ground, (tip, way): (Point, Point), em: f64, own: Option<&C
     ground.blots.within(here).is_empty()
         && !ground.shapes.within(here).iter().any(is_small)
         && !ground.arcs_in(here).iter().any(is_ring)
+        && !is_boxed(ground, (tip, way), em)
         && !lines.any(|(_, [a, b])| {
             let on = unit(minus(b, a));
             let slant = cross(way, on).abs().min(dot(way, on).abs());
             distance(a, b) < 3.0 * em && to_segment(tip, a, b) < 0.5 && slant > 0.1
         })
+}
+
+/// Does a small box stand around this end, or on the line before it? Two of its sides are short, and lie as far from the end on either side.
+fn is_boxed(ground: &Ground, (tip, way): (Point, Point), em: f64) -> bool {
+    let lines = ground.lines_in(around(tip, 0.75 * em));
+    [way, [-way[1], way[0]]].iter().any(|way| {
+        let sides: Vec<f64> = (lines.iter())
+            .filter(|(_, [a, b])| distance(*a, *b) < 1.5 * em)
+            .filter(|(_, [a, b])| cross(*way, unit(minus(*b, *a))).abs() < 0.02)
+            .filter(|(_, [a, b])| dot(*way, minus(*a, tip)) * dot(*way, minus(*b, tip)) < EXACT)
+            .map(|(_, [a, _])| cross(*way, minus(*a, tip)))
+            .collect();
+        let is_far = |s: &&f64| **s > EXACT && **s < 0.75 * em;
+        let mut far = sides.iter().filter(is_far);
+        far.any(|s| sides.iter().any(|t| (s + t).abs() < EXACT))
+    })
 }
 
 /// How near the end of a leader is to this text: beside it, or a level piece below it.

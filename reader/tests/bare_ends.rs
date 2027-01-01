@@ -255,6 +255,14 @@ fn what_only_looks_like_a_dimension_line_is_none() {
             format!("{bar}{}", posts.replacen("204", "209", 1)),
         ),
         (
+            "small boxes at its ends",
+            format!("{bar}{posts}57 197 6 6 re S\n197 197 6 6 re S\n"),
+        ),
+        (
+            "small boxes before its ends",
+            format!("{bar}{posts}60 197 6 6 re S\n194 197 6 6 re S\n"),
+        ),
+        (
             "only one end",
             format!("{bar}{}", line([60.0, 170.0], [60.0, 204.0])),
         ),

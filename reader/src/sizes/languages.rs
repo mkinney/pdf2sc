@@ -35,13 +35,16 @@ static WORDS: LazyLock<Vec<Word>> = LazyLock::new(|| rows().filter_map(word_of).
 
 patterns! {
     /// How often, as it is written in Asia: 4-Ø5, 4-M6. The sign or the M says that 4-5 is meant as no range.
-    DASH_COUNT = any_case(r"^(?<n>[1-9]\d?) ?- ?(?=[⌴⌵]? ?Ø ?[\d.,]|M\d)");
+    /// Only a large M: a small one is the fit of a shaft, 12-m6.
+    DASH_COUNT = new(r"^(?<n>[1-9]\d?) ?- ?(?=[⌴⌵]? ?Ø ?[\d.,]|M\d)");
     THREADED = any_case(r"(?<![A-Z])(?:M|G|TR) ?\d|\d ?- ?\d|(?<![A-Z])(?:UN[CFS]?|NPT|THREAD)(?![A-Z])");
     /// The circle on which holes stand: PCD 35, Ø35 PCD.
     CIRCLE_FIRST = any_case(r"(?<before>^|.* )(?:PCD|B\.C\.) ?(?:Ø ?)?(?<d>\d+(?:[.,]\d+)?)$");
     CIRCLE_LAST = any_case(r"^(?:Ø ?)?(?<d>\d+(?:[.,]\d+)?) ?PCD$");
-    /// C2 beside a word for a chamfer: 2 x 45°.
-    LEG = any_case(r"(?<![A-Z\d.,-])(?:(?<n>\d{{1,2}}) ?[X×-] ?)?C ?(?<leg>\d+(?:[.,]\d+)?)(?![\d.,A-Z])");
+    /// Something like C2 beside a word for a chamfer.
+    HAS_LEG = any_case(r"(?<![A-Z])C ?[.,]?\d");
+    /// C2 beside a word for a chamfer, 2 x 45°, in a text that has no other number and no sign that changes one: not C1/16, C0.5-1, C2±0.1.
+    LEG = any_case(r#"^(?<before>(?:[^\d/⁄±+~"-]*[ :,(])?)(?:(?<n>\d{{1,2}}) ?[X×-] ?)?C ?(?<leg>\d+(?:[.,]\d+)?)(?<after>(?:[ ,)][^\d/⁄±+~"-]*)?)$"#);
     /// C0.5 alone. C2 can be a view, a datum or a zone of the sheet, and what follows decides that.
     LEG_ALONE = any_case(r"^(?:(?<n>\d{{1,2}}) ?[X×-] ?)?C ?(?<leg>\d+[.,]\d+)$");
 }
@@ -193,6 +196,19 @@ fn all_known(text: &str) -> Option<String> {
     is_new.then(|| words.join(" ").replace(" ,", ",").replace(" :", ":"))
 }
 
+/// The whole text in English, with the leg of its chamfer where it stood. None also when that leg is not understood: then the text
+/// keeps its doubt. An English text has no word of the table, so its C1 stays what it is.
+fn whole(text: &str) -> Option<String> {
+    let known = all_known(text)?;
+    let is_chamfer = known.to_uppercase().contains("CHAMFER") && !known.contains('°');
+    if !is_chamfer || !HAS_LEG.is(&known) {
+        return Some(known);
+    }
+    let f = LEG.find(&known)?;
+    let part = |n: &str| f.named(n).unwrap_or_default();
+    Some(format!("{}{}{}", part("before"), leg(&f), part("after")))
+}
+
 /// The words that mean the same beside any other word.
 fn some_known(text: &str) -> Option<String> {
     let (mut out, mut is_new, mut counted) = (String::new(), false, false);
@@ -211,7 +227,7 @@ fn some_known(text: &str) -> Option<String> {
     is_new.then_some(out)
 }
 
-/// The same note in the short forms of English: its count before an X, its chamfer with its angle, its circle with B.C.
+/// The same note in the short forms of English: its count before an X, its circle with B.C.
 fn short(text: &str) -> Option<String> {
     let named = |f: &Found, n: &str| f.named(n).unwrap_or_default();
     let mut out = DASH_COUNT.replaced(text, |f| format!("{}X ", named(f, "n")));
@@ -219,13 +235,10 @@ fn short(text: &str) -> Option<String> {
         out = format!("Ø{} B.C.", named(&f, "d"));
     } else if let Some(f) = CIRCLE_FIRST.find(&out) {
         let before = named(&f, "before");
-        let on = if before.is_empty() { "" } else { "ON " };
+        let last = before.split_whitespace().last();
+        let has_on = last.is_none_or(|w| w.eq_ignore_ascii_case("ON"));
+        let on = if has_on { "" } else { "ON " };
         out = format!("{before}{on}Ø{} B.C.", named(&f, "d"));
-    }
-    let chamfer = out.to_uppercase().contains("CHAMFER") && !out.contains('°');
-    if let Some(f) = LEG.find(&out).filter(|_| chamfer) {
-        let rest = format!("{} {}", f.before().trim(), f.after().trim());
-        out = format!("{} {}", leg(&f), rest.trim());
     }
     (out != text).then_some(out)
 }
@@ -241,7 +254,7 @@ pub fn english(text: &str) -> Cow<'_, str> {
     if !has_word && !text.contains('-') {
         return Cow::Borrowed(text);
     }
-    let known = all_known(text).or_else(|| some_known(text));
+    let known = whole(text).or_else(|| some_known(text));
     let own = known.as_deref().unwrap_or(text);
     match short(own).or_else(|| known.clone()) {
         Some(new) => Cow::Owned(new),
@@ -255,7 +268,7 @@ pub fn translate(runs: &mut [Run]) {
     let is_eastern = runs.iter().any(|r| r.text.contains(is_eastern));
     for r in runs.iter_mut().filter(|r| r.frame.is_none()) {
         let said = tidy(&r.text);
-        let known = all_known(&said);
+        let known = whole(&said);
         let own = known.as_deref().unwrap_or(&said);
         // Beside an unknown word a dash stays a dash too: `english` reads the count, and the word is marked.
         let alone = || LEG_ALONE.find(own).filter(|_| is_eastern);

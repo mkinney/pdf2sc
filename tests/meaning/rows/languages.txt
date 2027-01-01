@@ -17,8 +17,8 @@
 Ø6.6 未知 | mm | size | dia 6.6 | marked | a word that is not in the table, and begins as one that is
 Ø6,6 DURCHBRUCH | mm | size | dia 6.6 | asked | a word that only looks like DURCH
 M6 通孔 | mm | thread | thread M6 | asked | tapped through, or the hole that the screw goes through
-Ø11 沉头孔 | mm | size | dia 11 | marked | counterbore or countersink: two meanings
-SENKUNG Ø11 | mm | size | dia 11 | marked | without an angle it can be a counterbore
+Ø10.5 沉头孔 | mm | size | dia 10.5 | marked | counterbore or countersink: two meanings
+SENKUNG Ø10.5 | mm | size | dia 10.5 | marked | without an angle it can be a counterbore
 6,60, 7,20 | mm | none | ? | asked | a comma between two sizes
 6,60 7,20 | mm | none | ? | asked | two sizes side by side
 4-5 | mm | none | ? | asked | a range, or four of 5
@@ -26,10 +26,20 @@ C2 | mm | none | - | ignored | a chamfer, a view, a datum or a zone: the note st
 VIEW C2 | mm | none | - | ignored | the name of a view
 ANSICHT C2 | mm | none | - | ignored | the name of a view
 2-C2 | mm | none | ? | asked | two chamfers, or zone C2 of sheet 2
+12-m6 | mm | size | len 12 | marked | a shaft of 12 with the fit m6, and not twelve threads
+20-k6 | mm | size | len 20 | marked | a fit too
+12-h7 | mm | size | len 12 | marked | a fit too
+12-H7 | mm | size | len 12 | marked | the fit of a hole, in a large letter
+CHAMFER C1/16 | mm | size | ? | asked | a fraction of an inch or not: no whole number behind the C
+倒角 C1/16 | mm | size | ? | asked | the same beside the Chinese word
+倒角 C0.5-1 | mm | size | ? | asked | from 0.5 to 1
+FASE C0,5-1 | mm | size | ? | asked | the same beside the German word
+2. ALL CHAMFERS C1 | mm | none | - | ignored | a note of an English sheet
+3-M5 THR(镶牙套) | mm | count | thread M5 x3 | marked | a thread insert: its hole is larger, and the words are not in the table
 
 # --- through and deep
 Ø6.60 完全贯穿 | mm | size | dia 6.6 through | taken | #495: through all
-5 x Ø 6.60 完全贯穿 | mm | count | dia 6.6 x5 through | taken | #495
+3 x Ø 6.60 完全贯穿 | mm | count | dia 6.6 x3 through | taken | #495
 Ø6.6 贯穿 | mm | size | dia 6.6 through | taken | #495: through
 Ø6.6贯穿 | mm | size | dia 6.6 through | taken | without a blank
 Ø6.6 通孔 | mm | size | dia 6.6 through | taken | a through hole
@@ -47,6 +57,8 @@ ANSICHT C2 | mm | none | - | ignored | the name of a view
 
 # --- a dash behind the count
 4-Ø5 | mm | count | dia 5 x4 | taken | as it is written in Asia
+4-Ø4 | mm | count | dia 4 x4 | taken | the count is the size too
+6-Ø6.5 | mm | count | dia 6.5 x6 | taken | the count is close to the size
 4-Ø5 THRU | mm | count | dia 5 x4 through | taken | and through
 4-Ø5 贯穿 | mm | count | dia 5 x4 through | taken | and through
 4-Ø5 深12 | mm | count | dia 5 x4 deep 12 | taken | and a depth
@@ -55,13 +67,14 @@ ANSICHT C2 | mm | none | - | ignored | the name of a view
 6-Ø5 EQS | mm | count | dia 5 x6 | marked | #495: equally spaced, and not where they stand
 6-Ø5 均匀分布 | mm | count | dia 5 x6 | marked | equally spaced
 PCD 35 | mm | size | dia 35 | marked | #495: a circle through holes is no hole
+6X Ø5 ON PCD 35 | mm | count | dia 5 x6 | marked | the same behind ON
 
 # --- a counterbore, a countersink, a chamfer
-沉孔 Ø11 深6 | mm | size | dia 11 cbore deep 6 | taken | a counterbore
-Ø11 沉孔 深6 | mm | size | dia 11 cbore deep 6 | taken | the word behind its size
-ZYLINDERSENKUNG Ø11 6 TIEF | mm | size | dia 11 cbore deep 6 | taken | a counterbore
-埋头孔 Ø11 X 90° | mm | size | dia 11 csk at 90 | taken | a countersink
-⌴ 2 X Ø13 ↧ 2.5 | mm | count | dia 13 x2 cbore deep 2.5 | taken | #495: the sign before the count
+沉孔 Ø10.5 深5 | mm | size | dia 10.5 cbore deep 5 | taken | a counterbore
+Ø10.5 沉孔 深5 | mm | size | dia 10.5 cbore deep 5 | taken | the word behind its size
+ZYLINDERSENKUNG Ø10,5 5 TIEF | mm | size | dia 10.5 cbore deep 5 | taken | a counterbore
+埋头孔 Ø10.5 X 90° | mm | size | dia 10.5 csk at 90 | taken | a countersink
+⌴ 4 X Ø12.5 ↧ 4 | mm | count | dia 12.5 x4 cbore deep 4 | taken | #495: the sign before the count
 倒角 C2 | mm | size | chamfer 2 45 | taken | #495: C is 45°
 FASE C2 | mm | size | chamfer 2 45 | taken | the same beside the German word
 倒角 2X45° | mm | size | chamfer 2 45 | taken | a chamfer

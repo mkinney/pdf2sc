@@ -41,6 +41,7 @@ PARTS = {
     "3": (
         ("Tapped holes from the side (#371)", f"{HERE}/test_tapped.py {{package}} {{scratch}}"),
         ("Their notes in other words (#372)", f"{HERE}/test_worded.py {{package}} {{scratch}}"),
+        ("Hole notes that say in one row only how many there are (#534)", f"{HERE}/test_counted.py {{package}} {{scratch}}"),
         ("Notes that settle the depth (#371)", f"{HERE}/test_settled.py {{package}} {{scratch}}"),
         ("Sheets with far more lines than the part has (#367)", f"{HERE}/test_crowded.py {{package}} {{scratch}}"),
         ("One kind of line drawn, simplified or left out (#373 to #375)", f"{HERE}/test_laid.py {{package}} {{scratch}}"),

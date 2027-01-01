@@ -63,6 +63,7 @@ pub struct Joined {
     pub items: Vec<Item>,
     pub done: Done,
     pub head: Vec<usize>,
+    pub callouts: Vec<Vec<usize>>,
     pub lines: Option<Lines>,
 }
 
@@ -119,7 +120,11 @@ pub fn join(
         .filter(|i| sheet.others[*i] == Some(Why::Note))
         .map(|i| &runs[i])
         .collect();
-    let Candidates { list, head } = candidates(&items[..rows.before], Some(&notes), drawn, ground);
+    let Candidates {
+        list,
+        head,
+        callouts,
+    } = candidates(&items[..rows.before], Some(&notes), drawn, ground);
     let is_late = |c: &Candidate| behind.contains(&items[c.item].id);
     let (late, list): (Vec<_>, Vec<_>) = list.into_iter().partition(is_late);
     let (mut done, lines) = in_rows(&mut items, sheet, &list, &rows, drawn);
@@ -151,6 +156,7 @@ pub fn join(
         items,
         done,
         head,
+        callouts,
         lines,
     }
 }

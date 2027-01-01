@@ -82,6 +82,7 @@ mod not_clear;
 mod not_read;
 mod notation;
 mod note;
+mod note_count;
 mod note_places;
 mod note_units;
 mod notes;

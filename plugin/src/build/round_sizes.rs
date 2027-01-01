@@ -69,7 +69,9 @@ impl Solver<'_> {
             }
             let own: Vec<(usize, usize)> = fits.iter().filter(|g| g.0 == a.id).copied().collect();
             let same = if own.is_empty() { fits } else { own };
-            let Some(&(arc, size)) = same.first() else {
+            // Of two equal sizes the one that counts more than its own round: 2X Ø14, and Ø14 at a third one (#534).
+            let counts = same.iter().find(|g| self.sizes[g.1].count > 1);
+            let Some(&(arc, size)) = counts.or(same.first()) else {
                 if let Some(round) = (!hidden).then(|| self.over_round(view, a)).flatten() {
                     self.join_ends(view, &round);
                     self.radii.push((view, round.clone()));

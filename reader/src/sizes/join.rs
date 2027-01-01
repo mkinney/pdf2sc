@@ -259,6 +259,8 @@ pub struct Candidates {
     pub list: Vec<Candidate>,
     /// Of each item the first one of the callout that it stands in.
     pub head: Vec<usize>,
+    /// The callouts with more than one item, by `Item::id`, each from the top down.
+    pub callouts: Vec<Vec<usize>>,
 }
 
 /// All places where a size could be measured, the best first. `more`: other texts that can stand in a callout; `None`: each
@@ -297,6 +299,15 @@ pub fn candidates(
         first.unwrap_or(i)
     };
     let head: Vec<usize> = (0..items.len()).map(head).collect();
+    let mut callouts = vec![Vec::new(); runs.len()];
+    for i in 0..items.len() {
+        callouts[tops[i]].push(i);
+    }
+    callouts.retain(|c| c.len() > 1);
+    for c in &mut callouts {
+        c.sort_by(|a, b| runs[*b].y.total_cmp(&runs[*a].y));
+        c.iter_mut().for_each(|i| *i = items[*i].id);
+    }
     let mut list = Vec::new();
     for (i, item) in items.iter().enumerate().filter(|(_, i)| i.main.is_size()) {
         let r = &item.run;
@@ -371,5 +382,9 @@ pub fn candidates(
         }
     }
     list.sort_by(|a, b| a.score.total_cmp(&b.score));
-    Candidates { list, head }
+    Candidates {
+        list,
+        head,
+        callouts,
+    }
 }

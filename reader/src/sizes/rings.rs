@@ -83,7 +83,7 @@ impl<'a> Rings<'a> {
     }
 }
 
-fn is_of_a_hole(item: &Item) -> bool {
+pub fn is_of_a_hole(item: &Item) -> bool {
     // The circle through the middles of holes is none of the rings of one hole, and it asks already.
     let of_bolts = |w: &String| BOLTS.is(w);
     item.main.is_plain() && item.main.value.is_some() && !item.main.words.iter().any(of_bolts)

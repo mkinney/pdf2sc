@@ -344,6 +344,47 @@ fn blot(x: f64, y: f64) -> String {
     format!("{} m {} h f\n", at(0), all.join(" "))
 }
 
+/// A corner of 45 degrees with a bare length along each side, both 30 away: across two of their ends one meets that corner.
+fn corner(angle_at: [f64; 2]) -> Sizes {
+    let on = |along: f64, down: f64| {
+        let s = std::f64::consts::FRAC_1_SQRT_2;
+        [300.0 + s * (along + down), 100.0 + s * (along - down)]
+    };
+    let slant = line(on(0.0, 30.0), on(60.0, 30.0))
+        + &line(on(0.0, 0.0), on(0.0, 30.0 + PAST))
+        + &line(on(60.0, 0.0), on(60.0, 30.0 + PAST));
+    let [x, y] = on(25.0, 28.0);
+    let part = line([120.0, 100.0], [300.0, 100.0]) + &line([300.0, 100.0], on(60.0, 0.0));
+    let flat = line([120.0, 70.0], [300.0, 70.0]) + &posts([120.0, 300.0], 70.0, 100.0);
+    read(
+        &(two()
+            + &part
+            + &flat
+            + &text("90", 205.0, 72.0)
+            + &slant
+            + &format!("BT /F1 10 Tf 0.70711 0.70711 -0.70711 0.70711 {x} {y} Tm (30) Tj ET\n")
+            + &text("45\\260", angle_at[0], angle_at[1])),
+    )
+}
+
+/// The ends of two lengths can carry an angle: it has the same mark, for its own text and for one that only stands near.
+#[test]
+fn an_angle_at_the_ends_of_two_lengths_is_marked() {
+    for (what, at) in [
+        ("between the two ends", [310.0, 52.0]),
+        ("that of something in the part", [262.0, 126.0]),
+    ] {
+        let all = corner(at);
+        is_marked(&all, "90");
+        is_marked(&all, "30");
+        let size = one(&all, "45\u{b0}");
+        assert_eq!(size.kind, Kind::Angle, "{what}");
+        assert_eq!(size.points.len(), 3, "{what}: {size:#?}");
+        assert!(!size.sure(), "{what}: {size:#?}");
+        is_marked(&all, "45\u{b0}");
+    }
+}
+
 /// A number that does not fit the scale of the others is no silent size.
 #[test]
 fn a_number_that_does_not_fit_says_so() {

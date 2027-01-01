@@ -80,7 +80,13 @@ fn with_bare_ends(
     if !page.scanned {
         let first = bare_ends(&all.1, &all.0, &arrows);
         if !first.is_empty() {
+            let many = all.1.lines.len();
             all = without_numbers(page, known, &first);
+            // The arrows name their lines by number: not the same when the circles of an inspection went in one of the two only.
+            if all.1.lines.len() != many {
+                all.1.bare.clear();
+                arrows = arrows_of(&all.1);
+            }
             all.1.bare = bare_ends(&all.1, &all.0, &arrows);
             arrows = arrows_of(&all.1);
         }

@@ -39,6 +39,7 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [370-zero-edge.md](370-zero-edge.md) | When a number in a row from a zero edge is sure |
 | [303-assumed-about-the-sheet.md](303-assumed-about-the-sheet.md) | What was assumed about the whole sheet goes with the work |
 | [311-sheet-facts.md](311-sheet-facts.md) | What the texts say about the whole sheet, each fact with how sure it is |
+| [495-short-forms.md](495-short-forms.md) | Proposed: `4-Ø5`, `C0.5` and the words of other languages are taken without a question |
 
 ## Building the part
 

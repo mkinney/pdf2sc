@@ -65,6 +65,8 @@ pub struct Ground {
     pub lines: Vec<Line>,
     pub arcs: Vec<Round>,
     pub fills: Vec<Vec<Point>>,
+    /// The ends of dimension lines without arrows.
+    pub bare: Vec<[Point; 2]>,
     /// What nobody looks into.
     pub opaque: Vec<Area>,
     /// It was read from a picture: a short line is up to two degrees aslant.
@@ -227,6 +229,7 @@ impl Ground {
             lines,
             arcs,
             fills,
+            bare: page.bare.clone(),
             opaque: page.opaque.0.clone(),
             pictured: page.scanned,
             texts,

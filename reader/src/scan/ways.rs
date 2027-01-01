@@ -3,6 +3,7 @@
 //! Provenance: original code; that the way needs a proof is docs/decisions/5-scans.md, of this repository.
 
 use super::crowd::Load;
+use super::heights::APART;
 use super::signs::{DOWN, HEAD, LEVEL, Sheet, UP, Way};
 use super::text::{Reader, Said};
 use super::words::Word;
@@ -32,12 +33,13 @@ fn sure(seen: &Seen) -> f32 {
     }
 }
 
-/// How many signs say that a row stands the first way, and how many the second.
+/// How many signs say that a row stands the first way, and how many the second. A scrap in which a sign was not read says nothing.
 fn proofs<'a>(both: impl Iterator<Item = &'a [Seen; 2]>) -> [usize; 2] {
     let mut out = [0; 2];
     for pair in both {
         for (k, own) in pair.iter().enumerate() {
             if let Some((said, _)) = own
+                && !said.text.contains('\u{fffd}')
                 && sure(own) > GOOD
                 && sure(&pair[1 - k]) < BAD
             {
@@ -53,6 +55,23 @@ fn letters<'a>(rows: impl Iterator<Item = &'a Seen>) -> usize {
     let said = rows.flatten().filter(|s| s.1 > BAD).map(|s| &s.0.text);
     let count = said.map(|t| t.chars().filter(|c| c.is_alphabetic()).count());
     count.filter(|n| *n >= FEW).sum()
+}
+
+/// The letters of one text that stand side by side in words. Strokes of a hatching or of a hidden thread read as letters too, with
+/// signs between them that nobody can read. A digit breaks no word: WASHER can be read as WA3HER.
+fn in_words(text: &str) -> usize {
+    let words = text.split(|c: char| !c.is_alphanumeric());
+    let letters = words.map(|w| w.chars().filter(|c| c.is_alphabetic()).count());
+    letters.filter(|n| *n >= FEW).sum()
+}
+
+/// How many letters of words say that the sheet lies on its side. A row can be read from both ends, and is one proof.
+fn on_their_side<'a>(rows: impl Iterator<Item = &'a [Seen; 2]>) -> usize {
+    let of = |seen: &Seen| {
+        let good = seen.as_ref().filter(|s| s.1 > BAD);
+        good.map_or(0, |s| in_words(&s.0.text))
+    };
+    rows.map(|both| of(&both[0]).max(of(&both[1]))).sum()
 }
 
 struct Row {
@@ -80,14 +99,50 @@ fn on_side([below, above]: [Seen; 2], proofs: [usize; 2]) -> Seen {
     own
 }
 
+/// What a row says, level or on its side, among letters of this height. Two digits above each other look like one level letter that is
+/// too low: a 50 that is read from below is a g.
+fn standing(level: Seen, side: Seen, cap: f64) -> Option<Said> {
+    let fits = |s: &Said| s.cap < APART * cap && cap < APART * s.cap;
+    match (level, side) {
+        (Some(l), Some(u)) => {
+            let is_row = u.1 > GOOD && u.0.text.chars().count() > 1 && fits(&u.0);
+            let is_level = (l.1 > 0.8 || l.1 >= u.1) && (fits(&l.0) || !is_row);
+            Some(if is_level { l.0 } else { u.0 })
+        }
+        (l, u) => l.or(u).map(|o| o.0),
+    }
+}
+
+/// What all rows so far say of how the sheet lies.
+#[derive(Clone, Default)]
+pub struct Lies {
+    level: [usize; 2],
+    side: [usize; 2],
+    lying: usize,
+    plain: usize,
+}
+
+impl Lies {
+    /// An error: the sheet does not lie as it is read.
+    pub fn upright(&self) -> Result<(), Refusal> {
+        let [foot, head] = self.level;
+        let on_head = head > foot && head >= FEW;
+        if on_head || (self.lying >= WORDS && self.lying > 2 * self.plain) {
+            return Err(Refusal::Turned);
+        }
+        Ok(())
+    }
+}
+
 impl Reader {
-    /// What each row says. An error: the sheet does not lie as it is read, or so much of it is no letter that the picture takes too long.
+    /// What each row says. An error: so much of the sheet is no letter that the picture takes too long.
     pub fn rows(
         &self,
         sheet: &Sheet,
         words: &[Word],
         cap: f64,
         load: &mut Load,
+        lies: &mut Lies,
     ) -> Result<Vec<Option<Said>>, Refusal> {
         let read = |word: &Word| {
             // Of a few pieces the shape does not say which way they stand, as two digits that touch are wide.
@@ -116,19 +171,16 @@ impl Reader {
         }
         let level = proofs(rows.iter().map(|r| &r.level));
         let side = proofs(rows.iter().map(|r| &r.side));
-        let [lying, plain] = [
-            letters(rows.iter().flat_map(|r| &r.side)),
-            letters(rows.iter().map(|r| &r.level[0])),
-        ];
-        if (level[1] > level[0] && level[1] >= FEW) || (lying >= WORDS && lying > 2 * plain) {
-            return Err(Refusal::Turned);
+        for k in 0..2 {
+            lies.level[k] += level[k];
+            lies.side[k] += side[k];
         }
+        lies.lying += on_their_side(rows.iter().map(|r| &r.side));
+        lies.plain += letters(rows.iter().map(|r| &r.level[0]));
+        let side = lies.side;
         let one = |row: Row| {
             let [level, _] = row.level;
-            match (level, on_side(row.side, side)) {
-                (Some(l), Some(u)) => Some(if l.1 > 0.8 || l.1 >= u.1 { l.0 } else { u.0 }),
-                (l, u) => l.or(u).map(|o| o.0),
-            }
+            standing(level, on_side(row.side, side), cap)
         };
         Ok(rows.into_iter().map(one).collect())
     }
@@ -172,6 +224,43 @@ mod tests {
             [seen("88", 1.0), seen("88", 1.0)],
         ];
         assert_eq!(proofs(rows.iter()), [2, 2]);
+        // Strokes of a hatching, read on their head: more signs than the numbers of the sheet have.
+        let scrap = [None, seen("C\u{fffd}\u{fffd}-7", 0.94)];
+        assert_eq!(proofs([scrap].iter()), [0, 0]);
+    }
+
+    #[test]
+    fn two_digits_above_each_other_are_no_low_letter() {
+        let of = |level: Seen, side: Seen| standing(level, side, 10.0).map(|s| s.text);
+        let low = |text: &str| {
+            let mut all = seen(text, 0.98);
+            if let Some(s) = &mut all {
+                s.0.cap = 6.0;
+            }
+            all
+        };
+        assert_eq!(of(low("g"), seen("50", 0.99)).as_deref(), Some("50"));
+        // One that is as high as the others, and a side that says nothing for sure.
+        assert_eq!(of(seen("B", 0.98), seen("50", 0.99)).as_deref(), Some("B"));
+        assert_eq!(of(low("g"), seen("50", 0.7)).as_deref(), Some("g"));
+        assert_eq!(of(low("g"), seen("8", 0.99)).as_deref(), Some("g"));
+    }
+
+    /// The dashes of a tapped hole, read sideways, gave the first of these from one end and the second from the other.
+    #[test]
+    fn only_whole_words_say_that_a_sheet_lies_on_its_side() {
+        let dashes = [
+            seen("\"\u{fffd}# H\u{fffd}rp\"", 0.61),
+            seen(".\u{fffd}\u{fffd}H dn.", 0.76),
+        ];
+        assert_eq!(on_their_side([&dashes].into_iter()), 0);
+        let word = [seen("DRILL THRU", 0.95), seen("nyHl 77I\u{fffd}0", 0.7)];
+        assert_eq!(on_their_side([&word, &dashes].into_iter()), 9);
+        assert_eq!(on_their_side([&[seen("DRILL", 0.5), None]].into_iter()), 0);
+        assert_eq!(
+            on_their_side([&[None, seen("WA3HER", 0.73)]].into_iter()),
+            5
+        );
     }
 
     #[test]

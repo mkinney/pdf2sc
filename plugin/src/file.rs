@@ -131,6 +131,9 @@ pub struct Drawing {
     /// So many times as large as the sheet all places are, when it is looked at larger (build/small_sides.rs). Never in a file.
     #[serde(skip)]
     pub larger: Option<f64>,
+    /// How many points of the page a pixel of the picture is that was read. None for a PDF. Never in a file.
+    #[serde(skip)]
+    pub pixel: Option<f64>,
     #[serde(deserialize_with = "given")]
     pub unit: Option<Unit>,
     /// None in a file from before it was added.

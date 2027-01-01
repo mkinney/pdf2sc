@@ -91,6 +91,8 @@ pub struct Sheet<'a> {
     pub pic: &'a Grey,
     pub id: &'a [u16],
     pub paper: u8,
+    /// The picture had specks, so a point is never sure.
+    pub specked: bool,
 }
 
 impl Sheet<'_> {

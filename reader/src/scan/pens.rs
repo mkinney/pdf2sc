@@ -131,7 +131,10 @@ fn kind(longs: &[f64]) -> &'static str {
 pub fn drawn(strokes: &[Stroke], pens: &Pens, cap: f64) -> Vec<Drawn> {
     let mut free = vec![true; strokes.len()];
     let mut out = Vec::new();
-    for i in 0..strokes.len() {
+    // Where a dash touches an edge it can lie a little aslant: the others say where the line runs, so they come first.
+    let (first, aslant): (Vec<usize>, Vec<usize>) =
+        (0..strokes.len()).partition(|i| level(&strokes[*i]).is_some());
+    for i in first.into_iter().chain(aslant) {
         if !free[i] {
             continue;
         }
@@ -172,7 +175,7 @@ pub fn drawn(strokes: &[Stroke], pens: &Pens, cap: f64) -> Vec<Drawn> {
             .iter()
             .max_by(|p, q| distance(**p, a).total_cmp(&distance(**q, a)));
         let mut ends = [a, *b.unwrap_or(&s.b)];
-        // Where most of the dashes are level the line is: a short one can lie a pixel beside the others or aslant.
+        // Where most of the dashes are level, or the one that the others were found by, the line is: a short one can lie a pixel beside the others or aslant.
         let sum = |all: &[usize], v: &dyn Fn(&Stroke) -> f64| -> f64 {
             all.iter().map(|k| v(&strokes[*k])).sum()
         };
@@ -180,7 +183,7 @@ pub fn drawn(strokes: &[Stroke], pens: &Pens, cap: f64) -> Vec<Drawn> {
             let mut flat = row.clone();
             flat.retain(|k| level(&strokes[*k]) == Some(along));
             let long = sum(&flat, &|s| s.long());
-            if long > 0.7 * longs.iter().sum::<f64>() {
+            if long > 0.7 * longs.iter().sum::<f64>() || level(s) == Some(along) {
                 let mean = sum(&flat, &|s| s.a[1 - along] * s.long()) / long;
                 ends.iter_mut().for_each(|p| p[1 - along] = mean);
             }
@@ -195,4 +198,39 @@ pub fn drawn(strokes: &[Stroke], pens: &Pens, cap: f64) -> Vec<Drawn> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::scan::fit::Sums;
+
+    /// Where the first and the last dash touch an edge they are a pixel aslant.
+    #[test]
+    fn a_dashed_line_with_bent_ends_is_one_level_line() {
+        let dash = |x: f64, long: f64, bent: f64| Stroke {
+            a: [x, 100.0 - bent],
+            b: [x + long, 100.0],
+            weight: None,
+            sums: Sums::default(),
+        };
+        let all = [
+            dash(0.0, 9.0, 1.2),
+            dash(20.0, 7.0, 0.0),
+            dash(37.0, 7.0, 0.0),
+            dash(55.0, 11.0, 1.2),
+        ];
+        let pens = Pens {
+            limit: f64::MAX,
+            thin: 2.0,
+            heavy: 2.0,
+        };
+        let [line] = drawn(&all, &pens, 24.0)[..] else {
+            panic!("more than one line");
+        };
+        assert_eq!(
+            (line.dash, line.ends[0][1], line.ends[1][1]),
+            ("dash", 100.0, 100.0)
+        );
+    }
 }

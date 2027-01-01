@@ -363,6 +363,7 @@ pub fn read_in(
     let cells = cells.map(|l| l.middle());
     file.in_cells = Some(cells.chain(sizes.projections.iter().copied()).collect());
     file.by_color = page.by_color;
+    file.drawing.pixel = page.quality.map(|q| q.pixel);
     file.drawing.general_open = general_open(sizes);
     file.drawing.all_basic = sizes.general.basic.is_some();
     // The depth in the note of a thread is as sure as the note, and as the unit.

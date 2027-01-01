@@ -71,17 +71,25 @@ fn found(all: &[(Shape, f64)]) -> Found {
     traced(&painted(all))
 }
 
-fn traced(pic: &Grey) -> Found {
-    let ink = pic.ink(255, 3);
-    let sight = Sight {
+fn sight<'a>(pic: &'a Grey, ink: &'a Ink) -> Sight<'a> {
+    Sight {
         pic,
-        ink: &ink,
+        ink,
         paper: 255.0,
         cap: CAP,
         frame: None,
-    };
+    }
+}
+
+fn traced(pic: &Grey) -> Found {
+    let ink = pic.ink(255, 3);
     let chains = thinned(&ink, |_| true).chains();
-    sight.lines_of(chains)
+    sight(pic, &ink).lines_of(chains)
+}
+
+fn made_level(all: &mut Found, pic: &Grey) {
+    let ink = pic.ink(255, 3);
+    levelled(all, &Slack::of(CAP), &sight(pic, &ink));
 }
 
 /// The corner of a plate with a round of this radius, or a sharp one with a notch where the two strokes end.
@@ -100,16 +108,16 @@ fn corner(radius: f64) -> Vec<(Shape, f64)> {
 /// A small screenshot is enlarged before it is read, so its lines are blurred.
 #[test]
 fn a_sharp_corner_of_wide_lines_is_no_round_and_a_small_round_is_one() {
-    let large = |radius| traced(&painted(&corner(radius)).enlarged(2.4));
-    let mut sharp = large(0.0);
+    let large = |radius| painted(&corner(radius)).enlarged(2.4);
+    let pic = large(0.0);
+    let mut sharp = traced(&pic);
     assert!(sharp.bows.is_empty(), "{:?}", sharp.bows);
-    let slack = Slack::of(CAP);
-    levelled(&mut sharp, &slack);
-    cornered(&mut sharp.strokes, &slack);
+    made_level(&mut sharp, &pic);
+    cornered(&mut sharp.strokes, &Slack::of(CAP));
     let ends: Vec<Point> = sharp.strokes.iter().flat_map(|s| [s.a, s.b]).collect();
     let met = ends.iter().filter(|p| distance(**p, [120.7, 72.7]) < 2.0);
     assert_eq!(met.count(), 2, "{ends:?}");
-    let true_round = large(5.0);
+    let true_round = traced(&large(5.0));
     assert_eq!(true_round.bows.len(), 1, "{:?}", true_round.strokes);
 }
 
@@ -154,8 +162,9 @@ fn level_dashes_make_a_level_line() {
         })
         .collect();
     dashes.push((Line([210.0, 101.2], [220.0, 100.2]), 2.0));
-    let mut all = found(&dashes);
-    levelled(&mut all, &Slack::of(CAP));
+    let pic = painted(&dashes);
+    let mut all = traced(&pic);
+    made_level(&mut all, &pic);
     let lines = drawn(&all.strokes, &Pens::of(&all), CAP);
     assert_eq!(lines.len(), 1, "{:?}", all.strokes);
     let [a, b] = lines[0].ends;
@@ -166,7 +175,7 @@ fn level_dashes_make_a_level_line() {
 fn letters_and_barbs(all: &[(Shape, f64)]) -> (Vec<[usize; 2]>, usize) {
     let ink: Ink = painted(all).ink(255, 3);
     let whole = ink.pieces().unwrap();
-    let (pieces, barbs, _) = super::letters(&ink, whole, CAP).unwrap();
+    let (pieces, barbs, _) = super::cut::letters(&ink, &whole, CAP).unwrap();
     let mut out: Vec<[usize; 2]> = pieces.list.iter().map(|p| [p.wide(), p.high()]).collect();
     out.sort_unstable();
     (out, barbs.len())
@@ -331,8 +340,13 @@ fn a_picture_with_a_thin_line_along_an_edge_has_it_as_an_arc() {
     }
     let pic = painted(&all);
     let ink = pic.ink(255, 3);
-    let pieces = ink.pieces().unwrap();
-    let trace = super::traced(&pic, ink, pieces, 255, (&pic, 1.0), 1.0).unwrap();
+    let inked = super::specks::Inked {
+        all: ink.pieces().unwrap(),
+        ink,
+        specked: false,
+    };
+    let seen = super::letters::lettered(&pic, inked, 255, &mut Default::default()).unwrap();
+    let trace = super::traced(&pic, seen, 255, (&pic, 1.0), 1.0).unwrap();
     let is_thin = |b: &&Bow| b.weight.is_none_or(|w| w < 3.0) && (b.sweep - 0.3).abs() < 0.02;
     assert_eq!(trace.bows.iter().filter(is_thin).count(), 1);
 }

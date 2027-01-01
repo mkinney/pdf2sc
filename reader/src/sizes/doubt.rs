@@ -172,6 +172,10 @@ pub enum Doubt {
     Picture,
     /// A sign of it that was not clear on the picture, and what else it can be.
     Sign(char, Option<char>),
+    /// Two digits of it stand so far apart on the picture that a decimal point can be lost between them.
+    LostPoint,
+    /// Its line on the picture ends without arrows, as an edge of the part does.
+    NoArrows,
     /// The file has comments that are not looked at.
     MoreComments,
     Hidden(String),

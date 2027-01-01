@@ -100,12 +100,14 @@ impl Report {
         // These can be the reason. The others are about a part that is there.
         self.aside(|topic| {
             use Topic::{
-                Comments, Crowded, Hidden, NoNumber, Pictorial, Pictures, Scales, Tables, Unseen,
+                Comments, Crowded, Hidden, NoNumber, Pictorial, Pictures, Scales, Tables, Unread,
+                Unseen,
             };
             matches!(
                 topic,
                 Crowded
                     | NoNumber
+                    | Unread
                     | Unseen
                     | Hidden
                     | Comments

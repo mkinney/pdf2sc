@@ -7,6 +7,7 @@ use super::idle::is_idle;
 use super::inspected::told;
 use super::left_out::of_picture;
 use super::letters::tidy;
+use super::not_read::not_read;
 use super::pattern::patterns;
 use super::rows::is_month;
 use super::said::scale_of;
@@ -41,6 +42,8 @@ pub enum Topic {
     /// Words that are drawn as lines.
     Drawn,
     Unseen,
+    /// Something as large as letters on a picture.
+    Unread,
     /// Texts that the file may hide.
     Hidden,
     Comments,
@@ -106,7 +109,7 @@ pub fn plain(all: Vec<String>) -> Vec<[String; 2]> {
     all.into_iter().map(|t| [t, String::new()]).collect()
 }
 
-fn named(all: &[String]) -> Option<String> {
+pub fn named(all: &[String]) -> Option<String> {
     let more = match all.len() {
         0 => return None,
         n if n > MOST => format!("; and {} more", n - MOST),
@@ -365,6 +368,7 @@ pub fn asides(page: &Page, sizes: &Sizes) -> Vec<Aside> {
         general,
         tolerances,
         bare,
+        not_read(page),
         tables(sizes),
         unseen,
         hidden,

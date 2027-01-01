@@ -316,7 +316,7 @@ fn a_picture_with_far_too_many_strokes_is_refused() {
         }
     }
     let refused = Shot::open(&png(wide, high, &all)).unwrap().read();
-    assert_eq!(refused.err(), Some(Refusal::TooMuch));
+    assert_eq!(refused.err(), Some(Refusal::FullPicture));
 }
 
 /// A large rectangle on a crowded sheet is not its frame when the texts stand outside of it: it was taken for the frame, and the

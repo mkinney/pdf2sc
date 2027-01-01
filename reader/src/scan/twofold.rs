@@ -150,7 +150,7 @@ fn rest_of(s: &Said, list: &[Piece], taken: &mut HashSet<u16>) {
 
 impl Said {
     /// Only its first signs stay. Its place on the sheet does not change, as the ink is still there.
-    fn cut(&mut self, n: usize) {
+    pub fn cut(&mut self, n: usize) {
         let end = self
             .ends
             .get(n.saturating_sub(1))
@@ -174,6 +174,7 @@ impl Said {
             at: [self.at[0] + a * u - b * v, self.at[1] + b * u + a * v],
             sign,
             other: None,
+            lost: false,
             second: false,
         });
     }

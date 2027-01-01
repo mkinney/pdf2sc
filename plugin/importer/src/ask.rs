@@ -130,6 +130,13 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::MoreTolerances(_) => "which tolerance does it have?",
         Doubt::Word(w) => word(*w),
         Doubt::Odd(odd) => odd.asks(),
+        Doubt::LostPoint => "is a decimal point lost between its digits?",
+        Doubt::NoArrows => "is its line a dimension line, or an edge?",
+        Doubt::ZeroPlaced | Doubt::ZeroUnproved => "is it measured from the zero of its row?",
+        Doubt::OtherZero => "from which zero is it measured?",
+        Doubt::TwoZeros => "from where to where is it measured?",
+        Doubt::Twin => "which of two equal places has this size?",
+        Doubt::LetterN => "does the letter n mean a diameter here?",
         _ => "",
     };
     if !plain.is_empty() {
@@ -168,6 +175,7 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::Sign(c, Some(o)) => format!("is its {c} right, or is it {o}?"),
         Doubt::Sign(c, None) => format!("is its {c} right?"),
         Doubt::Comment(s) => format!("does the comment \"{}\" change it?", t(s)),
-        _ => "look at it".into(),
+        // One with no short question here says its whole sentence: "look at it" alone would not say what to look at.
+        _ => doubt.to_string(),
     }
 }

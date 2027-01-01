@@ -223,6 +223,7 @@ pub fn lost(page: &Page, sizes: &Sizes, picture: bool) -> Vec<String> {
     let is_told = |a: &Aside| match a.topic {
         Topic::NoNumber
         | Topic::Unseen
+        | Topic::Unread
         | Topic::Hidden
         | Topic::Comments
         | Topic::Scales

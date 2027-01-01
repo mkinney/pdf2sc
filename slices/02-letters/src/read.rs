@@ -359,7 +359,7 @@ impl Reader {
             }
         }
         let usual = usual(&caps);
-        unlike(&mut texts, &caps, usual);
+        unlike(&mut texts, &caps, usual, page.usual);
         let (more, not_read) = kept(alone, usual);
         caps.extend(more.iter().map(|_| 0.0));
         texts.extend(more);

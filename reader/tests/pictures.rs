@@ -138,9 +138,9 @@ fn a_crowded_picture_is_refused() {
             255
         }
     };
-    assert_eq!(refusal(&grey(2400, 1800, zero)), Refusal::TooMuch);
+    assert_eq!(refusal(&grey(2400, 1800, zero)), Refusal::FullPicture);
     let points = |x: u32, y: u32| if x % 6 < 2 && y % 6 < 2 { 0 } else { 255 };
-    assert_eq!(refusal(&grey(2400, 1800, points)), Refusal::TooMuch);
+    assert_eq!(refusal(&grey(2400, 1800, points)), Refusal::FullPicture);
 }
 
 /// Cut off anywhere, or with bytes that are changed by lot: never a panic, and a piece that is missing is said.

@@ -30,6 +30,7 @@ pub fn seen([w, h]: [usize; 2], g: Vec<u8>, [head, foot]: [f64; 2]) -> Option<[f
         pic: &pic,
         id: &all.id,
         paper,
+        specked: false,
     };
     Some(sheet.input(frame, span, &ids, [head * k, foot * k]))
 }

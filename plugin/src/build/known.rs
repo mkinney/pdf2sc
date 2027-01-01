@@ -111,6 +111,7 @@ fn without_lines(file: &File) -> File {
             page: d.page.clone(),
             turn: d.turn,
             larger: d.larger,
+            pixel: d.pixel,
             unit: d.unit,
             unit_from: d.unit_from,
             general_tolerance: d.general_tolerance.clone(),

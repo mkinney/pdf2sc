@@ -1,5 +1,5 @@
 //! Which dimension line or circle stands next to which number, by their places alone.
-//! Provenance: port of `atPair`, `atLeader`, `above`, `apart` and `candidates` in `web/page/read-join.js`, of this repository.
+//! Provenance: port of `atPair`, `atLeader`, `above` and `candidates` in `web/page/read-join.js`, of this repository.
 
 use super::angles::{self, Fan, Turn};
 use super::arrows::{Arrows, far_end};
@@ -8,11 +8,11 @@ use super::geometry::{along, around, box_of, cross, dot, holds, minus};
 use super::ground::Ground;
 use super::leaders::Circle;
 use super::pairs::{Open, Pair};
+use super::parted::part;
 use super::reading::{Reading, Sort};
 use super::run::{Run, over};
 use super::synonyms::is_spacing;
 use crate::shapes::{Point, distance};
-use std::collections::HashSet;
 
 /// A text with what it says. `id`: which of the runs of the page it is.
 #[derive(Clone, Debug)]
@@ -99,7 +99,7 @@ pub struct Candidate {
 }
 
 /// How well a run stands at a dimension line, if it does.
-fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<f64> {
+pub fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<f64> {
     let em = r.size;
     let on = r.corners(0.0).map(|c| {
         let c = minus(c, d.p);
@@ -186,7 +186,7 @@ fn gap_to(r: &Run, p: Point) -> f64 {
 }
 
 /// The same for a line with an arrow that leads to the number: how far its end, or its last piece, is away.
-fn at_leader(r: &Run, path: &[Point]) -> Option<f64> {
+pub fn at_leader(r: &Run, path: &[Point]) -> Option<f64> {
     let [.., before, end] = path else {
         return None;
     };
@@ -202,6 +202,9 @@ fn at_leader(r: &Run, path: &[Point]) -> Option<f64> {
     let under = r.low - end[1];
     (flat && under > -0.3 * em && under < 0.8 * em).then(|| 0.4 + under.abs() / em)
 }
+
+/// The most room between two lines of one callout, in heights of their letters.
+pub const ROOM: f64 = 0.7;
 
 /// Lines of text right below each other are one callout: 3X Ø.089 over 4-40 UNC. Gives each run the run above it.
 pub fn above(runs: &[&Run]) -> Vec<Option<usize>> {
@@ -219,40 +222,13 @@ pub fn above(runs: &[&Run]) -> Vec<Option<usize>> {
                 let space = r.low - low.high;
                 r.same_way(low)
                     && (r.size - low.size).abs() < 0.15 * low.size
-                    && space <= 0.7 * low.size
+                    && space <= ROOM * low.size
                     && space >= -0.5 * low.size
                     && r.y - low.y >= 0.5 * low.size
                     && over(r, low) >= 0.5 * (r.x1 - r.x0).min(low.x1 - low.x0)
             });
     }
     up
-}
-
-/// Holes named one below the other, each by a leader of its own, are no callout: the leader of a row ends at an end of this
-/// row and of no other one (#48).
-fn part(up: &mut [Option<usize>], items: &[Item], leaders: &[Leader]) {
-    let own = |r: &Run| -> HashSet<usize> {
-        let at = |l: &&Leader| {
-            let [x, y] = r.local(l.path[l.path.len() - 1]);
-            y > r.low - 0.1 * r.size
-                && y < r.high + 0.1 * r.size
-                && (x - r.x0).abs().min((x - r.x1).abs()) < 1.1 * r.size
-        };
-        leaders.iter().filter(at).map(|l| l.arrow).collect()
-    };
-    for low in 0..items.len() {
-        let Some(high) = up[low].filter(|h| *h < items.len()) else {
-            continue;
-        };
-        let both = [&items[low], &items[high]];
-        if both.iter().any(|i| !i.main.signed || !i.main.is_round()) {
-            continue;
-        }
-        let [a, b] = both.map(|i| own(&i.run));
-        if !a.is_empty() && !b.is_empty() && a.is_disjoint(&b) {
-            up[low] = None;
-        }
-    }
 }
 
 pub struct Candidates {
@@ -274,7 +250,7 @@ pub fn candidates(
     if let Some(more) = more {
         runs.extend(more);
         up = above(&runs);
-        part(&mut up, items, &drawn.leaders);
+        part(&mut up, items, drawn, ground);
     }
     let top = |mut i: usize| {
         for _ in 0..8 {

@@ -6,6 +6,7 @@
 use super::budget::{is_spent, spend};
 use super::geometry::{Area, grown};
 use super::ground::Ground;
+use super::letters::{MINUS, is_minus};
 use super::near::Near;
 use super::pattern::{Found, patterns};
 use super::run::{Piece, Run, over};
@@ -16,13 +17,13 @@ const NIL: &str = r"(?:0?[.,]0+|0)";
 
 patterns! {
     /// A limit in a text: with its sign, or a 0 that stands alone.
-    PART = new(r"(?:[+-] ?{NUMBER}|(?<=^| ){NIL})(?=$| )");
-    SIGNED = new(r"^(?:[+-] ?{NUMBER}|{NIL})$");
+    PART = new(r"(?:[+{MINUS}] ?{NUMBER}|(?<=^| ){NIL})(?=$| )");
+    SIGNED = new(r"^(?:[+{MINUS}] ?{NUMBER}|{NIL})$");
     ZERO = new(r"^{NIL}$");
     /// What has a number at its end can have limits behind it.
     SIZE = any_case(r#"\d ?(?:["°]|MM|IN\.?)?$"#);
     BETWEEN = new(r"^[ /]*$");
-    LIMIT = new(r"[+-] ?[\d.,]");
+    LIMIT = new(r"[+{MINUS}] ?[\d.,]");
 }
 
 /// As many letters as `SIZE` can take.
@@ -31,6 +32,11 @@ const LAST: usize = 5;
 /// A limit with its sign, or a 0 alone.
 pub fn is_signed(text: &str) -> bool {
     SIGNED.is(text)
+}
+
+/// Does a plus or a minus stand in it?
+pub fn has_sign(text: &str) -> bool {
+    text.contains(|c| c == '+' || is_minus(c))
 }
 
 /// A 0 alone, also as .000.
@@ -57,7 +63,7 @@ pub fn wide(text: &[char]) -> f64 {
     let one = |c: &char| match c {
         ' ' | '.' | ',' | '/' => 0.278,
         '-' | '(' | ')' => 0.333,
-        '+' => 0.584,
+        '+' | '\u{2212}' => 0.584,
         '°' => 0.4,
         '\'' => 0.191,
         'Ø' => 0.778,
@@ -237,8 +243,8 @@ impl Rows<'_> {
             let near: Vec<usize> = close.iter().copied().filter(is_near).collect();
             let [q] = near[..] else { continue };
             let other = &self.runs[q];
-            let has_sign = format!("{}{}", m.all(), other.text).contains(['+', '-']);
-            if !has_sign || !self.is_free(q, i) {
+            let signed = has_sign(&m.all()) || has_sign(&other.text);
+            if !signed || !self.is_free(q, i) {
                 continue;
             }
             let before = part(0, m.start()).trim().to_string();

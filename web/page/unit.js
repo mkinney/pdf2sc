@@ -2,6 +2,7 @@
 // units, because a wrong one makes a part 25.4 times too large or too small. plugin/src/unit.rs says the same size.
 // Why so: docs/decisions/30-unit.md. Original code.
 
+import { unitDoubt } from "./assumed.js";
 import { plain } from "./values.js";
 
 export const WORDS = { mm: "millimeters", inch: "inches" };
@@ -28,15 +29,29 @@ function lastTime() {
 const byFractions = (result) => Boolean(result?.fractions && !result.unit && result.scale.state !== "unit");
 export const ownOf = (result) => result?.unit ?? (result?.scale.state === "unit" ? result.scale.unit : byFractions(result) ? "inch" : null);
 
-// {unit, unit_from} for a page (docs/format.md). `result`: what was read on it. `before`: the drawing as it was on
-// another page of the same file. What the person chose there counts here too, and what stood there is no guess. Without
-// `unit_from` it is from an older file, where only a person could choose it.
-export function firstUnit(result, before = {}) {
+const FROM_PAGE = "The unit is from page ";
+
+// A unit never goes to another page without its doubt (#421): the entry about it (assumed.js), or undefined when nothing is in doubt.
+// `was`: what was read on the page that it leaves; whatever asked for a look there asks for one on each page after it. null: it stays on its page.
+function doubtOn(before, was) {
+  const entry = unitDoubt(before);
+  if (!was || entry?.text.startsWith(FROM_PAGE)) return entry;
+  const { text, warning, check } = why(before, was);
+  const said = entry?.text ?? (check ? warning || text : "");
+  return said ? { about: "unit", text: [...`${FROM_PAGE}${before.page.number}. ${said}`].slice(0, 500).join("") } : undefined;
+}
+// {unit, unit_from} for a page (docs/format.md), and the `doubt` that comes along with it. `result`: what was read on it. `before`:
+// the drawing as it was on another page of the same file, `was`: what was read there. What the person chose there counts here too, and
+// what stood there is no guess. Without `unit_from` it is from an older file, where only a person could choose it.
+export function firstUnit(result, before = {}, was = null) {
   const same = { unit: before.unit, unit_from: before.unit_from };
   if (same.unit && (!same.unit_from || same.unit_from === "person")) return same;
   const own = ownOf(result);
   if (own) return { unit: own, unit_from: "drawing" };
-  if (same.unit_from === "drawing") return same;
+  if (same.unit_from === "drawing") {
+    const doubt = doubtOn(before, was);
+    return doubt ? { ...same, doubt } : same;
+  }
   const last = lastTime();
   return last ? { unit: last, unit_from: "last_time" } : { unit: "mm", unit_from: "default" };
 }
@@ -62,13 +77,25 @@ function missing({ state, none, units, foreign, marks, both, scan }, filled) {
   return n ? `Only ${n} of ${n + marks.none} sizes ${n === 1 ? "says" : "say"} ${WORDS[unit]}, please check.` : `${scan ? "The page found no unit on the scan" : "Not on the drawing"}, please check.`;
 }
 
+// The words of the drawing name one unit, and its scale fits the lengths only in the other one (#421): `stated` is that of the words.
+export const wordsAgainst = (unit, result) => (result?.stated && result.stated !== unit ? `But the words of the drawing say ${WORDS[result.stated]}, please check.` : "");
+
+// The doubt of a unit that is not from this page, as it came along with it; "" when there is none.
+export function doubtFromBefore(drawing, result) {
+  const entry = drawing.unit_from === "drawing" && ownOf(result) !== drawing.unit && unitDoubt(drawing);
+  return entry ? `${entry.text}${/check[^.]*\.$/i.test(entry.text) ? "" : " Please check."}` : "";
+}
+
 // What speaks against this unit on the drawing; "" when nothing does.
-function against(unit, result) {
+const against = (drawing, result) => [onPage(drawing.unit, result), doubtFromBefore(drawing, result)].filter(Boolean).join(" ");
+function onPage(unit, result) {
   // Neither of the two units is right then, so no choice takes this away.
   if (result?.foreign) return strange(result.foreign);
   const own = ownOf(result);
   if (own && own !== unit && byFractions(result)) return "The sizes are fractions, as on a drawing in inches, please check.";
   if (own && own !== unit) return result.unit ? `The drawing says ${WORDS[own]}, please check.` : `The lengths fit the scale only in ${WORDS[own]}, please check.`;
+  const words = wordsAgainst(unit, result);
+  if (words) return words;
   const other = unit === "mm" ? "inch" : "mm";
   // The reader took this one, and the sheet names both (reader/src/sizes/unit_rule.rs).
   if (result?.unit && result.units?.length > 1) return `But the drawing names ${WORDS[other]} too, please check.`;
@@ -77,7 +104,7 @@ function against(unit, result) {
 }
 
 // For the sketches (plugin/src/sketches.rs): does the drawing speak against its unit? As in the importer, also when it names both.
-export const isAgainst = ({ unit }, result) => Boolean(against(unit, result)) || result?.units?.length > 1;
+export const isAgainst = (drawing, result) => Boolean(against(drawing, result)) || result?.units?.length > 1;
 
 // The drawing names the unit only at its sizes: how many of them say it, when some say nothing.
 function fromDrawing({ unit, by, marks, both }) {
@@ -88,15 +115,16 @@ function fromDrawing({ unit, by, marks, both }) {
 
 // Why it is this unit: {text, warning, check}. `check`: the person should look at it; `warning`: what speaks against it.
 // `result`: what was read on this page.
-export function why({ unit, unit_from: from }, result) {
+export function why(drawing, result) {
+  const { unit, unit_from: from } = drawing;
   const own = ownOf(result);
   const filled = ["last_time", "default"].includes(from);
-  if (filled && !own) return { text: [from === "last_time" && "As last time.", result ? missing(result, unit) : "Please check."].filter(Boolean).join(" "), warning: result?.foreign ? against(unit, result) : "", check: true };
-  const warning = against(unit, result);
+  if (filled && !own) return { text: [from === "last_time" && "As last time.", result ? missing(result, unit) : "Please check."].filter(Boolean).join(" "), warning: result?.foreign ? against(drawing, result) : "", check: true };
+  const warning = against(drawing, result);
   let read = "From the drawing.";
   if (result?.scan && own !== unit) {
     // Read from the scan before it was turned, or in a saved work. A new reading does not change it (scan-kept.js).
-    if (from === "drawing" && own) return { text: `As the page read it from the scan before, but now it reads ${WORDS[own]}. Which one is right?`, warning, check: true };
+    if (from === "drawing" && own) return { text: `As the page read it from the scan before, but now it reads ${WORDS[own]}. Which one is right? ${doubtFromBefore(drawing, result)}`.trim(), warning, check: true };
     read = "As the page read it from the scan before, please check.";
   } else if (own && own !== unit) read = "From the drawing, as it was read before.";
   else if (byFractions(result)) read = "The sizes are fractions, so it is in inches. Please check.";

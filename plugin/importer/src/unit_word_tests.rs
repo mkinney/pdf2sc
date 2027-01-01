@@ -103,6 +103,40 @@ fn a_unit_that_is_stated_wins_with_a_mark() {
     assert!(row.chars().count() <= ROW, "{row}");
 }
 
+/// The title block states one unit, and its scale is that of the lines only in the other one (#421): that one is built, and the first
+/// line says so. That the part has its right size stands in unit_tests.rs.
+#[test]
+fn a_stated_unit_that_the_scale_of_the_sheet_does_not_fit_is_a_question() {
+    for (name, its, no) in [
+        ("stated-inch-mm-lines", "mm", "inches"),
+        ("stated-inch-mm-lines-half", "mm", "inches"),
+        ("stated-mm-inch-lines", "inches", "mm"),
+        ("stated-mm-inch-lines-half", "inches", "mm"),
+    ] {
+        let it = opened(name, Doubt::Build);
+        assert!(it.title.starts_with("CHECK: "), "{name}: {}", it.title);
+        let said = format!("the sheet says {no}, and its scale fits only {its}");
+        let line = format!("Built, but {said}: it is taken as {its}.");
+        assert!(it.line.starts_with(&line), "{name}: {}", it.line);
+        let row = format!("Guess: the unit is {its}, but the sheet says {no}");
+        assert!(it.rows.contains(&row), "{name}: {:?}", it.rows);
+        assert!(row.chars().count() <= ROW, "{row}");
+        let [all, asked] = it.sizes;
+        assert!(all > 6 && asked == all, "{name}: {asked} of {all}");
+        // "Stop and tell me" gives none.
+        let it = opened(name, Doubt::Stop);
+        let first = "No part: its signs for mm and for inches do not agree.";
+        assert_eq!(it.rows[0], first, "{name}");
+    }
+    for (unit, said) in [
+        (Unit::Inch, "You chose inches, but the sheet speaks for mm."),
+        (Unit::Mm, "You chose mm, but the drawing says inches."),
+    ] {
+        let line = summary("stated-inch-mm-lines", unit);
+        assert!(line.contains(said), "{line}");
+    }
+}
+
 #[test]
 fn a_choice_against_the_word_or_with_it_is_told() {
     let line = summary("word-metric-alone", Unit::Mm);

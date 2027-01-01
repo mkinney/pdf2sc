@@ -240,3 +240,38 @@ fn a_count_in_a_row_from_a_zero_is_no_count_of_lengths() {
     assert_eq!(twice["words"], "2 places from the zero");
     assert_eq!(twice["look"], false, "{twice}");
 }
+
+/// #421: the words name inches, and the scale fits the lines only in mm. The first sheet is one in inches with an inch drawn as a mm.
+#[test]
+fn words_for_a_unit_that_the_scale_does_not_fit_are_handed_on() {
+    let sheet = |numbers: [&str; 3], point: f64, size: f64| {
+        let rows = numbers.iter().enumerate().map(|(i, n)| {
+            let long = n.parse::<f64>().expect("a number") * point / size;
+            let y = 340.0 - 60.0 * i as f64;
+            let row = length(n, 0.0, 0.0, long);
+            format!("q {size} 0 0 {size} 100 {y} cm\n{row}Q\n")
+        });
+        let words = text("ALL DIMENSIONS ARE IN INCHES", 60.0, 80.0);
+        let all = rows.collect::<String>() + &words + &text("SCALE 1:1", 60.0, 60.0);
+        answer(with(&all).bytes(), 0)
+    };
+    let (small, mm) = (["3.50", "2.25", "1.50"], 72.0 / 25.4);
+    for (numbers, size) in [(small, 0.3), (["90", "55", "40"], 1.0)] {
+        let all = sheet(numbers, mm, size);
+        assert_eq!(all["scale"]["state"], "unit", "{numbers:?}");
+        assert_eq!(all["scale"]["unit"], "mm");
+        assert_eq!(
+            [&all["unit"], &all["stated"]],
+            [&json!(null), &json!("inch")]
+        );
+        let says = "The sheet says inches, and its scale fits only mm: it is taken as mm. \
+                    The words are \"ALL DIMENSIONS ARE IN INCHES\". Check the unit.";
+        assert_eq!(all["assumed"], json!([{"about": "unit", "text": says}]));
+    }
+    let all = sheet(small, 72.0, 1.0);
+    assert_eq!(
+        [&all["unit"], &all["stated"]],
+        [&json!("inch"), &json!(null)]
+    );
+    assert_eq!(all["assumed"], json!([]));
+}

@@ -4,7 +4,7 @@
 
 import { chosen } from "./assumed.js";
 import { write } from "./check.js";
-import { setUnit } from "./filled-in.js";
+import { unitByPerson } from "./filled-in.js";
 import { agrees, doubt } from "./judge.js";
 import { canGoBack, goBack, nothingSaid, orPause, remember as keepAnswer, showQuestion, sizeThatIsNew, takeMeasured, typedHere } from "./make-ask.js";
 import { showStep2 } from "./mark.js";
@@ -146,10 +146,8 @@ async function choose({ say: said, words, projection, unit, plate, take, despite
     if (round) mine().told.round = round;
     if (take) takeMeasured(items);
     if (unit) {
-      const kept = setUnit(work, unit);
+      const kept = unitByPerson(work, unit);
       if (kept) say(kept.trim());
-      work.drawing.unit_from = "person";
-      chosen(work, "unit");
       remember(unit);
     }
     if (projection) {

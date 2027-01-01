@@ -103,7 +103,7 @@ def run(package, scratch, cli, jobs):
         part, style, seed = job
         path, host = painters.submit(write, scratch / "sheets", part, style, seed).result(), hosts.get()
         try:
-            return one(host, path, looks(style, Luck(sheet_name(part, style, seed)))["names_unit"])
+            return one(host, path, looks(style, Luck(sheet_name(part, style, seed)))["names_unit"] is True)
         finally:
             hosts.put(host)
             path.unlink()  # 4 MB for a picture; the same command makes it again

@@ -8,16 +8,18 @@ use crate::claim::{Said, claim};
 use crate::doubt::Doubt;
 use crate::form::bar;
 use crate::fraction::Fraction;
-use crate::frame::{Frame, LEVEL, Span, UPRIGHT};
+use crate::frame::{Frame, LEVEL, Span};
 use crate::ink::{Named, Page, Refusal};
 use crate::joined::{cut, joined};
 use crate::judge::{Judge, Way};
 use crate::kept::Kept;
 use crate::line::says_nothing;
 use crate::net::{NONE, Net};
+use crate::row::lead;
 use crate::rows::{Lead, Row, rows};
 use crate::sheet::Sheet;
 use crate::signs::{plain, small};
+use crate::stacked::Parted;
 use crate::stubs::{all_stubs, at_ends};
 use crate::turn::{as_two, on_its_head, on_its_side};
 use pdf2sc_sheet::{Area, Claim, Text};
@@ -64,29 +66,6 @@ pub struct Read {
     pub texts: Vec<Found>,
     /// How much ink of the page was not looked at as letters: lines of the drawing, and rows that say nothing.
     pub left: usize,
-}
-
-/// What a named text says about a sign that stands alone beside it: which way it is read, and how high a capital is.
-/// Its box is the box of its capitals.
-pub fn lead(named: &Named) -> Lead {
-    let a = named.area;
-    let area = Span {
-        u0: a.left,
-        u1: a.right,
-        v0: a.top,
-        v1: a.bottom,
-    };
-    let upright = area.high() > 1.3 * area.wide() && named.letters.chars().count() > 1;
-    let (frame, thick) = if upright {
-        (UPRIGHT, area.wide())
-    } else {
-        (LEVEL, area.high())
-    };
-    Lead {
-        area,
-        frame,
-        cap: thick,
-    }
 }
 
 impl Reader {
@@ -266,6 +245,7 @@ impl Reader {
             framed,
             crossed: row.crossed || sheet.crossed(&row.signs.concat(), &frame, cap),
             odd: line.is_odd(row),
+            marked: row.is_marked(),
         });
         let lost = line.signs.iter().zip(&row.signs);
         let lost = lost.filter(|(s, _)| s.letter == NONE).map(|(_, which)| {
@@ -302,7 +282,9 @@ impl Reader {
         let mut left = large;
         let leads: Vec<Lead> = page.named.iter().map(lead).collect();
         // A fraction with a level bar stands in its row as one sign, whose number comes after those of all pieces.
-        let fractions = self.fractions(&sheet);
+        // Two numbers that are none still say which way they stand.
+        let (fractions, parted) = self.fractions(&sheet);
+        let parted = Parted::of(&parted);
         let pieces = sheet.count();
         let of_page = |which: &[usize], frame: &Frame| sheet.span(which, frame);
         let whole =
@@ -348,13 +330,17 @@ impl Reader {
                 let all = own(which).into_iter().map(one);
                 all.fold(Span::NOTHING, |all, s| all.and(&s))
             };
-            let stands = |i: usize| whole(*again.get(i)?).map(|f| f.frame);
+            let stands = |i: usize| {
+                let piece = *again.get(i)?;
+                whole(piece).map(|f| f.frame).or(parted.way(piece))
+            };
             let mut waiting = rows(again.len(), (&span, &stands), page.cap, &leads)?;
             for row in waiting.iter_mut() {
                 let all = row.signs.iter_mut().chain(row.rings.iter_mut());
                 all.chain(std::iter::once(&mut row.guests))
                     .for_each(|sign| *sign = own(sign));
                 row.with_fractions(&whole, &of_page);
+                row.with_parted(&parted);
             }
             again = Vec::new();
             while let Some(mut row) = waiting.pop() {

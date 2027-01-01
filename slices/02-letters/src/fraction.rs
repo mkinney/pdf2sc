@@ -3,7 +3,7 @@
 //! with it. Above and below such a bar stand digits only.
 //! Provenance: original code. Which fractions a drawing writes, halves to 64ths, is the division of a rule in inches.
 
-use crate::apart::one_at;
+use crate::apart::{inch, marks};
 use crate::draft::heads_and_feet;
 use crate::frame::{Frame, LEVEL, Lines, Span, UPRIGHT};
 
@@ -26,14 +26,6 @@ const LESS: f64 = 0.5;
 const LEVEL_WITH: f64 = 0.3;
 /// A digit is at most this many times as wide as high: a 4 and a 5 of a quick hand.
 const DIGIT: f64 = 1.5;
-/// Each stroke of an inch sign has between these parts of the height of a digit, and the sign stands at most so far above the
-/// digits and behind them, in their heights.
-const STROKE: [f64; 2] = [0.15, 0.65];
-const FLAT_STROKE: f64 = 1.3;
-const ABOVE: f64 = 1.1;
-const BEHIND: f64 = 0.9;
-/// A point is lower than this part of a digit.
-const POINT: f64 = 0.3;
 /// The letters of a word across a row have their heads and their feet so near to one line, and the next one stands at most so
 /// far away, in heights of a letter.
 const IN_LINE: f64 = 0.25;
@@ -54,6 +46,10 @@ pub struct Fraction {
     pub under: Vec<Vec<usize>>,
     /// The strokes of an inch sign high behind it: its feet stand above the bar, where no comma stands.
     pub inch: Vec<usize>,
+    /// A small mark stands at it, or ink hangs on its bar, that can belong to one of its two numbers.
+    pub marked: bool,
+    /// The small marks that belong to the number above the bar, and to that below it: then the two are no fraction.
+    pub apart: [Vec<usize>; 2],
 }
 
 /// Which part of a fraction a sign is.
@@ -82,6 +78,11 @@ impl Fraction {
         over.chain([(Part::Bar, vec![self.bar])])
             .chain(under)
             .chain(inch)
+    }
+
+    /// No small mark says that its two numbers are none.
+    pub fn is_fraction(&self) -> bool {
+        self.apart.iter().all(Vec::is_empty)
     }
 
     pub fn part(&self, sign: &[usize]) -> Option<Part> {
@@ -174,37 +175,6 @@ fn number(
     fits.then(|| (own.into_iter().map(|(all, _)| all).collect(), high))
 }
 
-/// A piece too small for two strokes that stands at the feet of the number: a point.
-fn is_point(s: &Span, head: &Span, high: f64) -> bool {
-    s.high() < POINT * high && s.v1 > head.v1 - POINT * high
-}
-
-/// The two strokes of an inch sign among the pieces that are left: beside each other, high behind the number above the bar
-/// (`head`). `high`: how high the digits are.
-fn inch(mut free: Vec<(usize, Span)>, head: &Span, bar: &Span, high: f64) -> Vec<usize> {
-    let end = head.u1.max(bar.u1);
-    free.retain(|(_, s)| {
-        (STROKE[0] * high..=STROKE[1] * high).contains(&s.high())
-            && s.wide() <= FLAT_STROKE * s.high()
-            && s.u0 >= head.u1 - INTO * high
-            && s.u0 <= end + BEHIND * high
-            && s.v0 >= head.v0 - ABOVE * high
-            && s.v1 <= bar.v0
-    });
-    free.sort_by(|a, b| a.1.u0.total_cmp(&b.1.u0));
-    match free.as_slice() {
-        [(a, one), (b, two)] => {
-            let [along, down] = one.shared(two);
-            let (low, large) = (one.high().min(two.high()), one.high().max(two.high()));
-            let pair = -along <= large && down >= 0.5 * low && low >= 0.5 * large;
-            if pair { vec![*a, *b] } else { Vec::new() }
-        }
-        // Two strokes whose ink hangs together. A point at the feet of the number is as wide as high too, and smaller.
-        [(both, s)] if s.wide() > 0.6 * s.high() && !is_point(s, head, high) => vec![*both],
-        _ => Vec::new(),
-    }
-}
-
 /// `TIT` of `TITLE` is no fraction on its side: its letters have their heads and feet on the two lines of the bar between them,
 /// and so has the letter that comes before or after them. On the other side can stand the end of a dimension line.
 /// Where no other letter stands (`DIM`), all three have them there exactly.
@@ -221,7 +191,8 @@ fn in_a_word(bar: &Span, over: &Span, under: &Span, others: &[Span]) -> bool {
     in_line(over) && others.iter().any(before) || in_line(under) && others.iter().any(behind)
 }
 
-/// All places of the page that have the form of a fraction, level or on its side. What its digits say is not known yet.
+/// All places of the page that have the form of a fraction, level or on its side, also where a small mark says that it is none
+/// (`apart`). What its digits say is not known yet.
 pub fn fractions(count: usize, span: SpanOf) -> Vec<Fraction> {
     let mut out: Vec<Fraction> = Vec::new();
     let mut taken = vec![false; count];
@@ -279,21 +250,23 @@ pub fn fractions(count: usize, span: SpanOf) -> Vec<Fraction> {
             let free: Vec<(usize, Span)> = free.map(|i| (i, spans[i])).collect();
             let inch = inch(free.clone(), &head, own, high);
             let left = free.iter().filter(|(i, _)| !inch.contains(i));
-            let left: Vec<Span> = left.map(|(_, s)| *s).collect();
+            let left: Vec<(usize, Span)> = left.copied().collect();
             let boxes = |all: &[Vec<usize>]| -> Vec<Span> {
                 all.iter().map(|d| whole(std::slice::from_ref(d))).collect()
             };
-            if one_at(&left, [&boxes(&over), &boxes(&under)]) {
-                continue;
-            }
+            let marks = marks(&left, [&boxes(&over), &boxes(&under)], own);
             let found = Fraction {
                 frame,
                 bar,
                 inch,
                 over,
                 under,
+                marked: marks.of_row,
+                apart: marks.of_number,
             };
-            found.pieces().iter().for_each(|i| taken[*i] = true);
+            if found.is_fraction() {
+                found.pieces().iter().for_each(|i| taken[*i] = true);
+            }
             out.push(found);
         }
     }

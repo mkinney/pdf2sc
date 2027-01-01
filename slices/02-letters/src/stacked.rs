@@ -4,11 +4,43 @@
 
 use crate::draft::heads_and_feet;
 use crate::fraction::{Fraction, Part, SpanOf};
-use crate::frame::Span;
+use crate::frame::{Frame, Span};
 use crate::row::Row;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// A sign of the row that has this part of the height of such a digit says how high its capitals are.
 const CAPITAL: f64 = 0.8;
+
+/// The numbers that have the form of a fraction with another one and are none, by a small mark at one of the two.
+#[derive(Default)]
+pub(crate) struct Parted {
+    /// The way in which each stands, its digits, and the marks that belong to it.
+    numbers: Vec<(Frame, [Vec<usize>; 2])>,
+    /// The number of each digit.
+    of: BTreeMap<usize, usize>,
+}
+
+impl Parted {
+    pub fn of(places: &[Fraction]) -> Self {
+        let mut out = Self::default();
+        for f in places {
+            for (digits, mark) in [&f.over, &f.under].into_iter().zip(&f.apart) {
+                let digits = digits.concat();
+                for piece in &digits {
+                    out.of.entry(*piece).or_insert(out.numbers.len());
+                }
+                out.numbers.push((f.frame, [digits, mark.clone()]));
+            }
+        }
+        out
+    }
+
+    /// The way in which a digit of such a number stands.
+    pub fn way(&self, piece: usize) -> Option<Frame> {
+        let number = self.numbers.get(*self.of.get(&piece)?);
+        number.map(|(frame, _)| *frame)
+    }
+}
 
 impl Row {
     /// The signs of each fraction in place of the one sign that stood for it. `whole`: the fraction that a piece stands for.
@@ -72,6 +104,27 @@ impl Row {
             rings.push(ring);
         }
         (self.signs, self.rings, self.spans) = (signs, rings, spans);
+    }
+
+    /// Notes the numbers of this row that are no part of a fraction by a small mark that stands at them.
+    pub(crate) fn with_parted(&mut self, parted: &Parted) {
+        let pieces = self.pieces();
+        let own = pieces.iter().filter_map(|p| parted.of.get(p));
+        let own: BTreeSet<&usize> = own.collect();
+        let own = own.into_iter().filter_map(|i| parted.numbers.get(*i));
+        let own = own.filter(|(_, [_, mark])| !mark.is_empty());
+        self.parted = own.map(|(_, number)| number.clone()).collect();
+    }
+
+    /// A small mark can belong to a number of a fraction, or a number has lost the mark or a digit that stands at it: `,15` is
+    /// not 15.
+    pub fn is_marked(&self) -> bool {
+        let pieces = self.pieces();
+        let has = |p: &usize| pieces.contains(p);
+        let lost = |[digits, mark]: &[Vec<usize>; 2]| {
+            digits.iter().any(has) && !digits.iter().chain(mark).all(has)
+        };
+        self.fractions.iter().any(|f| f.marked) || self.parted.iter().any(lost)
     }
 
     /// Which of its signs are of a fraction.

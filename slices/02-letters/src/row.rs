@@ -2,7 +2,8 @@
 //! Provenance: original code.
 
 use crate::fraction::Fraction;
-use crate::frame::{Frame, Lines, Span};
+use crate::frame::{Frame, LEVEL, Lines, Span, UPRIGHT};
+use crate::ink::Named;
 
 /// A row of signs, in the order in which they are read.
 #[derive(Clone, Debug, PartialEq)]
@@ -24,6 +25,8 @@ pub struct Row {
     pub guests: Vec<usize>,
     /// Its fractions with a level bar. Their digits and bars stand among `signs`, each as wide as its whole fraction.
     pub fractions: Vec<Fraction>,
+    /// Its numbers that have the form of a fraction with another one and are none, by a small mark: their digits, and that mark.
+    pub parted: Vec<[Vec<usize>; 2]>,
 }
 
 impl Row {
@@ -78,4 +81,27 @@ pub struct Lead {
     pub area: Span,
     pub frame: Frame,
     pub cap: f64,
+}
+
+/// What a named text says about a sign that stands alone beside it: which way it is read, and how high a capital is.
+/// Its box is the box of its capitals.
+pub fn lead(named: &Named) -> Lead {
+    let a = named.area;
+    let area = Span {
+        u0: a.left,
+        u1: a.right,
+        v0: a.top,
+        v1: a.bottom,
+    };
+    let upright = area.high() > 1.3 * area.wide() && named.letters.chars().count() > 1;
+    let (frame, thick) = if upright {
+        (UPRIGHT, area.wide())
+    } else {
+        (LEVEL, area.high())
+    };
+    Lead {
+        area,
+        frame,
+        cap: thick,
+    }
 }

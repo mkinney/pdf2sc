@@ -199,10 +199,11 @@ fn marks(
                 // What is much larger than the capitals of a text near the mark is a line of the drawing, and no host.
                 let size = on_page[to].high().max(on_page[to].wide());
                 let lone = host.members.len() == 1;
-                if lone && near(&here, named).is_some_and(|l| size > HIGHEST * l.cap) {
+                let alone = lone && stands(host.members[0]).is_none();
+                if alone && near(&here, named).is_some_and(|l| size > HIGHEST * l.cap) {
                     continue;
                 }
-                if lone && usual.is_some_and(|u| size > HIGHEST * u) {
+                if alone && usual.is_some_and(|u| size > HIGHEST * u) {
                     continue;
                 }
                 if -x > cap || -y > cap || (small.members.len() > 1 && small.high() > 0.3 * cap) {
@@ -221,9 +222,10 @@ fn marks(
                     && mid >= top - ABOVE * cap
                     && mid <= base + ABOVE * cap;
                 // Of the rows at which it can stand, the one with the smallest letters: the nearest in its own measure.
-                // A row before a piece alone, which can be a mark itself that goes elsewhere.
+                // A row before a piece alone, which can be a mark itself that goes elsewhere: a fraction and a digit at a bar
+                // are none.
                 let far =
-                    (-along).max(0.0) / cap + cap / LARGEST + f64::from(u8::from(lone)) * 10.0;
+                    (-along).max(0.0) / cap + cap / LARGEST + f64::from(u8::from(alone)) * 10.0;
                 if fits && best.is_none_or(|(least, _)| far < least) {
                     best = Some((far, to));
                 }
@@ -345,6 +347,7 @@ pub fn rows(
             beside,
             guests: d.guests.clone(),
             fractions: Vec::new(),
+            parted: Vec::new(),
         });
     }
     Ok(out)

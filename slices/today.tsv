@@ -580,6 +580,7 @@ slices/02-letters/src/claim.rs	2
 slices/02-letters/src/decimal.rs	2
 slices/02-letters/src/doubt.rs	2
 slices/02-letters/src/draft.rs	2
+slices/02-letters/src/flat.rs	2
 slices/02-letters/src/form.rs	2
 slices/02-letters/src/fraction.rs	2
 slices/02-letters/src/frame.rs	2
@@ -610,9 +611,12 @@ slices/02-letters/src/stacked.rs	2
 slices/02-letters/src/stubs.rs	2
 slices/02-letters/src/through.rs	2
 slices/02-letters/src/turn.rs	2
+slices/02-letters/tests/at_the_bar.rs	2
+slices/02-letters/tests/by_chance.rs	2
 slices/02-letters/tests/fractions.rs	2
 slices/02-letters/tests/hand.rs	2
 slices/02-letters/tests/pairs.rs	2
+slices/02-letters/tests/strokes/mod.rs	2
 slices/10-features/src/build.rs	10
 slices/10-features/src/doubt.rs	10
 slices/10-features/src/draft.rs	10

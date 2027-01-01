@@ -3,6 +3,7 @@
 //! Provenance: original code.
 
 use crate::blobs::Blobs;
+use crate::flat::{is_blob_flat, is_drawn_flat};
 use crate::frame::{Frame, LEVEL, Lines, Span};
 use crate::ink::{Page, Refusal};
 use crate::look::Ink;
@@ -107,6 +108,24 @@ impl<'a> Sheet<'a> {
             let seen = self.blobs.get(p)?.seen(picture, &ids, frame, lines)?;
             return Some((seen, Some(lines.cap() / picture.step())));
         }
+        Some((self.ink(&own).seen(frame, lines)?, None))
+    }
+
+    /// A plain flat stroke: no more ink at any place along it than it is thick.
+    pub fn is_flat(&self, piece: usize, frame: &Frame) -> bool {
+        let own = self.own(&[piece]);
+        match own.iter().find_map(|piece| piece.blob) {
+            Some([p, b]) => {
+                let blob = self.blobs.get(p).and_then(|found| found.list.get(b));
+                let both = self.page.pictures.get(p).zip(blob);
+                both.is_some_and(|(picture, blob)| is_blob_flat(picture, blob, frame))
+            }
+            None => is_drawn_flat(&self.ink(&own), frame),
+        }
+    }
+
+    /// The strokes and filled shapes of some pieces.
+    fn ink(&self, own: &[&Piece]) -> Ink<'_> {
         let strokes = own.iter().flat_map(|piece| &piece.strokes);
         let strokes = strokes.filter_map(|i| self.page.strokes.get(*i)).collect();
         // The outlines of one filled shape are painted together, so that its holes stay open.
@@ -116,11 +135,10 @@ impl<'a> Sheet<'a> {
                 shapes.entry(*fill).or_default().push(ring);
             }
         }
-        let ink = Ink {
+        Ink {
             strokes,
             shapes: shapes.into_values().collect(),
-        };
-        Some((ink.seen(frame, lines)?, None))
+        }
     }
 }
 

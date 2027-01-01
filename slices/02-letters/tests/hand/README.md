@@ -70,11 +70,11 @@ Of the 426 sizes of `truth.json` with a place here, 84 are not cut because their
 | sign | 124 | 205 | 120 | 5 | 63 | 517 |
 | touch | 0 | 0 | 1 | 1 | 7 | 9 |
 | near | 36 | 68 | 103 | 1 | 5 | 213 |
-| fraction | 2 | 12 | 2 | 0 | 0 | 16 |
+| fraction | 1 | 13 | 2 | 0 | 0 | 16 |
 | word | 3 | 19 | 48 | 0 | 2 | 72 |
 | row | 0 | 0 | 11 | 0 | 0 | 11 |
 | number | 0 | 0 | 5 | 0 | 0 | 5 |
-| size | 1 | 14 | 24 | 0 | 0 | 39 |
+| size | 0 | 15 | 24 | 0 | 0 | 39 |
 
 - **Words, letter by letter:** 506 of 888 letters are right in the open books, 263 of 379 in the others. **The right word:** with the 195 words of the sheets (large and small letters told apart) as the list, the nearest word is the right one for 69 of 171 and 43 of 72, and another one for 1 and 0; for the rest no word is near enough. A list that has only words that occur is kinder than a real one. The reader has no such list; the test never offers a word for a number.
 - **Whole sizes, open books:** 75 have no fraction, and 10 of them are right; the 65 others are the most that better letters alone could repair. 171 have a fraction, and 84 of them are right, each as one text. Before a fraction with a level bar was put together ([#491](https://github.com/mkinney/pdf2sc/issues/491)) the letters of 4 were right and 2 came out as one text. What is left: ink that hangs together with the bar or a line, a bar nearly as thick as it is long, and the inch sign.

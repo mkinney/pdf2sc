@@ -80,7 +80,8 @@ impl Reader {
 
     /// The fractions with a level bar. One of their digits has to read as one that is no mere stroke or ring, or all together
     /// as a fraction of a rule; and none as a letter that is sure. Else it is a letter above a line, or dashes that cross.
-    pub(crate) fn fractions(&self, sheet: &Sheet) -> Vec<Fraction> {
+    /// And those that are none by a small mark at one of the two numbers.
+    pub(crate) fn fractions(&self, sheet: &Sheet) -> (Vec<Fraction>, Vec<Fraction>) {
         let span = |which: &[usize], frame: &Frame| sheet.span(which, frame);
         let mut all = fractions(sheet.count(), &span);
         all.retain(|f| {
@@ -111,7 +112,11 @@ impl Reader {
                     .any(|s| s.sure && digit_at_bar(s.letter).is_none())
                 && !self.is_row(sheet, f, !ruled)
         });
-        all
+        // A comma that has grown into the bar, or ends close to it, is one piece with it.
+        for f in &mut all {
+            f.marked |= !sheet.is_flat(f.bar, &f.frame);
+        }
+        all.into_iter().partition(Fraction::is_fraction)
     }
 
     pub(crate) fn line(&self, sheet: &Sheet, row: &Row) -> Line {

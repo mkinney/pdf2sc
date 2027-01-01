@@ -11,6 +11,7 @@ pub mod claim;
 pub mod decimal;
 pub mod doubt;
 pub mod draft;
+pub mod flat;
 pub mod form;
 pub mod fraction;
 pub mod frame;

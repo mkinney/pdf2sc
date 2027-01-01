@@ -35,6 +35,8 @@ pub struct Said<'a> {
     pub crossed: bool,
     /// It has a fraction that no rule in inches has.
     pub odd: bool,
+    /// A small mark at a fraction of it can belong to one of the two numbers.
+    pub marked: bool,
 }
 
 impl Said<'_> {
@@ -150,6 +152,7 @@ pub fn claim(said: &Said) -> Claim<Text, Doubt> {
         (said.framed, Doubt::Framed),
         (said.crossed, Doubt::Crossed),
         (said.odd, Doubt::Fraction),
+        (said.marked, Doubt::AtBar),
     ];
     for (_, doubt) in doubts.into_iter().filter(|(is, _)| *is) {
         claim.doubt(Slice::Letters, doubt);
@@ -186,6 +189,7 @@ mod tests {
             framed: false,
             crossed: false,
             odd: false,
+            marked: false,
         }
     }
 

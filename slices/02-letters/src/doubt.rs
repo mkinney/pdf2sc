@@ -37,6 +37,9 @@ pub enum Doubt {
     Joined,
     /// A fraction with a level bar that no rule in inches has (`3/7`, `9/8`): one of its digits can be read wrong.
     Fraction,
+    /// A small mark stands at a fraction with a level bar, or ink hangs on its bar: it can be the point or comma of one of the
+    /// two numbers, which are two sizes then.
+    AtBar,
 }
 
 impl Doubt {
@@ -64,6 +67,9 @@ impl Doubt {
                 "Two signs of this text can hang together and be read as one. Compare it with the drawing."
             }
             Self::Fraction => "No rule in inches has this fraction. Compare it with the drawing.",
+            Self::AtBar => {
+                "A small mark stands at the bar of this fraction. Check that it is no decimal point."
+            }
             Self::Crossed => {
                 "A line runs through this text, and a sign can be hidden in it. Compare it with the drawing."
             }

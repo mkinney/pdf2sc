@@ -2,6 +2,7 @@
 //! Provenance: original code; to part a heap of weights where both halves are most alike is common practice.
 
 use super::fit::{cross, dot, minus};
+use super::head::Arrow;
 use super::held::Held;
 use super::lines::{ALIKE, Found, Stroke};
 use super::rhythm::{DASH, Pieces, Row};
@@ -14,6 +15,8 @@ pub struct Pens {
     limit: f64,
     thin: f64,
     heavy: f64,
+    /// The heavy one draws nothing but the outline.
+    outline: bool,
 }
 
 /// A line with its pen.
@@ -44,6 +47,7 @@ impl Pens {
             limit: f64::MAX,
             thin: mean.exp(),
             heavy: mean.exp(),
+            outline: false,
         };
         let mut best: Option<(f64, Self)> = None;
         for k in 1..all.len() {
@@ -54,6 +58,7 @@ impl Pens {
                     limit: ((a.1 + b.1) / 2.0).exp(),
                     thin: a.1.exp(),
                     heavy: b.1.exp(),
+                    outline: true,
                 };
                 best = Some((apart, own));
             }
@@ -71,7 +76,29 @@ impl Pens {
             },
             thin,
             heavy,
+            outline: heavy > thin,
         }
+    }
+
+    /// The thin lines can be those of the frame and the tables alone, and all of the drawing is from the heavy pen. The lines of the sizes
+    /// tell: where they are heavy too, a heavy line is not always outline. With no such line, or with some of each, it stays outline.
+    pub fn told_by(mut self, arrows: &[Arrow], strokes: &[Stroke]) -> Self {
+        let has_arrow = |s: &&Stroke| {
+            arrows.iter().any(|a| {
+                let ends = [s.a, s.b].map(|p| minus(a.tip, p));
+                let [near, far] = ends.map(|v| dot(v, a.way));
+                let aside = ends.map(|v| cross(a.way, v).abs());
+                near.abs().min(far.abs()) < 0.5 * a.long
+                    && near.max(far) > 1.5 * a.long
+                    && aside[0].max(aside[1]) < 0.3 * a.wide
+            })
+        };
+        let weights = strokes.iter().filter(has_arrow).filter_map(|s| s.weight);
+        let (heavy, thin): (Vec<f64>, Vec<f64>) = weights.partition(|w| *w > self.limit);
+        if heavy.len() >= SIZES && heavy.len() > MOSTLY * thin.len() {
+            self.outline = false;
+        }
+        self
     }
 
     fn apart(self) -> Option<Self> {
@@ -80,7 +107,7 @@ impl Pens {
 
     /// Is this the heavy one of two pens? It draws the outline, and no dashes.
     pub fn is_outline(&self, width: f64) -> bool {
-        self.heavy > self.thin && width >= self.heavy
+        self.outline && width >= self.heavy
     }
 
     /// The width of its pen. `None` as weight: it was too short to say, and is taken as thin.
@@ -92,6 +119,10 @@ impl Pens {
         }
     }
 }
+
+/// So many lines of sizes have to be heavy, and so many times as many as thin ones, before the whole drawing is from one pen.
+const SIZES: usize = 2;
+const MOSTLY: usize = 4;
 
 /// Heights of a capital: gaps up to here need no rhythm, only to be even.
 const GAP: f64 = 0.9;
@@ -273,6 +304,41 @@ pub fn drawn(found: &Found, held: &Held, pens: &Pens, cap: f64) -> Vec<Drawn> {
 mod tests {
     use super::*;
     use crate::scan::fit::Sums;
+
+    /// The thin lines of a frame do not make the heavy pen that draws all the rest an outline.
+    #[test]
+    fn the_lines_of_the_sizes_tell_whether_the_heavy_pen_is_the_outline() {
+        let size = |y: f64, weight: f64| Stroke {
+            a: [0.0, y],
+            b: [200.0, y],
+            weight: Some(weight),
+            sums: Sums::default(),
+        };
+        let arrow = |y: f64| Arrow {
+            tip: [200.0, y],
+            way: [1.0, 0.0],
+            long: 20.0,
+            wide: 7.0,
+            line: 1.0,
+            stop: true,
+            fit: 1.0,
+            s: 0.0,
+            weighed: false,
+        };
+        let told = |weights: &[f64]| {
+            let at = |k: usize| 100.0 * k as f64;
+            let all = weights.iter().enumerate();
+            let strokes: Vec<Stroke> = all.map(|(k, w)| size(at(k), *w)).collect();
+            let arrows: Vec<Arrow> = (0..weights.len()).map(|k| arrow(at(k))).collect();
+            Pens::with(2.0, 6.0)
+                .told_by(&arrows, &strokes)
+                .is_outline(6.0)
+        };
+        assert!(!told(&[6.0, 6.0]), "one pen for the drawing");
+        assert!(told(&[2.0, 2.0]), "two pens");
+        assert!(told(&[6.0, 2.0, 6.0]), "some of each");
+        assert!(told(&[6.0]) && told(&[]), "too few to say");
+    }
 
     /// Where the first and the last dash touch an edge they are a pixel aslant.
     #[test]

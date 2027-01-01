@@ -310,7 +310,7 @@ fn traced(
     // What the thinning makes of a wide head looks like a sign before the number.
     let of_head = |s: &lines::Stroke| arrows.iter().any(|a| a.has_barb([s.a, s.b]));
     found.strokes.retain(|s| !of_head(s));
-    let pens = pens::Pens::of(&found);
+    let pens = pens::Pens::of(&found).told_by(&arrows, &found.strokes);
     let held = held::Held::of(&found.strokes, &found.bows, cap, Some(&sight));
     let mut lines = pens::drawn(&found, &held, &pens, cap);
     axes::centered(&mut lines, &found.bows, &pens, cap);

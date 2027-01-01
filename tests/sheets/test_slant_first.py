@@ -15,8 +15,8 @@ class SlantFirst(unittest.TestCase):
     def test_the_truth_is_that_of_school_arithmetic(self):
         for form, its in FORMS.items():
             for seed in range(SEEDS):
-                wide, deep, high, d, cut, mm = (3.75, 0.5, 2.5, 0.125, 0.375, 25.4) if seed % 2 else (96, 13, 64, 3, 8, 1)
-                area = wide * high - 3 * math.pi / 4 * d**2 - (cut**2 / 2 if its.cut else 0)
+                wide, deep, high, d, cut, second, mm = (3.75, 0.5, 2.5, 0.125, 0.375, 0.15625, 25.4) if seed % 2 else (96, 13, 64, 3, 8, 96, 1)
+                area = wide * high - 3 * math.pi / 4 * d**2 - (cut**2 / 2 if its.cut else 0) - (second if its.second else 0)
                 found = truth(form, seed)
                 self.assertAlmostEqual(found["volume_mm3"], area * deep * mm**3, 4)
                 self.assertEqual(found["box_mm"], [round(n * mm, 9) for n in (wide, deep, high)])

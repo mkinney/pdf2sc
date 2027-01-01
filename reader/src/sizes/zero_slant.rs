@@ -34,8 +34,15 @@ impl Straight {
         to_segment(p, self.from, self.bend) <= MEET
     }
 
+    /// Does the line of a number surely step aside here, to this place? An edge of the outline of a view has the next edge at its end, so
+    /// where a line of a number touches it, three lines meet. Then the slant can be an edge, and so can all that follows it.
+    pub fn steps_to(&self, ground: &Ground, next: Point) -> bool {
+        let found = self.goes_on(ground);
+        found.is_some_and(|p| distance(p, next) <= MEET)
+    }
+
     /// The one line that goes on from the bend. None when something else is there, or ends at the straight piece, as the edges of the part
-    /// do where a line touches them: then the slant can be a side of the part, or a line of a hatch.
+    /// do where a line touches them: then the slant can be a side of the part, or a line of a hatch. A line drawn twice is one.
     fn goes_on(&self, ground: &Ground) -> Option<Point> {
         let area = grown(box_of(&[self.from, self.bend]), MEET);
         let is_at = |e: Point, p: Point| distance(e, p) <= MEET;
@@ -46,10 +53,11 @@ impl Straight {
                 continue;
             }
             if is_at(a, self.bend) || is_at(b, self.bend) {
-                if next.is_some() {
+                let far = far_end([a, b], self.bend);
+                if next.is_some_and(|n| distance(n, far) > MEET) {
                     return None;
                 }
-                next = Some(far_end([a, b], self.bend));
+                next = Some(far);
             } else if self.holds(a) || self.holds(b) || to_segment(self.bend, a, b) <= MEET {
                 return None;
             }

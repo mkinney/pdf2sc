@@ -31,13 +31,15 @@ SIZES = {
     "mm": (MM, (96, 13, 64), ((20, 12), (45, 28), (70, 40)), 3, 3, 8, 3),
     "inch": (INCH, (3.75, 0.5, 2.5), ((0.75, 0.5), (1.75, 1.125), (2.75, 1.625)), 0.125, 0.125, 0.375, 0.125),
 }
+SECOND = {"mm": (12, 16), "inch": (0.5, 0.625)}  # the second cut corner, along and up: its numbers need room beside the others
 
 
 @dataclasses.dataclass(frozen=True)
 class Form:
     """`way`: how a bent line is drawn (`path`); `at`: which place has it: a hole, the far edge, the zero, or all; `times`: so many steps aside;
     `fan`: the holes stand close, and the second and the third line step aside by one and by two steps; `says`: another number than that of
-    its place; `comes`: part, mark or open. Open: a part that is right, or a question."""
+    its place; `cut`: the upper right corner is cut off; `second`: the upper left one too, by SECOND; `comes`: part, mark
+    or open. Open: a part that is right, or a question."""
     about: str
     way: str = "centre"
     at: str = "hole"
@@ -46,6 +48,7 @@ class Form:
     comes: str = "part"
     says: str = ""
     cut: bool = False
+    second: bool = False
     both: bool = False
 
 
@@ -76,6 +79,7 @@ FORMS = {
     "dashed": Form("the bent line is dashed", "dashed", comes="open"),
     "curve": Form("the bend is a small curve", "curve", comes="open"),
     "cut-corner": Form("no line bends, and two lines touch the ends of the slanted side of a cut corner", "straight", cut=True),
+    "cut-corners": Form("the same with two cut corners, and one is larger", "straight", cut=True, second=True),
     "says-bend": Form("the number is that of the bend, and the line leads to another place", says="bend", comes="mark"),
     "fan-says-next": Form("the same in a fan: the number is that of the next hole", fan=True, says="bend", comes="mark"),
 }
@@ -111,8 +115,9 @@ class Plate:
             self.holes = tuple(tuple(first + self.sign * n * close if j == i else p[j] for j in (0, 1)) for n, p in enumerate(self.holes))
 
     def part(self):
-        wide, high, cut = self.wide, self.high, self.cut
-        corners = ((0, 0), (wide, 0), (wide, high - cut), (wide - cut, high), (0, high)) if self.form.cut else ((0, 0), (wide, 0), (wide, high), (0, high))
+        wide, high, cut, (left, down) = self.wide, self.high, self.cut, SECOND[self.unit]
+        upper = ((left, high), (0, high - down)) if self.form.second else ((0, high),)
+        corners = ((0, 0), (wide, 0), (wide, high - cut), (wide - cut, high), *upper) if self.form.cut else ((0, 0), (wide, 0), (wide, high), (0, high))
         return Part("PLATE", self.unit, "STEEL", ("front", "side"), (Bar(corners, self.deep),), tuple(Rod(1, p, self.d, 0, self.deep) for p in self.holes))
 
     def places(self, row):
@@ -126,6 +131,10 @@ class Plate:
         out = [(p[i], p[1 - i], self.sign * steps.get(n, 0) * form.times * self.step) for n, p in enumerate(self.holes)]
         aside = lambda *of: self.sign * self.step if bent and form.at in of else 0
         out += [(0, 0, aside("zero", "all")), (end, 0, aside("edge", "all"))]
+        if form.second:
+            left, down = SECOND[self.unit]
+            # The upper edge begins behind the cut, and another line touches the lower end of the cut.
+            out[-1:] = [(left, self.high, 0), out[-1]] if row else [(end, left, 0), (end - down, 0, 0)]
         if form.cut:
             out.append((end - self.cut, (self.wide, self.high)[row], 0))  # its line runs through the view to the cut corner
         return out
@@ -181,6 +190,8 @@ class Plate:
                 s.edge([(0, v), (self.deep, v)], width=0.35, dash="4 2")
         if self.form.cut:
             s.edge([(0, self.high - self.cut), (self.deep, self.high - self.cut)])
+        if self.form.second:
+            s.edge([(0, self.high - SECOND[self.unit][1]), (self.deep, self.high - SECOND[self.unit][1])], width=0.35, dash="4 2")
         s.across((0, 0), (self.deep, 0), -34, number(self.deep, self.unit, {"lead": "."}), self.deep)
         return s
 

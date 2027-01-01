@@ -155,6 +155,8 @@ pub fn stubs_at(id: usize, r: &Run, ground: &Ground, arrows: &Arrows) -> Vec<Stu
     let text = [area[1 - k], area[3 - k]];
     let (mut from, mut long) = (*at, 0.0);
     let mut out = Vec::new();
+    // No step so far can be an edge of the part.
+    let mut is_own = true;
     for _ in 0..=STEPS {
         let Some(far) = reach(ground, from, *way) else {
             break;
@@ -177,11 +179,13 @@ pub fn stubs_at(id: usize, r: &Run, ground: &Ground, arrows: &Arrows) -> Vec<Stu
             short: long < LEAST * r.size,
             bend: false,
         });
-        match step(ground, arrows, foot, *way) {
+        let (bend, way) = (foot, *way);
+        let straight = Straight { from, bend, way };
+        match step(ground, arrows, foot, way) {
             Err(()) => return Vec::new(),
+            Ok(None) if !is_own => break,
             Ok(None) => {
-                let (bend, way) = (foot, *way);
-                let Ok(place) = slant(ground, arrows, &Straight { from, bend, way }, r.size) else {
+                let Ok(place) = slant(ground, arrows, &straight, r.size) else {
                     return Vec::new();
                 };
                 let Some((place, last)) = place.zip(out.last().copied()) else {
@@ -200,6 +204,7 @@ pub fn stubs_at(id: usize, r: &Run, ground: &Ground, arrows: &Arrows) -> Vec<Stu
                 break;
             }
             Ok(Some(next)) => {
+                is_own &= straight.steps_to(ground, next);
                 long += distance(next, foot);
                 from = next;
             }

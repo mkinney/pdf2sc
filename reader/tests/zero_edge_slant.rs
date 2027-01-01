@@ -172,6 +172,72 @@ fn a_slanted_line_of_the_part_is_no_piece_of_a_line_that_touches_it() {
     }
 }
 
+/// A plate of 200 x 100 points through these upper corners, and a straight line that ends `gap` before its left side, at the height `y`.
+fn cut_plate(top: &[[f64; 2]], said: &str, y: f64, gap: f64) -> Sizes {
+    let corners = [&[[0.0, 0.0]], top, &[[200.0, 0.0], [0.0, 0.0]]].concat();
+    let sides = corners.windows(2).map(|w| edge(w[0], w[1]));
+    let touches = left(said, &[[-gap, y], [-34.0, y]]);
+    let outline: String = sides.collect();
+    let numbers = side(&[("0", 0.0), ("50", 100.0)]);
+    read_in(Unit::Mm, &(outline + &row(&ROW) + &numbers + &touches))
+}
+
+#[test]
+fn a_straight_line_that_touches_a_cut_corner_has_no_bend() {
+    let mut asks = Vec::new();
+    for cut in [3.0, 5.0, 10.0, 15.0] {
+        let c = 2.0 * cut;
+        let second = |d: f64| vec![[200.0 - d, 100.0], [200.0, 100.0 - d]];
+        for (name, right) in [
+            ("the same", second(c)),
+            ("twice as large", second(2.0 * c)),
+            ("half as large", second(c / 2.0)),
+            ("a leaning side", vec![[170.0, 100.0]]),
+        ] {
+            for gap in [0.0, 0.5, 1.0, 4.0] {
+                let top = [vec![[0.0, 100.0 - c], [c, 100.0]], right.clone()].concat();
+                let said = format!("{}", 50.0 - cut);
+                let all = cut_plate(&top, &said, 100.0 - c, gap);
+                let size = at(&all, &said, 1, [DOWN, DOWN - 100.0 + c]);
+                if !size.sure() {
+                    asks.push(format!("{cut} {name} {gap}: {:?}", size.doubts));
+                }
+            }
+        }
+    }
+    assert!(asks.is_empty(), "{} of 64: {asks:#?}", asks.len());
+}
+
+#[test]
+fn a_number_that_fits_either_bend_of_a_line_with_two_asks() {
+    // From the hole at 40 aslant to the first bend, level, and by a second slant to the number.
+    for (first, second) in [(52.0, 64.0), (28.0, 16.0), (52.0, 30.0)] {
+        let line = [
+            [60.0, 40.0],
+            [45.0, first],
+            [10.0, first],
+            [-10.0, second],
+            [-34.0, second],
+        ];
+        for y in [first, second] {
+            let said = format!("{}", y / 2.0);
+            let all = sheet(&ROW, &SIDE, &left(&said, &line));
+            let size = one(&all, &said);
+            assert!(size.doubts.contains(&Doubt::OnlyBend), "{line:?}: {size:?}");
+        }
+        let all = sheet(&ROW, &SIDE, &left("20", &line));
+        assert!(at(&all, "20", 1, [DOWN, DOWN - 40.0]).sure(), "{all:#?}");
+    }
+}
+
+#[test]
+fn a_slant_that_the_file_draws_twice_is_one() {
+    let line = [[60.0, 40.0], [-10.0, 49.0], [-34.0, 49.0]];
+    let again = edge(line[1], line[0]);
+    let all = sheet(&ROW, &SIDE, &(left("20", &line) + &again));
+    assert!(at(&all, "20", 1, [DOWN, DOWN - 40.0]).sure(), "{all:#?}");
+}
+
 #[test]
 fn a_slant_with_an_arrow_at_its_end_is_no_line_of_a_row() {
     let line = above("30", &[[60.0, -50.0], [69.0, 10.0], [69.0, 34.0]]);

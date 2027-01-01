@@ -51,7 +51,7 @@
   {"name": "settled", "about": "Notes that settle the depth (#371)", "needs": ["open"], "job": "open-3",
    "merge": {"run": "python3 plugin/importer/ci/test_settled.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 178, "minutes": 0.72, "most": 2}},
   {"name": "slant-first", "about": "Bent lines from a zero edge whose slant begins at the part (#533)", "needs": ["open"], "job": "open-3",
-   "merge": {"run": "python3 plugin/importer/ci/test_slant_first.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 224, "minutes": 0.9, "most": 2}},
+   "merge": {"run": "python3 plugin/importer/ci/test_slant_first.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 232, "minutes": 0.9, "most": 2}},
   {"name": "crowded", "about": "Sheets with far more lines than the part has: on a merge each crowd on each part, and those of #457 (#367)", "needs": ["open"], "job": "open-3",
    "paths": ["tests/sheets/crowded.py", "plugin/importer/ci/test_crowded.py"],
    "merge": {"run": "python3 plugin/importer/ci/test_crowded.py \"$PACKAGE\" \"$SCRATCH\" --small", "sheets": 42, "minutes": 1.56, "most": 3},

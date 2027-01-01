@@ -304,7 +304,7 @@ python3 -I tests/sheets/tongues.py --list                                       
 python3 -I tests/sheets/score_tongues.py target/release/examples/sizes --seeds 3 --list      # what the reader makes of the notes
 ```
 
-In CI [score_tongues.py](score_tongues.py) is red when a note is wrong without a mark, or does worse than the same note in English. Six of the sheets are [kept](../README.md) for [a test of the importer](../../plugin/importer/src/tongues_tests.rs): the part is the same in each language. The words are in [languages.txt](../../reader/src/sizes/languages.txt), the Chinese signs in [a font of their own](fonts/README.md).
+In CI [score_tongues.py](score_tongues.py) is red when a note is wrong without a mark, or does worse than the same note in English. [test_import.py](../../plugin/importer/ci/test_import.py) lets SolidCraft build seven of the notes in each language: one volume, and as many questions as in English. The three sheets with both faces are [kept](../README.md) for [a test without SolidCraft](../../plugin/importer/src/tongues_tests.rs). The words are in [languages.txt](../../reader/src/sizes/languages.txt), the Chinese signs in [a font of their own](fonts/README.md).
 
 ## What the importer makes of them
 

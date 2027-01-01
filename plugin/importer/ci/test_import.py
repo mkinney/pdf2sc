@@ -32,7 +32,7 @@ from no_part import a_little_off, is_refused  # noqa: E402
 from only_end import goes_through, without_unit  # noqa: E402
 from pictures import from_pictures  # noqa: E402
 from seats import SEATS  # noqa: E402
-from several import as_drawn, full_sheet, in_a_language, one_part  # noqa: E402
+from several import as_drawn, full_sheet, in_three_languages, one_part  # noqa: E402
 from side_by_side import AT_ONCE, side_by_side  # noqa: E402
 from sheets import SHEETS, example, module, one_view, overfull, with_a_wrong_number, with_an_unclear_size, with_more, with_nothing_more  # noqa: E402
 from test_sheet import has_its_holes  # noqa: E402
@@ -340,12 +340,10 @@ def sample(host, name, why, plates):
         one_part(host, name)
     elif why is None and name.startswith("full/"):
         full_sheet(host, name)
-    elif why is None and name.startswith("tongues/"):
-        in_a_language(host, name)
     elif name == PIN:
         the_step_pin(host)
-    elif name.startswith("plain/") or why is None and name.startswith(("bars/", "one-or-several/")):
-        return  # test_plain.py and tests/bars/run.py compare each with its part; one-or-several/README.md says what is not
+    elif name.startswith("plain/") or why is None and name.startswith(("bars/", "one-or-several/", "tongues/")):
+        return  # test_plain.py and tests/bars/run.py compare each with its part, and in_three_languages; one-or-several/README.md says what is not
     elif why is None:
         assert name == SHOP or name in BY_EDGES, f"{name}: its volume is not known here"
         path = ROOT / "tests" / name
@@ -370,7 +368,7 @@ def main(package, scratch, cli="solidcraft-cli"):
     plates = json.loads((ROOT / "tests/unit/truth.json").read_text(encoding="utf-8"))
     likely = module("tests/unit/make.py").SHEETS["mm-by-lines"][1]
     # The long ones first, so that none is left alone at the end.
-    jobs = [in_each_style, lambda host, folder: a_little_off(host, folder, MEASURE, LIST)]
+    jobs = [in_each_style, in_three_languages, lambda host, folder: a_little_off(host, folder, MEASURE, LIST)]
     jobs += [lambda host, folder, one=one: drawn_here(host, folder, *one) for one in (SHEETS | SEATS).items()]
     jobs += [lambda host, folder, one=one: wrong_numbers(host, *one, folder) for one in (SHEETS | SEATS).items()]
     jobs += [lambda host, folder: wrong_numbers(host, "mm-by-lines", lambda: (likely(),), folder)]

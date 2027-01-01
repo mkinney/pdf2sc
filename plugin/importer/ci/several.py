@@ -54,15 +54,22 @@ def full_sheet(host, name):
     print(f"{name}: built with its volume and box, and it asks", flush=True)
 
 
-def in_a_language(host, name):
-    """A block of 70 x 45 x 30 with holes of 6.6 through it, the same in each language (tests/sheets/tongues.py): one that is 11 wide for
-    the first 6, or two that are also 13 wide for the last 2.5, which a note at the view from below says."""
-    disc = lambda d, high: math.pi / 4 * d * d * high
-    one = disc(11, 6) + disc(6.6, 24)
-    both = 2 * (disc(11, 6) + disc(6.6, 21.5) + disc(13, 2.5))
-    reply, (measured,) = host.open(ROOT / "tests" / name, MEASURE)
-    got, box = volume_and_box(name, measured)
-    right = 70 * 45 * 30 - (both if "both-faces" in name else one)
-    assert near(got, right), (name, got, right, reply["loss_report"])
-    assert all(near(a, b) for a, b in zip(sorted(box), (30, 45, 70))), (name, box)
-    print(f"{name}: built with its volume and box", flush=True)
+def in_three_languages(host, scratch):
+    """The block of tests/sheets/tongues.py with its note in English, in Chinese and in German: each has the volume and the box of its
+    truth, and as many questions as in English. Not the notes of which the English one gives no part either."""
+    made = scratch / "tongues"
+    made.mkdir()
+    for what in ("through", "through-hole", "four", "blind", "blind-behind", "bore-words", "both-faces"):
+        marks = []
+        for tongue in ("en", "zh", "de"):
+            name = f"{what}-{tongue}"
+            subprocess.run([sys.executable, "-I", str(ROOT / "tests/sheets/tongues.py"), name, "--out", str(made)], check=True, stdout=subprocess.DEVNULL)
+            path = made / f"tongue-{name}-0.pdf"
+            right = json.loads(path.with_suffix(".truth.json").read_text(encoding="utf-8"))
+            reply, (measured, listed) = host.open(path, MEASURE, LIST)
+            got, box = volume_and_box(name, measured)
+            assert near(got, right["volume_mm3"]), (name, got, right, reply["loss_report"])
+            assert all(near(a, b) for a, b in zip(sorted(box), (30, 45, 70))), (name, box)
+            marks.append(sum(p["comment"].startswith(MARK) for p in without_unit(name, listed)))
+        assert len(set(marks)) == 1, (what, marks)
+        print(f"the block with its note in three languages, {what}: one volume, {marks[0]} to check in each", flush=True)

@@ -53,10 +53,9 @@ class Tongues(unittest.TestCase):
         self.assertEqual(len(set(SIGNS)), len(SIGNS))
 
     def test_the_kept_sheets_are_these(self):
-        for what in ("bore-words", "both-faces"):
-            for tongue in LANGUAGES:
-                kept = HERE.parent / f"tongues/{what}-{tongue}.pdf"
-                self.assertEqual(kept.read_bytes(), sheet(f"{what}-{tongue}")[0].pdf(), kept.name)
+        for tongue in LANGUAGES:
+            kept = HERE.parent / f"tongues/both-faces-{tongue}.pdf"
+            self.assertEqual(kept.read_bytes(), sheet(f"both-faces-{tongue}")[0].pdf(), kept.name)
 
     def test_what_is_not_sure_says_so(self):
         for name in FORMS:

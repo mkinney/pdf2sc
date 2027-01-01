@@ -9,6 +9,7 @@ tolerance sheets that of their own score.py; no line of the reader is used. Orig
 """
 
 import json
+import re
 import subprocess
 import sys
 
@@ -41,6 +42,24 @@ def left_out(sizes):
     return {words.replace(" ", ""): why for words, why in sizes.get("left", [])}
 
 
+OWN = re.compile(r"\d ?(?:(mm)|(?:in(?:ch)?\b\.?|\"))", re.IGNORECASE)
+MM = {"mm": 1.0, "inch": 25.4}
+
+
+def in_unit_of(labels, sizes):
+    """The sizes that name their own unit, with their numbers in the unit of the labels: the reader gives 20 for `20 mm` when it knows no unit of the
+    sheet, and also when it takes the sheet as one in mm. A number without a unit stays as it is."""
+    out = []
+    for size in sizes["sizes"]:
+        own = OWN.search(size["text"] or "")
+        if own and size["kind"] != "angle" and size["value"] is not None:
+            k = MM[sizes.get("unit") or ("mm" if own[1] else "inch")] / MM[labels["unit"]]
+            limits = size["tolerance"] and [k * v for v in size["tolerance"]]
+            size = {**size, "value": k * size["value"], "tolerance": limits}
+        out.append(size)
+    return out
+
+
 def of_shape(labels, sizes, number=0):
     """A case with a shape, by itself or as box `number` of a large sheet."""
     view = labels["views"][number]
@@ -49,7 +68,7 @@ def of_shape(labels, sizes, number=0):
         return ("missed" if wants else "right"), f"the file is refused: {sizes['refused']}"
     left = left_out(sizes)
     rows = []
-    for state, want, why, marked, tied in compare(wants, sizes["sizes"] + sizes["notes"], view["box"]):
+    for state, want, why, marked, tied in compare(wants, in_unit_of(labels, sizes) + sizes["notes"], view["box"]):
         if state == "missed" and not why:
             why = f"left out: {left[key]}" if (key := want["text"].replace(" ", "")) in left else "not found"
         rows.append((state, want, why, marked, tied))

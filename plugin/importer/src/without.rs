@@ -5,6 +5,7 @@
 
 use crate::choice::Choice;
 use crate::kept::Kept;
+use crate::mixed;
 use crate::part::review;
 use crate::sheet::all_lines;
 use crate::sizes::{Read, Source, read_in};
@@ -121,11 +122,15 @@ pub fn without(
     on_doubt: Doubt,
 ) -> Without {
     let read = match unit::taken(page, sizes, choice, on_doubt) {
-        Ok(taken) => read_in(page, sizes, source, choice, taken),
+        Ok(mut taken) => {
+            let again = mixed::again(page, sizes, choice, &mut taken);
+            let sizes = again.as_ref().unwrap_or(sizes);
+            read_in(page, sizes, source, choice, taken)
+        }
         Err(why) if sizes.foreign.is_some() => Err(why),
         Err(_) => {
             let unit = likely(page, sizes);
-            let its = page.sizes_in(Some(unit));
+            let its = page.sizes_guessed(unit);
             read_in(
                 page,
                 its.as_ref().unwrap_or(sizes),

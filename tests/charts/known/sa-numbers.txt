@@ -1,8 +1,6 @@
 # name | alone | on the sheet | why
 std-thousands-space | asked | asked | 2 350: value 2.0
-std-odd-unit-inch | wrong | asked | 1.375 IN: value 1.375
-std-odd-unit-mm | wrong | right | 20 mm: value 20.0
-std-odd-unit-mm-hole | wrong | right | Ø8 mm: value 8.0
+std-odd-unit-inch | right | marked | 1.375 IN: The number does not fit the length of its line.
 std-angle-below-one-decimals | marked | marked | 0.4°: Not joined to a line of the drawing.
 std-angle-below-one-inch | marked | marked | 0.4°: Not joined to a line of the drawing.
 std-converted-inward | asked | asked | Ø.512/.508: tolerance None

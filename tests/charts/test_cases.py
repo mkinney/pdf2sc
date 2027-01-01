@@ -148,6 +148,18 @@ class Verdict(unittest.TestCase):
             self.assertIn(name, names)
             self.assertTrue(why, name)
 
+    def test_a_size_with_its_own_unit_counts_in_it(self):
+        """`unit`: what the reader says of the sheet. 20 mm are 20 only where that is mm, or where it is open."""
+        def value(text, number, unit, of="inch"):
+            size = {"kind": "length", "text": text, "value": number, "tolerance": [0.1, -0.1]}
+            return round(verdict.in_unit_of({"unit": of}, {"unit": unit, "sizes": [size]})[0]["value"], 4)
+        self.assertEqual(value("20 mm", 20, None), 0.7874)
+        self.assertEqual(value("20 mm", 20, "mm"), 0.7874)
+        self.assertEqual(value("20 mm", 20, "inch"), 20)  # built as 20 inches: that stays wrong
+        self.assertEqual(value("20 mm", 0.7874, "inch"), 0.7874)
+        self.assertEqual(value("1.375 IN", 1.375, None, "mm"), 34.925)
+        self.assertEqual(value("1.500", 1.5, "mm"), 1.5)
+
 
 def verdict_of(state):
     from run_cases import Got  # noqa: PLC0415

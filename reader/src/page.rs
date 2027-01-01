@@ -83,6 +83,7 @@ pub struct Page {
     pub(crate) fine: bool,
     rows: Rows,
     numbered: Numbered,
+    pub(crate) taken_out: crate::pen::TakenOut,
     pub(crate) own_letters: OwnLetters,
     clips: Vec<Rect>,
     /// How many lines and shapes nobody sees. They count for the limit too.

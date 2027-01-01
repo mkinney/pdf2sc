@@ -2,7 +2,7 @@
 //! become one, and a text that is still too long is cut off with "…", with all of it under Details.
 //! Provenance: original code.
 
-use crate::part::Check;
+use crate::params::Check;
 use std::collections::HashSet;
 
 /// So many sizes with the same question are one row.

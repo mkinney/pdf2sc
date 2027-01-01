@@ -28,7 +28,7 @@ fn by_arrows(bytes: Vec<u8>) -> Result<(f64, bool), String> {
     page.without_pictures(&sizes);
     let mut read = read(&page, &sizes, &source, None, Doubt::Build).map_err(|w| w.rule)?;
     if taken > 0 {
-        mark(&mut read, taken);
+        mark(&mut read, taken, false);
         assert_eq!(read.about[0].row[0], ROW);
     }
     let marked = read.guesses.of_the_sheet;

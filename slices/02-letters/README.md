@@ -103,6 +103,10 @@ Texts of the sheets whose letters are by hand (3,208; the 186 of them that the P
 
 **Real lettering by hand** is measured since [#477](https://github.com/mkinney/pdf2sc/issues/477), on 2,511 signs and 1,484 pairs, fractions, words, rows, numbers and sizes cut out of the public plates of 16 books, six of them for the test only. Of the signs 463 are right, 958 right with a mark, 640 wrong with a mark, **64 WRONG without a mark**, and for 386 nothing is read. Of 285 whole sizes 17 are right. [tests/hand/README.md](tests/hand/README.md) has the tables, and what they do not say.
 
+### Our own values in the patterns of real sheets
+
+Since [#529](https://github.com/mkinney/pdf2sc/issues/529) 374 patterns of real sheets are filled with values of our own and drawn in 27 fonts, in each size and quality, with what sheets do to a number, and turned. Of 1,461 values with one trouble each 666 are right, 279 right with a mark, 73 right in pieces, 364 wrong with a mark, **56 WRONG without a mark** at the part that is wrong, and for 23 nothing is read. [tests/own/README.md](tests/own/README.md) has what they show. They are tests: teaching takes other seeds.
+
 ### The signs of a size, one by one
 
 A number is worth more than a word. For each text that is a size, the judge counts its signs apart (texts that the PDF names are left out):
@@ -236,6 +240,42 @@ About one text in four is sure in a PDF and one in eight in a picture; the rest 
 
 Tried with made-up sheets turned by one, two and three quarters and askew by 1.3, 2.5 and 4 degrees (`--try QUARTERS DEGREES` turns the picture first): each was set upright, and the places agree with those of the sheet that stands upright.
 
+## The catalogue: what real sheets use, each shape labelled once
+
+Where a PDF draws its letters as outlines, the same letter of the same font is drawn by the same lines each time. `examples/catalogue` ([#493](https://github.com/mkinney/pdf2sc/issues/493)) takes such PDFs and writes each different shape once: how often, on how many sheets, filled or by strokes, how high; each different row of shapes with what this slice reads there; and pictures of the shapes in a grid. First shapes with the same drawing commands are one (place, size and turn taken out), then those that differ by a small tolerance, each held against the first of its kind only. A person labels each shape from the grids, a second one does it without seeing the first list, and `tests/catalogue.py` makes the table of what the sheets use and what the reader makes of it. Where the two lists disagree there is no label. Two equal labels are no proof: where a sure reading differs from the label, a third person looks at the place on the sheet before it counts as a fault of the reader. That look found an N under the label H: the tool had taken the H and the N of one font for one shape, as it compared only their corners. It compares the whole sides now, and the N has a label of its own.
+
+On 300 private sheets: 1,310 shapes, and 99.4 % of the 28,685 places of signs have a label ([the table](https://github.com/mkinney/pdf2sc/issues/493#issuecomment-8274588231) and what was corrected in it since, in the comments below it; counts only). Both who labelled these were agents, each looking at the pictures, the second without the list of the first. Without a mark 1 of these signs is read as another sign (an α as a) and none is left out. What the reader makes up is counted apart:
+
+| made up, on the 300 sheets | with a mark | without a mark |
+|---|---|---|
+| a sign that does not stand there, in a row where each shape is a sign with a label | 1,814 (1,694 of them in rows with Chinese characters) | 0 |
+| the same in a row with a shape that is no writing or has no label: the sign can belong to that shape | 379 | 6, on 4 sheets |
+| two numbers made one over a gap (`4   0` as `40`), of 58 such gaps | 0 | 0 |
+| one number made two (`40` as `4 0`, `0.8` as `0. 8`), each number once; on 72 sheets | 153 | **122, on 52 sheets** |
+| cannot tell: a gap beside a narrow digit, one number or two; 78 on 40 sheets, not among the 58 | 30 | 48, each read as one number |
+| cannot tell: a blank is read where the sheet has a gap before a point only (`4 .5`), or at a comma (`4, 5`) | 1 | 0 |
+
+A gap counts when it is wider than 0.42 of a capital and has a digit right before it and right behind it. A narrow digit, most often a 1, is taken as wide as the others. Where only that room makes the gap no blank, it can be `15` with much room in it or `1 5`, so it is counted apart and is neither right nor lost. At a point a gap on the sheet says nothing, as many fonts leave much room there: `0. 5` is one number, right as `0.5` and split as `0. 5`. A gap before the point only can part two numbers, so a blank that is read there is counted as "cannot tell"; where they are made one (`4 .5` as `4.5`) nothing is counted. All 122 numbers that are split without a mark have a gap behind their point. They are 67 different rows; 65 of these were looked up on the sheet, and each is one number (the pictures of the other 2 did not show their place). That is a fault of the reader, [#546](https://github.com/mkinney/pdf2sc/issues/546); the open fonts Cousine and Courier Prime show it too. A + or - keeps two numbers apart by itself. A sign that comes out as `�` with a mark is not counted as made up. What is missing on most sheets, and the sheet of `tests/drawn.py` for it:
+
+| sign or word | missing on | made-up sheet | issue |
+|---|---|---|---|
+| Chinese characters | 70 % | `chinese` | [#495](https://github.com/mkinney/pdf2sc/issues/495) |
+| the finish sign | 40 % | `finish` | [#514](https://github.com/mkinney/pdf2sc/issues/514) |
+| the decimal point | 30 % | `point` | [#515](https://github.com/mkinney/pdf2sc/issues/515) |
+| the words "through all" | 28 % | `through-all` | #495 |
+| the counterbore sign | 26 % | `counterbore` | [#516](https://github.com/mkinney/pdf2sc/issues/516) |
+| the words "all other surfaces" | 26 % | `other-surfaces` | #495 |
+| 0 | 16 % | `zero` | [#517](https://github.com/mkinney/pdf2sc/issues/517) |
+| the word "through" | 14 % | `through` | #495 |
+| the dash | 12 % | `dash` | #515 |
+| the colon | 11 % | `colon` | [#518](https://github.com/mkinney/pdf2sc/issues/518) |
+
+The sheets are drawn with the open fonts of `tests/charts` and with strokes of our own for the signs and the eight Chinese characters that those fonts do not have. What is not read on them stands in [missing.txt](tests/missing.txt), and `tests/test_catalogue.py` is red when a row is new there or went.
+
+**The catalogue of private drawings is private:** the tool writes into the folder that it is given, and that folder lies outside of this repository. Only the counts of `catalogue.py table` are for others.
+
+What the tool cannot do: two rows that nearly touch are taken for one; a single upright stroke that is no outline of a font is taken for a line of the drawing; a sign that stands alone beside a text, as the finish sign does, is only taken when it is on three sheets or more.
+
 ## What it cannot do
 
 - A text whose ink hangs together with a line is marked, and often not read.
@@ -267,12 +307,17 @@ Tried with made-up sheets turned by one, two and three quarters and askew by 1.3
     cargo test -p pdf2sc-letters --test hand -- --nocapture                             real lettering by hand, cut out of old plates
     python3 -I slices/02-letters/tests/hand/cut.py [--check]                            makes those cut-outs again
     python3 -I slices/02-letters/tests/test_score.py                                    the judge judges itself
+    cargo run --release -p pdf2sc-letters --example catalogue -- OUT FILE.pdf ...       the shapes that PDFs draw, each once
+    python3 -I slices/02-letters/tests/catalogue.py table OUT                           what they use, from two lists of labels
+    python3 -I slices/02-letters/tests/drawn.py OUT                                     the sheets for what is missing most
+    python3 -I slices/02-letters/tests/test_catalogue.py                                the tool and its judge on those sheets
+    python3 -I slices/02-letters/tests/own/run.py [--new 3000] [--eye FOLDER]           our own values in the patterns of real sheets
 
 `examples/read_file` reads a real file (above). `examples/ask` reads a pack and prints one line of JSON for each page; `examples/trace` shows the pieces and rows of a page. The judges are Python and share no code with the reader. `tests/pairs.rs` holds the pairs that are easily taken for each other (the point and the comma, 1 and 7, 6 and 8, 0 and O and Ø, ± and +) on `tests/pairs.pack`.
 
 The form of a pack: `case <name> [words]`, `size <w> <h>`, `cap <points>`, `s <pen> x,y ...` a stroke, `f x,y ... ; x,y ...` a filled shape with its outlines, `p <w> <h> <offset> a b c d e f` a picture whose pixels are in `<pack>.bin`, `n <left> <top> <right> <bottom> <text>` a named text, `end`.
 
-The tests of the crate run in `ci.yml` with those of the workspace. The workflow `letters-slice.yml` runs the judges of the doors, the words with signs that look alike, the sheets and the damaged sheets. It is red when a sign or a text is wrong without a mark that [known.txt](tests/known.txt) does not name, and when one of that list went. It also checks that the cut-outs of `tests/hand` are what `cut.py` makes.
+The tests of the crate run in `ci.yml` with those of the workspace. The workflow `letters-slice.yml` runs the judges of the doors, the words with signs that look alike, the sheets, the damaged sheets, the catalogue and the fixed set of `tests/own`. It is red when a sign or a text is wrong without a mark that [known.txt](tests/known.txt) does not name, and when one of that list went; and when an answer of `tests/own` is not the one of its list. It also checks that the cut-outs of `tests/hand` are what `cut.py` makes.
 
 ## For the slice that follows, and what the first user left open
 

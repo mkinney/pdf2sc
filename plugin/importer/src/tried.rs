@@ -4,7 +4,9 @@
 //! order of `plugin/src/first.rs`. Two different parts with equally many guesses are none.
 //! Decision: docs/decisions/188-asked-in-solidcraft.md. Provenance: original code; what can be taken, only `plugin/src` says.
 
+use crate::again_marks::{differs, unproved};
 use crate::answers::{BELOW, BEYOND, NOTHING, answered};
+use crate::as_drawn::or_a_gap;
 use crate::circles::asked;
 use crate::compare::are_alike;
 use crate::either_way::either_way;
@@ -86,7 +88,8 @@ pub enum Way {
     Plate,
 }
 
-/// The reasons of the importer itself (reasons.txt).
+/// The reasons of the importer itself (reasons.txt). The first one is a question: a yes builds the part all the same.
+pub const DIFFERS: &str = "a place where the part and the drawing differ";
 pub const TWO: &str = "two different parts that fit equally well";
 pub const NO_THICKNESS: &str = "views that make no part, and a flat plate without a thickness";
 
@@ -96,6 +99,8 @@ pub struct Tried {
     pub unit: Named,
     pub built: Built,
     pub guesses: Guesses,
+    /// The numbers of the views that it is made of; none: all.
+    pub picked: Vec<usize>,
     /// Its box: `100 x 10 x 60 mm`.
     pub measures: String,
 }
@@ -113,8 +118,12 @@ fn made(read: Read, asides: &[Aside]) -> Result<Tried, Why> {
     let its = read.file.drawing.unit.unwrap_or(Unit::Mm);
     let material = read.file.drawing.title_block.material.clone();
     let texts = read.file.texts.clone();
+    let picked = read.file.picked.clone();
     let mut built = part(read)?;
     guesses.steps += usize::from(built.odd.is_some());
+    if let Some(again) = &built.again {
+        (guesses.differs, guesses.unproved) = (differs(again), unproved(again));
+    }
     guesses.lacks = asks_for_more(asides, &built.texts, built.noted.as_deref());
     let texts = [texts, built.texts.clone()].concat();
     guesses.straight = taken_out(&mut built, STRAIGHT);
@@ -129,6 +138,7 @@ fn made(read: Read, asides: &[Aside]) -> Result<Tried, Why> {
         unit,
         built,
         guesses,
+        picked,
         measures: format!("{} {}", long.join(" x "), its.sign()),
     })
 }
@@ -183,11 +193,22 @@ fn or_a_plate(views: &Why, plate: Why) -> Why {
 /// The part that these sizes make, or why there is none. `asides`: what stands on the sheet and is in no size.
 /// First the rows of the report about the thickness that was typed: it has them with a part and without.
 /// When all shapes of the sheet together do not line up, only some of them may be its views (some_views.rs).
-pub fn tried(
-    read: Read,
-    typed: Answers,
-    asides: &[Aside],
-) -> (Vec<[String; 2]>, Result<Tried, Why>) {
+/// With "Stop and tell me" what the part says about itself is asked here, whichever way it came, and so is a gap that alone stops it.
+pub fn tried(read: Read, typed: Answers, asides: &[Aside]) -> Went {
+    if typed.doubt == Doubt::Build {
+        return by_each_way(read, typed, asides);
+    }
+    let go = |read: Read| {
+        let (rows, made) = by_each_way(read, typed, asides);
+        (rows, made.and_then(agrees).and_then(has_all_circles))
+    };
+    let (rows, made) = go(read.clone());
+    let is_part = |read| go(read).1.is_ok();
+    (rows, made.map_err(|why| or_a_gap(&read, why, &is_part)))
+}
+
+/// By all shapes of the sheet, by places of different height, by some of the shapes.
+fn by_each_way(read: Read, typed: Answers, asides: &[Aside]) -> Went {
     let (rows, first, views) = by_all_shapes(read.clone(), typed, asides);
     let some = || some_views(&read, &|read| by_one_way(read, typed, Way::Views, asides));
     let heights = |why: &Why| {
@@ -279,6 +300,29 @@ fn small_side(its: &str) -> Why {
             "A slanted side is {its}. With \"{BUILD}\" you get the part, and a row says what to look at."
         ),
         ..Why::new(TOO_SMALL)
+    }
+}
+
+/// With "Stop and tell me" a place where the part and the drawing differ is a question, and there is no part.
+pub fn agrees(made: Tried) -> Result<Tried, Why> {
+    match made.guesses.differs.as_slice() {
+        [] => Ok(made),
+        all => Err(Why {
+            about: all
+                .iter()
+                .map(|[_, whole]| whole.as_str())
+                .collect::<Vec<_>>()
+                .join(" "),
+            ..Why::new(DIFFERS)
+        }),
+    }
+}
+
+/// The same for circles in its views that were left out: each can be a hole.
+fn has_all_circles(made: Tried) -> Result<Tried, Why> {
+    match &made.guesses.circles {
+        Some(circles) => Err(asked(circles)),
+        None => Ok(made),
     }
 }
 

@@ -2,6 +2,7 @@
 //! it does not agree with the lines, and which places no size holds, so that they stay where they are drawn.
 //! Provenance: original code.
 
+use super::rounded::round_off;
 use super::solve::{Curve, Rule, Shape, System, Work, miss};
 use super::ties::{Finder, Size, Tie};
 use crate::build::page::{P, bounds, dist};
@@ -121,25 +122,6 @@ pub fn places(curve: &Curve) -> Vec<usize> {
     }
 }
 
-/// SolidCraft cannot solve an arc whose three places stay and whose ends are not as far from its middle, be it by a rounded
-/// number. A middle that no other curve uses goes to the next place that is as far from both.
-fn round_off(shape: &mut Shape) {
-    let used: Vec<usize> = shape.curves.iter().flat_map(places).collect();
-    for curve in &shape.curves {
-        let Curve::Arc(m, a, b) = *curve else {
-            continue;
-        };
-        let [c, a, b] = [m, a, b].map(|p| shape.spots[p]);
-        let long = dist(a, b);
-        if long > 0.0 && used.iter().filter(|p| **p == m).count() == 1 {
-            let way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
-            let off = (0..2).map(|k| (c[k] - (a[k] + b[k]) / 2.0) * way[k]);
-            let off: f64 = off.sum();
-            shape.spots[m] = [c[0] - off * way[0], c[1] - off * way[1]];
-        }
-    }
-}
-
 /// Whether a size is what the lines have. `turned`: so far can an angle be from them.
 pub fn same(
     rule: Rule,
@@ -205,12 +187,14 @@ impl Held {
         }
     }
 
+    /// `hangs`: the place nearest to this one stays, so that the views of one part keep their common corner.
     /// `outline`: how many of the first places belong to the edges. `fits`: whether a length in mm is so long as the lines say.
     /// `sizes`: those that are to drive first come first. `work`: when it is over, the view stays as it is drawn, because few places
     /// can have thousands of lines between them.
     pub fn new(
         shape: Shape,
         outline: usize,
+        hangs: P,
         sizes: &[Size],
         exact: Exact,
         fits: &dyn Fn(f64, f64) -> bool,
@@ -218,7 +202,11 @@ impl Held {
     ) -> Self {
         let drawn = shape.clone();
         let mut system = System::within(shape, work.clone());
-        let low = |i: &usize| drawn.spots[*i][0] + drawn.spots[*i][1];
+        let low = |i: &usize| {
+            (0..2)
+                .map(|k| (drawn.spots[*i][k] - hangs[k]).abs())
+                .sum::<f64>()
+        };
         let corner = (0..outline).min_by(|a, b| low(a).total_cmp(&low(b)));
         if let Some(corner) = corner {
             for (k, is) in drawn.spots[corner].into_iter().enumerate() {
@@ -367,29 +355,4 @@ fn hold_the_rest(system: &mut System, drawn: &[P], level: f64) -> Option<usize> 
         matches!(system.shape.curves[*c], Curve::Circle(_)) && system.is_new(Rule::Wide(*c, false))
     });
     Some(held + open.count())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_fixed_arc_has_its_middle_as_far_from_both_ends() {
-        let off = [0.02, 0.01];
-        let mut shape = Shape {
-            spots: vec![off, [10.0, 0.0], [0.0, 10.0]],
-            curves: vec![Curve::Arc(0, 1, 2)],
-            radii: vec![0.0],
-        };
-        round_off(&mut shape);
-        let [c, a, b] = [0, 1, 2].map(|i| shape.spots[i]);
-        assert!((dist(c, a) - dist(c, b)).abs() < 1e-9);
-        assert!(dist(c, off) < 0.02);
-        // A middle that belongs to an edge too stays.
-        shape.curves.push(Curve::Line(0, 1));
-        shape.radii.push(0.0);
-        shape.spots[0] = off;
-        round_off(&mut shape);
-        assert_eq!(shape.spots[0], off);
-    }
 }

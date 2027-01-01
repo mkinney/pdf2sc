@@ -36,6 +36,7 @@ views that make no part, and one of them could be a flat plate with another thic
 views that make no part, and one of them could be a flat plate with more than one thickness | it could be a flat plate, but the drawing does not say so | other: is it a flat plate? Then open this file again, choose "Build it, and mark each guess", and type the right thickness
 # Lines that nothing explains.
 a view without a closed outline | the outline of one view has a gap | yourself
+a view with a gap in its edges, and nothing may be guessed | one view has a gap in its edges | other: open this file again and choose "Build it, and mark each guess", if both pieces are one view
 an edge that is drawn too small to be built | one edge is drawn too small to be built | yourself
 two places that are drawn too close to tell apart | two places are drawn too close to tell apart | yourself
 an outline that is not the outermost one | the outer edge of one view was not found | yourself
@@ -154,6 +155,7 @@ a size that it needs cannot be used | one size that the part needs cannot be use
 # What the importer finds out about the part that it made.
 two different parts that fit equally well | two different parts fit this drawing | there: answer its questions, which tell the two apart
 one line that does not fit the others | one line does not fit the others | other: look at that line. If all others are right, open this file again and choose "Build it, and mark each guess"
+a place where the part and the drawing differ | the part differs from the drawing at one place | other: look at that place. If the sizes are right, open this file again and choose "Build it, and mark each guess"
 it has a shape that cannot be checked | its shape cannot be compared with the drawing | yourself
 what its sizes make does not look like the drawing | its sizes make another shape than the drawing shows | there: check each size
 SolidCraft makes something else from its sizes | SolidCraft made another shape than the drawing shows | yourself

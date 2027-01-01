@@ -322,7 +322,7 @@ fn a_size_that_is_not_in_parameters_drives_nothing() {
     assert_eq!(seen.told.loose, [(1, 1)]);
 }
 
-/// A detail that is drawn twice as large, with two sizes of its own.
+/// A shape out of line that is drawn twice as large, with all sizes of its own: it seems to be another part (#360).
 #[test]
 fn a_view_in_another_scale_gets_no_dimensions_and_its_sizes_are_named() {
     let mut sheet = steps(84.0);
@@ -331,8 +331,8 @@ fn a_view_in_another_scale_gets_no_dimensions_and_its_sizes_are_named() {
     sheet.sizes.push(down(10.0, 100.0, 180.0, 740.0));
     let seen = seen(&sheet, &[]);
     let names = [
-        "View 1 (no part)",
-        "?? check this: size of view 2 (no part)",
+        "Part 1, view 1 (no part)",
+        "?? check this: size of part 2, view 2 (no part)",
     ];
     assert_eq!(seen.names, names);
     let mut without = seen.told.without.clone();

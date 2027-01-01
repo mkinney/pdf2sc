@@ -12,7 +12,7 @@ publish = false
 [dependencies]
 pdf2sc-sheet = { path = "../../sheet" }
 
-# Only the example `read_file` uses these, to open a real file (a PDF page, a PNG, a JPEG): the library itself keeps `sheet`
+# Only the examples `read_file` and `catalogue` use these, to open a real file (a PDF page, a PNG, a JPEG) and to write a PNG: the library itself keeps `sheet`
 # as its one dependency. hayro (MIT or Apache-2.0) paints a page of a PDF and is what `reader` reads PDFs with; png (MIT or
 # Apache-2.0) and zune-jpeg (MIT, Apache-2.0 or Zlib) unpack pictures and are in the Cargo.lock of the repository already.
 [dev-dependencies]

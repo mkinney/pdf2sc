@@ -13,7 +13,7 @@ use super::reading::{Reading, Sort};
 use super::run::{Run, over};
 use super::stand::{Stand, at_bend, beside_end, gap_to};
 use super::synonyms::is_spacing;
-use crate::shapes::Point;
+use crate::shapes::{Point, distance};
 use std::collections::HashSet;
 
 /// A text with what it says. `id`: which of the runs of the page it is.
@@ -320,14 +320,14 @@ pub fn candidates(
             let own = r.clone();
             parts.push((Run { low, high, ..own }, 0.0));
         }
+        let mut whole = r.clone();
+        for b in block {
+            (whole.x0, whole.x1) = (whole.x0.min(b.x0), whole.x1.max(b.x1));
+            (whole.low, whole.high) = (whole.low.min(b.low), whole.high.max(b.high));
+        }
         // The only size of a callout can stand at its line with all its words: .250 TYP over HOLE SPACING.
         if block.len() > 1 && sized[tops[i]].len() == 1 {
-            let mut whole = r.clone();
-            for b in block {
-                (whole.x0, whole.x1) = (whole.x0.min(b.x0), whole.x1.max(b.x1));
-                (whole.low, whole.high) = (whole.low.min(b.low), whole.high.max(b.high));
-            }
-            parts.push((whole, 0.2));
+            parts.push((whole.clone(), 0.2));
         }
         let pairs = drawn.pairs.iter().enumerate();
         for (k, d) in pairs.filter(|_| item.main.sort != Sort::Radius) {
@@ -346,8 +346,16 @@ pub fn candidates(
         if head[i] != i || (apart && !item.main.signed) {
             continue;
         }
-        for (k, l) in drawn.leaders.iter().enumerate() {
-            let scores = block.iter().filter_map(|b| at_leader(b, &l.path));
+        // The line of a radius begins at the middle of its arc, and that end is no leader of its own.
+        let is_end = |l: &Leader| {
+            let c = &drawn.circles[l.circle];
+            item.main.sort == Sort::Radius && distance(l.path[0], c.centre) < c.radius / 2.0
+        };
+        let leaders = drawn.leaders.iter().enumerate();
+        for (k, l) in leaders.filter(|(_, l)| !is_end(l)) {
+            // A leader ends beside its first row, also where the longest one keeps it away from that (#475).
+            let all = block.iter().filter_map(|b| at_leader(b, &l.path));
+            let scores = all.chain(at_leader(&whole, &l.path).map(|s| s + 0.2));
             let place = Place {
                 circle: Some(l.circle),
                 leader: Some(k),

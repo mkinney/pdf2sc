@@ -225,7 +225,9 @@ await test("a size that does not fit makes no part", WIDE, async (h) => {
   const told = await h.run(`[...document.querySelectorAll("#make-told-list summary")].map((s) => s.textContent)`);
   for (const row of ["View 2 has no dimension: it stays when a size is changed", "25 mm is only in Parameters: it has no place in a sketch"]) assert.ok(told.includes(row), `${row}: ${told}`);
   assert.ok(await visible(h, "make-told"));
-  assert.equal(await h.text("make-told-above"), "In the sketches, a size that you change moves the outline, but not everywhere:");
+  // How the views were taken is said first (#360).
+  assert.ok(told.includes("The 2 views were taken as those of one part"), `${told}`);
+  assert.equal(await h.text("make-told-above"), "How the views were taken. In the sketches, a size that you change moves the outline, but not everywhere:");
   await fits(h, "does-not-fit");
   await h.click("make-save");
   const saved = await h.downloaded("NOT A FINISHED PART bar.sc");
@@ -280,9 +282,10 @@ async function sketches(h, sure) {
   await rm(join(h.out, name), { force: true });
   await h.click("make-save");
   const saved = (await h.downloaded(name)).toString("latin1");
-  const names = [1, 2].map((n) => (sure ? `"View ${n} (no part)"` : `"?? check this: size of view ${n} (no part)"`));
+  // They are not in line and each has all of its sizes, so they are of two parts (#360).
+  const names = [1, 2].map((n) => (sure ? `"Part ${n}, view ${n} (no part)"` : `"?? check this: size of part ${n}, view ${n} (no part)"`));
   assert.deepEqual(names.map((n) => saved.includes(n)), [true, true]);
-  assert.equal(saved.includes('"?? check this: size of view'), !sure);
+  assert.equal(saved.includes('"?? check this: size of part'), !sure);
 }
 
 await test("sketches in a unit that the drawing does not have", WIDE, async (h) => {

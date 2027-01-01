@@ -10,6 +10,7 @@ use super::look_hidden::{bare, has_hidden, shown_elsewhere};
 use super::look_middle::{on_middle, pitch, ring};
 use super::look_mouth::through_the_mouth;
 use super::look_thread::{as_built, in_place, reach, walls};
+use super::looked::{Beside, Looked};
 use super::page::{Arc, Line, P, View, dist, near};
 use super::places::AGREE;
 use super::rounded::nearest;
@@ -59,7 +60,7 @@ impl Lines {
     }
 
     /// Whether all places on these lines, but none near an end, are on one of the others.
-    pub(super) fn all_on(&self, others: &[&Lines]) -> bool {
+    pub fn all_on(&self, others: &[&Lines]) -> bool {
         let on = |p: P| others.iter().any(|o| o.has(p));
         let straight = |(a, b): &Line| {
             let at = |t: f64| [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -270,8 +271,13 @@ fn side_holes(sheet: &Sheet, view: usize, scale: f64) -> Vec<(usize, f64, f64)> 
 
 /// What is not as on the drawing, in words with `{3}` for size 3. `shots`: the answers to `questions`.
 pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
+    looked(sheet, shots).map(|_| ())
+}
+
+/// The same, with what was worked out for it. None when the sheet is no witness, and nothing was compared.
+pub fn looked(sheet: &Sheet, shots: &[Value]) -> Result<Option<Looked>, String> {
     if sheet.no_witness {
-        return Ok(());
+        return Ok(None);
     }
     let (scale, built) = built(sheet, shots)?;
     in_place(sheet, scale)?;
@@ -313,6 +319,7 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
     }
     // The sheet may have no hidden lines at all. On a turned part each diameter has its size in the side view.
     let bare = bare(sheet);
+    let mut beside = Vec::new();
     for (i, (part, on)) in built.iter().zip(&sheet.views).enumerate() {
         let (side, where_) = (sheet.side == Some(i), part.view.called());
         let wrong = |what: &str| Err(format!("{where_} {what}"));
@@ -328,18 +335,21 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
         };
         let seen = moved(&on.seen, [&part.seen, &part.smooth]);
         let hidden = moved(&on.hidden, [&part.hidden, &part.smooth_hidden]);
-        if !seen.all_on(&[&part.seen, &part.smooth, &curves(part, &seen, true)]) {
+        let mut bent = curves(part, &seen, true);
+        if !seen.all_on(&[&part.seen, &part.smooth, &bent]) {
             return wrong("has a line that the part lacks");
         }
         if !part.seen.all_on(&[&seen]) {
             return wrong("lacks a line of the part");
         }
         // The wall of a thread that is seen may have its outside dashed.
-        let walls = walls(sheet, i, scale, &part.seen);
+        let mut more = walls(sheet, i, scale, &part.seen);
         // The walls of a hole may be drawn on through its counterbore.
         let mouths = through_the_mouth(&part.hidden);
-        let bent = curves(part, &hidden, false);
-        if !hidden.all_on(&[&part.hidden, &part.smooth_hidden, &walls, &mouths, &bent]) {
+        let also = curves(part, &hidden, false);
+        more.lines.extend(also.lines);
+        more.arcs.extend(also.arcs);
+        if !hidden.all_on(&[&part.hidden, &part.smooth_hidden, &more, &mouths]) {
             return wrong("has a hidden line that the part lacks");
         }
         let cut = sheet.section.is_some_and(|s| s.view == i);
@@ -370,6 +380,18 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
         {
             return wrong("has a middle line where the part has no round");
         }
+        for (all, smooth) in [(&mut bent, &part.smooth), (&mut more, &part.smooth_hidden)] {
+            all.lines.extend(&smooth.lines);
+            all.arcs.extend(smooth.arcs.iter().cloned());
+        }
+        beside.push(Beside {
+            mouths,
+            seen: bent,
+            hidden: more,
+        });
     }
-    Ok(())
+    Ok(Some(Looked {
+        parts: built,
+        beside,
+    }))
 }

@@ -5,8 +5,8 @@ use super::agree::compare;
 use super::held::{Dim, Exact, Held, How, MOST, TURNED, same};
 use super::solve::{Rule, Shape, System, Work};
 use super::ties::{Finder, Size};
-use super::written::{Called, Pen};
-use super::{NEAR, SLIP, Sketches};
+use super::written::Called;
+use super::{Drawn, NEAR, SLIP, Sketches, folded::Place};
 use crate::build::flat::slack;
 use crate::build::given::Turn;
 use crate::build::page::{MARK_OFF, bounds};
@@ -78,7 +78,6 @@ impl Sketches {
         let Ok(turn) = Turn::new(file.drawing.turn) else {
             return Vec::new();
         };
-        let pen = Pen::new(self.page, self.by);
         let factor = file.drawing.unit.map_or(1.0, |u| u.factor());
         let one = |s: crate::build::Given| {
             let d = &file.dimensions[s.size];
@@ -94,7 +93,7 @@ impl Sketches {
                 kind: s.kind,
                 value,
                 count: d.count as usize,
-                marks: s.points.iter().map(|p| pen.at(*p)).collect(),
+                marks: s.points.iter().map(|p| self.flat.at(*p)).collect(),
             })
         };
         let mut out: Vec<Size> = marks(file, &turn).into_iter().filter_map(one).collect();
@@ -160,11 +159,13 @@ impl Sketches {
             level: level * self.by,
             slack: [slack(file, false), slack(file, true).to_radians()],
         };
-        let shape = |v| {
-            let (pen, [_, outline]) = self.pen(v);
+        // Whose each size is the sheet says, where no view lies on another one. Then each view is worked out on its own plane.
+        let shape = |v: &Drawn, place: &Place| {
+            let (pen, [_, outline]) = v.pen(place);
             (pen.shape, outline)
         };
-        let shapes: Vec<(Shape, usize)> = self.views.iter().map(shape).collect();
+        let on_sheet = self.views.iter().map(|v| shape(v, &self.flat));
+        let shapes: Vec<(Shape, usize)> = on_sheet.collect();
         let mut each: Vec<Vec<Size>> = vec![Vec::new(); shapes.len()];
         let sizes = self.sizes(file);
         self.without = self.unmarked(file, &sizes);
@@ -172,7 +173,10 @@ impl Sketches {
         for s in sizes {
             match self.view_of(&s, &shapes, exact) {
                 Some((i, fits)) => {
-                    each[i].push(s);
+                    let place = &self.views[i].place;
+                    let marks = s.marks.iter().map(|m| place.at(self.flat.back(*m)));
+                    let marks = marks.collect();
+                    each[i].push(Size { marks, ..s });
                     fit[i] += usize::from(fits);
                 }
                 None => self.without.push(s.size),
@@ -180,7 +184,8 @@ impl Sketches {
         }
         let fits = |is: f64, wanted: f64| self.fits(is, wanted);
         // First those that a size can move, and the simple ones of them before the full ones: no view takes the work that they need.
-        let mut all: Vec<_> = shapes.into_iter().zip(&each).enumerate().collect();
+        let folded = self.views.iter().map(|v| shape(v, &v.place));
+        let mut all: Vec<_> = folded.zip(&each).enumerate().collect();
         all.sort_by_key(|(i, ((shape, _), sizes))| {
             let moves = fit[*i] > 0 && 2 * fit[*i] >= sizes.len() && shape.spots.len() <= MOST;
             (!moves, shape.curves.len())
@@ -188,7 +193,15 @@ impl Sketches {
         let (mut held, mut left, compared) = (Vec::new(), SHEET, Work::new(COMPARE));
         for (i, ((shape, outline), sizes)) in all {
             let work = Work::new(VIEW.min(left));
-            let mut its = Held::new(shape, outline, sizes, exact, &fits, &work);
+            let mut its = Held::new(
+                shape,
+                outline,
+                self.views[i].place.corner,
+                sizes,
+                exact,
+                &fits,
+                &work,
+            );
             if its.stays {
                 let shape = &its.system.shape;
                 compare(shape, &mut its.dims, exact, &compared);

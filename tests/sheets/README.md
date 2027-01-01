@@ -65,6 +65,7 @@ In the labels, places are points of 1/72 inch from the top left corner of the pa
 | `one-pen` | the lines of the sizes are drawn with the pen of the edges: no width tells them apart |
 | `large-arrows` | arrows as long as those of a large sheet that was printed small |
 | `zero-edge` | each length is counted from one zero edge: a row of numbers along a side of a view, each at the end of a thin line without arrows, and one of them is `0`. Where two places are close, a line steps aside. The 0 is at the low or at the high end of the row. The part is the same as in `tidy` |
+| `one-pen-strokes` | `one-pen` and `strokes` at once, as simple CAD programs draw: each dash of a hidden line or a centre line is a line of its own, and its pen, which draws the sizes too, is 0.82 of the edges, 0.9 of them, or just as wide |
 
 ## Troubles of pictures
 
@@ -87,26 +88,7 @@ Widths of lines, arrows, letters, gaps and the title block differ from seed to s
 
 ## Sheets on which not each shape is a view
 
-[causes.py](causes.py) makes sheets with one trouble each ([#301](https://github.com/mkinney/pdf2sc/issues/301)), with the same three files:
-
-```sh
-python3 -I tests/sheets/causes.py --list                   # the causes, and what has to come out
-python3 -I tests/sheets/causes.py detail --seed 3          # detail-3.pdf and its two files, in target/sheets
-```
-
-| Cause | Its trouble | What has to come out |
-|---|---|---|
-| `detail` | a slot whose sizes stand only at an enlarged view of it | the part |
-| `other-scale` | a view that stands there once more, twice as large | the part |
-| `table` | a ruled table beside the views | the part |
-| `one-width` | all lines have one width, and the arrow heads are drawn as lines | the part |
-| `broken` | a turned part that is drawn broken | the part |
-| `moved` | a view a few mm out of line | the part |
-| `far-off` | a view far out of line | a question |
-| `a-view-more` | one view of another part | a question |
-| `two-parts` | two whole parts, in one scale or in two | a question |
-
-[test_causes.py](../../plugin/importer/ci/test_causes.py) opens four of each with SolidCraft.
+[causes.py](causes.py) makes sheets with one trouble each, such as a detail, a table, a gap in the edges or two parts: [the causes, and what has to come out](causes.md).
 
 ## Parts whose places have different heights
 
@@ -270,6 +252,23 @@ python3 -I tests/sheets/leftout.py plate-mm-none           # leftout-plate-mm-no
 
 [test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft.
 
+## Sheets with round bites at the rim
+
+[rims.py](rims.py) makes sheets of a turned part with a hub (`knob`) and of a round plate (`disc`) with 3, 4, 6 or 8 equal round bites around the rim, in mm and in inch ([#475](https://github.com/mkinney/pdf2sc/issues/475)). The note stands at one bite and says how many there are. The bites are arcs and no whole circles. `python3 -I tests/sheets/rims.py --list` names the sheets, and `rims.py knob-mm-8` makes one:
+
+| How | The sheet | What has to come out |
+|---|---|---|
+| none | as it is drawn | the part |
+| `rows` | the note has three rows, and its leader ends at the middle of a bite, beside the part | the part |
+| `behind` | one bite is not drawn in the view of the end | a question |
+| `larger` | one bite is a little larger | a question |
+| `off` | one bite stands a little off the circle | a question |
+| `aside` | one bite stands a little aside | a question |
+| `more` | the note says one more than there are | a question |
+| `ring` | as many holes as wide stand on a second circle | a question |
+
+Some `knob` sheets have as many whole holes between the bites and the hub: in one flange (`holes`, and `holes-bare` without any hidden line: the part), or before a second flange that the bites do not reach (`two`, with the walls of the holes drawn in both: the part; `two-bare`, where the holes can go through one flange or both: a question). [test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft. Of the 64 without whole holes that have to become a part, 4 are still a question: a short length between slashes, with its number in the line, is not read as one. Of the 24 with whole holes one is still a question: a round is not found where its size is marked.
+
 ## Sheets that do not name their projection
 
 [eitherway.py](eitherway.py) makes sheets without a word or a sign for first or third angle, in mm and in inch ([#375](https://github.com/mkinney/pdf2sc/issues/375)): a block with a groove on one side (`groove`), one with a slanted end (`slanted`), one that is the same from both sides (`even`), one whose two readings are mirror images (`mirrored`), one with two holes that cross in its middle (`middle`) or 0.04 mm beside it (`beside`), and two whose view from the side is a section: one that is the same from above and from below (`cut`), and one whose mirror image is another part (`saddle`). Even seeds are drawn in third angle, odd ones in first:
@@ -384,9 +383,10 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [asides.py](asides.py) | what is no view: logos, stamps, symbols, pictures, aslant notes |
 | [test_old.py](test_old.py) | checks the sheets by hand and the old scans: no two signs alike, all words in their boxes, each size still to be read, the lost one gone |
 | [test_make.py](test_make.py), [test_judge.py](test_judge.py) | check the truth against arithmetic by hand, the labels against the sheet, and the judge with wrong and mirrored parts. `SEEDS=40 python3 tests/sheets/test_make.py` tries more looks than the 2 of a pull request; the daily run has 20 |
-| [causes.py](causes.py), [test_causes.py](test_causes.py) | the sheets with one trouble each, and their test |
+| [causes.py](causes.py), [more_causes.py](more_causes.py), [test_causes.py](test_causes.py) | the sheets with one trouble each, and their test |
 | [eitherway.py](eitherway.py), [test_eitherway.py](test_eitherway.py) | the sheets that do not name their projection, and their test |
 | [leftout.py](leftout.py), [test_leftout.py](test_leftout.py) | the sheets that leave hidden lines out, and their test |
+| [rims.py](rims.py), [test_rims.py](test_rims.py) | the sheets with round bites at the rim, and their test |
 | [laid.py](laid.py), [meeting.py](meeting.py), [test_meeting.py](test_meeting.py) | how a sheet with views of its own is laid out; the sheets whose holes end in a curve, and their test |
 | [heights.py](heights.py), [areas.py](areas.py), [slants.py](slants.py), [levels.py](levels.py), [test_levels.py](test_levels.py) | parts whose places have different heights, or one slanted edge, how they look from a side, their sheets, and their test |
 | [tapped.py](tapped.py), [test_tapped.py](test_tapped.py) | the sheets with a tapped hole from the side, and their test |

@@ -68,6 +68,7 @@ fn shaken(given: &Given, by: f64, luck: &mut Luck) -> Given {
                 shake(to);
             }
             Place::Round { middle, .. } => shake(middle),
+            Place::Thick | Place::NoWord => {}
         }
     }
     g
@@ -243,7 +244,11 @@ fn main() {
     });
     let mut fine = Fine::default();
     if scan {
-        fine = Fine { near: 1.5 };
+        fine = Fine {
+            near: 1.5,
+            meet: 1.2,
+            ..Fine::default()
+        };
         let mut luck = Luck(319);
         for (case, _) in &mut cases {
             case.given = shaken(&case.given, 0.4, &mut luck);

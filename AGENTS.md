@@ -56,5 +56,6 @@ The way from a drawing to a part is divided into thirteen slices, each with its 
 
 - Work goes through issues and pull requests. Each PR gets a review by someone who did not write it. `main` stays green.
 - `Fixes #N` when the PR completes the issue, else `Refs #N` and what remains.
+- A change that a user of the plugin notices gets a file of its own, `plugin/changes/<issue>-<slug>.md`, with one row of one or two sentences that begins with `- `; nobody adds to `plugin/CHANGELOG.md`, for the release gathers the files.
 - Each new issue gets one kind label: `bug`, `enhancement` or `documentation`.
 - Critical decisions get a file in [docs/decisions](docs/decisions/README.md): what is accepted without a person's look, a licence or a source, private data, a data format that others depend on.

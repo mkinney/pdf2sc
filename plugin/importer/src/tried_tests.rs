@@ -145,7 +145,7 @@ fn what_is_missing_is_measured_and_marked() {
     let tried = tried.expect("a part");
     assert_eq!((tried.guesses.measured, tried.guesses.steps), (1, 1));
     is_about(tried.built.solid.volume(), with_its_corner());
-    let asks = |c: &&crate::part::Check| c.ask.starts_with("measured ");
+    let asks = |c: &&crate::params::Check| c.ask.starts_with("measured ");
     assert_eq!(tried.built.params.checks.iter().filter(asks).count(), 1);
 }
 

@@ -12,6 +12,15 @@ A flange has equal holes on a circle about its axis. The drawing gives the diame
 
 **What is taken without a word, and marked "check this:".** The angles, when no text says that the holes are evenly spaced, or when it says so and no hole stands on a middle line. Four holes that all stand on the two middle lines have no mark: a hole at the height of the axis had none before. Holes without `THRU` go through when the view from the side shows their walls from face to face, or when the sheet has no hidden line at all.
 
+**Bites at the rim** ([#475](https://github.com/mkinney/pdf2sc/issues/475), [rims.rs](../../plugin/src/build/rims.rs), proposed in the pull request that adds this paragraph). When the circle of a hole crosses the rim, the view of the end shows an arc, and the rim in pieces. Such a hole is a bite, and the same rule holds for it. The part is turned as it was before the bites were cut, and the view from the side gets the edge of the whole rim again. That is done only when
+
+- each arc that is no piece of the rim begins and ends at the rim and goes into the part, and the pieces and the bites close the rim without a gap;
+- each edge in the view from the side that is as far out as the rim has the edges of a bite between its two ends: another flange that shows none stays a question.
+
+A whole hole in a bitten flange stays a hole: the bites prove nothing about its walls, and the rule above holds for it. A sheet that draws the hidden lines of its bites is no sheet without hidden lines.
+
+When the note counts more or fewer than there are, the question names both numbers, and no part is built with those that were found.
+
 **What can go wrong.** Holes that are meant to stand a little beside even places, by less than 0.3 points of the paper, are put evenly. The finished part is compared with all lines of the drawing as before: the dash-dot circle, each hole, and the size of the circle.
 
 **Dropped.** The same holes in a plate, where the circle does not lie about the axis of a round part, threads on a bolt circle, and an angle that is written: these stay questions.

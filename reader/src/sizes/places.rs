@@ -10,6 +10,7 @@ use super::join::{Drawn, Item, candidates};
 use super::pairs::Pair;
 use super::read_texts::item;
 use super::reading::Sort;
+use super::rings::is_bolt_circle;
 use super::run::Run;
 use super::scale::is_off;
 use super::words::is_number;
@@ -157,7 +158,7 @@ pub fn place(items: Vec<Item>, done: &Done, head: &[usize], sheet: &mut Sheet) -
                 .filter(|g| top != i && g.place.circle.is_some())?;
             let mut got = *above;
             (got.score, got.next, got.moved, got.pushed) = (0.0, None, false, false);
-            items[i].main.is_round().then_some(got)
+            (items[i].main.is_round() && !is_bolt_circle(&items[i])).then_some(got)
         })
     };
     let got: Vec<Option<Got>> = (0..items.len()).map(got_of).collect();

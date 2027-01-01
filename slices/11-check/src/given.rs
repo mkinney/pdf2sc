@@ -23,6 +23,11 @@ pub enum Place {
     Between { from: P2, to: P2, line: [P2; 2] },
     /// At a round of a view.
     Round { middle: P2, radius: f64 },
+    /// At no line: how thick all of the part is towards the eye of its view, as a note says it.
+    Thick,
+    /// At something that the check has no word for, such as a thread. It says nothing about this size, so whoever makes the
+    /// input has to look at it: no doubt about it is closed here, and what it fixes is not called loose.
+    NoWord,
 }
 
 /// A size at its place: slices 4, 6 and 7 together.
@@ -67,7 +72,7 @@ impl Size {
         Some(Self {
             kind,
             value: reading.value,
-            step: last_digit(&reading.text),
+            step: last_digit(&reading.text, reading.value.unwrap_or(0.0)),
             count: reading.count,
             view: span.view?,
             place,
@@ -77,11 +82,21 @@ impl Size {
     }
 }
 
-/// One of the last digit of a number as it is written: 0.001 for 0.375, 1 for 12, and an eighth for 1 3/8. Of a text with
-/// both, the finer one.
-fn last_digit(text: &str) -> f64 {
+/// One of the last digit of a number as it is written: 0.001 for 0.375 and for 0,375, 1 for 12, and an eighth for 1 3/8. Of a
+/// text with several, the finest one. `value`: what was read there, in the unit of the text. Nothing is read here: a comma is
+/// a decimal one, as the reader takes it, and in `1,250`, which can be two numbers, `value` says which of them it was.
+pub fn last_digit(text: &str, value: f64) -> f64 {
     let digits = |s: &str| s.chars().take_while(char::is_ascii_digit).count();
-    let places = text.rsplit_once('.').map_or(0, |(_, d)| digits(d));
+    let is_whole = |mark: usize, places: usize| {
+        let before = text[..mark].chars().rev();
+        let from = mark - before.take_while(char::is_ascii_digit).count();
+        let bare = [&text[from..mark], &text[mark + 1..mark + 1 + places]].concat();
+        text[mark..].starts_with(',') && bare.parse() == Ok(value)
+    };
+    let marks = text.match_indices(['.', ',']);
+    let places = marks.map(|(i, _)| (i, digits(&text[i + 1..])));
+    let places = places.filter(|&(i, n)| !is_whole(i, n)).map(|(_, n)| n);
+    let places = places.max().unwrap_or(0);
     let part = text.split_once('/').and_then(|(over, under)| {
         let whole = over.ends_with(|c: char| c.is_ascii_digit());
         let n = under[..digits(under)].parse::<u32>().ok()?;
@@ -178,6 +193,9 @@ pub struct Given {
     pub sizes: Vec<Size>,
     pub views: Vec<Look>,
     pub strokes: Vec<Stroke>,
+    /// For each view the longest gap between dashes that whoever made this has put together from strokes as wide as the edges
+    /// (dashes.rs), and 0, or nothing, where there are none.
+    pub gaps: Vec<f64>,
 }
 
 impl Given {
@@ -203,7 +221,28 @@ mod tests {
             ("12 N/A", 1.0),
             ("5/0", 1.0),
         ] {
-            assert_eq!(last_digit(text), one, "{text}");
+            assert_eq!(last_digit(text, 0.0), one, "{text}");
         }
+    }
+
+    /// A comma as a point, and the end of a sentence is none.
+    #[test]
+    fn a_decimal_comma_counts_as_a_point() {
+        for (text, one) in [
+            ("12,5", 0.1),
+            ("8,2", 0.1),
+            ("0,125", 0.001),
+            (",50", 0.01),
+            ("4X \u{d8}8,2 mm", 0.1),
+            ("2,50 DEEP", 0.01),
+            ("12, 3X", 1.0),
+            ("0.5 DEEP.", 0.1),
+            ("0,5 DEEP.", 0.1),
+        ] {
+            assert_eq!(last_digit(text, 0.0), one, "{text}");
+        }
+        // Which of its two numbers it was, the value says.
+        assert_eq!(last_digit("1,250", 1.25), 0.001);
+        assert_eq!(last_digit("1,250", 1250.0), 1.0);
     }
 }

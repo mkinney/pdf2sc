@@ -18,6 +18,9 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 pdf2sc-plugin = { path = "..", default-features = false }
 pdf2sc-reader = { path = "../../reader", features = ["picture"] }
+# Slice 11, the check, and the types of the seams that it speaks with: both of this repository.
+pdf2sc-check = { path = "../../slices/11-check" }
+pdf2sc-sheet = { path = "../../sheet" }
 serde_json = "1"
 png = "0.18"
 

@@ -8,7 +8,7 @@ Most drawings of strangers give no part. Until now the importer then showed the 
 
 | What | How |
 |---|---|
-| the outline of each view | one sketch for each, in true size, on its place of the sheet. The lines are real ones and share their corners, so most outlines can be extruded as they are. Dashed lines inside a view are for construction |
+| the outline of each view | one sketch for each, in true size, [on its own plane](360-one-or-several.md): from the front, from above and from the side round one corner. Where it is not sure that views are of one part, they lie side by side as on the sheet. The lines are real ones and share their corners, so most outlines can be extruded as they are. Dashed lines inside a view are for construction |
 | the sizes | parameters, as with "Review first", and [dimensions of the sketches](#the-sizes-in-the-sketches) |
 | the drawing | the picture, as large as the sketches, visible under them. In the importer all its lines are a hidden sketch too |
 

@@ -1,0 +1,1 @@
+- The letter reader is tested on values of our own in 374 patterns of real sheets, in 27 fonts, in each size and quality, with what sheets do to a number, and turned. Nothing that is read changes (#529).

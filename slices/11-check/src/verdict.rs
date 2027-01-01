@@ -11,6 +11,9 @@ use crate::part::plain;
 pub enum Finding {
     /// A line that the view of the sheet has and the part has not, or the other way round.
     Line { view: usize, odd: Odd },
+    /// The same for a hidden line, in a view whose dashes are strokes as wide as its edges: the pen does not say for sure that they
+    /// are dashes, so it is no question.
+    Unsure { view: usize, odd: Odd },
     /// The view and the part, drawn again, have no line in common.
     Nowhere { view: usize },
     /// The size stands where the part has nothing.
@@ -43,10 +46,26 @@ pub enum Finding {
     OneWidth,
     /// Two bodies of the part meet in a curve that the check cannot draw, or a view looks at the part aslant.
     CannotDraw,
-    /// The others say this size in another way, and closer than half of its last digit: its second witness.
-    Twice { size: usize, with: Vec<usize> },
+    /// The others say this size in another way, and closer than half of its last digit: its second witness. `same`: they say
+    /// just this number, and not one that is rounded to it.
+    Twice {
+        size: usize,
+        with: Vec<usize>,
+        same: bool,
+    },
+    /// The size stands in a view that could not be laid on the part, such as a detail: nothing was asked about it.
+    NotLaid { size: usize },
+    /// A section has dashes that the part does not have.
+    Dashes { view: usize, round: bool },
+    /// The size stands at something that the check has no word for: nothing was asked about it, and the look of the builder
+    /// answers for it.
+    NoWord { size: usize },
     /// The hidden lines of this view were not compared: it draws none, or it is a section.
     HiddenNotCompared { view: usize },
+    /// So many short strokes of the view are as wide as its edges, and nothing says whether they are edges, dashes or middle lines.
+    Undecided { view: usize, count: usize },
+    /// Only such strokes lie where the part has a line.
+    InDoubt { view: usize },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -74,7 +93,9 @@ impl Finding {
             | Finding::NoPlace { .. }
             | Finding::NotBy { .. }
             | Finding::Contradict { .. } => Weight::Ask,
-            Finding::Twice { .. } | Finding::HiddenNotCompared { .. } => Weight::Note,
+            Finding::Twice { .. } | Finding::NoWord { .. } | Finding::HiddenNotCompared { .. } => {
+                Weight::Note
+            }
             _ => Weight::Mark,
         }
     }
@@ -92,8 +113,19 @@ impl Finding {
             | Finding::Unproved { size }
             | Finding::NoNumber { size }
             | Finding::Aslant { size }
+            | Finding::NotLaid { size }
+            | Finding::NoWord { size }
             | Finding::Twice { size, .. } => Some(size),
             _ => None,
+        }
+    }
+
+    /// Whether it says something about this size, also where it names several and any of them may be the wrong one.
+    pub fn is_at(&self, size: usize) -> bool {
+        match self {
+            Finding::Another { size: s, other } => *s == size || *other == size,
+            Finding::Contradict { sizes, .. } => sizes.contains(&size),
+            _ => self.size() == Some(size),
         }
     }
 
@@ -115,6 +147,16 @@ impl Finding {
         let view = |i: usize| given.views.get(i).map_or("a", |v| v.frame.name());
         let list = |some: &[usize]| some.iter().map(|&i| size(i)).collect::<Vec<_>>().join(", ");
         match self {
+            // What these strokes are is not known, so they are not called a hidden line: letters in strokes can stand in such rows.
+            Finding::Unsure { view: v, odd } if odd.which == Which::SheetHidden => format!(
+                "The {} view has short strokes in a row where the part has no hidden {}. They are as wide as its edges, so the check is not sure: compare them.",
+                view(*v),
+                if odd.round { "circle or arc" } else { "line" },
+            ),
+            Finding::Unsure { view, odd } => {
+                let line = Finding::Line { view: *view, odd: *odd };
+                format!("{} Its dashes are as wide as its edges, so the check is not sure: compare them.", line.words(given, model))
+            }
             Finding::Line { view: v, odd } => {
                 let what = if odd.round { "a circle or an arc" } else { "a line" };
                 let whose = odd.of.map_or_else(String::new, |b| format!(" (of {})", given.part.named(b, &values)));
@@ -138,10 +180,16 @@ impl Finding {
             Finding::Unproved { size: s } => format!("Nothing but its number says the size {}: no line of the sheet shows it to scale. Compare it with the sheet.", size(*s)),
             Finding::NoNumber { size: s } => format!("The size {} is a letter without a number.", size(*s)),
             Finding::Aslant { size: s } => format!("The size {} runs aslant and was not checked.", size(*s)),
+            Finding::NotLaid { size: s } => format!("The size {} stands in a view that could not be compared: compare it with the sheet.", size(*s)),
+            Finding::NoWord { size: s } => format!("The size {} was not checked here.", size(*s)),
+            Finding::Dashes { view: v, round } => format!("The {} view has a dashed {} that the part does not have.", view(*v), if *round { "circle or arc" } else { "line" }),
             Finding::Unseen { body } => format!("No view shows {} with a full line, and its hidden lines could not be compared.", given.part.named(*body, &values)),
             Finding::OneWidth => "The sheet has one width of line: only whether each edge of the part is drawn was checked.".to_string(),
             Finding::CannotDraw => "The part has a shape that the check cannot draw again: it was not compared in full.".to_string(),
-            Finding::Twice { size: s, with } => format!("The size {} follows from {}, and they agree.", size(*s), list(with)),
+            Finding::Twice { size: s, with, .. } => format!("The size {} follows from {}, and they agree.", size(*s), list(with)),
+            Finding::Undecided { view: v, count: 1 } => format!("1 short stroke of the {} view could not be told apart, so it was not compared.", view(*v)),
+            Finding::Undecided { view: v, count } => format!("{count} short strokes of the {} view could not be told apart, so they were not compared.", view(*v)),
+            Finding::InDoubt { view: v } => format!("No second check of one place in the {} view: only strokes that can be dashes or edges lie there. Compare it with the sheet.", view(*v)),
             Finding::HiddenNotCompared { view: v } => format!("The hidden lines of the {} view were not compared.", view(*v)),
         }
     }
@@ -166,14 +214,27 @@ impl Verdict {
     /// The sizes that say this one in another way, and could tell it from its neighbour. None: it has no such witness.
     pub fn others_say(&self, size: usize) -> Option<&[usize]> {
         self.findings.iter().find_map(|f| match f {
-            Finding::Twice { size: s, with } if *s == size => Some(with.as_slice()),
+            Finding::Twice { size: s, with, .. } if *s == size => Some(with.as_slice()),
+            _ => None,
+        })
+    }
+
+    /// Those that say just this number: only they may answer a doubt about it. A 40 beside 14.4 and 26 can be 40.4, rounded, and
+    /// it can have lost its decimal.
+    pub fn others_say_the_same(&self, size: usize) -> Option<&[usize]> {
+        self.findings.iter().find_map(|f| match f {
+            Finding::Twice {
+                size: s,
+                with,
+                same: true,
+            } if *s == size => Some(with.as_slice()),
             _ => None,
         })
     }
 
     /// Whether something at this size itself is a mark or a question.
     pub fn marked_at(&self, size: usize) -> bool {
-        let at = |f: &Finding| f.weight() >= Weight::Mark && f.size() == Some(size);
+        let at = |f: &Finding| f.weight() >= Weight::Mark && f.is_at(size);
         self.findings.iter().any(at)
     }
 

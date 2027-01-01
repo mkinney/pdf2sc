@@ -3,7 +3,7 @@
 use super::{Sheet, text, with};
 use pdf2sc_reader::sizes::{Size, Sizes};
 
-fn head(x: f64, y: f64, way: f64) -> String {
+pub fn head(x: f64, y: f64, way: f64) -> String {
     let back = x - 7.0 * way;
     format!("{x} {y} m {back} {} l {back} {} l f\n", y + 1.2, y - 1.2)
 }

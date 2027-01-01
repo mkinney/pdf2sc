@@ -43,6 +43,43 @@ If the part is not the same, it is built once more from the sizes as they were s
 
 "Not compared" means that SolidCraft could not measure what only one of the two bodies has. Such a part is neither the same nor another one, and stands in a column of its own.
 
+## SolidCraft's drawings in all their looks
+
+`look_trip.py` draws parts of our own with SolidCraft's commands, in the usual look and in each choice that its drawings have ([#554](https://github.com/mkinney/pdf2sc/issues/554)): rules of the numbers, first angle, units, ends of the lines, kinds of sizes, tolerances, fonts, line widths, paper, title block, colour. Each PDF goes through the importer with "Build it, and mark each guess", and the part is compared with the one it was drawn from.
+
+```sh
+python3 tools/roundtrip/look_trip.py <package folder pdf2sc-open> target/looks                                      # 30 parts in 38 looks
+python3 tools/roundtrip/look_trip.py <package folder pdf2sc-open> target/looks --parts plain --looks usual,dot      # a plate with one hole
+```
+
+| Step | File | What it does |
+|---|---|---|
+| part | `look_parts.py` | a plate, a block or a turned part from its number alone, in mm or inch sizes |
+| look | `sheet_look.py`, `look_sets.py` | what each look changes in SolidCraft's commands, and what a printed text then says; chains, base lines and distances from a zero |
+| draw, check | `sheet.py`, `fixed.py` | as above; a sheet whose texts do not fix the part is left out and counted |
+| judge | `look_trip.py`, `step_judge.py` | right, marked, wrong with a mark, WRONG without one, asked, no part, left out |
+| test | `test_looks.py`, `look-known.json` | 21 sheets on each merge against the list of what is not right yet; about 300 sheets a day with looks by chance, where only a wrong part without a mark is red |
+
+With limits at each size the importer takes the larger one and says so. That part counts as wrong with a mark, although each size lies inside its limits. Hole notes, threads, sections and details by SolidCraft's own commands are not drawn yet.
+
+## The same parts, drawn by CADCraft
+
+A second program shows what SolidCraft's drawings cannot ([#566](https://github.com/mkinney/pdf2sc/issues/566)). `cadcraft_trip.py` has CADCraft v0.22.1 ([github.com/storytold/cadcraft](https://github.com/storytold/cadcraft), Apache-2.0) draw ten plates and five turned parts of `look_parts.py`, and judges the importer as `look_trip.py` does. CADCraft is an outside program: nothing of it is in this repository, the tests do not need it, and it runs in a closed box without a network, which `--box` starts.
+
+```sh
+python3 -I tools/roundtrip/cadcraft_trip.py <package folder pdf2sc-open> target/cadcraft --in <folder of the scripts> --out <folder of the sheets> --box "<command that starts cadcraft-cli in its box>" --looks pairs    # 44 looks, 15 parts each
+```
+
+| Step | File | What it does |
+|---|---|---|
+| look | `cadcraft_look.py` | ten ends of the lines, four fonts, decimals, fractions, feet, tolerances, level texts, widths, place of the text, a scale or none, leaders, a second unit. `pairs` has each two choices together at least once; `singles` has each choice alone, which names the cause of a loss |
+| draw | `cadcraft_sheet.py` | the plan of `sheet.py` as a script of CADCraft's commands; PDF and DXF |
+| check | `cadcraft_dxf.py` | reads the sizes and their places out of the DXF, so that a sheet whose texts are wrong or lie on each other is left out and counted |
+| judge | `cadcraft_trip.py` | a row for each look, and one for each choice |
+| test | `test_cadcraft.py`, [tests/cadcraft](../../tests/cadcraft) | eight kept sheets against the list of what each gives today, `known.json` |
+
+What CADCraft v0.22.1 does not do, found here: two different tolerances, or two limits, in fractions or in feet are printed wrongly in the PDF (not in the DXF), so these pairs are left out; two limits lose their Ø and R, so the script types them; the lower of two limits lies on its dimension line; the end `_SMALL` comes out as a filled arrow.
+
 ## A second look, from any STEP file
 
 `sheet.py` lets SolidCraft draw, for simple parts. `step_sheets.py` draws by itself ([#415](https://github.com/mkinney/pdf2sc/issues/415)), from any STEP file of one body, also with slopes, fillets, counterbores and holes on a circle:

@@ -1,6 +1,6 @@
 # The hunt for a wrong part without a mark
 
-138 made-up sheets that an honest draftsman could draw, each with the part that it means ([#301](https://github.com/mkinney/pdf2sc/issues/301)). They were made to find the worst fault: a wrong part, and nothing says "check this". No PDF is kept here; the command draws them. **Do not make parts from these sheets.**
+147 made-up sheets that an honest draftsman could draw, each with the part that it means ([#301](https://github.com/mkinney/pdf2sc/issues/301)). They were made to find the worst fault: a wrong part, and nothing says "check this". No PDF is kept here; the command draws them. **Do not make parts from these sheets.**
 
 ```sh
 sh plugin/importer/package.sh target/pdf2sc-open
@@ -16,6 +16,6 @@ A sheet comes out **right**, **marked** (right, with something to check), as a *
 
 | File | What it holds |
 |---|---|
-| [cases1.py](cases1.py) to [cases5.py](cases5.py), [first.md](first.md) | the first hunt: 74 sheets, and what it found: the unit, and sizes that are crossed out |
+| [cases1.py](cases1.py) to [cases5.py](cases5.py), [first.md](first.md) | the first hunt: 74 sheets, and what it found: the unit, and sizes that are crossed out. Nine more came with [#46](https://github.com/mkinney/pdf2sc/issues/46) |
 | [cases_a.py](cases_a.py) to [cases_c.py](cases_c.py), [second.md](second.md) | the second hunt: 64 sheets, and what it found: other pages of the file, and flat patterns |
 | [run.py](run.py) | the runner and the judge for both |

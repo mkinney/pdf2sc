@@ -8,12 +8,12 @@ use super::ground::Ground;
 use super::join::Item;
 use super::letters::{tidy, upper};
 use super::main_unit::Sign;
-use super::read_texts::take;
+use super::read_texts::{Try, take};
 use super::run::Run;
 use super::second::second_units;
 use super::unclear::is_of_second;
 use super::unit_word::{UnitWord, alone};
-use super::{Both, Unit, unit};
+use super::{Both, Unit, unit, unit_rule};
 use std::collections::HashSet;
 
 pub struct Named {
@@ -28,14 +28,14 @@ pub struct Named {
     pub dual: Dual,
 }
 
-/// `views`, `tables`: see `Dual::of`. `is_deaf`: as if the sheet had no such word. `is_picture`: its signs were recognized.
+/// `views`, `tables`: see `Dual::of`. `tried`: how the sheet is read. `is_picture`: its signs were recognized.
 pub fn named(
     runs: &[Run],
     others: &[Option<Why>],
     views: &[usize],
     tables: &HashSet<usize>,
     ground: &Ground,
-    is_deaf: bool,
+    tried: Try,
     is_picture: bool,
 ) -> Named {
     let second = (0..runs.len()).filter(|i| is_of_second(&runs[*i], ground));
@@ -49,12 +49,19 @@ pub fn named(
     let sayings: Vec<String> = texts.iter().map(|t| t.1.clone()).collect();
     // The sizes say their unit too. They are asked on a copy: the pieces of a callout are put together for good only when the
     // unit is known, because a size of the other one has no value.
-    let mut in_words = unit::units_of(&sayings);
+    let mut in_words = tried.heard.units_of(&sayings);
+    let gives_way = |one: Unit| {
+        let other = tried.against;
+        other.is_some_and(|other| unit_rule::gives_way(&sayings, one, other))
+    };
+    if matches!(in_words[..], [one] if gives_way(one)) {
+        in_words = vec![Unit::Mm, Unit::Inch];
+    }
     let word = match in_words[..] {
-        [one] => alone(runs, &texts, one),
+        [one] => alone(runs, &texts, one, tried.heard),
         _ => None,
     };
-    let is_deaf = is_deaf && word.is_some();
+    let is_deaf = tried.is_deaf && word.is_some();
     if is_deaf {
         in_words.clear();
     }
@@ -90,13 +97,13 @@ pub fn named(
     let (unit, units) = unit::named(&in_words, marks);
     // Words that only the second reader saw do not say the unit. But when they name the other one, the sheet names both.
     let quiet: Vec<String> = quiet.into_iter().map(|t| t.1).collect();
-    let quiet = unit::units_of(&quiet);
+    let quiet = tried.heard.units_of(&quiet);
     let (unit, units) = match unit {
         Some((one, _)) if quiet.iter().any(|q| *q != one) => (None, vec![Unit::Mm, Unit::Inch]),
         _ => (unit, units),
     };
     let foreign = if units.is_empty() && !is_deaf {
-        unit::foreign_of(&sayings, &asked, is_picture)
+        unit::foreign_of(&sayings, &asked, tried.heard.in_feet(is_picture))
     } else {
         None
     };

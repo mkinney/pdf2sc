@@ -8,8 +8,9 @@ use super::main_unit::other;
 use super::pattern::patterns;
 use super::run::{Run, over};
 use super::scale::State;
-use super::unit::{NAMES_ELSEWHERE, units_of};
+use super::unit::NAMES_ELSEWHERE;
 use super::unit_lean::lean;
+use super::unit_rule::Heard;
 use super::unit_signs::UnitSigns;
 use super::{Sizes, Unit};
 use crate::Page;
@@ -60,11 +61,17 @@ fn has_label(runs: &[Run], r: &Run) -> bool {
     })
 }
 
-/// The word, when nothing but such words names the unit. `texts`: those that can name it, in capital letters, with their runs.
-pub fn alone(runs: &[Run], texts: &[(usize, String)], unit: Unit) -> Option<UnitWord> {
+/// The word, when nothing but such words names the unit. `texts`: those that can name it, in capital letters, with their runs. `heard`:
+/// which words do.
+pub fn alone(
+    runs: &[Run],
+    texts: &[(usize, String)],
+    unit: Unit,
+    heard: Heard,
+) -> Option<UnitWord> {
     let is_alone = |t: &(usize, String)| ALONE.is(&t.1) && !has_label(runs, &runs[t.0]);
     let first = texts.iter().find(|t| is_alone(t))?;
-    let names = |t: &&(usize, String)| !units_of(std::slice::from_ref(&t.1)).is_empty();
+    let names = |t: &&(usize, String)| !heard.units_of(std::slice::from_ref(&t.1)).is_empty();
     let is_all = texts.iter().filter(names).all(is_alone);
     is_all.then(|| UnitWord {
         unit,
@@ -150,7 +157,7 @@ impl Page {
 
 #[cfg(test)]
 mod tests {
-    use super::{Run, Unit, alone};
+    use super::{Heard, Run, Unit, alone};
 
     fn at(text: &str, x: f64, y: f64) -> Run {
         Run {
@@ -164,7 +171,7 @@ mod tests {
 
     fn is_alone(all: &[Run], unit: Unit) -> bool {
         let texts: Vec<_> = all.iter().map(|r| r.text.clone()).enumerate().collect();
-        alone(all, &texts, unit).is_some()
+        alone(all, &texts, unit, Heard::Each).is_some()
     }
 
     #[test]

@@ -11,7 +11,7 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [309-letters-slice.md](309-letters-slice.md) | In part proposed: one reader for letters that the file does not name |
 | [314-ties-slice.md](314-ties-slice.md) | Proposed: the sizes of a sheet get their places all at once |
 | [317-features-slice.md](317-features-slice.md) | In part proposed: features and their depth are found by what explains the lines |
-| [319-check-slice.md](319-check-slice.md) | Proposed: the check draws the part again, and counts what the sizes fix |
+| [319-check-slice.md](319-check-slice.md) | The check draws the part again, and counts what the sizes fix |
 
 ## Reading a drawing
 

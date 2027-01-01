@@ -1,0 +1,23 @@
+# What the reader says about a PDF or a picture, as JSON, for tools/draftforge/count.py (#115). For measuring only: no part of a
+# release, and no member of the workspace above, so that no other build waits for it.
+[package]
+name = "draftforge-read"
+description = "Prints the sizes and notes that the reader finds on a drawing, a PDF or a picture"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+publish = false
+
+[workspace]
+
+[dependencies]
+pdf2sc-reader = { path = "../../../reader" }
+serde_json = "1"
+
+# As the reader is built for a release (the Cargo.toml at the top).
+[profile.release]
+opt-level = "s"
+lto = true
+[profile.release.package.pdf2sc-letters]
+opt-level = 3

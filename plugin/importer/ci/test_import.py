@@ -28,6 +28,7 @@ from bevel import has_its_bevel  # noqa: E402
 from both_units import both_units  # noqa: E402
 from by_edges import BY_EDGES, says_its_projection  # noqa: E402
 from clicks import LIST, Host  # noqa: E402
+from draftforge import from_draftforge  # noqa: E402
 from no_part import a_little_off, is_refused  # noqa: E402
 from only_end import goes_through, without_unit  # noqa: E402
 from pictures import from_pictures  # noqa: E402
@@ -340,6 +341,8 @@ def sample(host, name, why, plates):
         one_part(host, name)
     elif why is None and name.startswith("full/"):
         full_sheet(host, name)
+    elif why is None and name.startswith("draftforge/"):
+        from_draftforge(host, name, MEASURE)
     elif name == PIN:
         the_step_pin(host)
     elif name.startswith("plain/") or why is None and name.startswith(("bars/", "one-or-several/")):

@@ -2,17 +2,17 @@
 # purpose from the made-up sheets, none passes without a mark, and no size that was made wrong has a witness (the program
 # `measure` ends with 1 when one does, when a case cannot be read and when there is none).
 # Each run, of a pull request and of main, covers the same: all made-up sheets with 3 seeds, each with all of its faults. The
-# job `check-slice` has the rules and the tests; the two jobs `measure` count side by side, one the sheets as they are drawn
+# job `check-slice` has the comparison with main; the two jobs `measure` count side by side, one the sheets as they are drawn
 # and one as after a scan, and `measure` shares the sheets out over all cores.
-# The crate is a workspace of its own until it has its first user. Then its steps go into ci.yml, and this file goes.
+# The importer uses the crate, so it is a member of the workspace, and ci.yml has its rules and its tests with those of the others.
 # No required check: it starts only for a change of these files.
 name: Check slice
 on:
   push:
     branches: [main]
-    paths: ["slices/11-check/**", "sheet/**", "Cargo.toml", "tests/sheets/**", ".github/workflows/check-slice.yml"]
+    paths: ["slices/11-check/**", "sheet/**", "Cargo.toml", "Cargo.lock", "tests/sheets/**", ".github/workflows/check-slice.yml"]
   pull_request:
-    paths: ["slices/11-check/**", "sheet/**", "Cargo.toml", "tests/sheets/**", ".github/workflows/check-slice.yml"]
+    paths: ["slices/11-check/**", "sheet/**", "Cargo.toml", "Cargo.lock", "tests/sheets/**", ".github/workflows/check-slice.yml"]
 permissions: {contents: read}
 jobs:
   check-slice:
@@ -25,12 +25,6 @@ jobs:
         run: |
           rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
           rustup default 1.99.1
-      - run: cargo fmt --check
-        working-directory: slices/11-check
-      - run: cargo clippy --locked --all-targets -- -D warnings
-        working-directory: slices/11-check
-      - run: cargo test --locked
-        working-directory: slices/11-check
       - name: What main's comparison does with the same input still builds
         run: |
           cargo fmt --check

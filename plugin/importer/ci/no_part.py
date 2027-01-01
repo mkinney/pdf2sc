@@ -4,6 +4,7 @@ report that it is no finished part, and has as many views and sizes as that line
 import json
 import zipfile
 
+from asked import STOP
 from only_end import in_the_file, without_unit
 from sheets import with_another_thickness
 
@@ -38,5 +39,11 @@ def a_little_off(host, scratch, measure, sizes):
         assert len(measured["bodies"]) == is_built, (number, reply)
         if is_built:
             marked = [p["expression"] for p in without_unit(path.name, listed) if p["comment"].startswith("?? check this: ")]
-            assert len(marked) == is_marked and all(number in m for m in marked), (number, marked)
+            assert len(marked) == is_marked and all(number.replace(",", ".") in m for m in marked), (number, marked)
+            # What the check of slice 11 finds is named first (#319), and with "Stop and tell me" there is no part then.
+            differs = "Built although the drawing differs" in reply["loss_report"]["summary"]
+            stopped, (none,) = host.open(path, measure, **STOP)
+            why = stopped["loss_report"]["items"][0]["title"] if stopped["loss_report"]["items"] else ""
+            assert differs == (number in ("7.7", "8.4", "8,4")), (number, reply)
+            assert not differs or not none["bodies"] and why.startswith("No part: "), (number, stopped)
         print(f"the plate of 8 with {number}: {'built' if is_built else 'no part'}{', and asked about' * is_marked}", flush=True)

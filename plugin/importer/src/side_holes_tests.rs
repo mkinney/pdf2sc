@@ -186,7 +186,7 @@ fn looked_at(file: File) -> (Solid, Result<(), String>) {
     let odd = agree(&plan.sheet, &shots, (1.0, "mm"), None);
     (
         solid,
-        odd.map(|odd| assert!(odd.is_none())).map_err(|e| e.0),
+        odd.map(|(odd, _)| assert!(odd.is_none())).map_err(|e| e.0),
     )
 }
 

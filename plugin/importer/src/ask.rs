@@ -22,6 +22,8 @@ pub struct Question {
     pub pictured: bool,
     /// It is about the unit.
     pub of_unit: bool,
+    /// It asks only whether the number is right. Other sizes that say the same number can answer that (again_marks.rs).
+    pub of_number: bool,
 }
 
 impl Question {
@@ -33,6 +35,7 @@ impl Question {
             of_all: false,
             pictured: false,
             of_unit: false,
+            of_number: false,
         }
     }
 
@@ -62,6 +65,10 @@ impl From<&Doubt> for Question {
         Question {
             mild: matches!(doubt, Doubt::Near(t) if name(t)),
             pictured: *doubt == Doubt::Picture,
+            of_number: matches!(
+                doubt,
+                Doubt::DoesNotFit | Doubt::NoScale | Doubt::Narrow | Doubt::Sign(..)
+            ),
             ..Question::new(ask(doubt), doubt.to_string())
         }
     }

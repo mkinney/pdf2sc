@@ -3,16 +3,17 @@
 //! Provenance: original code; the fields are those of SolidCraft's report for importers (docs/plugins.md, v0.75.0).
 
 mod no_part;
+mod said;
 
-use crate::as_drawn::OUT_OF_LINE;
+pub use said::Said;
+
+use crate::again::Unchecked;
 use crate::choice::Against;
 use crate::doubts;
 use crate::not_built::left;
 use crate::part::Params;
 use crate::points::{LEFT, LOOK, Points, ROW};
 use crate::rows::{and_drawn, assumed, behind, of_topic};
-use crate::sheet::About;
-use crate::sizes::Read;
 use crate::texts::only_texts;
 use crate::thoughts::{asked, large};
 use crate::tried::Tried;
@@ -62,39 +63,6 @@ enum From {
     Lines,
     /// A file of sizes: the drawing is not in it.
     File,
-}
-
-/// What was not sure when the sizes were read.
-pub struct Said {
-    /// One row for all sizes.
-    unit: Option<[String; 2]>,
-    about: Vec<About>,
-    unused: Vec<[String; 2]>,
-    material: Option<String>,
-}
-
-impl Said {
-    pub fn new(read: &Read) -> Self {
-        Said {
-            unit: read.unit.clone(),
-            about: read.about.clone(),
-            unused: read.unused.clone(),
-            material: read.file.drawing.title_block.material.clone(),
-        }
-    }
-
-    /// The row about a view that was set in line. Without a part it counts too: the reason rests on it.
-    fn moved(&self) -> Option<&[String; 2]> {
-        let mut all = self.about.iter().map(|a| &a.row);
-        all.find(|row| row[0] == OUT_OF_LINE)
-    }
-
-    /// What was assumed for the whole sheet, and never a row that only says a fact: the unit is one when words of the sheet name it.
-    fn why(&self, unit_is_said: bool) -> Option<&str> {
-        let about = self.about.iter().filter(|a| a.is_assumed);
-        let unit = self.unit.iter().filter(|_| !unit_is_said);
-        about.map(|a| &a.row).chain(unit).map(|r| &r[0][..]).next()
-    }
 }
 
 impl Report {
@@ -287,6 +255,9 @@ impl Report {
             .and(std::mem::take(&mut self.points));
         self.aside(|topic| topic == Topic::Drawn);
         self.left(&built.not);
+        if let Some([row, more]) = built.unchecked.map(Unchecked::row) {
+            self.add(LOOK, "second", &row, &more);
+        }
         self.said(said, &built.params, built.noted.as_deref());
         for text in &built.assumed {
             if let Some(row) = assumed(text, &built.params) {

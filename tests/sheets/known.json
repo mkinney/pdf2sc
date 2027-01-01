@@ -96,5 +96,12 @@
  "post/one-pen": {"is": "marked", "why": "The lines of the sizes were told from the edges by their arrows, and the name says CHECK. It asks what sign stands before 15 and 11, and if 15, 23 and 40 are diameters: they have no sign, and the views show them as such"},
  "block/zero-edge": {"is": "marked", "why": "It asks at the counterbored hole, whose leader ends at the larger circle: which of two circles does .406 mean, and does \"THRU\" belong to .688?"},
  "slotted/zero-edge": {"is": "right", "why": "In a row from a zero edge each number has a line of its own, so nothing is asked"},
- "post/zero-edge": {"is": "marked", "why": "It asks if 23, 15 and 40 are diameters: they have no sign, and the views show them as such. It asks what sign stands before 15. There is none"}
+ "post/zero-edge": {"is": "marked", "why": "It asks if 23, 15 and 40 are diameters: they have no sign, and the views show them as such. It asks what sign stands before 15. There is none"},
+ "*/one-pen-strokes": {"is": "question", "why": "No part: its views do not line up with each other. Each dash is a line of its own there, just as wide as the edges, and the builder takes the dashes and the lines of the sizes for edges. At the cover it says that no view shows what one of its sides looks like, and at the post that two places are too close to tell apart"},
+ "washer/one-pen-strokes": {"is": "right", "why": "The pen of the sizes is a little thinner than the edges, or the views are still found: a right part, and nothing is asked"},
+ "bushing/one-pen-strokes": {"is": "right", "why": "The pen of the sizes is a little thinner than the edges, or the views are still found: a right part, and nothing is asked"},
+ "shaft/one-pen-strokes": {"is": "right", "why": "The pen of the sizes is a little thinner than the edges, or the views are still found: a right part, and nothing is asked"},
+ "plate/one-pen-strokes": {"is": "marked", "why": "It asks if 1.750 and three other sizes stand in a table, and if .375 is how thick the plate is"},
+ "block/one-pen-strokes": {"is": "marked", "why": "It asks at the counterbored hole, whose leader ends at the larger circle: which of two circles does .406 mean, and does \"THRU\" belong to .688?"},
+ "slotted/one-pen-strokes": {"is": "marked", "why": "It asks to look at 20, which stands at the slot, and if 10 is how thick the plate is"}
 }

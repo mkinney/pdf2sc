@@ -66,7 +66,7 @@ def check(needs, sheet):
         places = needs.places[axis].at
         steps = []
         for size in sizes:
-            if size["kind"] == "length" and size["axis"] == axis:
+            if size["kind"] == "length" and size["axis"] == axis and not size.get("extra"):  # one for reference holds nothing
                 a, b = size["places"]
                 steps.append((a, b, size["_said"][2] * (1 if places[b] > places[a] else -1)))
         for a, m, p, r, sign in needs.ties:

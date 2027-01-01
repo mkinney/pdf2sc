@@ -15,6 +15,8 @@ use super::{Given, Res, stop};
 use crate::file::{Dimension, File, Kind, New};
 use crate::number::decimal_of;
 
+/// How many a size counts, and how many there are.
+pub const COUNTS: &str = "a round size that counts more or fewer rounds than the view shows";
 pub const NOT_EVEN: &str = "holes around the axis that are not drawn evenly";
 /// How a text of `assumed` about such holes ends.
 pub const AS_IT_IS_DRAWN: &str = "no text says at which angles they stand";
@@ -227,7 +229,6 @@ pub fn rings(
         };
         let mine: Vec<Arc> = found.extract_if(.., same).map(|f| f.1).collect();
         if mine.len() != given.count as usize {
-            let rule = "a round size that counts more or fewer rounds than the view shows";
             let about = format!(
                 "{}: {} times, and {} in {}",
                 given.name(),
@@ -235,7 +236,7 @@ pub fn rings(
                 mine.len(),
                 views[view].called()
             );
-            return Err(stop(rule, &about));
+            return Err(stop(COUNTS, &about));
         }
         let mut its = None::<&Given>;
         for (c, used) in circles.iter().zip(&mut used) {

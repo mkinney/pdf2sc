@@ -154,6 +154,7 @@ a size that it needs cannot be used | one size that the part needs cannot be use
 # What the importer finds out about the part that it made.
 two different parts that fit equally well | two different parts fit this drawing | there: answer its questions, which tell the two apart
 one line that does not fit the others | one line does not fit the others | other: look at that line. If all others are right, open this file again and choose "Build it, and mark each guess"
+a place where the part and the drawing differ | the part differs from the drawing at one place | other: look at that place. If the sizes are right, open this file again and choose "Build it, and mark each guess"
 it has a shape that cannot be checked | its shape cannot be compared with the drawing | yourself
 what its sizes make does not look like the drawing | its sizes make another shape than the drawing shows | there: check each size
 SolidCraft makes something else from its sizes | SolidCraft made another shape than the drawing shows | yourself

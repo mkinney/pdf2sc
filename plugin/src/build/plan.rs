@@ -6,7 +6,7 @@ use super::across::across;
 use super::alike::level;
 use super::apart_curves::without_curves;
 use super::aside::said_aside;
-use super::axis_holes::{either, side_of, turned_with_holes};
+use super::axis_holes::{GAP, either, side_of, turned_with_holes};
 use super::beside::beside_the_views;
 use super::beyond::no_line_beyond;
 use super::chamfers::chamfers;
@@ -30,6 +30,7 @@ use super::page::{P, Role, bounds, views_of};
 use super::places::NO_SIZE;
 use super::prism::prism;
 use super::reference::{by_reference, only_for_reference};
+use super::rims::before_the_bites;
 use super::rounded::by_its_print;
 use super::rounding::with_rounding;
 use super::scale::{drawn_otherwise, on_part, scale};
@@ -134,6 +135,9 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
         (groups, page, stands) = (&r.groups, r.page, r.stands);
         (views, left.loose, assumed) = (r.views.clone(), r.loose.clone(), r.told.clone());
     }
+    // The part is turned without the bites at its rim, and the lines of the sheet stay as they are for all that compares them.
+    let bitten = before_the_bites(&views).filter(|_| all.beside_axis);
+    let as_drawn = bitten.map(|(whole, closed)| (std::mem::replace(&mut views, whole), closed));
     // What the person calls a flat plate is no turned part, though one without holes looks like it.
     let side = side_of(&views, all.beside_axis)?.filter(|_| file.plate.is_none());
     // Only a part from one view needs the thickness said: elsewhere a view shows it, and it belongs to a place there.
@@ -226,6 +230,15 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
             made
         }
     };
+    if let Some((drawn, closed)) = as_drawn {
+        for (v, mut raw) in views.iter_mut().zip(drawn) {
+            raw.role = v.role;
+            *v = raw;
+        }
+        if let Some(v) = views.iter().find(|v| !closed && !v.arcs.is_empty()) {
+            return Err(stop(GAP, v.called()));
+        }
+    }
     let taken = draft.taken();
     no_word_against(file, &chosen.skip, &taken, &draft.drilled)?;
     for s in &edges.sizes {

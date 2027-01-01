@@ -5,7 +5,7 @@
 //! Provenance: original code. The list of faults is that of issue #319 and of the brief of this slice.
 
 use crate::given::Given;
-use crate::part::{Body, Num, Shape};
+use crate::part::{Body, Does, Num, Shape};
 
 /// One fault: of which kind, the input with the fault in it, and a word about it.
 #[derive(Clone, Debug)]
@@ -95,7 +95,7 @@ fn mirrored(body: &Body, along: usize, sum: f64) -> Body {
     };
     Body {
         shape,
-        cut: body.cut,
+        does: body.does,
     }
 }
 
@@ -143,7 +143,7 @@ pub fn wrong_parts(given: &Given) -> Vec<Broken> {
     };
     for (b, body) in given.part.bodies.iter().enumerate() {
         let name = given.part.named(b, &sizes);
-        if body.cut {
+        if body.does == Does::Cut {
             for which in 0..2 {
                 for (far, by) in [
                     ("far", 0.07 * span),
@@ -163,12 +163,20 @@ pub fn wrong_parts(given: &Given) -> Vec<Broken> {
                 }
             }
         }
-        if body.cut || given.part.bodies.iter().filter(|o| !o.cut).count() > 1 {
+        if body.does != Does::Add
+            || given
+                .part
+                .bodies
+                .iter()
+                .filter(|o| o.does == Does::Add)
+                .count()
+                > 1
+        {
             with("a body missing", name.clone(), &|g| {
                 g.part.bodies.remove(b);
             });
         }
-        if let (true, Shape::Round { axis, from, to, .. }) = (body.cut, &body.shape) {
+        if let (true, Shape::Round { axis, from, to, .. }) = (body.does == Does::Cut, &body.shape) {
             let (a, z) = (from.at(&sizes), to.at(&sizes));
             let (low, high) = (solid.low[*axis], solid.high[*axis]);
             let (open_a, open_z) = (a.min(z) <= low + 1e-9, a.max(z) >= high - 1e-9);

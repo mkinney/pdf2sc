@@ -41,6 +41,8 @@ jobs:
         run: python3 scripts/ahead.py HEAD^1
       # The list of free drawings with a model (#115). The run over the drawings themselves needs their sources: no part of CI.
       - run: python3 tools/roundtrip/test_free_sheets.py && python3 tools/roundtrip/test_step_judge.py
+      # The judge of the count on DraftForge (#115). The count itself downloads the set: no part of CI.
+      - run: python3 -I tools/draftforge/test_judge.py
   # "Send a drawing": the page, the Worker and the fetching side in Cloudflare's local simulator, no account.
   send:
     needs: changes

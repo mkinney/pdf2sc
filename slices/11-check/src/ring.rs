@@ -42,7 +42,7 @@ fn between(a: &Size, b: &Size, (value, step, [i, j]): (f64, f64, [usize; 2])) ->
     let (way, _) = ends(a)?;
     let far = |size: &Size, shared: usize| match size.place {
         Place::Between { from, to, .. } => Some([to, from][shared]),
-        Place::Round { .. } => None,
+        Place::Round { .. } | Place::Thick | Place::NoWord => None,
     };
     let (from, to) = (far(a, i)?, far(b, j)?);
     let mut line = [from, to];

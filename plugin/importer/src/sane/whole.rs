@@ -1,10 +1,12 @@
 //! 3 x 33 = 100 (#301), as far as the solid: built by its total with a mark at each size of the chain, on a large sheet and a small one,
-//! and a question as soon as one of them is misread or drawn longer. Provenance: original code.
+//! and a question as soon as one of them is misread or drawn longer. With decimals one size of the chain takes up the difference, and
+//! it has a mark like the total (#431). Provenance: original code.
 
-use super::built;
 use super::sheets::{smaller, stairs_of};
+use super::{Doubts, built, doubted};
+use crate::ask::Question;
 use crate::edges::Skin;
-use crate::part::Built;
+use crate::part::{Built, OFF_ITS_LINE};
 use crate::rows::assumed;
 
 /// Three steps, each with its height, then the depth.
@@ -35,6 +37,44 @@ fn three_times_33_is_built_as_100_with_a_mark_at_each() {
         let is_so_long = (0..3).any(|k| (high[k] - low[k] - 100.0).abs() < 1e-6);
         assert!(is_so_long, "{low:?} {high:?}");
     }
+}
+
+/// The size that takes up the difference is a parameter with a mark too, though no step goes by it (#431).
+#[test]
+fn the_size_that_follows_has_a_mark_with_both_lengths() {
+    for (wide, long) in [(33.33, "33.34"), (33.3, "33.4")] {
+        for called in [None, Some("NOT TO SCALE")] {
+            let mut file = stairs_of([wide; 3], [THIRD; 3], Some(100.0)).file();
+            for size in file["dimensions"].as_array_mut().expect("sizes") {
+                size["confirmed"] = true.into();
+            }
+            file["drawing"]["title_block"]["scale"] = called.into();
+            let made = built(&file, None).unwrap_or_else(|w| panic!("{}: {}", w.rule, w.about));
+            let asked = &made.params.asked;
+            let keys: Vec<usize> = asked.keys().copied().collect();
+            assert_eq!(keys, [4, TOTAL], "{asked:?}");
+            assert!(asked.values().all(|all| all.len() == 1), "{asked:?}");
+            let says = format!("the sheet says {wide} mm, and it is {long} mm on the part");
+            assert!(asked[&4][0].contains(&says), "{asked:?}");
+            let checks: Vec<&str> = made.params.checks.iter().map(|c| c.size.as_str()).collect();
+            assert_eq!(checks, [format!("{wide} mm").as_str(), "100 mm"]);
+        }
+    }
+}
+
+/// The reader sees that the last one is longer than its number. That says nothing about how long it is built (#431).
+#[test]
+fn a_doubt_of_the_reader_does_not_hide_how_long_it_is() {
+    let mut file = stairs_of([15.1; 3], [15.1, 15.1, 15.4], Some(45.6)).file();
+    for size in file["dimensions"].as_array_mut().expect("sizes") {
+        size["confirmed"] = true.into();
+    }
+    let ask = Question::new("is it right?", format!("It {OFF_ITS_LINE}."));
+    let made = doubted(&file, None, Doubts::from([(4, vec![ask])]));
+    let made = made.unwrap_or_else(|w| panic!("{}: {}", w.rule, w.about));
+    let all = made.params.asked[&4].join(" ");
+    let says = "the sheet says 15.1 mm, and it is 15.4 mm on the part";
+    assert!(all.contains(OFF_ITS_LINE) && all.contains(says), "{all}");
 }
 
 #[test]

@@ -1,0 +1,35 @@
+use	level	says	each one: drawing, its box there (left top right bottom), turn, height of a capital, own height, x y wide high on the sheet; ...
+test only	sign	"	johnston-crank-shaft 687 399 697 411 0 29 13 0 0 16 18; johnston-gland 277 20 288 32 0 31 13 16 0 17 18
+test only	sign	'	johnston-crank-shaft 649 396 656 406 0 29 11 33 0 13 16
+test only	sign	-	johnston-crank-shaft 646 410 659 414 0 29 5 46 0 19 10
+test only	sign	.	johnston-gland 306 423 312 430 0 21 8 65 0 12 13; johnston-gland 397 423 402 429 0 21 7 77 0 11 12; johnston-gland 610 423 614 428 0 21 6 88 0 10 11
+test only	sign	5	johnston-crank-shaft 617 401 642 426 0 29 26 98 0 31 31
+test only	sign	8	johnston-crank-shaft 662 399 684 427 0 29 29 129 0 28 34
+test only	sign	A	johnston-gland 227 407 249 426 0 21 20 157 0 28 25; johnston-gland 371 368 394 388 0 23 21 185 0 29 26; johnston-gland 414 407 434 426 0 21 20 214 0 26 25
+test only	sign	B	johnston-gland 170 406 195 428 0 21 23 240 0 31 28
+test only	sign	D	johnston-gland 433 366 458 388 0 23 23 271 0 31 28
+test only	sign	E	johnston-gland 277 366 298 388 0 23 23 302 0 27 28; johnston-gland 565 367 590 391 0 23 25 329 0 31 30
+test only	sign	F	johnston-gland 331 408 354 427 0 21 20 360 0 29 25
+test only	sign	G	johnston-gland 324 366 345 388 0 23 23 389 0 27 28
+test only	sign	I	johnston-gland 170 367 183 388 0 23 22 416 0 19 27; johnston-gland 237 367 248 386 0 23 20 435 0 17 25; johnston-gland 354 411 365 427 0 21 17 452 0 17 22
+test only	sign	L	johnston-gland 347 367 364 388 0 23 22 469 0 23 27; johnston-gland 441 409 455 427 0 21 19 492 0 20 24; johnston-gland 462 408 476 428 0 21 21 512 0 20 26
+test only	sign	N	johnston-gland 184 366 212 386 0 23 21 532 0 34 26; johnston-gland 368 408 398 426 0 21 19 566 0 36 24; johnston-gland 400 368 428 388 0 23 21 602 0 34 26; johnston-gland 531 370 562 390 0 23 21 636 0 37 26
+test only	sign	O	johnston-gland 501 367 525 391 0 23 25 673 0 30 30; johnston-gland 504 407 528 428 0 21 22 703 0 30 27
+test only	sign	R	johnston-gland 200 406 225 428 0 21 23 733 0 31 28
+test only	sign	S	johnston-gland 213 366 234 387 0 23 22 764 0 27 27; johnston-gland 254 407 274 425 0 21 19 791 0 26 24; johnston-gland 283 407 301 427 0 21 21 817 0 24 26
+test only	sign	V	johnston-gland 533 410 550 425 0 21 16 841 0 23 21
+test only	near	DE	johnston-gland 251 366 298 388 0 23 23 0 34 53 28
+test only	near	FI	johnston-gland 331 408 365 427 0 21 20 53 34 40 25
+test only	near	GL	johnston-gland 324 366 364 388 0 23 23 93 34 46 28
+test only	near	IN	johnston-gland 170 366 212 388 0 23 23 139 34 48 28
+test only	near	NS	johnston-gland 184 366 234 387 0 23 22 187 34 56 27
+test only	near	RA	johnston-gland 200 406 249 428 0 21 23 243 34 55 28
+test only	word	ALL	johnston-gland 414 407 476 428 0 21 22 298 34 68 27
+test only	word	BRASS.	johnston-gland 170 406 312 430 0 21 25 366 34 148 30
+test only	word	FIN.	johnston-gland 331 408 402 429 0 21 22 514 34 77 27
+test only	word	GLAND	johnston-gland 324 366 458 388 0 23 23 591 34 140 28
+test only	word	INSIDE	johnston-gland 170 366 298 388 0 23 23 731 34 134 28
+test only	word	ONE	johnston-gland 501 367 590 391 0 23 25 0 64 95 30
+test only	row	INSIDE GLAND ONE	johnston-gland 170 366 590 391 0 23 26 95 64 426 31
+test only	size	5'-8"	johnston-crank-shaft 617 396 697 427 0 29 32 521 64 86 37
+test only	size	5/8"	johnston-gland 247 20 288 80 0 31 61 607 64 47 66

@@ -65,13 +65,17 @@ impl Bow {
     }
 }
 
-/// How dark the ink is and how far it reaches across a line at one place, up to `reach` pixels to each side.
-fn across(pic: &Grey, paper: f64, at: Point, normal: Point, reach: f64) -> f64 {
+/// Pixels: so far at most the middle of the ink of a level line is from its thinned pixels (`Sight::row_of`).
+pub const MOVED: f64 = 1.0;
+
+/// How dark the ink is and how far it reaches across a line at one place, up to `reach` pixels to each side; and how far its middle
+/// is from that place, along `normal`.
+fn ink_across(pic: &Grey, paper: f64, at: Point, normal: Point, reach: f64) -> [f64; 2] {
     let dark = |s: f64| {
         let g = pic.between(at[0] + normal[0] * s, at[1] + normal[1] * s);
         ((paper - g) / paper).max(0.0)
     };
-    let mut sum = dark(0.0);
+    let (mut sum, mut moment) = (dark(0.0), 0.0);
     for side in [-1.0, 1.0] {
         let mut s = 0.5;
         while s <= reach {
@@ -80,10 +84,15 @@ fn across(pic: &Grey, paper: f64, at: Point, normal: Point, reach: f64) -> f64 {
                 break;
             }
             sum += v;
+            moment += side * s * v;
             s += 0.5;
         }
     }
-    sum / 2.0
+    [sum / 2.0, moment / sum.max(1e-9)]
+}
+
+fn across(pic: &Grey, paper: f64, at: Point, normal: Point, reach: f64) -> f64 {
+    ink_across(pic, paper, at, normal, reach)[0]
 }
 
 fn median(mut all: Vec<f64>) -> Option<f64> {
@@ -156,6 +165,36 @@ impl Sight<'_> {
         });
         let on: Vec<_> = on.collect();
         weigh(self.pic, self.paper, 0.6 * self.cap, &on)
+    }
+
+    /// Where a line that is nearly level runs, by the middle of its ink: its thinned pixels stand in whole rows, up to half a pixel
+    /// beside it, and a length would be off by that at both ends. `k`: the axis across it.
+    pub fn row_of(&self, s: &Stroke, k: usize) -> f64 {
+        let (middle, way) = s.sums.line();
+        // Its ends lie on other lines.
+        let [from, to] = [s.a, s.b].map(|p| 0.75 * (p[1 - k] - middle[1 - k]));
+        let n = ((to - from).abs() as usize).min(60);
+        if n < 4 || way[1 - k] == 0.0 {
+            return middle[k];
+        }
+        let normal = [0, 1].map(|i| if i == k { 1.0 } else { 0.0 });
+        let one = |i: usize| {
+            let along = (from + (to - from) * i as f64 / n as f64) / way[1 - k];
+            let at = [0, 1].map(|j| middle[j] + way[j] * along);
+            let [ink, off] = ink_across(self.pic, self.paper, at, normal, 0.6 * self.cap);
+            (ink > 0.0).then_some(off)
+        };
+        let mut all: Vec<f64> = (0..=n).filter_map(one).collect();
+        all.sort_by(f64::total_cmp);
+        // Where other ink touches it the middle is somewhere else.
+        let inner = &all[all.len() / 4..all.len() - all.len() / 4];
+        let off = inner.iter().sum::<f64>() / inner.len().max(1) as f64;
+        middle[k]
+            + if inner.len() > 2 && off.abs() < MOVED {
+                off
+            } else {
+                0.0
+            }
     }
 
     /// The weight at each pixel from one place to another.
@@ -257,6 +296,56 @@ impl Sight<'_> {
             bows,
             left,
             margin: margin.is_some(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A level line of 3.4 pixels, in grey where it covers a pixel in part, with its middle between two rows. Another one crosses it.
+    fn drawn(middle: f64) -> Grey {
+        let (w, h) = (120, 40);
+        let over = |at: usize, from: f64, to: f64| {
+            let (low, high) = (at as f64 - 0.5, at as f64 + 0.5);
+            (high.min(to) - low.max(from)).clamp(0.0, 1.0)
+        };
+        let dark = |i: usize| {
+            let level = over(i / w, middle - 1.7, middle + 1.7);
+            level.max(over(i % w, 39.0, 41.0))
+        };
+        let g = (0..w * h).map(|i| (255.0 * (1.0 - dark(i))).round() as u8);
+        Grey {
+            w,
+            h,
+            g: g.collect(),
+        }
+    }
+
+    #[test]
+    fn a_line_stands_where_its_ink_is_and_not_on_a_whole_row() {
+        for middle in [20.0, 20.3, 20.5, 19.6] {
+            let pic = drawn(middle);
+            let ink = pic.ink(255, 10);
+            let sight = Sight {
+                pic: &pic,
+                ink: &ink,
+                paper: 255.0,
+                cap: 20.0,
+                frame: None,
+            };
+            // As the thinning leaves it: whole pixels.
+            let row = middle.round();
+            let points: Vec<Point> = (5..115).map(|x| [f64::from(x), row]).collect();
+            let traced = Stroke {
+                a: points[0],
+                b: points[points.len() - 1],
+                weight: None,
+                sums: Sums::of(&points),
+            };
+            let its = sight.row_of(&traced, 1);
+            assert!((its - middle).abs() < 0.06, "{its} is not {middle}");
         }
     }
 }

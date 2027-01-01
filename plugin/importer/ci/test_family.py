@@ -12,6 +12,7 @@ import argparse
 import collections
 import concurrent.futures
 import json
+import os
 import pathlib
 import queue
 import sys
@@ -23,6 +24,7 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE)]
 from test_plain import one, ready  # noqa: E402  (first: it takes make.py of tests/sheets)
 from test_styles import show  # noqa: E402
+from told import told  # noqa: E402
 
 
 
@@ -39,7 +41,7 @@ def maker():
 
 family = maker()
 
-WORKERS = 3
+WORKERS = int(os.environ.get("WORKERS", "3"))
 KNOWN = ROOT / "tests/plain/known.json"
 SILENT = "WRONG WITHOUT A MARK"
 STATES = ("right", "marked", "asked", "wrong, marked", SILENT)  # from good to bad
@@ -135,6 +137,8 @@ def main():
     rows, count = table(found)
     show(f"### Home drawings: the family\n\n{rows}\n\n{count}, in {time.monotonic() - start:.0f} s")
     wrong = [] if said.write else against(known, found, whole=not said.only)
+    red = [(name, now) for name, (now, _) in found.items() if any(line.startswith(f"{name}: ") for line in wrong)]
+    told(len(found), [(name, f"python3 -I tests/plain/make.py target/sheets {' '.join(name.rsplit('-', 1))}", now == SILENT) for name, now in red])
     if wrong:
         show("**Not as it should be:**\n\n" + "\n".join(f"- {line}" for line in wrong))
         sys.exit("To make a sheet again: python3 -I tests/plain/make.py <folder> <part> <seed>")

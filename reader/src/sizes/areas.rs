@@ -126,22 +126,25 @@ pub fn way_of(ground: &Ground) -> f64 {
     best.map_or(0.0, |b| b.2 / b.1)
 }
 
+/// What stands in a cell of the frame around this run.
+pub(super) fn in_cell(r: &Run, runs: &[Run], i: usize) -> String {
+    let Some(f) = r.frame.as_ref().filter(|f| i < f.cells()) else {
+        return String::new();
+    };
+    let own = runs.iter().filter(|o| {
+        let [u, v] = r.local(o.middle());
+        o.same_way(r) && u > f.posts[i] && u < f.posts[i + 1] && v > f.low && v < f.high
+    });
+    let own: Vec<&str> = own.map(|o| o.text.as_str()).collect();
+    own.join(" ")
+}
+
 /// Is the frame around this run surely one of a tolerance: no words in the first cell, and a number in the second one?
 fn is_tolerance(r: &Run, runs: &[Run]) -> bool {
-    let Some(f) = r.frame.as_ref().filter(|f| f.cells() > 1) else {
-        return false;
-    };
-    let said = |i: usize| -> String {
-        let own = runs.iter().filter(|o| {
-            let [u, v] = r.local(o.middle());
-            o.same_way(r) && u > f.posts[i] && u < f.posts[i + 1] && v > f.low && v < f.high
-        });
-        own.map(|o| o.text.as_str()).collect()
-    };
-    let number = said(1);
+    let number = in_cell(r, runs, 1);
     let number = number.trim_start_matches(['S', 'Ø', ' ', '.', ',']);
     number.starts_with(|c: char| c.is_ascii_digit())
-        && !said(0).contains(|c: char| c.is_ascii_alphanumeric())
+        && !in_cell(r, runs, 0).contains(|c: char| c.is_ascii_alphanumeric())
 }
 
 fn is_label(text: &str) -> bool {

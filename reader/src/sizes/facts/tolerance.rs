@@ -13,6 +13,10 @@ pub fn tolerance(sizes: &Sizes) -> Fact<GeneralSaid> {
     let read = (!g.text.is_empty()).then(|| g.text.clone());
     let asks = g.questions.iter().map(|q| q.text.clone());
     let by: Vec<String> = read.into_iter().chain(asks).collect();
+    if let Some(note) = &g.basic {
+        let why = "a note calls each size without a tolerance basic, so no general one holds";
+        return Fact::new(None, Sure::Sure, vec![note.clone()], why);
+    }
     match (g.questions.first(), value.is_some()) {
         (Some(q), _) => {
             let why = format!("\"{}\": {}", q.text, q.why);

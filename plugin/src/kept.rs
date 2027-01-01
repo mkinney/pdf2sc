@@ -9,7 +9,7 @@ use crate::build::plan::{Which, plan_with};
 use crate::build::thread_table::between;
 use crate::build::threads::Tap;
 use crate::comment::HASH;
-use crate::file::{About, Dimension, Drawing, File, Kind, Tolerance, Unit};
+use crate::file::{About, Dimension, Drawing, File, Kind, Tolerance, Unit, Who};
 use crate::general::{For, Role};
 use crate::holds::{NOT_CLEAR, Whole, role, whole};
 use crate::measure::{misfit, tidy};
@@ -231,7 +231,9 @@ impl Size {
             (d.kind, d.about, d.unit) = (Kind::Length, None, drawing.unit);
             (d.text, d.value) = (Some(said.text.clone()), Some(said.value));
         }
-        let role = role(&d);
+        let by_note = deep || chamfer.is_some() || d.read_by.who == Who::Person;
+        let is_basic = drawing.all_basic && by_note;
+        let role = role(&d).or(is_basic.then_some(Role::Basic));
         let standard = drawing.general_tolerance.as_ref();
         let standard = standard.and_then(|g| g.standard.as_deref());
         let mut rules = drawing.general_tolerance.iter().flat_map(|g| &g.rules);

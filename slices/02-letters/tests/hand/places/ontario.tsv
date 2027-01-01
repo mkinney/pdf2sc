@@ -1,0 +1,37 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+ontario-hole-block	681 888 752 943	0	33	size		3 1/4"
+ontario-hole-block	1603 888 1670 940	0	36	size		8"
+ontario-hole-block	839 998 885 1035	90	33	size		1"
+ontario-hole-block	844 1159 886 1212	90	30	size		2"
+ontario-hole-block	695 1342 751 1391	0	33	size	left:line	1"
+ontario-hole-block	835 1504 886 1577	90	30	size		3 1/2"
+ontario-hole-block	963 1273 1016 1357	90	30	size		6 1/2"
+ontario-hole-block	1447 533 1743 569	0	36	note		Plan Here
+ontario-z-bar	1301 334 1392 393	0	33	size		8 1/8"
+ontario-z-bar	1190 398 1265 450	0	30	size		7 1/8"
+ontario-z-bar	1782 397 1826 453	0	30	size		1/2"
+ontario-z-bar	1863 592 1921 683	90	30	size		2 3/8"
+ontario-z-bar	1658 1061 1709 1125	90	27	size		1 5/8"
+ontario-z-bar	1867 1151 1917 1219	90	33	size		1 5/8"
+ontario-z-bar	1657 1242 1708 1284	90	22	size		1/2"
+ontario-z-bar	643 1299 697 1357	90	27	size		1 1/4"
+ontario-z-bar	833 1378 884 1432	90	30	size		1 1/4"
+ontario-rib-bracket	719 303 796 353	0	30	size		7 1/2"
+ontario-rib-bracket	495 360 569 415	0	30	size		2 1/2"
+ontario-rib-bracket	783 374 837 415	0	30	size		4"
+ontario-rib-bracket	278 545 336 624	90	33	size		2 1/8"
+ontario-rib-bracket	174 967 232 1054	90	30	size		9 1/2"
+ontario-rib-bracket	283 968 336 1050	90	33	size		5 1/2"
+ontario-rib-bracket	1118 471 1173 513	90	20	size		7/8"
+ontario-rib-bracket	409 1489 473 1543	0	24	size		1 1/8"
+ontario-rib-bracket	1594 309 1642 353	0	33	size		7"
+ontario-rib-bracket	1633 370 1704 418	0	30	size		3 7/8"
+ontario-rib-bracket	1602 894 1645 1003	0	44	size	left:line	5/8"
+ontario-rib-bracket	1478 1150 1560 1206	0	24	size	left:broken	1 15/16"
+ontario-rib-bracket	1725 1149 1810 1209	0	20	size		1 15/16"
+ontario-rib-bracket	2042 594 2362 652	0	40	number		3/4" Cored Holes

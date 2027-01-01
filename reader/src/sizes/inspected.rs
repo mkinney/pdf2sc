@@ -173,8 +173,10 @@ impl Page {
             };
             gone.iter().any(holds)
         };
-        self.lines.retain(|(ends, _)| !in_one(ends));
-        self.arcs.retain(|(a, _)| {
+        let lines = std::mem::take(&mut self.lines).into_iter();
+        (self.taken_out.lines, self.lines) = lines.partition(|(ends, _)| in_one(ends));
+        let arcs = std::mem::take(&mut self.arcs).into_iter();
+        (self.taken_out.arcs, self.arcs) = arcs.partition(|(a, _)| {
             let at = |k: f64| {
                 let turn = a.from + a.sweep * k / 8.0;
                 [
@@ -183,7 +185,7 @@ impl Page {
                 ]
             };
             let points: Vec<Point> = (0..=8).map(|k| at(f64::from(k))).collect();
-            !in_one(&points)
+            in_one(&points)
         });
     }
 }

@@ -5,7 +5,8 @@ mod common;
 
 use common::drawn::{leader, length, round, sizes_of, strokes, two};
 use common::{text, with};
-use pdf2sc_reader::sizes::{Doubt, Sizes};
+use pdf2sc_reader::Page;
+use pdf2sc_reader::sizes::{Doubt, Sizes, Unit};
 
 fn mark(number: &str, x: f64, y: f64) -> String {
     let half = 2.78 * number.len() as f64;
@@ -130,6 +131,30 @@ fn arcs(content: &str) -> [usize; 2] {
     let all = page.arcs.len();
     page.without_numbers(&sizes.numbered);
     [all, page.arcs.len()]
+}
+
+/// The importer reads a page once more when its unit is a guess, and then the circles are out already. The number of one would be a size
+/// without its circle, and the sizes beside a sign would lose their doubt.
+#[test]
+fn a_page_without_its_circles_still_has_their_numbers() {
+    let signs = signed("3", AT_40) + &upright(&signed("4", AT_30)) + &signed("2", AT_20);
+    for content in [
+        framed(&mark("7", 106.0, 246.5)),
+        framed(&mark("7", 180.0, 346.5)),
+        plate() + &signs,
+    ] {
+        let mut page = with(&content).read().unwrap();
+        let all = |page: &Page| {
+            let chosen = [None, Some(Unit::Mm), Some(Unit::Inch)].map(|u| page.sizes_in(u));
+            let guessed = [Unit::Mm, Unit::Inch].map(|u| page.sizes_guessed(u));
+            format!("{:#?}", (chosen, guessed))
+        };
+        let sizes = page.sizes().unwrap();
+        assert!(!sizes.numbered.is_empty(), "{content}");
+        let before = all(&page);
+        page.without_numbers(&sizes.numbered);
+        assert!(before == all(&page), "{content}");
+    }
 }
 
 /// The frame is around everything and is no outline. A circle in the plate can be a hole, wherever it stands there.

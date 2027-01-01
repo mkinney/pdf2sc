@@ -131,6 +131,9 @@ pub struct Drawing {
     /// So many times as large as the sheet all places are, when it is looked at larger (build/small_sides.rs). Never in a file.
     #[serde(skip)]
     pub larger: Option<f64>,
+    /// How many points of the page a pixel of the picture is that was read. None for a PDF. Never in a file.
+    #[serde(skip)]
+    pub pixel: Option<f64>,
     #[serde(deserialize_with = "given")]
     pub unit: Option<Unit>,
     /// None in a file from before it was added.
@@ -141,6 +144,9 @@ pub struct Drawing {
     /// Why the sheet's general tolerance is not clear, so that no size has it: each size says so. Never in a file.
     #[serde(skip)]
     pub general_open: Option<String>,
+    /// A note calls each size without a tolerance basic: also one that stands in a note, which has no role in a file. Never in a file.
+    #[serde(skip)]
+    pub all_basic: bool,
     #[serde(deserialize_with = "given")]
     pub scale: Option<Scale>,
     #[serde(default = "nothing")]

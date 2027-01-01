@@ -61,6 +61,7 @@ function counts({ why, text }, result) {
   if (!text || !ORDER.includes(why) || (why !== "outside" && isIdle(text))) return false;
   const { general } = result;
   if (general?.state === "read" && (HEAD.test(text) || tidy(general.text).split("; ").some((t) => t === text || (why === "title" && t.endsWith(text))))) return false;
+  if (general?.state === "basic" && text.length > 3 && tidy(`${general.basic}; ${general.text}`).includes(tidy(text))) return false;
   if (why === "zone") return text.length > 2;
   if (why === "scale") return besideScale(text);
   if (why === "letter") return /^\d+$/.test(text) && Number(text) > (result.plan ?? 0);

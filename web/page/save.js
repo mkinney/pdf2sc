@@ -94,7 +94,7 @@ export function showSave() {
   $("unit-saved").textContent = unitLine(drawing, largest(app.work), warning);
   $("unit-saved").classList.toggle("look", check);
   $("general-saved").textContent = `${generalLine(drawing, app.result)}${notUsed()}`;
-  $("general-saved").classList.toggle("look", !["drawing", "person"].includes(drawing.general_tolerance?.from));
+  $("general-saved").classList.toggle("look", !["drawing", "person"].includes(drawing.general_tolerance?.from) && (Boolean(drawing.general_tolerance) || app.result?.general?.state !== "basic"));
   $("summary").classList.toggle("good", !again && n > 0 && !open.length && !away && Boolean(drawing.scale) && !wrong);
   $("open-list").replaceChildren(...all.filter(({ found, none }) => none || isOpen(found)).map(({ d, i, found, none }) => {
     const li = document.createElement("li");

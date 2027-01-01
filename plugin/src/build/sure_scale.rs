@@ -4,7 +4,7 @@
 
 use super::Given;
 use super::page::{View, near};
-use super::true_scale::{LIMIT, all, longest};
+use super::true_scale::{all, longest};
 use crate::file::{File, PageUnit};
 
 /// What the sizes of a view say about its scale.
@@ -23,13 +23,15 @@ pub struct Sure {
     by: f64,
     /// Points: the longest size that says so along the paper's x, and along its y. None when no size runs that way.
     longest: [Option<f64>; 2],
+    /// Points: how far a line can be from its place.
+    limit: f64,
 }
 
 impl Sure {
     /// So many points along the paper's k in mm, and by how much that can be off.
     pub fn measure(&self, k: usize, points: f64) -> [f64; 2] {
         let beyond = self.longest[k].map_or(f64::INFINITY, |long| points / long);
-        [points * self.by, LIMIT * self.by * (1.0 + beyond)]
+        [points * self.by, self.limit * self.by * (1.0 + beyond)]
     }
 
     /// Whether a size of this view runs the same way.
@@ -38,9 +40,9 @@ impl Sure {
     }
 }
 
-/// `sizes`: all that the drawing gives, also those for reference.
-pub fn scale_of(v: &View, sizes: &[&Given]) -> Scale {
-    scale_with(v, sizes, None)
+/// `sizes`: all that the drawing gives, also those for reference. `limit`: how far a line can be from its place (true_scale.rs).
+pub fn scale_of(v: &View, sizes: &[&Given], limit: f64) -> Scale {
+    scale_with(v, sizes, None, limit)
 }
 
 /// How many mm of the part a point of the page is, by the scale that the sheet states: `2:1` on a page in points of 1/72 inch.
@@ -54,7 +56,7 @@ pub fn stated(file: &File) -> Option<f64> {
 
 /// The same with a second witness for a view whose sizes are all as long (#301): the scale that the sheet `stated`, when the
 /// line of the longest size is as long as that scale says.
-pub fn scale_with(v: &View, sizes: &[&Given], stated: Option<f64>) -> Scale {
+pub fn scale_with(v: &View, sizes: &[&Given], stated: Option<f64>, limit: f64) -> Scale {
     let all = all(v, sizes);
     // A number with a second reading may have been read by the length of its line: it cannot prove that line.
     let witnesses = || all.iter().filter(|c| c.given.one_reading);
@@ -64,7 +66,7 @@ pub fn scale_with(v: &View, sizes: &[&Given], stated: Option<f64>) -> Scale {
     };
     let by = first.mm / first.points;
     for c in &all {
-        let slip = LIMIT * (1.0 + c.points / first.points);
+        let slip = limit * (1.0 + c.points / first.points);
         if !near(c.points * by, c.mm, slip * by) {
             let why = format!(
                 "{} and {} are not drawn in one scale in {}",
@@ -79,7 +81,7 @@ pub fn scale_with(v: &View, sizes: &[&Given], stated: Option<f64>) -> Scale {
         return no_size();
     }
     // Two sizes that are as long agree in any scale, such as those of two small holes that are drawn larger than they are.
-    let said_too = stated.is_some_and(|by| near(first.points * by, first.mm, 2.0 * LIMIT * by));
+    let said_too = stated.is_some_and(|by| near(first.points * by, first.mm, 2.0 * limit * by));
     if !said_too && witnesses().all(|c| near(c.points, first.points, 1.0)) {
         let why = format!(
             "only {} says the scale of {}",
@@ -91,12 +93,13 @@ pub fn scale_with(v: &View, sizes: &[&Given], stated: Option<f64>) -> Scale {
     Scale::Sure(Sure {
         by,
         longest: [0, 1].map(|k| longest(witnesses().filter(|c| c.along[k])).map(|c| c.points)),
+        limit,
     })
 }
 
 /// Whether a view whose sizes do not agree can be stretched one way: its longest size along the paper's x and its longest one along y do
 /// not say the same scale, or there is none along one of them. An angle in such a view is not the true one.
-pub fn can_be_stretched(v: &View, sizes: &[&Given]) -> bool {
+pub fn can_be_stretched(v: &View, sizes: &[&Given], limit: f64) -> bool {
     let all = all(v, sizes);
     let [x, y] = [0, 1].map(|k| longest(all.iter().filter(|c| c.along[k])));
     x.zip(y).is_none_or(|(x, y)| {
@@ -104,13 +107,14 @@ pub fn can_be_stretched(v: &View, sizes: &[&Given]) -> bool {
         !near(
             y.points * by,
             y.mm,
-            LIMIT * (1.0 + y.points / x.points) * by,
+            limit * (1.0 + y.points / x.points) * by,
         )
     })
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::true_scale::LIMIT;
     use super::*;
     use crate::file::Kind;
 
@@ -131,7 +135,7 @@ mod tests {
     }
 
     fn scale(sizes: &[Given]) -> Scale {
-        scale_of(&view(), &sizes.iter().collect::<Vec<_>>())
+        scale_of(&view(), &sizes.iter().collect::<Vec<_>>(), LIMIT)
     }
 
     fn wide(value: f64) -> Given {
@@ -161,28 +165,58 @@ mod tests {
         assert!(near(s.measure(0, 100.0)[1], 0.8, 1e-9) && near(s.measure(1, 100.0)[1], 1.2, 1e-9));
     }
 
+    /// The page of a picture is larger or smaller for the same drawing, by its letters: a length is as exact as its pixels all the same.
+    #[test]
+    fn what_was_measured_is_as_exact_on_a_page_of_any_size() {
+        let measured = |by: f64| {
+            let to = |p: [f64; 2]| p.map(|v| v * by);
+            let mut on_page = view();
+            on_page
+                .lines
+                .iter_mut()
+                .for_each(|l| *l = (to(l.0), to(l.1)));
+            let sizes = [wide(200.0), part(80.0)].map(|mut s| {
+                s.points.iter_mut().for_each(|p| *p = to(*p));
+                s
+            });
+            // A pixel of the picture is so many points of this page.
+            let its = scale_of(&on_page, &sizes.iter().collect::<Vec<_>>(), 0.2 * by);
+            let Scale::Sure(s) = its else {
+                panic!("two agree");
+            };
+            s.measure(0, 25.0 * by)
+        };
+        let [first, large, small] = [1.0, 2.5, 0.6].map(measured);
+        for other in [large, small] {
+            assert!(
+                (0..2).all(|k| near(first[k], other[k], 1e-9)),
+                "{first:?} {other:?}"
+            );
+        }
+    }
+
     #[test]
     fn the_scale_that_the_sheet_states_is_a_second_witness_when_the_line_is_as_long() {
         let sizes = [wide(200.0)];
         let sizes: Vec<&Given> = sizes.iter().collect();
         // 100 points for 200 mm: 2 mm for a point.
         assert!(matches!(
-            scale_with(&view(), &sizes, Some(2.0)),
+            scale_with(&view(), &sizes, Some(2.0), LIMIT),
             Scale::Sure(_)
         ));
         assert!(matches!(
-            scale_with(&view(), &sizes, Some(2.02)),
+            scale_with(&view(), &sizes, Some(2.02), LIMIT),
             Scale::Unknown(_)
         ));
         assert!(matches!(
-            scale_with(&view(), &sizes, None),
+            scale_with(&view(), &sizes, None, LIMIT),
             Scale::Unknown(_)
         ));
         // A stated scale never mends sizes that do not agree with each other.
         let sizes = [wide(200.0), part(81.0)];
         let sizes: Vec<&Given> = sizes.iter().collect();
         assert!(matches!(
-            scale_with(&view(), &sizes, Some(2.0)),
+            scale_with(&view(), &sizes, Some(2.0), LIMIT),
             Scale::Wrong(_)
         ));
     }
@@ -213,7 +247,7 @@ mod tests {
     fn a_view_is_stretched_when_its_two_ways_have_two_scales() {
         let stretched = |sizes: &[Given]| {
             let sizes: Vec<&Given> = sizes.iter().collect();
-            can_be_stretched(&view(), &sizes)
+            can_be_stretched(&view(), &sizes, LIMIT)
         };
         // One size that does not fit its line stretches nothing.
         assert!(!stretched(&[wide(200.0), high(100.0), part(90.0)]));

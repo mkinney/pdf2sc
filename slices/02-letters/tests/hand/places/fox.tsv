@@ -1,0 +1,30 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+fox-match-scratcher	383 86 392 102	0	53	size	left:line	3
+fox-match-scratcher	248 86 257 103	0	18	size		1
+fox-match-scratcher	383 86 392 102	0	18	size		1
+fox-match-scratcher	516 85 526 102	0	18	size		1
+fox-match-scratcher	402 181 472 202	0	16	size	signs,-l	3/16 Hole
+fox-match-scratcher	710 69 745 109	0	27	size	left:line	5/16
+fox-match-scratcher	618 205 636 215	90	18	size		1
+fox-match-scratcher	667 524 667 524	90	0	size	left:line	5
+fox-match-scratcher	349 502 378 524	0	14	size		2 1/2
+fox-match-scratcher	405 500 439 524	0	18	size		3 3/4
+fox-match-scratcher	185 969 329 1002	0	33	note		MATCH
+fox-match-scratcher	353 970 610 1003	0	33	note		SCRATCHER
+fox-match-scratcher	297 463 478 495	0	24	note		Sand paper
+fox-calendar-back	321 104 342 126	90	18	size		1 1/2
+fox-calendar-back	251 190 272 213	0	20	size	signs	1 1/2
+fox-calendar-back	383 195 398 213	0	20	size	left:read	2
+fox-calendar-back	506 191 527 213	0	20	size	signs	1 1/2
+fox-calendar-back	325 356 344 376	90	20	size		5
+fox-calendar-back	142 406 160 443	90	18	size		10
+fox-calendar-back	324 656 345 666	90	14	size	left:line	3 1/2
+fox-calendar-back	386 833 409 853	0	22	size		5
+fox-calendar-back	724 824 754 862	0	36	size	left:line	5/16
+fox-calendar-back	219 951 443 985	0	36	note		CALENDAR
+fox-calendar-back	460 938 604 996	0	33	note		BACK

@@ -32,9 +32,10 @@ class Some(View):
 
 
 class Sheet:
-    """`k`: points for one unit; `at`: the lower left corner of the front view; `space`: between the views; `angle`: third or first."""
+    """`k`: points for one unit; `at`: the lower left corner of the front view; `space`: between the views; `angle`: third or first;
+    `off`: how many points the view from the side is too high."""
 
-    def __init__(self, name, part, scale=1.0, at=(130, 250), space=95, angle="third", large=False, cut=False, gone=None, general="", more=(), **look):
+    def __init__(self, name, part, scale=1.0, at=(130, 250), space=95, angle="third", large=False, cut=False, gone=None, general="", more=(), off=0, **look):
         self.name, self.part = name, part
         self.look = {**looks("tidy", Luck(name)), **LOOK, "angle": angle, **look}
         self.k = scale * (pen.MM if part.unit == "mm" else pen.INCH)
@@ -60,7 +61,7 @@ class Sheet:
         wide, high = (n * self.k for n in front.size)
         for of, v in self.views.items():
             if of == "side":
-                v.x, v.y = at[0] + wide + space, at[1]  # in first angle it is what is seen from the left
+                v.x, v.y = at[0] + wide + space, at[1] + off  # in first angle it is what is seen from the left
             elif of == "above":
                 v.x, v.y = at[0], (at[1] + high + space if angle == "third" else at[1] - space - v.size[1] * self.k)
         for v in self.views.values():

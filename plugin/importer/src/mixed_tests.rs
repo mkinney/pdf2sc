@@ -8,14 +8,20 @@ use crate::tried::Doubt;
 use crate::{Want, open};
 use common::drawn::length;
 use common::text;
+use pdf2sc_plugin::file::Dimension;
+use pdf2sc_plugin::general::Role;
 use pdf2sc_reader::Drawing;
 use pdf2sc_reader::sizes::Unit;
 use serde_json::Value;
 
 /// Two points are one mm. Each number with its true length in mm.
 fn sheet(sizes: &[(&str, f64)], words: &str) -> Vec<u8> {
+    sheet_with(sizes, words, "")
+}
+
+fn sheet_with(sizes: &[(&str, f64)], words: &str, more: &str) -> Vec<u8> {
     let place = |i: usize| ([60.0, 330.0][i % 2], 350.0 - 60.0 * (i / 2) as f64);
-    let mut content = text(words, 60.0, 40.0);
+    let mut content = text(words, 60.0, 40.0) + more;
     for (i, (number, mm)) in sizes.iter().enumerate() {
         let (x, y) = place(i);
         content += &length(number, x, y, 2.0 * mm);
@@ -118,6 +124,10 @@ fn the_choice_of_the_person_leaves_a_size_with_its_own_unit_alone() {
         all.contains("mixes inch and mm: 2 sizes were taken in inch"),
         "{all}"
     );
+    let [[_, more]] = rows.as_slice() else {
+        panic!("{rows:#?}");
+    };
+    assert_eq!(more.matches("mixes inch and mm").count(), 1, "{more}");
 }
 
 /// The plate is in inches, and its length stands there as 101,6 mm: the part has the right size, and it is said once.
@@ -181,5 +191,106 @@ fn a_fraction_gets_its_unit_and_a_mark_in_the_file() {
         let (at, half) = found.expect("the half inch");
         assert!((half.value.expect("a value") - 12.7).abs() < 1e-9);
         assert!(!read.doubts[&at].is_empty());
+    }
+}
+
+/// The one word on the sheet and its numbers do not agree, so its unit is a guess. A size that names its own unit has that one all
+/// the same, whichever of the two is taken, also one that the report leaves out, such as a reamed hole. The lines are not to scale, so that they say no unit.
+#[test]
+fn a_size_with_its_own_unit_keeps_it_when_the_unit_of_the_sheet_is_a_guess() {
+    let decimals = [".875", "1.125", "2.375", "3.625"];
+    let fractions = ["7/8", "1 1/8", "2 3/8", "3 5/8"];
+    let whole = ["22", "31", "47", "90"];
+    for (word, numbers, own, mm) in [
+        ("METRIC", decimals, "1.375\"", 34.925),
+        ("METRIC", fractions, "20 mm", 20.0),
+        ("INCH", whole, "1.375\"", 34.925),
+        ("METRIC", fractions, "\\3308 mm REAM", 8.0),
+        ("INCH", whole, "\\3301.375\" REAM", 34.925),
+    ] {
+        let what = format!("{own} under {word} beside {}", numbers[0]);
+        let mut sizes: Vec<_> = numbers.into_iter().zip([30.0, 70.0, 50.0, 95.0]).collect();
+        sizes.push((own, 41.0));
+        let page = Drawing::open(sheet(&sizes, word)).expect("a PDF");
+        let page = page.read(0).expect("a page");
+        let source = Source {
+            name: "x.pdf",
+            sha256: &"a".repeat(64),
+            pages: 1,
+            kind: "pdf",
+        };
+        let sizes = page.sizes().map_err(|e| e.to_string()).expect("sizes");
+        assert_eq!(sizes.unit, None, "{what}");
+        let read = read(&page, &sizes, &source, None, Doubt::Build);
+        let read = read.unwrap_or_else(|w| panic!("{what}: {}: {}", w.rule, w.about));
+        // REAM stands among the words of the size, not in its text.
+        let own = own.replace("\\330", "Ø").replace(" REAM", "");
+        let its = |d: &&Dimension| d.text.as_deref().is_some_and(|t| t.starts_with(&own));
+        let its: Vec<_> = read.file.dimensions.iter().filter(its).collect();
+        let [size] = its[..] else {
+            panic!("{what}: {} sizes", its.len());
+        };
+        let is = size.value.expect("a value") * size.unit.expect("a unit").factor();
+        assert!((is - mm).abs() < 1e-6, "{what}: {is} mm");
+    }
+}
+
+/// Numbers of inches under the word METRIC, so the unit is a guess, and one size in its own unit: the sheet is read twice.
+const GUESSED: [(&str, f64); 5] = [
+    (".875", 30.0),
+    ("1.125", 70.0),
+    ("2.375", 50.0),
+    ("3.625", 95.0),
+    ("1.375\"", 41.0),
+];
+
+/// The 7 in its circle can be a hole of the outline around it, and the question has to be there after the second reading too.
+#[test]
+fn a_circle_that_can_be_a_hole_is_asked_about_when_the_unit_is_a_guess() {
+    let outline = "50 335 100 45 re S\n";
+    let circle = crate::circles_tests::numbered("7", 112.0, 356.5, 5.8);
+    let pdf = sheet_with(&GUESSED, "METRIC", &(outline.to_string() + &circle));
+    let mut page = Drawing::open(pdf).expect("a PDF").read(0).expect("a page");
+    let source = Source {
+        name: "x.pdf",
+        sha256: &"a".repeat(64),
+        pages: 1,
+        kind: "pdf",
+    };
+    let sizes = page.sizes().map_err(|e| e.to_string()).expect("sizes");
+    assert_eq!(sizes.unit, None);
+    assert_eq!(sizes.numbered.len(), 1, "{:#?}", sizes.numbered);
+    page.without_numbers(&sizes.numbered);
+    let read = read(&page, &sizes, &source, None, Doubt::Build);
+    let read = read.unwrap_or_else(|w| panic!("{}: {}", w.rule, w.about));
+    let told = read.unit.as_ref().expect("a row about the unit");
+    assert!(told[1].contains("By the unit at the number"), "{told:#?}");
+    let asked = read.guesses.circles.as_ref().expect("a question");
+    assert!(asked[0].starts_with("The circle with 7 in"), "{asked:#?}");
+}
+
+/// The second reading calls the plain sizes basic as well, when a note does (#430).
+#[test]
+fn a_note_about_basic_sizes_counts_when_the_unit_is_a_guess() {
+    let note = text("UNTOLERANCED DIMENSIONS ARE BASIC", 330.0, 40.0);
+    let pdf = sheet_with(&GUESSED, "METRIC", &note);
+    let page = Drawing::open(pdf).expect("a PDF").read(0).expect("a page");
+    let source = Source {
+        name: "x.pdf",
+        sha256: &"a".repeat(64),
+        pages: 1,
+        kind: "pdf",
+    };
+    let sizes = page.sizes().map_err(|e| e.to_string()).expect("sizes");
+    assert_eq!(sizes.unit, None);
+    let read = read(&page, &sizes, &source, None, Doubt::Build);
+    let read = read.unwrap_or_else(|w| panic!("{}: {}", w.rule, w.about));
+    let told = read.unit.as_ref().expect("a row about the unit");
+    assert!(told[1].contains("By the unit at the number"), "{told:#?}");
+    assert!(read.file.drawing.all_basic);
+    for (number, _) in GUESSED {
+        let its = |d: &&Dimension| d.text.as_deref().is_some_and(|t| t.starts_with(number));
+        let size = read.file.dimensions.iter().find(its).expect(number);
+        assert_eq!(size.role, Some(Role::Basic), "{number}");
     }
 }

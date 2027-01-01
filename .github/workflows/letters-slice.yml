@@ -25,6 +25,8 @@ jobs:
           rustup default 1.99.1
       - run: cargo build --locked --release -p pdf2sc-letters --example ask
       - run: python3 -I slices/02-letters/tests/test_score.py
+      - name: The letters cut out of the old plates are what the script makes
+        run: python3 -I slices/02-letters/tests/hand/cut.py --check
       - name: The open fonts, each at a fixed commit, kept between runs
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: {path: target/sign-fonts, key: "sign-fonts-${{ hashFiles('tests/signs/fonts.py') }}"}

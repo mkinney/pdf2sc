@@ -9,20 +9,40 @@ const [RLE8, RLE4, MASKS, MASKS4] = [1, 2, 3, 6]; // how the pixels are written;
 const PROFILE = 0x4d424544; // "MBED": a color profile is in the file
 const PLAIN = 0x73524742; // "sRGB"
 
-// Where compressed pixels end: at the mark for the end, or when all rows are full.
-function endOfRuns(b, from, rows, four) {
-  let row = 0;
-  for (let at = from; at + 2 <= b.length;) {
-    const [count, what] = [b[at], b[at + 1]];
-    at += 2;
-    if (count) continue;
-    if (what === 1) return at;
-    if (what === 0) row += 1;
+// Compressed pixels up to the mark for the end, or until all rows are full. What goes on beyond the width of a row is no
+// picture: a run or single pixels that begin there go, and of others the part behind it becomes zero.
+function onlyRuns(b, from, width, rows, four) {
+  const out = b.slice(from);
+  let [n, x, row] = [0, 0, 0];
+  for (let at = 0; at + 2 <= out.length;) {
+    const [count, what] = [out[at], out[at + 1]];
+    let [size, seen] = [2, true];
+    if (count) {
+      seen = x < width;
+      x += count;
+    } else if (what === 0) [x, row] = [0, row + 1];
     else if (what === 2) {
-      row += b[at + 1];
-      at += 2;
-    } else at += 2 * Math.ceil((four ? Math.ceil(what / 2) : what) / 2);
-    if (row >= rows && at <= b.length) return b[at] === 0 && b[at + 1] === 1 ? at + 2 : at;
+      x += out[at + 2];
+      row += out[at + 3];
+      size = 4;
+    } else if (what > 2) {
+      const bytes = (pixels) => (four ? Math.ceil(pixels / 2) : pixels);
+      const own = Math.min(what, width - x);
+      size = 2 + 2 * Math.ceil(bytes(what) / 2);
+      seen = own > 0;
+      if (seen) out.fill(0, at + 2 + bytes(own), at + size);
+      if (seen && four && own % 2) out[at + 1 + bytes(own)] &= 0xf0;
+      x += what;
+    }
+    if (at + size > out.length) break;
+    if (seen) out.copyWithin(n, at, at + size);
+    if (seen) n += size;
+    at += size;
+    if (!count && what === 1) return out.subarray(0, n);
+    if (row < rows) continue;
+    const mark = out[at] === 0 && out[at + 1] === 1;
+    if (mark) out.set([0, 1], n);
+    return out.subarray(0, mark ? n + 2 : n);
   }
   throw new Error("the pixels have no end");
 }
@@ -64,7 +84,7 @@ export function bmp(b) {
   for (let i = 3; !old && i < table.length; i += 4) table[i] = 0; // no color
   at += table.length;
 
-  const pixels = packed ? b.slice(from, endOfRuns(b, from, height, way === RLE4)) : plainRows(b, from, width, height, bits);
+  const pixels = packed ? onlyRuns(b, from, width, height, way === RLE4) : plainRows(b, from, width, height, bits);
   let profile = new Uint8Array(0);
   if (!old) {
     if (h.getUint32(20, true) || packed) h.setUint32(20, pixels.length, true);

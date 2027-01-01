@@ -9,6 +9,7 @@ use crate::design::{More, design};
 use crate::guesses::Guesses;
 use crate::kept::Kept;
 use crate::report::{Report, Said};
+use crate::sheet::About;
 use crate::sizes::Read;
 use crate::tried::{Answers, tried};
 use crate::without::Without;
@@ -51,7 +52,9 @@ pub fn read(bytes: &[u8], options: &Value) -> Result<(Read, Option<String>), Str
         unit: None,
         about: rows
             .into_iter()
-            .chain((!moved.is_empty()).then(|| out_of_line(&moved)))
+            // The person has looked at the sheet on the page, so here they count as no guess.
+            .map(About::fact)
+            .chain((!moved.is_empty()).then(|| About::assumed(out_of_line(&moved))))
             .collect(),
         guesses: Guesses {
             of_the_sheet: !moved.is_empty(),

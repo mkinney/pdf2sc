@@ -119,10 +119,15 @@ fn row(found: &Found) -> Option<Row> {
     })
 }
 
+/// One sign that was read with a doubt. Small letters are looked for everywhere, and the round in a large 8 is a 9 of them.
+fn is_scrap(s: &Said) -> bool {
+    s.text.chars().count() == 1 && !s.unsure.is_empty()
+}
+
 /// The picture without the rows that were read: each is painted over, so that only the rest is looked at.
 fn rest(pic: &Grey, k: f64, said: &[Said], paper: u8) -> Vec<u8> {
     let mut grey = pic.g.clone();
-    for s in said {
+    for s in said.iter().filter(|s| !is_scrap(s)) {
         let [x0, y0, x1, y1] = sides(s).map(|n| ((n + 0.5) / k).round().max(0.0) as usize);
         let across = x0.min(pic.w)..(x1 + 1).min(pic.w);
         for row in grey.chunks_mut(pic.w).take(y1 + 1).skip(y0) {
@@ -136,6 +141,7 @@ fn rest(pic: &Grey, k: f64, said: &[Said], paper: u8) -> Vec<u8> {
 /// large the one is in which `said` stands.
 pub fn rows((pic, k): (&Grey, f64), said: &[Said], paper: u8) -> Vec<Row> {
     let (w, h) = (pic.w, pic.h);
+    let caps = said.iter().filter(|s| !is_scrap(s)).map(|s| s.cap);
     let page = Page {
         width: w as f64 * STEP,
         height: h as f64 * STEP,
@@ -145,6 +151,7 @@ pub fn rows((pic, k): (&Grey, f64), said: &[Said], paper: u8) -> Vec<Row> {
             grey: rest(pic, k, said, paper),
             to_page: [STEP, 0.0, 0.0, STEP, STEP / 2.0, STEP / 2.0],
         }],
+        usual: caps.reduce(f64::max).map(|cap| cap / k * STEP),
         ..Page::default()
     };
     let read = Reader::new().and_then(|r| r.read(&page).ok());
@@ -195,6 +202,7 @@ impl Row {
             at: place(*n),
             sign: *sign,
             other: *other,
+            lost: false,
             second: true,
         });
         Said {
@@ -211,15 +219,39 @@ impl Row {
     }
 }
 
-/// Puts the rows where nothing was read to those that were. `k`: so many times as large the picture is now.
+/// Puts the rows where nothing was read to those that were. `k`: so many times as large the picture is now. A scrap in a row that is
+/// more than twice as high is a part of its sign, and goes.
 pub fn added(said: &mut Vec<Said>, rows: &[Row], k: f64) {
-    let there: Vec<([f64; 4], f64)> = said.iter().map(|s| (sides(s), NEAR * s.cap)).collect();
+    let mut gone = vec![false; said.len()];
+    let mut more = Vec::new();
     for row in rows {
         let own = row.said(k);
-        if !there.iter().any(|(s, room)| touch(s, &sides(&own), *room)) {
-            said.push(own);
+        let its = sides(&own);
+        let near = (0..said.len()).filter(|i| touch(&sides(&said[*i]), &its, NEAR * said[*i].cap));
+        let near: Vec<usize> = near.collect();
+        let is_part = |i: &usize| {
+            let (s, [x0, y0, x1, y1]) = (&said[*i], sides(&said[*i]));
+            let inside = its[0] <= x0 && its[1] <= y0 && x1 <= its[2] && y1 <= its[3];
+            is_scrap(s) && inside && 2.0 * s.cap < own.cap
+        };
+        if near.iter().all(is_part) {
+            near.iter().for_each(|i| gone[*i] = true);
+            more.push(own);
         }
     }
+    let mut gone = gone.into_iter();
+    said.retain(|_| !gone.next().unwrap_or(false));
+    said.extend(more);
+}
+
+/// Lies the middle of this place (left, top, right, bottom) in a row that only the slice read? Then it was read, with a doubt.
+pub fn has_read(said: &[Said], place: &[f64; 4]) -> bool {
+    let middle = [0, 1].map(|k| (place[k] + place[k + 2]) / 2.0 - 0.5);
+    let of_slice = |s: &&Said| s.unsure.iter().any(|d| d.second);
+    said.iter().filter(of_slice).any(|s| {
+        let own = sides(s);
+        (0..2).all(|k| (own[k]..=own[k + 2]).contains(&middle[k]))
+    })
 }
 
 #[cfg(test)]
@@ -279,6 +311,17 @@ mod tests {
         added(&mut said, &rows, 1.0);
         let texts: Vec<&str> = said.iter().map(|s| s.text.as_str()).collect();
         assert_eq!(texts, ["12", "60"]);
+        // In the 8 of a larger row a small 9 was read: with a doubt it is a part of the 8, and without one it stands.
+        let large = [row(".875", LEVEL, [8.0, 8.0, 90.0, 60.0])];
+        for (doubt, after) in [(true, vec![".875"]), (false, vec!["9"])] {
+            let mut said = vec![row("9", LEVEL, [30.0, 20.0, 40.0, 36.0]).said(1.0)];
+            if !doubt {
+                said[0].unsure.clear();
+            }
+            added(&mut said, &large, 1.0);
+            let texts: Vec<&str> = said.iter().map(|s| s.text.as_str()).collect();
+            assert_eq!(texts, after);
+        }
     }
 
     /// The box is the same whichever way the row goes, it takes no ink, and its doubt lies in it.
@@ -307,7 +350,7 @@ mod tests {
             h: 10,
             g: vec![9; 200],
         };
-        let read = |sides| [row("8", LEVEL, sides).said(2.0)];
+        let read = |sides| [row("85", LEVEL, sides).said(2.0)];
         let left = rest(&pic, 2.0, &read([2.0, 3.0, 5.0, 7.0]), 250);
         let white = |x: usize, y: usize| left[20 * y + x] == 250;
         assert!(white(2, 3) && white(5, 7) && !white(1, 5) && !white(7, 5) && !white(3, 2));
@@ -316,6 +359,9 @@ mod tests {
         // One that lies outside in whole.
         let left = rest(&pic, 2.0, &read([25.0, 16.0, 30.0, 24.0]), 250);
         assert!(left.iter().all(|g| *g == 9));
+        // One sign with a doubt can be a piece of a larger one: it stays to be looked at.
+        let scrap = [row("8", LEVEL, [2.0, 3.0, 5.0, 7.0]).said(2.0)];
+        assert!(rest(&pic, 2.0, &scrap, 250).iter().all(|g| *g == 9));
     }
 
     #[test]

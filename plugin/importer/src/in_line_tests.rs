@@ -19,11 +19,21 @@ fn pin(by: f64) -> Vec<u8> {
 
 /// `round`: the size at its end.
 fn pin_with(by: f64, round: &str) -> Vec<u8> {
+    drawn(by, round, "")
+}
+
+/// The pin with this on the sheet too.
+pub fn pin_with_text(by: f64, more: &str) -> Vec<u8> {
+    drawn(by, "\\33040", more)
+}
+
+fn drawn(by: f64, round: &str, more: &str) -> Vec<u8> {
     let side = "60 200 200 80 re S\n";
     let content = String::from(side)
         + &length("100", 60.0, 310.0, 200.0)
         + &leader(round, 400.0, 240.0 + by, 40.0)
-        + &text("ALL DIMENSIONS IN MM", 60.0, 60.0);
+        + &text("ALL DIMENSIONS IN MM", 60.0, 60.0)
+        + more;
     with(&content).bytes()
 }
 

@@ -11,6 +11,7 @@ use crate::build::places::NO_SIZE;
 use crate::build::plan::{Which, plan_with};
 use crate::fields::{New, nothing};
 use crate::file::{Dimension, File, Kind, ReadBy, Unit, Who};
+use crate::general::Role;
 use crate::measure::tidy;
 
 pub const ONE_VIEW: &str = "only one view";
@@ -105,7 +106,9 @@ fn in_the_middle(file: &mut File) -> Option<Vec<usize>> {
         let kind = d.kind == Kind::Length || round && d.count <= 1.0;
         let said = d.words.as_deref().unwrap_or("").contains(MIDDLE);
         let place = !d.points.is_empty() && !is_measured(d);
-        kind && !said && !d.in_the_middle && place && d.role.is_none()
+        // An exact size says a place as a plain one does: a note can call all of them basic (#430).
+        let counts = d.role != Some(Role::Reference);
+        kind && !said && !d.in_the_middle && place && counts
     };
     let all = file.dimensions.iter().enumerate();
     let (rounded, mut all): (Vec<usize>, Vec<usize>) = all

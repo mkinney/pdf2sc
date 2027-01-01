@@ -188,7 +188,7 @@ way-006; rule 56; not in the tests
 
 ## 24. Plain sizes are exact targets
 
-way-221; rules 83, 45; not in the tests
+way-221; rules 83, 45; in the tests
 
 - Example: The note `UNTOLERANCED DIMENSIONS ARE BASIC` and a title block with `.XX ±.02`.
 - Wrong, and nobody sees it: Each plain size gets ±.02; the shape is right, but the check passes bad parts and stops good ones.

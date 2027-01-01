@@ -1,9 +1,9 @@
 """The hunt for a wrong part without a mark (#301): made-up sheets that an honest draftsman could draw, each with the part that it
 means, through the importer and SolidCraft without a window. All parts are made up; none is a real part.
 
-python3 -I tests/hunt/run.py <package folder> <empty folder> [solidcraft-cli]                     all sheets, against known.json
+python3 -I tests/hunt/run.py <package folder> <empty folder> [solidcraft-cli]                     all sheets, against known.json, as in a pull request
 python3 -I tests/hunt/run.py <package folder> <empty folder> [solidcraft-cli] --only bar @5       these, or a batch, with all that the report says
-python3 -I tests/hunt/run.py <package folder> <empty folder> [solidcraft-cli] --small             the sheets of each fault that was found, as in a pull request
+python3 -I tests/hunt/run.py <package folder> <empty folder> [solidcraft-cli] --small             the sheets of each fault that was found
 python3 -I tests/hunt/run.py <package folder> <empty folder> [solidcraft-cli] --write             writes known.json new; a new row needs its reason by hand
 
 A sheet is right, marked, a question (no part, and the reason), "wrong, marked" or wrong. A mark is "check this" at a size, or `CHECK: ` before the
@@ -16,6 +16,7 @@ import collections
 import concurrent.futures
 import importlib
 import json
+import os
 import pathlib
 import queue
 import sys
@@ -25,9 +26,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "plugin/importer/ci")]
 from test_import import HOLES, LIST, MARK, MEASURE, Importer  # noqa: E402
+from told import told  # noqa: E402
 
 KNOWN = HERE / "known.json"
-WORKERS = 4
+AGAIN = "python3 -I tests/hunt/run.py target/pdf2sc-open <empty folder>"
+WORKERS = int(os.environ.get("WORKERS", "4"))
 # The first hunt (first.md) has 1 to 5, the second one (second.md) has a to c.
 FILES = {"@1": "cases1", "@2": "cases2", "@3": "cases3", "@4": "cases4", "@5": "cases5", "@a": "cases_a", "@b": "cases_b", "@c": "cases_c"}
 BATCHES = {batch: importlib.import_module(name).CASES for batch, name in FILES.items()}
@@ -155,7 +158,10 @@ def main():
     known = json.loads(KNOWN.read_text(encoding="utf-8"))
     if said.write:
         write_known(known, found)
-    elif red := against(known, found):
+        return
+    red = against(known, found)
+    told(len(found), [(name, f"{AGAIN} --only {name}", now == "wrong") for name, (now, *_) in found.items() if any(line.startswith(f"{name}: ") for line in red)])
+    if red:
         sys.exit("\n".join(["", *red]))
 
 

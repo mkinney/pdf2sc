@@ -2,7 +2,7 @@
 //! Provenance: port of `arrowsOf` and what it needs in `web/page/read-lines.js`, of this repository; the forms are common
 //! practice.
 
-use super::ends::{beyond, dots, outlined};
+use super::ends::{beyond, dots, outlined, without};
 use super::geometry::{
     along, around, back, box_of, cross, dot, grown, middle, minus, to_segment, unit,
 };
@@ -325,5 +325,6 @@ pub fn arrows_of(ground: &Ground) -> Arrows {
     keep(beyond(ground, &ends, &tips), &mut tips);
     keep(slashes(ground, &ends), &mut tips);
     keep(dots(ground, &ends), &mut tips);
+    keep(without(ground), &mut tips);
     Arrows { all, tips, ends }
 }

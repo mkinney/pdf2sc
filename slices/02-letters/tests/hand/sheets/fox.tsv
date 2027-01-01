@@ -1,0 +1,60 @@
+use	level	says	each one: drawing, its box there (left top right bottom), turn, height of a capital, own height, x y wide high on the sheet; ...
+open	sign	0	fox-calendar-back 142 406 160 429 90 18 18 0 0 29 24
+open	sign	1	fox-calendar-back 142 432 160 443 90 18 18 29 0 17 24; fox-calendar-back 251 195 260 213 0 19 19 46 0 15 24; fox-calendar-back 325 116 342 126 90 17 17 61 0 16 23; fox-calendar-back 506 195 516 213 0 19 19 77 0 16 24; fox-match-scratcher 248 86 257 103 0 18 18 93 0 15 23; fox-match-scratcher 383 86 392 102 0 17 17 108 0 15 22; fox-match-scratcher 516 85 526 102 0 18 18 123 0 16 23; fox-match-scratcher 618 205 636 215 90 18 18 139 0 16 24
+open	sign	2	fox-match-scratcher 349 502 365 524 0 23 23 155 0 22 28
+open	sign	3	fox-match-scratcher 405 503 421 523 0 21 21 177 0 22 26
+open	sign	4	fox-match-scratcher 427 511 439 524 0 14 14 199 0 18 19
+open	sign	5	fox-calendar-back 325 356 344 376 90 19 19 217 0 26 25; fox-calendar-back 386 833 409 853 0 21 21 243 0 29 26
+open	sign	A	fox-calendar-back 244 959 266 983 0 28 25 272 0 28 30; fox-calendar-back 383 958 409 985 0 28 28 300 0 32 33; fox-calendar-back 503 959 527 982 0 35 24 332 0 30 29; fox-match-scratcher 221 975 242 1002 0 29 28 362 0 27 33; fox-match-scratcher 439 976 464 1003 0 30 28 389 0 31 33
+open	sign	B	fox-calendar-back 471 951 504 985 0 35 35 420 0 39 40
+open	sign	C	fox-calendar-back 219 951 248 985 0 28 35 459 0 35 40; fox-calendar-back 531 959 552 984 0 35 26 494 0 27 31; fox-match-scratcher 273 975 296 1002 0 29 28 521 0 29 33; fox-match-scratcher 385 975 407 1002 0 30 28 550 0 28 33; fox-match-scratcher 490 975 517 1003 0 30 29 578 0 33 34
+open	sign	D	fox-calendar-back 357 958 386 984 0 28 27 611 0 35 32
+open	sign	E	fox-calendar-back 297 959 322 983 0 28 25 646 0 31 30; fox-match-scratcher 547 974 577 1003 0 30 30 677 0 36 35
+open	sign	H	fox-match-scratcher 297 976 329 1002 0 29 27 713 0 38 32; fox-match-scratcher 428 184 446 199 0 16 16 751 0 24 21; fox-match-scratcher 516 976 549 1002 0 30 27 775 0 39 32
+open	sign	K	fox-calendar-back 557 960 587 983 0 35 24 814 0 36 29
+open	sign	L	fox-calendar-back 271 960 289 982 0 28 23 850 0 24 28
+open	sign	M	fox-match-scratcher 185 969 225 1002 0 29 34 0 40 46 39
+open	sign	N	fox-calendar-back 323 959 357 983 0 28 25 46 40 40 30
+open	sign	R	fox-calendar-back 414 958 443 984 0 28 27 86 40 35 32; fox-match-scratcher 407 974 437 1003 0 30 30 121 40 36 35; fox-match-scratcher 573 975 610 1002 0 30 28 157 40 43 33
+open	sign	S	fox-match-scratcher 297 464 314 486 0 23 23 200 40 23 28; fox-match-scratcher 353 970 381 1003 0 30 34 223 40 34 39
+open	sign	T	fox-match-scratcher 252 974 276 1002 0 29 29 257 40 30 34; fox-match-scratcher 471 975 491 1001 0 30 27 287 40 26 32
+open	sign	a	fox-match-scratcher 316 470 331 486 0 23 17 313 40 21 22; fox-match-scratcher 403 470 419 486 0 23 17 334 40 22 22
+open	sign	d	fox-match-scratcher 355 463 377 486 0 23 24 356 40 28 29
+open	sign	e	fox-match-scratcher 444 470 458 485 0 23 16 384 40 20 21; fox-match-scratcher 463 189 472 200 0 16 12 404 40 15 17
+open	sign	n	fox-match-scratcher 334 470 354 486 0 23 17 419 40 26 22
+open	sign	p	fox-match-scratcher 379 470 402 495 0 23 26 445 40 29 31; fox-match-scratcher 418 470 441 495 0 23 26 474 40 29 31
+open	sign	r	fox-match-scratcher 460 470 478 484 0 23 15 503 40 24 20
+open	touch	1/2	fox-calendar-back 321 104 342 117 90 17 21 527 40 19 27; fox-match-scratcher 368 503 378 523 0 23 21 546 40 16 26
+open	near	10	fox-calendar-back 142 406 160 443 90 18 18 562 40 43 24
+open	near	AC	fox-calendar-back 503 959 552 984 0 35 26 605 40 55 31
+open	near	BA	fox-calendar-back 471 951 527 985 0 35 35 660 40 62 40
+open	near	CA	fox-calendar-back 219 951 266 985 0 28 35 722 40 53 40
+open	near	CH	fox-match-scratcher 273 975 329 1002 0 29 28 775 40 62 33; fox-match-scratcher 490 975 549 1003 0 30 29 0 80 65 34
+open	near	CR	fox-match-scratcher 385 974 437 1003 0 30 30 65 80 58 35
+open	near	DA	fox-calendar-back 357 958 409 985 0 28 28 123 80 58 33
+open	near	EN	fox-calendar-back 297 959 357 983 0 28 25 181 80 66 30
+open	near	ER	fox-match-scratcher 547 974 610 1003 0 30 30 247 80 69 35
+open	near	HE	fox-match-scratcher 516 974 577 1003 0 30 30 316 80 67 35
+open	near	Ho	fox-match-scratcher 428 184 455 199 0 16 16 383 80 33 21
+open	near	MA	fox-match-scratcher 185 969 242 1002 0 29 34 416 80 63 39
+open	near	ND	fox-calendar-back 323 958 386 984 0 28 27 479 80 69 32
+open	near	RA	fox-match-scratcher 407 974 464 1003 0 30 30 548 80 63 35
+open	near	Sa	fox-match-scratcher 297 464 331 486 0 23 23 611 80 40 28
+open	near	TC	fox-match-scratcher 252 974 296 1002 0 29 29 651 80 50 34; fox-match-scratcher 471 975 517 1003 0 30 29 701 80 52 34
+open	near	ap	fox-match-scratcher 403 470 441 495 0 23 26 753 80 44 31
+open	near	er	fox-match-scratcher 444 470 478 485 0 23 16 797 80 40 21
+open	near	nd	fox-match-scratcher 334 463 377 486 0 23 24 837 80 49 29
+open	near	pa	fox-match-scratcher 379 470 419 495 0 23 26 0 119 46 31
+open	word	BACK	fox-calendar-back 471 951 587 985 0 35 35 46 119 122 40
+open	word	CALENDAR	fox-calendar-back 219 951 443 985 0 28 35 168 119 230 40
+open	word	MATCH	fox-match-scratcher 185 969 329 1002 0 29 34 398 119 150 39
+open	word	SCRATCHER	fox-match-scratcher 353 970 610 1003 0 30 34 548 119 263 39
+open	word	Sand	fox-match-scratcher 297 463 377 486 0 23 24 811 119 86 29
+open	word	paper	fox-match-scratcher 379 470 478 495 0 23 26 0 159 105 31
+open	row	Sand paper	fox-match-scratcher 297 463 478 495 0 23 33 105 159 187 38
+open	size	1	fox-match-scratcher 248 86 257 103 0 18 18 292 159 15 23; fox-match-scratcher 383 86 392 102 0 17 17 307 159 15 22; fox-match-scratcher 516 85 526 102 0 18 18 322 159 16 23; fox-match-scratcher 618 205 636 215 90 18 18 338 159 16 24
+open	size	1 1/2	fox-calendar-back 321 104 342 126 90 17 21 354 159 28 27
+open	size	10	fox-calendar-back 142 406 160 443 90 18 18 382 159 43 24
+open	size	2 1/2	fox-match-scratcher 349 502 378 524 0 23 23 425 159 35 28
+open	size	3 3/4	fox-match-scratcher 405 500 439 524 0 21 25 460 159 40 30
+open	size	5	fox-calendar-back 325 356 344 376 90 19 19 500 159 26 25; fox-calendar-back 386 833 409 853 0 21 21 526 159 29 26

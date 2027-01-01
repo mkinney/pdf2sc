@@ -27,6 +27,8 @@ pub struct Angles {
     rounded: Vec<f64>,
     /// In mm: how far the rounding of the drawing can move a length.
     pub slack: f64,
+    /// In points: how far a line can be from its place (true_scale.rs).
+    pub limit: f64,
 }
 
 /// Half of the last place of an angle as it is written: `37°`, `36,9°`, `36° 52'` or `36° 52' 12"`.
@@ -45,12 +47,12 @@ fn half_place(text: &str) -> f64 {
 
 /// How far a length that was measured can be from the true one, in mm: the lines are so exact, and the number that was taken lies
 /// as near to what they measure (neat.rs).
-fn measured_off(s: &Given, views: &[View], sizes: &[Given]) -> f64 {
+fn measured_off(s: &Given, views: &[View], sizes: &[Given], limit: f64) -> f64 {
     let known: Vec<&Given> = sizes.iter().collect();
     let off = |&p: &P, &q: &P| {
         let v = views.iter().find(|v| v.holds(&p) && v.holds(&q))?;
         let k = usize::from(!near(p[1], q[1], 0.3));
-        match scale_of(v, &known) {
+        match scale_of(v, &known, limit) {
             Scale::Sure(sure) if sure.runs(k) => Some(sure.measure(k, dist(p, q))[1]),
             _ => None,
         }
@@ -178,7 +180,7 @@ impl Angles {
         let (mut same, mut open) = (Vec::new(), Vec::new());
         let off = |size: usize| {
             let measured = sizes.iter().find(|s| s.size == size && s.measured);
-            measured.map_or(self.slack, |s| measured_off(s, views, sizes))
+            measured.map_or(self.slack, |s| measured_off(s, views, sizes, self.limit))
         };
         for (angle, rounded) in self.all.iter().zip(&self.rounded) {
             let &[corner, p, q] = angle.points.as_slice() else {

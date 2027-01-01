@@ -26,6 +26,7 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [141-one-sided-tolerances.md](141-one-sided-tolerances.md) | When a tolerance with only one limit is taken without a look |
 | [163-pictures.md](163-pictures.md) | A clean picture of a drawing gives the part by itself |
 | [163-pictures-in-rust.md](163-pictures-in-rust.md) | The plugin reads pictures itself, with a small text reader of our own |
+| [163-scan-faults.md](163-scan-faults.md) | What real scans have and clean drawings have not: heights of letters, specks, lines without arrows, ink that nobody read |
 | [167-sizes-in-rust.md](167-sizes-in-rust.md) | The sizes in Rust, one part after the other |
 | [187-unit-from-the-sheet.md](187-unit-from-the-sheet.md) | The unit that a sheet shows, and why no size was found |
 | [188-letters-of-the-font.md](188-letters-of-the-font.md) | Letters that the PDF does not name |
@@ -93,5 +94,6 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [115-free-sheets.md](115-free-sheets.md) | Free drawings with their 3D models: a list, and which licences count |
 | [115-old-us-sheets.md](115-old-us-sheets.md) | Ten old US sheets, as scans and drawn new, are in the tests |
 | [266-made-up-sheets.md](266-made-up-sheets.md) | Made-up sheets with their truth and their labels |
+| [458-merge-and-daily.md](458-merge-and-daily.md) | Which tests run on each merge, which once a day, and who tells a red run |
 | [415-kernel-for-tests.md](415-kernel-for-tests.md) | The LGPL geometry kernel below build123d, for tests only |
 | [417-old-books.md](417-old-books.md) | Proposed: plates from textbooks that were printed before 1931 |

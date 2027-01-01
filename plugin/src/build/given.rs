@@ -12,6 +12,7 @@ use super::page::{P, dist};
 use super::speaks::says_not_through;
 use super::thread_depth::{measured_of, with_depth};
 use super::thread_note::{Note, note};
+use super::true_scale::limit;
 use super::{Depth, Given, Res, stop};
 use crate::assume::{AS_DRAWN, is_measured};
 use crate::file::{About, Dimension, Drawing, File, Kind};
@@ -229,6 +230,7 @@ pub fn sizes_of(file: &File, turn: &Turn, skip: &BTreeSet<usize>, flat: bool) ->
         ..Sizes::default()
     };
     out.angles.slack = slack(file, false);
+    out.angles.limit = limit(&file.drawing);
     let whose = |d: &Dimension| {
         let id = d.belongs_to.as_deref();
         file.dimensions

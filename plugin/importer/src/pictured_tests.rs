@@ -5,7 +5,8 @@ use crate::choice::Choice;
 use crate::part::{Built, Why};
 use crate::sizes::{Read, Source, read};
 use crate::tried::{AT_FIRST, Answers, tried};
-use pdf2sc_reader::scan::Doubtful;
+use pdf2sc_plugin::build::true_scale::limit;
+use pdf2sc_reader::scan::{Doubtful, Shot};
 use pdf2sc_reader::sizes::{Doubt, Says, Sizes, Topic, Unit};
 use pdf2sc_reader::{Drawing, Page, Text};
 
@@ -58,6 +59,7 @@ fn each_parameter_says_that_it_is_from_a_picture() {
         at,
         sign: '4',
         other: Some('9'),
+        lost: false,
         second: false,
     }];
     for note in sizes(&page, Unit::Inch).notes {
@@ -105,7 +107,7 @@ fn a_scale_on_a_picture_proves_nothing() {
         assert!(!matches!(signs.says(), Says::Likely(_)), "{name}");
     }
     let about = as_read(&page("unit/mm-by-title"), Unit::Inch).about;
-    let is_scale = |row: &[String; 2]| row[0].contains("does not fit the lines");
+    let is_scale = |a: &crate::sheet::About| a.row[0].contains("does not fit the lines");
     assert!(!about.iter().any(is_scale), "{about:?}");
 }
 
@@ -175,6 +177,36 @@ fn a_watermark_that_was_taken_out_is_a_row_of_the_report() {
     assert_eq!(crate::rows::behind(Topic::Washed).0, "washed");
 }
 
+/// The row of the report says what to look at, for a line without arrows and for a point that can be lost, each in its own words.
+#[test]
+fn a_bare_line_and_a_lost_point_ask_for_what_is_to_be_looked_at() {
+    let mut page = page("unit/mm-by-tolerance");
+    let all = sizes(&page, Unit::Mm).sizes;
+    let size = |text: &str| all.iter().find(|s| s.text == text).expect("the size");
+    let [p, q] = size("60").points[..] else {
+        panic!("a length has two ends");
+    };
+    page.bare = vec![[p, q]];
+    let corners = size("100").corners;
+    let middle = [0, 1].map(|k| corners.iter().map(|c| c[k]).sum::<f64>() / 4.0);
+    page.scanned = true;
+    let its = page.texts.iter_mut().find(|t| t.text == "100");
+    its.expect("the text").unclear = vec![Doubtful {
+        at: middle,
+        sign: '.',
+        other: None,
+        lost: true,
+        second: false,
+    }];
+    let built = built(&page, Unit::Mm).map_err(|w| w.rule).expect("a part");
+    let asks = |text: &str| {
+        let own = built.params.checks.iter().filter(|c| c.size.contains(text));
+        own.map(|c| c.ask.as_str()).collect::<Vec<_>>()
+    };
+    assert_eq!(asks("60"), ["is its line a dimension line, or an edge?"]);
+    assert_eq!(asks("100"), ["is a decimal point lost between its digits?"]);
+}
+
 /// A general tolerance with an unclear number is no size of the file: each size that it can be for says so.
 #[test]
 fn an_unclear_general_tolerance_is_asked_and_not_written() {
@@ -196,6 +228,7 @@ fn an_unclear_general_tolerance_is_asked_and_not_written() {
         at,
         sign: '1',
         other: Some('7'),
+        lost: false,
         second: true,
     }];
     let sizes = sizes(&page, Unit::Mm);
@@ -205,4 +238,23 @@ fn an_unclear_general_tolerance_is_asked_and_not_written() {
         open.contains("TOLERANCE ±0.1") && open.contains("not clear on the picture"),
         "{open}"
     );
+}
+
+/// A line on a picture is as exact as its pixels: the picture says how many points one is, and the builder goes by that.
+#[test]
+fn a_picture_says_how_large_its_pixels_are() {
+    let path = format!(
+        "{}/../../tests/pictures/plate.png",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let shot = Shot::open(&std::fs::read(path).expect("a file")).expect("a picture");
+    let page = shot.read().expect("a page");
+    let pixel = page.quality.expect("its pixels").pixel;
+    let wide = shot.picture().0[0] as f64;
+    assert!((pixel * wide - page.width).abs() < 1e-3 * page.width);
+    let its = limit(&as_read(&page, Unit::Mm).file.drawing);
+    assert!((its - 0.4 * pixel).abs() < 1e-9, "{its} {pixel}");
+    // A PDF is as exact as before.
+    let page = self::page("unit/mm-by-tolerance");
+    assert_eq!(limit(&as_read(&page, Unit::Mm).file.drawing), 0.2);
 }

@@ -283,6 +283,10 @@ impl Guesses {
                 built.can_be_edge,
                 "a line inside of a view can be an edge that it lacks",
             ),
+            (
+                self.circles.is_some(),
+                "a circle with a number or a sign in it was left out",
+            ),
             (!self.not_read.is_empty(), "not every page was read"),
             (
                 self.of_the_sheet,

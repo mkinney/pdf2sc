@@ -1,0 +1,17 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+griffin-link-stud	301 11 615 45	0	27	size		2" ACROSS FLATS
+griffin-link-stud	3 95 55 146	90	24	size		1 1/4"
+griffin-link-stud	342 95 382 148	90	22	size	left:line	1 1/2"
+griffin-link-stud	32 238 82 291	0	22	size		3/16"
+griffin-link-stud	148 248 209 299	0	24	size		1 9/16"
+griffin-link-stud	413 250 485 295	0	27	size		4 3/8"
+griffin-link-stud	643 248 692 303	0	27	size		7/8"
+griffin-link-stud	390 310 436 341	0	27	size		7"
+griffin-link-stud	250 352 392 402	0	27	note		LINK
+griffin-link-stud	384 352 562 402	0	27	note		STUD
+griffin-link-stud	260 402 548 450	0	27	note		TWO-STEEL

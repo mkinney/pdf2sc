@@ -29,7 +29,7 @@ fn by_arrows(bytes: Vec<u8>) -> Result<(f64, bool), String> {
     let mut read = read(&page, &sizes, &source, None, Doubt::Build).map_err(|w| w.rule)?;
     if taken > 0 {
         mark(&mut read, taken);
-        assert_eq!(read.about[0][0], ROW);
+        assert_eq!(read.about[0].row[0], ROW);
     }
     let marked = read.guesses.of_the_sheet;
     let built = part(read).map_err(|w| format!("{}: {}", w.rule, w.more))?;

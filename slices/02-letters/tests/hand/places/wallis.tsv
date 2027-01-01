@@ -1,0 +1,36 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+wallis-clip	147 160 180 185	0	24	size		5"
+wallis-clip	9 223 60 261	90	40	size	left:line	1 1/4"
+wallis-clip	288 228 322 249	0	18	size		60°
+wallis-clip	311 206 344 224	-66	20	size		2"
+wallis-clip	451 188 482 213	-14	18	size		2"R
+wallis-clip	198 285 247 337	-60	53	size	left:line	1"
+wallis-clip	280 346 343 407	30	36	size	left:line	1 1/4"
+wallis-clip	442 278 461 309	48	18	size		2"
+wallis-clip	505 227 553 273	24	33	size	left:line	2"
+wallis-clip	492 294 514 326	24	22	size		4"
+wallis-clip	350 420 419 443	0	24	note		CLIP
+wallis-clip	303 454 459 478	0	16	note	left:broken	Requ'd-Wrot
+wallis-clip	481 456 536 480	0	24	note		Iron
+wallis-clip	333 279 392 302	0	24	note		Drill
+wallis-clip	399 512 454 548	0	22	note		(C)
+wallis-slot-block	718 183 751 207	90	14	size	signs,-"	1"
+wallis-slot-block	783 180 827 230	90	14	size		2 1/2"
+wallis-slot-block	422 368 481 417	0	27	size		3 1/2"
+wallis-slot-block	439 431 478 461	0	27	size		5"
+wallis-slot-block	722 545 768 589	90	18	size		1 1/2"
+wallis-slot-block	174 19 415 45	0	27	note		Visible Outlines
+wallis-slot-block	727 20 836 57	0	27	note		Spaces
+wallis-slot-block	824 118 977 144	0	27	note		Inch Marks
+wallis-slot-block	14 353 171 380	0	27	note		Dimension
+wallis-slot-block	77 388 161 414	0	27	note		Lines
+wallis-slot-block	777 370 922 396	0	27	note		Extension
+wallis-slot-block	811 404 894 432	0	27	note		Lines
+wallis-slot-block	826 533 924 561	0	30	note		Arrow
+wallis-slot-block	849 570 943 596	0	27	note		Heads
+wallis-slot-block	333 664 582 690	0	27	note		Hidden Outlines

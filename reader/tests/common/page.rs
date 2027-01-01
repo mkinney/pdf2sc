@@ -122,6 +122,7 @@ pub fn unclear(page: &mut Page, said: &str, sign: char, other: char, second: boo
         at,
         sign,
         other: Some(other),
+        lost: false,
         second,
     });
 }

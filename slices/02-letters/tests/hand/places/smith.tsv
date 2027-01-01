@@ -1,0 +1,11 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+smith-slant-block	732 127 848 235	90	40	size		3/4"
+smith-slant-block	966 145 1059 247	0	44	size		3/4"
+smith-slant-block	500 515 611 602	90	44	size		3/8"
+smith-slant-block	1043 458 1152 545	90	48	size		3/4"
+smith-slant-block	358 675 443 736	0	48	size		2"

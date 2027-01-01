@@ -39,7 +39,9 @@ fn read(page: &Page, sizes: &Sizes) -> Value {
         y.then(x)
     });
     let on = [page.width, page.height];
-    let all = sizes.sizes.iter().map(|s| size::size(s, &sizes.frames));
+    let basic = sizes.general.basic.as_deref();
+    let all = sizes.sizes.iter();
+    let all = all.map(|s| size::size(s, &sizes.frames, basic));
     let off = sizes.holes.iter().flat_map(|h| &h.off).map(size::off);
     let all = all.chain(off);
     let all: Vec<Value> = all.chain(notes.iter().map(|n| size::note(n, on))).collect();

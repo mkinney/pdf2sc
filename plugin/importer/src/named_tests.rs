@@ -86,15 +86,20 @@ fn symbol() -> String {
     [circle(3.0), circle(6.0), cone].concat()
 }
 
-/// If the symbol is read wrong, the part is mirrored: a row says so, and the name too.
-#[test]
-fn a_projection_from_the_symbol_stands_in_the_name() {
+/// The sheet with the symbol, and no words for it.
+pub fn by_symbol() -> Vec<u8> {
     let mut bytes = sheet("forms-fractions");
     let words = b"(THIRD ANGLE)";
     let at = bytes.windows(words.len()).position(|w| w == words);
     let at = at.expect("the words");
     bytes[at + 1..at + words.len() - 1].fill(b' ');
-    let (is_marked, rows) = opened(onto(bytes, &symbol()));
+    onto(bytes, &symbol())
+}
+
+/// If the symbol is read wrong, the part is mirrored: a row says so, and the name too.
+#[test]
+fn a_projection_from_the_symbol_stands_in_the_name() {
+    let (is_marked, rows) = opened(by_symbol());
     let row = "Assumed: third-angle projection, from the symbol on the sheet";
     assert!(rows.iter().any(|r| r == row), "{rows:#?}");
     assert!(is_marked, "{rows:#?}");

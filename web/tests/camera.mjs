@@ -124,7 +124,7 @@ await test("ordinary files of each kind look the same", {}, async (h) => {
   for (const loose of [false, true]) {
     assert.deepEqual((await same("avif", more.heif("avif", more.phone("avif", loose), 3, { loose }), `tiles ${loose}`)).slice(0, 2), [160, 480]);
     await same("avif", more.heif("avif", more.clear("avif"), 1, { loose }), `clear ${loose}`);
-    await same("avif", more.moving("avif", loose), `moving ${loose}`);
+    await same("avif", more.moving("avif", { loose }), `moving ${loose}`);
   }
   await keeps(h, "bmp", "notes.bmp", more.bmp({ notes: true }));
 });

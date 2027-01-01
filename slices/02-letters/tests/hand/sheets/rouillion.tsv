@@ -1,0 +1,12 @@
+use	level	says	each one: drawing, its box there (left top right bottom), turn, height of a capital, own height, x y wide high on the sheet; ...
+open	sign	"	rouillion-hollow-cylinder 157 820 165 830 90 21 8 0 0 16 14; rouillion-hollow-cylinder 321 553 332 562 0 24 10 16 0 17 15; rouillion-hollow-cylinder 326 1090 336 1098 0 23 9 33 0 16 14; rouillion-spool 107 602 115 612 90 14 8 49 0 16 14; rouillion-spool 182 866 190 878 90 23 8 65 0 18 14; rouillion-spool 317 602 328 611 0 22 10 83 0 17 15; rouillion-spool 387 537 398 546 0 22 10 100 0 17 15
+open	sign	1	rouillion-hollow-cylinder 282 564 296 587 0 24 24 117 0 20 29; rouillion-hollow-cylinder 305 558 315 572 0 15 15 137 0 16 20; rouillion-hollow-cylinder 309 1095 319 1108 0 14 14 153 0 16 19; rouillion-spool 111 618 125 629 90 14 14 169 0 17 20; rouillion-spool 276 615 292 636 0 22 22 186 0 22 27
+open	sign	2	rouillion-hollow-cylinder 276 1101 298 1123 0 23 23 208 0 28 28; rouillion-hollow-cylinder 290 578 309 595 0 18 18 236 0 25 23; rouillion-hollow-cylinder 295 1114 314 1131 0 18 18 261 0 25 23; rouillion-spool 336 550 358 571 0 22 22 286 0 28 27
+open	sign	4	rouillion-hollow-cylinder 165 838 186 868 90 21 21 314 0 36 27; rouillion-spool 189 884 212 915 90 23 23 350 0 37 29; rouillion-spool 283 627 307 642 0 16 16 387 0 30 21
+open	touch	1/2	rouillion-spool 112 1147 146 1173 90 22 34 417 0 32 40
+open	fraction	1/2	rouillion-hollow-cylinder 290 558 320 595 0 24 38 449 0 36 43; rouillion-hollow-cylinder 295 1095 321 1131 0 23 37 485 0 32 42
+open	size	1 1/2"	rouillion-hollow-cylinder 282 553 332 595 0 24 43 517 0 56 48
+open	size	1 1/4"	rouillion-spool 276 602 328 642 0 22 41 573 0 58 46
+open	size	1/2"	rouillion-spool 107 602 148 643 90 14 41 631 0 47 47
+open	size	2 1/2"	rouillion-hollow-cylinder 276 1090 336 1131 0 23 42 678 0 66 47; rouillion-spool 336 537 398 577 0 22 41 744 0 68 46
+open	size	4"	rouillion-hollow-cylinder 157 820 186 868 90 21 29 812 0 54 35; rouillion-spool 182 866 212 915 90 23 30 0 48 55 36

@@ -1,0 +1,1 @@
+- Real lettering by hand is measured: 2,511 signs, and pairs, words and sizes, cut out of the public old plates, are a test of the letter reader. Nothing that is read changes (#477).

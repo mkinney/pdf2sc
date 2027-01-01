@@ -67,7 +67,7 @@ fn made(d: &Drawing) -> (Built, Vec<String>) {
     let (read, numbers) = saved::read(file.to_string().as_bytes(), &json!({})).expect("a file");
     // The person can still say which views are the part.
     assert!(numbers.is_some());
-    let rows = read.about.iter().map(|a| a[0].clone()).collect();
+    let rows = read.about.iter().map(|a| a.row[0].clone()).collect();
     let part = tried(read, Answers::default(), &[]).1.map(|t| t.built);
     (part.unwrap_or_else(|why| panic!("{}", why.about)), rows)
 }

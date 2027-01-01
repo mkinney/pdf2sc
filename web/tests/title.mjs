@@ -21,6 +21,11 @@ check("the usual block is filled in", () => {
   assert.equal(work.drawing.general_tolerance, undefined, "none is assumed");
   assert.match(generalLine(work.drawing, result), /^The page found no general tolerance on the drawing\. None is assumed\.$/);
 });
+check("a note that makes plain sizes basic is said, and not that nothing was found (#430)", () => {
+  const { work, result } = page("60", { rows: usual() });
+  const noted = { ...result, general: { ...result.general, state: "basic", basic: "UNTOLERANCED DIMENSIONS ARE BASIC" } };
+  assert.match(generalLine(work.drawing, noted), /^The drawing calls each size without a tolerance basic, .*: UNTOLERANCED DIMENSIONS ARE BASIC$/);
+});
 check("a number that begins with n stays as it is (#126)", () => {
   assert.equal(page("60", { rows: usual({ number: "n1042-7" }) }).work.drawing.title_block.drawing_number, "n1042-7");
 });

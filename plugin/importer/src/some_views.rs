@@ -6,6 +6,7 @@
 use crate::ask::Question;
 use crate::compare::are_alike;
 use crate::part::Why;
+use crate::sheet::About;
 use crate::sizes::Read;
 use crate::tried::{NO_THICKNESS, TWO, Tried, two as or_plate};
 use pdf2sc_plugin::build::readings::{Misfit, Reading, readings};
@@ -101,7 +102,7 @@ fn read_so(read: &Read, way: Reading) -> Read {
         [] => SOME,
         _ => ENLARGED,
     };
-    out.about.push([row.into(), more]);
+    out.about.push(About::assumed([row.into(), more]));
     out.guesses.of_the_sheet = true;
     out.guesses.steps += 1;
     for i in way.moved {

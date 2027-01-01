@@ -101,6 +101,8 @@ How the rounds of the work compare was counted on the 36 sheets for each style t
 
 Texts of the sheets whose letters are by hand (3,208; the 186 of them that the PDF names are left out of "right"): **1,659** right, 1 wrong without a mark (above). In the doors, signs by a hand: 530 right, 712 unsure, 67 none, 0 wrong of 1,309. The second round did not make lettering by hand better: what it built for it is in the teaching that was not taken. Fractions with a slanted or level bar and degree signs are not in the made-up sheets, so nothing is measured for them.
 
+**Real lettering by hand** is measured since [#477](https://github.com/mkinney/pdf2sc/issues/477), on 2,511 signs and 1,484 pairs, fractions, words, rows, numbers and sizes cut out of the public plates of 16 books, six of them for the test only. Of the signs 463 are right, 958 right with a mark, 640 wrong with a mark, **64 WRONG without a mark**, and for 386 nothing is read. Of 285 whole sizes 17 are right. [tests/hand/README.md](tests/hand/README.md) has the tables, and what they do not say.
+
 ### The signs of a size, one by one
 
 A number is worth more than a word. For each text that is a size, the judge counts its signs apart (texts that the PDF names are left out):
@@ -230,7 +232,7 @@ Each cell: right / right, marked / wrong, marked / **WRONG without a mark** / mi
 | PDF with a large picture and letters | 58 | 4,816 | 1,133 | 3,683 |
 | pictures (PNG, JPEG) | 21 | 568 | 74 | 494 |
 
-About one text in four is sure in a PDF and one in eight in a picture; the rest goes on with its mark and what it can be. In the pictures of one folder the sure texts rose from 32 to 60 with the paper rules of this round. No page was found by our rough rule to be a scan without letters in the file. Lettering by hand on real sheets cannot be counted apart without labels, and is not.
+About one text in four is sure in a PDF and one in eight in a picture; the rest goes on with its mark and what it can be. In the pictures of one folder the sure texts rose from 32 to 60 with the paper rules of this round. No page was found by our rough rule to be a scan without letters in the file. Lettering by hand on these private sheets cannot be counted apart without labels, and is not; on public plates it is (above).
 
 Tried with made-up sheets turned by one, two and three quarters and askew by 1.3, 2.5 and 4 degrees (`--try QUARTERS DEGREES` turns the picture first): each was set upright, and the places agree with those of the sheet that stands upright.
 
@@ -262,13 +264,15 @@ Tried with made-up sheets turned by one, two and three quarters and askew by 1.3
     python3 -I slices/02-letters/tests/run.py sheets [--damaged 1] [--worn faint] [--known slices/02-letters/tests/known.txt]
     python3 -I slices/02-letters/tests/compare.py [--sets clean,scan] [--sizes]         beside the picture reader, on the same pictures
     cargo run --release -p pdf2sc-letters --example read_file -- FILE [PAGE]            a real PDF, PNG or JPEG
+    cargo test -p pdf2sc-letters --test hand -- --nocapture                             real lettering by hand, cut out of old plates
+    python3 -I slices/02-letters/tests/hand/cut.py [--check]                            makes those cut-outs again
     python3 -I slices/02-letters/tests/test_score.py                                    the judge judges itself
 
 `examples/read_file` reads a real file (above). `examples/ask` reads a pack and prints one line of JSON for each page; `examples/trace` shows the pieces and rows of a page. The judges are Python and share no code with the reader. `tests/pairs.rs` holds the pairs that are easily taken for each other (the point and the comma, 1 and 7, 6 and 8, 0 and O and Ø, ± and +) on `tests/pairs.pack`.
 
 The form of a pack: `case <name> [words]`, `size <w> <h>`, `cap <points>`, `s <pen> x,y ...` a stroke, `f x,y ... ; x,y ...` a filled shape with its outlines, `p <w> <h> <offset> a b c d e f` a picture whose pixels are in `<pack>.bin`, `n <left> <top> <right> <bottom> <text>` a named text, `end`.
 
-The tests of the crate run in `ci.yml` with those of the workspace. The workflow `letters-slice.yml` runs the judges of the doors, the words with signs that look alike, the sheets and the damaged sheets. It is red when a sign or a text is wrong without a mark that [known.txt](tests/known.txt) does not name, and when one of that list went.
+The tests of the crate run in `ci.yml` with those of the workspace. The workflow `letters-slice.yml` runs the judges of the doors, the words with signs that look alike, the sheets and the damaged sheets. It is red when a sign or a text is wrong without a mark that [known.txt](tests/known.txt) does not name, and when one of that list went. It also checks that the cut-outs of `tests/hand` are what `cut.py` makes.
 
 ## For the slice that follows, and what the first user left open
 

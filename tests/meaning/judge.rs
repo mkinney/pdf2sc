@@ -229,6 +229,12 @@ fn general(row: &Row, general: &General) -> Option<Outcome> {
     let is_one = |f: &Fact| matches!(f, Fact::Rule(..) | Fact::Standard(_));
     let wanted = facts.iter().any(is_one) || row.what == "general";
     let asks = !general.questions.is_empty() || !general.angles.is_empty() || general.in_part;
+    let is_basic = facts.iter().any(|f| matches!(f, Fact::PlainBasic));
+    match (is_basic, general.basic.is_some()) {
+        (true, true) => return Some(Outcome::Right),
+        (false, true) => return Some(Outcome::Unmarked),
+        _ => {}
+    }
     if !wanted {
         return match (general.sure(), asks) {
             (true, _) if !general.alone.is_empty() => Some(Outcome::Marked),

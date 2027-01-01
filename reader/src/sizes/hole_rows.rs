@@ -259,21 +259,21 @@ impl Table {
     }
 }
 
-/// The sizes of the page, those of a table of holes among them. `chosen`: the unit that a person chose.
-pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
+/// The sizes of the page, those of a table of holes among them. `chosen`: the unit that a person chose, or a guess (`is_guess`).
+pub fn read(page: &Page, chosen: Option<Unit>, is_guess: bool) -> Result<Sizes, Refusal> {
     if let Some(mut table) = table_of(page) {
-        let mut all = read_page(page, chosen, &table.texts)?;
+        let mut all = read_page(page, chosen, is_guess, &table.texts)?;
         // When no length says the scale, nothing is known about the circles.
         if let Some(mut by) = per_point(&all) {
             let labels = table.labels(page, &all, by);
             if !labels.is_empty() {
                 table.texts.extend(labels);
-                all = read_page(page, chosen, &table.texts)?;
+                all = read_page(page, chosen, is_guess, &table.texts)?;
                 by = per_point(&all).unwrap_or(by);
             }
             table.put(page, &mut all, by);
             return Ok(all);
         }
     }
-    read_page(page, chosen, &HashSet::new())
+    read_page(page, chosen, is_guess, &HashSet::new())
 }

@@ -66,6 +66,8 @@ pub struct Finder<'a> {
     pub weak: Vec<Used>,
     pub labels: Vec<Said>,
     pub frees: Vec<Said>,
+    /// Values that are for nothing that is known: a word that is not known can stand over one.
+    pub nameless: Vec<usize>,
     pub angles: Vec<usize>,
 }
 
@@ -79,6 +81,7 @@ impl<'a> Finder<'a> {
             weak: Vec::new(),
             labels: Vec::new(),
             frees: Vec::new(),
+            nameless: Vec::new(),
             angles: Vec::new(),
         }
     }
@@ -190,6 +193,8 @@ impl<'a> Finder<'a> {
         for id in nameless {
             if table.iter().any(|o| self.away(id, *o) < 8.0) {
                 self.ask(id, Open::Alone);
+            } else {
+                self.nameless.push(id);
             }
         }
         named

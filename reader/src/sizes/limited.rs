@@ -45,6 +45,15 @@ pub fn is_of_a_kind(text: &str) -> bool {
     WORD.is(&tidy(text))
 }
 
+/// Another field of the title block?
+pub(super) fn is_field(text: &str) -> bool {
+    OTHER.is(text)
+}
+
+pub(super) fn is_rough(text: &str) -> bool {
+    ROUGH.is(text)
+}
+
 pub fn is_range(text: &str) -> bool {
     let is_span = || {
         let Some(m) = SPAN.find(text) else {

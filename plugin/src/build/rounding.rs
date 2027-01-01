@@ -1,7 +1,7 @@
 //! 3 x 33.33 = 100: a chain that differs from its total by no more than one of the last decimal of each of its members (#301).
 //! None of the numbers is wrong, so there is a part. It goes by the total, and what the person has to look at is said before and
-//! after. With decimals one size of the chain follows from the others. With whole numbers, as in 3 x 33 = 100, each one takes its
-//! part of what lacks, and only when the lines say the same.
+//! after. With decimals one size of the chain follows from the others, and its mark says how long it is built (#431). With whole
+//! numbers, as in 3 x 33 = 100, each one takes its part of what lacks, and only when the lines say the same.
 //! Provenance: original code; school arithmetic. Decision: docs/decisions/301-sanity.md.
 
 use super::apart::{APART, NEARLY};
@@ -13,8 +13,10 @@ use super::{Given, Res, Stop};
 use crate::file::{File, Kind, Unit};
 use crate::general::Role;
 use crate::holds::role;
+use crate::measure::tidy;
+use std::collections::BTreeMap;
 
-/// So many chains of one part are looked at.
+/// So many chains of one part are set right. With one more there is no part.
 const MOST: usize = 8;
 
 /// The members of the chain that does not add up, and its total. None when it is no plain chain.
@@ -107,11 +109,64 @@ fn shared(file: &File, parts: &[&Given], total: &Given) -> Option<Vec<Given>> {
     drawn_so(file, &out, total.size).then_some(out)
 }
 
+/// A size that was taken out, because it follows from the others of its chain.
+struct Follows {
+    size: usize,
+    /// In mm, as on the sheet.
+    says: f64,
+    others: Vec<usize>,
+    total: usize,
+}
+
+/// Each of them as it is on the part. A later one may be the total of an earlier one, so the last one comes first. With them in their
+/// places all has to add up. Where it does not, as with sizes that overlap, nobody knows their lengths here.
+fn built(
+    out: &[Follows],
+    mut all: Sizes,
+    made: impl Fn(Sizes) -> Res<Plan>,
+) -> Option<BTreeMap<usize, f64>> {
+    let mut long: BTreeMap<usize, f64> = all.used.iter().map(|s| (s.size, s.value)).collect();
+    for one in out.iter().rev() {
+        let others = one.others.iter().map(|i| long.get(i).copied());
+        let its = long.get(&one.total)? - others.sum::<Option<f64>>()?;
+        long.insert(one.size, its);
+    }
+    let is_out = |s: &(Given, bool)| out.iter().any(|f| f.size == s.0.size);
+    let (back, aside) = all.aside.into_iter().partition(is_out);
+    let back: Vec<(Given, bool)> = back;
+    all.aside = aside;
+    all.used.extend(back.into_iter().map(|(s, _)| Given {
+        value: long[&s.size],
+        ..s
+    }));
+    (long.values().all(|mm| *mm > 0.0) && made(all).is_ok()).then_some(long)
+}
+
+/// The mark at such a size: what the sheet says, and what was built. None when that is the same in the end.
+fn both_lengths(one: &Follows, long: Option<f64>, unit: Unit) -> Option<String> {
+    let size = one.size;
+    let digits = if unit == Unit::Inch { 4 } else { 3 };
+    let its = match long {
+        Some(mm) if (mm - one.says).abs() < 1e-6 => return None,
+        Some(mm) => {
+            let its = tidy(mm / unit.factor(), digits);
+            format!("it is {its} {} on the part", unit.sign())
+        }
+        None => "on the part it is as long as the others leave it".into(),
+    };
+    Some(format!(
+        "{{{size}}} takes up the difference in its chain: the sheet says {{{size}}}, and {its}. To change it, change the others"
+    ))
+}
+
 /// `made`, and when a chain adds up only nearly, once more by its total: without the one size of it that follows from the others, or
 /// with whole numbers that share what lacks.
 pub fn with_rounding(file: &File, mut all: Sizes, made: impl Fn(Sizes) -> Res<Plan>) -> Res<Plan> {
     let mut told: Vec<(Vec<usize>, String)> = Vec::new();
-    for _ in 0..MOST {
+    let mut follow: Vec<Follows> = Vec::new();
+    let mut left = MOST;
+    // The only way to a part is the one that gives it its marks.
+    loop {
         let why = match made(all.clone()) {
             Ok(mut plan) => {
                 plan.assumed.extend(told.iter().map(|t| t.1.clone()));
@@ -119,10 +174,21 @@ pub fn with_rounding(file: &File, mut all: Sizes, made: impl Fn(Sizes) -> Res<Pl
                     sizes.into_iter().map(move |i| (i, text.clone()))
                 };
                 plan.rounded = told.into_iter().flat_map(each).collect();
+                if !follow.is_empty() {
+                    let long = built(&follow, all, &made);
+                    let unit = file.drawing.unit.unwrap_or(Unit::Mm);
+                    let its = |f: &Follows| {
+                        let mm = long.as_ref().and_then(|l| l.get(&f.size).copied());
+                        Some((f.size, both_lengths(f, mm, unit)?))
+                    };
+                    plan.rounded.extend(follow.iter().filter_map(its));
+                }
                 return Ok(plan);
             }
+            Err(why) if left == 0 => return Err(why),
             Err(why) => why,
         };
+        left -= 1;
         let Some((parts, total)) = chain(file, &all, &why) else {
             return Err(why);
         };
@@ -137,6 +203,14 @@ pub fn with_rounding(file: &File, mut all: Sizes, made: impl Fn(Sizes) -> Res<Pl
                 marked,
                 format!("{by}, and {{{least}}} follows from the others"),
             ));
+            let its = parts.iter().filter(|s| s.size == least);
+            let others = parts.iter().filter(|s| s.size != least);
+            follow.push(Follows {
+                size: least,
+                says: its.map(|s| s.value).sum(),
+                others: others.map(|s| s.size).collect(),
+                total: total.size,
+            });
             let (out, used) = all.used.into_iter().partition(|s| s.size == least);
             all.used = used;
             let out: Vec<Given> = out;
@@ -152,5 +226,4 @@ pub fn with_rounding(file: &File, mut all: Sizes, made: impl Fn(Sizes) -> Res<Pl
             return Err(why);
         }
     }
-    made(all)
 }

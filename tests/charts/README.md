@@ -51,14 +51,14 @@ The lines `#: way = names` in the table say which way of writing a size each cas
 
 **What the drawing standards allow.** [STANDARDS.md](STANDARDS.md) lists 243 ways of writing a size, each with its paragraph and with its case. Those cases are the files `cases/s*.txt`, and their names begin with `std-`. Most of these ways say nothing about the shape: a weld, a surface, a frame. Their case is a bar with its length, and the length must come out as if nothing stood beside it. **Right means there that nothing was disturbed, and not that the sign was understood.** What is right where people could differ: a size in the other unit has its value in the unit of the sheet. Under "untoleranced dimensions are basic" a plain size is basic. The name of a profile, a pipe or a drill is no size.
 
-**Whole parts.** Where a misread way gives a wrong part, a small box shows too little. [whole/standard_parts.py](whole/standard_parts.py) has 19 sheets with whole parts. They go through the importer and SolidCraft without a window:
+**Whole parts.** Where a misread way gives a wrong part, a small box shows too little. [whole/standard_parts.py](whole/standard_parts.py) has 24 sheets with whole parts. They go through the importer and SolidCraft without a window:
 
 ```sh
 python3 -I tests/charts/whole/run.py --make <folder>                    # only the sheets, each with its truth
 python3 -I tests/charts/whole/run.py <package folder> left-hand-thread  # one of them; without a name, all
 ```
 
-The package folder is what `plugin/importer/package.sh` makes. Right, marked and asked mean the same as above; **question** is no part, with the reason. A right shape whose meaning is lost, as of a left-hand thread, is **wrong**. What is not right today stands in [whole/known.json](whole/known.json).
+The package folder is what `plugin/importer/package.sh` makes. Right, marked and asked mean the same as above; **question** is no part, with the reason. A right shape whose meaning is lost, as of a left-hand thread, is **wrong**. So is one whose name begins with `CHECK:` without a reason in the first line of the report, or with a reason that is none. What is not right today stands in [whole/known.json](whole/known.json).
 
 **Not in it:** a text alone has a small bar with its length far below it, because the reader refuses a page without any line. Scans, photos and pages that lean by a degree or two are read by the page's JavaScript and not by the program that is tested here. A note in Chinese is missing, because none of the typefaces has its signs.
 

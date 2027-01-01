@@ -32,6 +32,11 @@ serde_json = "1"
 skrifa = "0.50"
 ab_glyph_rasterizer = "0.1"
 
+# Paints made-up sheets as scans and counts what is read of them (#163).
+[[example]]
+name = "worn"
+required-features = ["picture"]
+
 [features]
 # Paints the page as a PNG picture.
 picture = ["dep:hayro"]

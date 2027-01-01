@@ -59,8 +59,9 @@ fn hints(doubts: &[Doubt], told: &[String], frames: &[&str]) -> Vec<String> {
     out
 }
 
-/// `frames`: what the tolerance frames at it say. That goes with its words, and into nothing else of it.
-pub fn size(s: &Size, frames: &[InFrame]) -> Value {
+/// `frames`: what the tolerance frames at it say. That goes with its words, and into nothing else of it. `basic`: the note that calls
+/// each plain size basic.
+pub fn size(s: &Size, frames: &[InFrame], basic: Option<&str>) -> Value {
     let frames = frames.iter().filter(|f| f.sizes.contains(&s.at));
     let framed: Vec<&str> = frames.map(|f| f.text.as_str()).collect();
     let kind = match s.kind {
@@ -74,9 +75,10 @@ pub fn size(s: &Size, frames: &[InFrame]) -> Value {
     let is_unread = s.value.is_none() && s.doubts.iter().any(unread);
     let mut hints = hints(&s.doubts, &s.told, &framed);
     if s.basic {
-        hints.push(
-            "Basic size (in a box): the exact one, its tolerance stands in a frame.".to_string(),
-        );
+        hints.push(match basic {
+            Some(note) => format!("Basic size: the exact one. The drawing says so: {note}"),
+            None => "Basic size (in a box): the exact one, its tolerance stands in a frame.".into(),
+        });
     }
     if s.reference {
         hints.push("In brackets or marked REF: only for reference.".to_string());

@@ -25,6 +25,7 @@ A table of texts, each with what it must mean ([#301](https://github.com/mkinney
 | `mm`, `inch` | the unit that the text itself names |
 | `thread 1/4-20`, `chamfer .06 45` | a thread, a chamfer |
 | `places3 .005 -.005`, also `decimals`, `fractions`, `angles`, `all` | a general tolerance, and for which sizes |
+| `plain-basic` | a note makes each size without a tolerance a basic one, so no general tolerance holds |
 | `standard ISO2768-m`, `unit mm`, `scale 1:2` | what is said for the whole sheet |
 
 ## What the standards allow

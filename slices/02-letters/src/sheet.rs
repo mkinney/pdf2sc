@@ -29,7 +29,7 @@ impl<'a> Sheet<'a> {
         let blobs: Vec<Blobs> = page
             .pictures
             .iter()
-            .map(|p| Blobs::of(p, largest(page), page.cap))
+            .map(|p| Blobs::of(p, largest(page), page.cap.or(page.usual)))
             .collect();
         let pieces = Pieces::of(page, &blobs)?;
         Ok((
@@ -121,5 +121,42 @@ impl<'a> Sheet<'a> {
             shapes: shapes.into_values().collect(),
         };
         Some((ink.seen(frame, lines)?, None))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ink::Picture;
+
+    /// A 7 of 50 pixels among what is left of a page: marks of 8 pixels. By their height its strokes are lines of the drawing.
+    #[test]
+    fn a_large_sign_stays_whole_when_the_letters_of_the_page_are_known() {
+        let (w, h) = (200, 100);
+        let of_seven = |x: usize, y: usize| {
+            (20..70).contains(&y) && ((60..64).contains(&x) || y < 24 && (30..64).contains(&x))
+        };
+        let of_mark = |x: usize, y: usize| (80..88).contains(&y) && x % 30 < 6;
+        let ink = |i: usize| of_seven(i % w, i / w) || of_mark(i % w, i / w);
+        let mut page = Page {
+            width: w as f64,
+            height: h as f64,
+            pictures: vec![Picture {
+                w,
+                h,
+                grey: (0..w * h).map(|i| if ink(i) { 0 } else { 255 }).collect(),
+                to_page: [1.0, 0.0, 0.0, 1.0, 0.5, 0.5],
+            }],
+            ..Page::default()
+        };
+        let whole = |page: &Page| {
+            let blobs = Blobs::of(&page.pictures[0], largest(page), page.cap.or(page.usual));
+            let is_seven =
+                |(b, torn): (&crate::blobs::Blob, &bool)| b.sides() == [30, 20, 63, 69] && !torn;
+            blobs.list.iter().zip(&blobs.torn).any(is_seven)
+        };
+        assert!(!whole(&page));
+        page.usual = Some(25.0);
+        assert!(whole(&page));
     }
 }

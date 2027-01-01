@@ -13,7 +13,7 @@
 - **The format of the labels** is `pdf2sc chart, 1`, close to that of the made-up sheets. A change of what a field means gets the next number.
 - **The comparison is in Python and shares no code with the reader.** It uses the reader's two example programs, `read` and `sizes`, and only their output.
 - **What is not right yet stands in one list** with its reason. The runner fails when a chart gets worse and when it gets better.
-- **A small set with each pull request, all once a day.** A daily run that fails opens no issue by itself; it is red in the list of runs.
+- **A small set with each pull request, all once a day.** A daily run that fails opens no issue by itself; it is red in the list of runs. Both changed: all charts run on each merge, and a red run is told in an issue ([458-merge-and-daily.md](458-merge-and-daily.md)).
 - **The layout stays out of the way.** Where the reader took two boxes for one line, or the lowest row for the title block, the layout was changed, because that is not what the chart tries.
 
 ## Dropped

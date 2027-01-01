@@ -74,6 +74,18 @@ for (const how of more.BMPS) {
   if (how.space !== undefined) assert.ok(out.includes("acsp"), "its color profile stays");
   assert.deepEqual(out, neat, `only the picture stays: ${JSON.stringify(how)}`);
 }
+// Single pixels that go on beyond the width of their row: those in it stay, the others become zero.
+for (const [bits, pixels, left] of [[8, "ABCDEPLACE", "ABCDE\0\0\0\0\0"], [4, "ABUPLACE", "ABP\0\0\0\0\0"]]) {
+  const file = (body) => {
+    const b = more.bmp({ bits, way: bits === 8 ? 1 : 2 });
+    const all = Buffer.concat([b.subarray(0, b.readUInt32LE(10)), Buffer.from([0, body.length * (8 / bits)]), Buffer.from(body, "latin1"), Buffer.from([0, 1])]);
+    [5, 1].forEach((n, i) => all.writeInt32LE(n, 18 + 4 * i));
+    all.writeUInt32LE(all.length, 2);
+    all.writeUInt32LE(body.length + 4, 34);
+    return all;
+  };
+  assert.deepEqual(clean("bmp", file(pixels)), file(left), `${bits} bits`);
+}
 // A name of a file as the color profile, and a table that is shorter than it says.
 const linked = more.bmp({ size: 124, space: 0x4c494e4b, notes: true });
 assert.deepEqual(clean("bmp", linked), more.bmp({ size: 124 }));
@@ -119,7 +131,24 @@ for (const kind of ["avif", "heic"]) {
   assert.equal(count(out, photos.PIXELS), 3, "two tiles and the small preview");
 
   // A film: its frames are named elsewhere than the still picture.
-  for (const loose of [false, true]) assert.equal(count(clean(kind, more.moving(kind, loose)), photos.PIXELS), 4, "the picture and three frames");
+  for (const loose of [false, true]) assert.equal(count(clean(kind, more.moving(kind, { loose })), photos.PIXELS), 4, "the picture and three frames");
+  // A list says what stays at each level: a box that is not in it becomes empty at its place, and so do a few bytes that are no
+  // box. The track of the film that is no picture goes as a whole.
+  for (const level of more.LEVELS) {
+    for (const [what, left] of [[more.STRANGE, box("free", Buffer.alloc(more.STRANGE.length - 8))], [Buffer.from("SECRET!"), Buffer.alloc(7)]]) {
+      const film = more.moving(kind, { level, what });
+      const [track, notes] = [film.lastIndexOf("trak"), film.indexOf("PLACEPLACEPLACE")];
+      const expected = zero(film, [track + 4, track - 4 + film.readUInt32BE(track - 4)], [notes, notes + 15]);
+      expected.write("free", track);
+      for (let at = expected.indexOf(what); at >= 0; at = expected.indexOf(what)) left.copy(expected, at);
+      assert.ok(!expected.equals(film));
+      assert.deepEqual(clean(kind, film), expected, `${left.length} bytes in "${level}"`);
+    }
+  }
+  clean(kind, more.moving(kind, { level: "dref", what: box("url ", 0, "PLACE\0") })); // where the data is, on a disk
+  const many = (n) => more.heif(kind, [{ type: more.own(kind), data: photos.PIXELS, props: [0x81, 2, 3], refs: [["thmb", ...Array(n).fill(2)]] }], 1);
+  assert.deepEqual(clean(kind, many(9_000)), many(9_000));
+  refused(kind, many(10_001), "more than a picture has");
   // Another picture that has nothing to do with the main one is not shown, so it does not come along.
   const other = Buffer.alloc(40, 9);
   assert.equal(count(clean(kind, more.heif(kind, [...more.clear(kind), { type: more.own(kind), data: other }], 1)), other), 0);

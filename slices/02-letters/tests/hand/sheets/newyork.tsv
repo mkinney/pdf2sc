@@ -1,0 +1,115 @@
+use	level	says	each one: drawing, its box there (left top right bottom), turn, height of a capital, own height, x y wide high on the sheet; ...
+test only	sign	"	newyork-web-pulley 968 831 978 838 0 34 8 0 0 16 13
+test only	sign	.	newyork-web-pulley 559 707 565 712 90 32 6 16 0 11 12; newyork-web-pulley 661 939 665 944 0 36 6 27 0 10 11; newyork-web-pulley 696 941 700 945 0 36 5 37 0 10 10; newyork-web-pulley 943 1064 948 1070 0 31 7 47 0 11 12; newyork-web-pulley 1004 935 1008 939 0 36 5 58 0 10 10; newyork-web-pulley 1040 866 1044 871 0 34 6 68 0 10 11; newyork-web-pulley 1051 1000 1055 1005 0 38 6 78 0 10 11
+test only	sign	1	newyork-web-pulley 31 794 65 816 90 34 34 88 0 28 40; newyork-web-pulley 252 259 268 287 0 29 29 116 0 22 34; newyork-web-pulley 341 572 357 599 0 28 28 138 0 22 33; newyork-web-pulley 357 590 371 609 0 20 20 160 0 20 25; newyork-web-pulley 441 401 458 414 90 17 17 180 0 19 23; newyork-web-pulley 506 1264 529 1276 90 23 23 199 0 18 29; newyork-web-pulley 544 769 563 779 90 19 19 217 0 16 25; newyork-web-pulley 857 991 869 1008 0 18 18 233 0 18 23; newyork-web-pulley 925 857 936 875 0 19 19 251 0 17 24
+test only	sign	2	newyork-web-pulley 522 273 545 291 90 25 23 268 0 24 29
+test only	sign	3	newyork-web-pulley 283 248 301 271 0 24 24 292 0 24 29; newyork-web-pulley 475 1245 498 1264 90 23 23 316 0 25 29
+test only	sign	4	newyork-web-pulley 552 800 584 841 90 32 32 341 0 47 38
+test only	sign	5	newyork-web-pulley 19 751 44 780 90 25 25 388 0 35 31; newyork-web-pulley 937 831 960 849 0 19 19 423 0 29 24
+test only	sign	6	newyork-web-pulley 371 588 393 610 0 23 23 452 0 28 28; newyork-web-pulley 506 1246 529 1263 90 23 23 480 0 23 29; newyork-web-pulley 870 990 887 1009 0 20 20 503 0 23 25; newyork-web-pulley 937 857 953 877 0 21 21 526 0 22 26
+test only	sign	7	newyork-web-pulley 377 561 396 580 0 20 20 548 0 25 25
+test only	sign	8	newyork-web-pulley 52 769 75 796 90 23 23 573 0 33 29; newyork-web-pulley 273 278 295 295 0 18 18 606 0 28 23; newyork-web-pulley 464 403 485 425 90 21 21 634 0 28 27
+test only	sign	:	newyork-web-pulley 735 855 742 873 0 37 19 662 0 13 24
+test only	sign	B	newyork-web-pulley 363 1393 401 1438 0 47 46 675 0 44 51
+test only	sign	C	newyork-web-pulley 520 234 545 257 90 25 25 719 0 29 31
+test only	sign	D	newyork-web-pulley 23 718 45 752 90 34 22 748 0 40 28; newyork-web-pulley 541 714 566 743 90 32 25 788 0 35 31; newyork-web-pulley 771 973 799 1010 0 38 38 823 0 34 43
+test only	sign	E	newyork-web-pulley 322 1393 359 1439 0 47 47 857 0 43 52; newyork-web-pulley 576 1390 618 1436 0 50 47 0 52 48 52
+test only	sign	L	newyork-web-pulley 509 1390 536 1438 0 50 49 48 52 33 54; newyork-web-pulley 542 1389 569 1436 0 50 48 81 52 33 53; newyork-web-pulley 702 1042 724 1072 0 31 31 114 52 28 36
+test only	sign	N	newyork-web-pulley 211 1030 230 1054 90 19 19 142 52 30 25; newyork-web-pulley 639 840 670 876 0 37 37 172 52 37 42
+test only	sign	P	newyork-web-pulley 433 1391 470 1437 0 50 47 209 52 43 52; newyork-web-pulley 893 908 921 941 0 36 34 252 52 34 39
+test only	sign	S	newyork-web-pulley 183 1057 203 1074 90 20 20 286 52 23 26; newyork-web-pulley 636 908 665 943 0 36 36 309 52 35 41; newyork-web-pulley 669 910 696 944 0 36 35 344 52 33 40; newyork-web-pulley 971 840 998 873 0 34 34 377 52 33 39
+test only	sign	T	newyork-web-pulley 766 839 802 874 0 34 36 410 52 42 41; newyork-web-pulley 771 908 803 942 0 36 35 452 52 38 40
+test only	sign	U	newyork-web-pulley 469 1389 511 1439 0 50 51 490 52 48 56
+test only	sign	W	newyork-web-pulley 257 1393 323 1437 0 47 45 538 52 72 50
+test only	sign	Y	newyork-web-pulley 627 1389 668 1438 0 50 50 610 52 47 55
+test only	sign	a	newyork-web-pulley 786 854 807 874 0 34 21 657 52 27 26
+test only	sign	d	newyork-web-pulley 1016 840 1042 870 0 34 31 684 52 32 36
+test only	sign	e	newyork-web-pulley 190 1023 203 1037 90 20 13 716 52 20 19; newyork-web-pulley 191 1041 204 1054 90 20 13 736 52 19 19; newyork-web-pulley 218 988 231 1002 90 19 13 755 52 20 19; newyork-web-pulley 565 133 581 153 90 20 16 775 52 26 22; newyork-web-pulley 566 243 583 260 90 20 17 801 52 23 23; newyork-web-pulley 708 854 727 872 0 37 19 824 52 25 24; newyork-web-pulley 792 1051 808 1070 0 31 20 849 52 22 25; newyork-web-pulley 901 1050 917 1070 0 31 21 871 52 22 26; newyork-web-pulley 963 919 981 939 0 36 21 0 108 24 26; newyork-web-pulley 1027 984 1046 1004 0 38 21 24 108 25 26
+test only	sign	f	newyork-web-pulley 846 839 870 891 0 34 53 49 108 30 58
+test only	sign	h	newyork-web-pulley 825 909 846 941 0 36 33 79 108 27 38; newyork-web-pulley 974 973 995 1007 0 38 35 106 108 27 40
+test only	sign	i	newyork-web-pulley 793 913 804 942 0 36 30 133 108 17 35; newyork-web-pulley 815 976 825 1008 0 38 33 150 108 16 38; newyork-web-pulley 938 974 948 1006 0 38 33 166 108 16 38
+test only	sign	l	newyork-web-pulley 555 160 581 175 90 20 26 182 108 21 32; newyork-web-pulley 556 148 581 163 90 20 25 203 108 21 31; newyork-web-pulley 560 258 582 269 90 20 22 224 108 17 28; newyork-web-pulley 825 973 837 1007 0 38 35 241 108 18 40; newyork-web-pulley 836 974 848 1007 0 38 34 259 108 18 39; newyork-web-pulley 876 1041 887 1069 0 31 29 277 108 17 34; newyork-web-pulley 890 1040 900 1070 0 31 31 294 108 16 36; newyork-web-pulley 939 911 950 939 0 36 29 310 108 17 34; newyork-web-pulley 951 973 963 1006 0 38 34 327 108 18 39; newyork-web-pulley 953 911 963 940 0 36 30 345 108 16 35; newyork-web-pulley 1017 973 1029 1007 0 38 35 361 108 18 40
+test only	sign	n	newyork-web-pulley 531 157 545 176 90 25 14 379 108 25 20; newyork-web-pulley 661 1052 683 1071 0 31 20 404 108 28 25; newyork-web-pulley 739 920 762 941 0 36 22 432 108 29 27
+test only	sign	o	newyork-web-pulley 218 1018 232 1031 90 19 14 461 108 19 20; newyork-web-pulley 530 203 545 219 90 25 15 480 108 22 21; newyork-web-pulley 638 1053 658 1071 0 31 19 502 108 26 24; newyork-web-pulley 670 853 689 875 0 37 23 528 108 25 28; newyork-web-pulley 717 920 737 942 0 36 23 553 108 26 28; newyork-web-pulley 729 1051 747 1071 0 31 21 579 108 24 26; newyork-web-pulley 752 1051 769 1070 0 31 20 603 108 23 25; newyork-web-pulley 863 852 882 873 0 34 22 626 108 25 27; newyork-web-pulley 914 986 934 1006 0 38 21 651 108 26 26; newyork-web-pulley 997 985 1014 1007 0 38 23 677 108 23 28
+test only	sign	p	newyork-web-pulley 565 204 595 233 90 20 30 700 108 35 36; newyork-web-pulley 804 851 828 888 0 34 38 735 108 30 43
+test only	sign	r	newyork-web-pulley 531 220 545 237 90 25 14 765 108 23 20; newyork-web-pulley 799 988 815 1007 0 38 20 788 108 22 25; newyork-web-pulley 886 851 904 870 0 34 20 810 108 24 25
+test only	sign	s	newyork-web-pulley 565 82 581 106 90 20 16 834 108 30 22; newyork-web-pulley 772 1050 788 1069 0 31 20 864 108 22 25
+test only	sign	t	newyork-web-pulley 211 1003 230 1015 90 19 19 0 166 18 25; newyork-web-pulley 693 842 712 875 0 37 34 18 166 25 39; newyork-web-pulley 848 911 867 942 0 36 32 43 166 25 37; newyork-web-pulley 999 839 1021 873 0 34 35 68 166 28 40
+test only	sign	u	newyork-web-pulley 916 920 937 940 0 36 21 96 166 27 26
+test only	sign	w	newyork-web-pulley 530 175 545 201 90 25 15 123 166 32 21
+test only	sign	y	newyork-web-pulley 564 105 593 132 90 20 29 155 166 33 35; newyork-web-pulley 920 1050 946 1087 0 31 38 188 166 32 43; newyork-web-pulley 983 920 1006 952 0 36 33 220 166 29 38
+test only	sign	°	newyork-web-pulley 514 258 524 270 90 25 10 249 166 18 16
+test only	touch	Pu	newyork-web-pulley 830 1039 873 1070 0 31 32 267 166 49 37
+test only	near	16	newyork-web-pulley 357 588 393 610 0 20 23 316 166 42 28; newyork-web-pulley 506 1246 529 1276 90 23 23 358 166 36 29; newyork-web-pulley 857 990 887 1009 0 18 20 394 166 36 25; newyork-web-pulley 925 857 953 877 0 19 21 430 166 34 26
+test only	near	Cr	newyork-web-pulley 520 220 545 257 90 25 25 464 166 43 31
+test only	near	Dr	newyork-web-pulley 771 973 815 1010 0 38 38 507 166 50 43
+test only	near	EB	newyork-web-pulley 322 1393 401 1439 0 47 47 557 166 85 52
+test only	near	No	newyork-web-pulley 211 1018 232 1054 90 19 21 642 166 42 27; newyork-web-pulley 639 840 689 876 0 37 37 684 166 56 42
+test only	near	PU	newyork-web-pulley 433 1389 511 1439 0 50 51 740 166 84 56
+test only	near	Pu	newyork-web-pulley 893 908 937 941 0 36 34 824 166 50 39
+test only	near	Se	newyork-web-pulley 183 1041 204 1074 90 20 21 0 222 39 27
+test only	near	St	newyork-web-pulley 971 839 1021 873 0 34 35 39 222 56 40
+test only	near	Ta	newyork-web-pulley 766 839 807 874 0 34 36 95 222 47 41
+test only	near	Ti	newyork-web-pulley 771 908 804 942 0 36 35 142 222 39 40
+test only	near	UL	newyork-web-pulley 469 1389 536 1439 0 50 51 181 222 73 56
+test only	near	WE	newyork-web-pulley 257 1393 359 1439 0 47 47 254 222 108 52
+test only	near	ap	newyork-web-pulley 786 851 828 888 0 34 38 362 222 48 43
+test only	near	ey	newyork-web-pulley 564 105 593 153 90 20 29 410 222 54 35; newyork-web-pulley 901 1050 946 1087 0 31 38 464 222 51 43; newyork-web-pulley 963 919 1006 952 0 36 34 515 222 49 39
+test only	near	fo	newyork-web-pulley 846 839 882 891 0 34 53 564 222 42 58
+test only	near	gh	newyork-web-pulley 802 909 846 957 0 36 49 606 222 50 54
+test only	near	ho	newyork-web-pulley 974 973 1014 1007 0 38 35 656 222 46 40
+test only	near	ht	newyork-web-pulley 825 909 867 942 0 36 34 702 222 48 39
+test only	near	ig	newyork-web-pulley 793 913 823 957 0 36 45 750 222 36 50
+test only	near	il	newyork-web-pulley 815 973 837 1008 0 38 36 786 222 28 41; newyork-web-pulley 938 973 963 1006 0 38 34 814 222 31 39
+test only	near	le	newyork-web-pulley 556 133 581 163 90 20 25 845 222 36 31; newyork-web-pulley 560 243 583 269 90 20 23 0 280 32 29; newyork-web-pulley 890 1040 917 1070 0 31 31 32 280 33 36; newyork-web-pulley 953 911 981 940 0 36 30 65 280 34 35; newyork-web-pulley 1017 973 1046 1007 0 38 35 99 280 35 40
+test only	near	ll	newyork-web-pulley 555 148 581 175 90 20 26 134 280 33 32; newyork-web-pulley 825 973 848 1007 0 38 35 167 280 29 40; newyork-web-pulley 876 1040 900 1070 0 31 31 196 280 30 36; newyork-web-pulley 939 911 963 940 0 36 30 226 280 30 35
+test only	near	oi	newyork-web-pulley 914 974 948 1006 0 38 33 256 280 40 38
+test only	near	ol	newyork-web-pulley 997 973 1029 1007 0 38 35 296 280 38 40
+test only	near	on	newyork-web-pulley 638 1052 683 1071 0 31 20 334 280 51 25; newyork-web-pulley 717 920 762 942 0 36 23 385 280 51 28
+test only	near	or	newyork-web-pulley 863 851 904 873 0 34 23 436 280 47 28
+test only	near	os	newyork-web-pulley 752 1050 788 1070 0 31 21 483 280 42 26
+test only	near	ot	newyork-web-pulley 211 1003 232 1031 90 19 21 525 280 34 27; newyork-web-pulley 670 842 712 875 0 37 34 559 280 48 39
+test only	near	ow	newyork-web-pulley 530 175 545 219 90 25 15 607 280 50 21
+test only	near	ri	newyork-web-pulley 799 976 825 1008 0 38 33 657 280 32 38
+test only	near	ro	newyork-web-pulley 530 203 545 237 90 25 15 689 280 40 21
+test only	near	td	newyork-web-pulley 999 839 1042 873 0 34 35 729 280 49 40
+test only	near	te	newyork-web-pulley 211 988 231 1015 90 19 20 778 280 33 26; newyork-web-pulley 693 842 727 875 0 37 34 811 280 40 39
+test only	near	ul	newyork-web-pulley 555 160 581 200 90 20 26 851 280 46 32; newyork-web-pulley 916 911 950 940 0 36 30 0 320 40 35
+test only	near	wn	newyork-web-pulley 530 157 545 201 90 25 15 40 320 50 21
+test only	near	ys	newyork-web-pulley 564 82 593 132 90 20 29 90 320 56 35
+test only	fraction	1/8	newyork-web-pulley 441 398 485 430 90 21 44 146 320 38 50
+test only	fraction	3/16	newyork-web-pulley 475 1245 529 1276 90 23 54 184 320 37 60; newyork-web-pulley 857 967 891 1009 0 38 43 221 320 40 48
+test only	fraction	3/8	newyork-web-pulley 273 248 303 295 0 29 48 261 320 36 53
+test only	fraction	5/16	newyork-web-pulley 925 831 960 877 0 34 47 297 320 41 52
+test only	fraction	5/8	newyork-web-pulley 19 751 75 796 90 34 56 338 320 51 62
+test only	fraction	7/16	newyork-web-pulley 357 561 396 610 0 28 50 389 320 45 55
+test only	word	Crown	newyork-web-pulley 520 157 545 257 90 25 25 434 320 106 31
+test only	word	Drill	newyork-web-pulley 771 973 848 1010 0 38 38 540 320 83 43
+test only	word	Loose	newyork-web-pulley 702 1042 808 1072 0 31 31 623 320 112 36
+test only	word	Note	newyork-web-pulley 211 988 232 1054 90 19 21 735 320 72 27
+test only	word	Note:	newyork-web-pulley 639 840 742 876 0 37 37 0 382 109 42
+test only	word	PULLEY	newyork-web-pulley 433 1389 668 1439 0 50 51 109 382 241 56
+test only	word	Pulley.	newyork-web-pulley 830 1039 948 1087 0 31 49 350 382 124 54; newyork-web-pulley 893 908 1008 952 0 36 45 474 382 121 50
+test only	word	S.S.	newyork-web-pulley 636 908 700 945 0 36 38 595 382 70 43
+test only	word	See	newyork-web-pulley 183 1023 204 1074 90 20 21 665 382 57 27
+test only	word	Std.	newyork-web-pulley 971 839 1044 873 0 34 35 722 382 79 40
+test only	word	Tap	newyork-web-pulley 766 839 828 888 0 34 50 801 382 68 55
+test only	word	Tight	newyork-web-pulley 771 908 867 957 0 36 50 0 438 102 55
+test only	word	WEB	newyork-web-pulley 257 1393 401 1439 0 47 47 102 438 150 52
+test only	word	for	newyork-web-pulley 846 839 904 891 0 34 53 252 438 64 58
+test only	word	hole.	newyork-web-pulley 974 973 1055 1007 0 38 35 316 438 87 40
+test only	word	oil	newyork-web-pulley 914 973 963 1006 0 38 34 403 438 55 39
+test only	word	on	newyork-web-pulley 638 1052 683 1071 0 31 20 458 438 51 25; newyork-web-pulley 717 920 762 942 0 36 23 509 438 51 28
+test only	word	pulleys	newyork-web-pulley 555 82 595 233 90 20 40 560 438 157 46
+test only	row	S.S. on Tight Pulley.	newyork-web-pulley 636 908 1008 957 0 36 50 0 496 378 55
+test only	row	gle pulleys	newyork-web-pulley 555 82 596 299 90 20 41 378 496 223 47
+test only	row	on Loose Pulley.	newyork-web-pulley 638 1039 948 1087 0 31 49 0 551 316 54
+test only	number	2° Crown	newyork-web-pulley 514 157 545 291 90 25 31 316 551 140 37
+test only	number	Tap for 5/16" Std.	newyork-web-pulley 766 831 1044 891 0 34 61 456 551 284 66
+test only	size	1 3/8	newyork-web-pulley 252 248 303 295 0 29 48 740 551 57 53
+test only	size	1 5/8 D	newyork-web-pulley 19 718 75 816 90 34 56 0 617 104 62
+test only	size	1 7/16	newyork-web-pulley 341 561 396 610 0 28 50 104 617 61 55
+test only	size	1/8	newyork-web-pulley 441 398 485 430 90 21 44 165 617 38 50
+test only	size	3/16	newyork-web-pulley 475 1245 529 1276 90 23 54 203 617 37 60
+test only	size	4 1/2 D.	newyork-web-pulley 541 707 592 841 90 32 51 240 617 140 57
+test only	size	Drill 3/16 oil hole.	newyork-web-pulley 771 967 1055 1010 0 38 44 380 617 290 49

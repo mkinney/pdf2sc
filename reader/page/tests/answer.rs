@@ -172,6 +172,29 @@ fn a_table_of_holes_says_what_was_assumed() {
     assert_eq!(off[0]["box"][0][1], 152.0, "the third line of the table");
 }
 
+/// #430: the page gets what the importer gets: no general tolerance, and each plain size is a basic one.
+#[test]
+fn a_note_that_makes_plain_sizes_basic_leaves_no_general_tolerance() {
+    let block = text("TOLERANCES: \\2610.1", 400.0, 40.0);
+    let plain = answer(with(&(two() + &block)).bytes(), 0);
+    assert_eq!(plain["general"]["state"], "read");
+    assert_eq!(size(&plain, "100")["basic"], false);
+    let note = text("UNTOLERANCED DIMENSIONS ARE BASIC", 60.0, 100.0);
+    let all = answer(with(&(two() + &block + &note)).bytes(), 0);
+    let general = &all["general"];
+    assert_eq!(general["state"], "basic");
+    assert_eq!(general["rules"], json!([]));
+    for text in ["100", "50"] {
+        let its = size(&all, text);
+        assert_eq!([&its["basic"], &its["look"]], [&json!(true), &json!(false)]);
+        let hint = its["hints"][0].as_str().expect("a hint");
+        assert!(hint.contains("UNTOLERANCED DIMENSIONS ARE BASIC"), "{hint}");
+    }
+    let tell = all["tell"].as_array().expect("sentences");
+    let says = |t: &&Value| t.as_str().is_some_and(|t| t.contains("calls each size"));
+    assert_eq!(tell.iter().filter(says).count(), 1, "{tell:?}");
+}
+
 /// #327: SolidCraft says it, and the page has to say it too.
 #[test]
 fn a_sheet_with_several_parts_says_each_sign() {

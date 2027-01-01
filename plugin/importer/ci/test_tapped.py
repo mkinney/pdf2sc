@@ -15,6 +15,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / "tests/sheets")]
 import tapped  # noqa: E402
 from test_styles import WORKERS, one, ready  # noqa: E402
+from told import told  # noqa: E402
 
 SEEDS = 2
 # The ends of the names of the forms that give no part today.
@@ -44,7 +45,7 @@ def built(package, scratch, cli, some, seeds, write):
 
 def judged(some, results, questions, maker):
     """Prints each sheet and the counts, and ends with what is not as it has to be."""
-    wrong, counts = [], {}
+    wrong, red, counts = [], [], {}
     for (form, seed), (now, why) in results.items():
         print(f"{form} {seed}: {now}. {why}")
         counts[now] = counts.get(now, 0) + 1
@@ -53,7 +54,9 @@ def judged(some, results, questions, maker):
         has_to = {"part": ("right", "right, marked"), "mark": ("right, marked",), "question": ("question",)}[comes]
         if now not in has_to:
             wrong.append(f"{form} {seed}: {now}, and it has to be: {' or '.join(has_to)}. {why}")
+            red.append((f"{form} {seed}", f"python3 -I tests/sheets/{maker} {form} --seed {seed}", now == "wrong"))
     print(f"\n{len(results)} sheets: {', '.join(f'{n} {now}' for now, n in sorted(counts.items()))}", flush=True)
+    told(len(results), red)
     if wrong:
         sys.exit("\n".join(["", *wrong, "", f"To make a sheet again: python3 -I tests/sheets/{maker} <form> --seed <seed>"]))
 

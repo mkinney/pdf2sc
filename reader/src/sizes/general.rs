@@ -3,21 +3,23 @@
 
 use super::agree::{Common, agreed, is_nothing, together};
 use super::areas::Why;
+use super::called_basic::settled;
 use super::gather::{Finder, LONE_X, NAMED, Said, TABLE, Used, is_strong, is_whole, short};
 use super::ground::Ground;
-use super::letters::{readable, tidy};
+use super::letters::tidy;
 use super::limited::{Around, is_of_a_kind};
+use super::not_clear::ask_unclear;
 use super::rows::Changes;
 use super::run::Run;
 use super::statement::{For, LONG, Rule, Statement, statement};
-use super::title_values::can_be;
-use super::unclear::doubts_of;
+use super::unowned::unowned;
+use super::untoleranced::note_of;
 use super::{Note, Size, Unit};
 use std::collections::HashSet;
 use std::fmt;
 
 /// Questions that a person gets.
-const ASKED: usize = 6;
+pub(super) const ASKED: usize = 6;
 
 /// Why a text about tolerances is not taken.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,6 +85,9 @@ pub struct General {
     pub angles: Vec<String>,
     /// ANGLES ±1° far from each other word about tolerances: taken for all angles, and a person has to look if it is of one place.
     pub alone: Vec<String>,
+    /// The note that makes each plain size a basic one, UNTOLERANCED DIMENSIONS ARE BASIC. Then no rule holds, and `text` is what the
+    /// sheet says all the same, or empty.
+    pub basic: Option<String>,
     pub questions: Vec<Question>,
     /// The texts that it was read from, or that it asks about, by their number on the page.
     pub(super) from: Vec<usize>,
@@ -96,7 +101,7 @@ impl General {
 }
 
 /// These are never asked: their numbers belong to a frame, a surface, a scale or a size.
-fn is_never(why: Why) -> bool {
+pub(super) fn is_never(why: Why) -> bool {
     matches!(
         why,
         Why::Frame
@@ -112,6 +117,11 @@ fn is_never(why: Why) -> bool {
     )
 }
 
+/// Does it have a length with a ±, and words that are not known: HOLES ±0.1?
+pub(super) fn is_value(s: &Statement) -> bool {
+    s.unknown > 0 && s.turns.iter().any(|turned| !turned)
+}
+
 fn asked(questions: &[Question]) -> Vec<usize> {
     questions.iter().flat_map(|q| q.from.clone()).collect()
 }
@@ -125,6 +135,27 @@ pub fn general_of(
     units: &[Unit],
     sizes: &[Size],
     notes: &[Note],
+) -> General {
+    let Some(note) = note_of(runs, ground, others) else {
+        return stated(runs, ground, others, units, sizes, notes, false);
+    };
+    // Its own words limit no value beside it: they are looked at here, and `is_never` has this reason.
+    let mut others = others.to_vec();
+    note.from.iter().for_each(|i| others[*i] = Some(Why::Flag));
+    let stated = stated(runs, ground, &others, units, sizes, notes, true);
+    settled(stated, note)
+}
+
+/// What the sheet says about the general tolerance, whatever a note makes of the plain sizes. `noted`: there is such a note, so a
+/// tolerance for some sizes only is asked also without a general one that it could limit.
+fn stated(
+    runs: &[Run],
+    ground: &Ground,
+    others: &[Option<Why>],
+    units: &[Unit],
+    sizes: &[Size],
+    notes: &[Note],
+    noted: bool,
 ) -> General {
     let is_short = |i: &usize| runs[*i].text.chars().count() < LONG;
     let say = |i: usize| (i, statement(&runs[i].text));
@@ -145,6 +176,24 @@ pub fn general_of(
     };
     finder.sort(&list, &changes);
     let named = finder.name();
+    let is_far =
+        |(i, s): &&Said| is_value(s) && is_of_a_kind(&runs[*i].text) && !changes.has(runs, *i);
+    let for_some: Vec<usize> = list.iter().filter(is_far).map(|s| s.0).collect();
+    if noted {
+        // MACH ±1° BEND ±2° without the word angle: no angle is a basic one while that is not clear.
+        let of_angles = |(i, s): &&Said| {
+            s.unknown > 0
+                && !s.turns.is_empty()
+                && s.turns.iter().all(|turned| *turned)
+                && is_of_a_kind(&runs[*i].text)
+                && !changes.has(runs, *i)
+        };
+        let all = list.iter().filter(of_angles).map(|s| s.0);
+        let asked = asked(&finder.questions);
+        let new = all.filter(|i| !finder.angles.contains(i) && !asked.contains(i));
+        let new: Vec<usize> = new.collect();
+        finder.angles.extend(new);
+    }
     // ANGLES ±1° alone can speak of one place; near other words about tolerances it is general.
     let own = finder.used.iter().map(|u| (u.id, &u.s));
     let rest = finder.labels.iter().chain(&list).chain(&besides);
@@ -207,6 +256,31 @@ pub fn general_of(
         alone: alone.iter().map(|i| short(&tidy(&runs[*i].text))).collect(),
         ..General::default()
     };
+    // HOLES ±0.1 says so wherever it stands. With a note about the plain sizes it is asked by itself when there is nothing else that
+    // it limits.
+    let is_length =
+        |u: &&&Used| u.s.standard.is_some() || u.s.rules.iter().any(|r| r.of != For::Angles);
+    let has_length = sure.iter().any(|u| is_length(&u));
+    if noted {
+        let mut known = asked(&finder.questions);
+        if !has_length {
+            let new = for_some.iter().filter(|i| !known.contains(i)).copied();
+            let new: Vec<usize> = new.collect();
+            new.iter().for_each(|i| finder.ask(*i, Open::Limited));
+            for i in std::mem::take(&mut finder.nameless) {
+                finder.ask(i, Open::Alone);
+            }
+            known = asked(&finder.questions);
+        }
+        known.extend(used.iter().chain(&weak).flat_map(Used::ids));
+        known.extend(&finder.angles);
+        for i in unowned(runs, others, sizes, &known) {
+            let is_old = changes.has(runs, i);
+            finder.ask(i, if is_old { Open::Changes } else { Open::Limited });
+        }
+    }
+    // With such a note only some of them stay, so none is left out here (called_basic.rs).
+    let most = if noted { usize::MAX } else { ASKED };
     if sure.is_empty() {
         if finder.questions.is_empty() {
             for (i, _) in finder.labels.clone().iter().filter(|(_, s)| s.speaks) {
@@ -223,7 +297,7 @@ pub fn general_of(
             }
         }
         out.questions = finder.questions;
-        out.questions.truncate(ASKED);
+        out.questions.truncate(most);
         out.from.extend(asked(&out.questions));
         return out;
     }
@@ -234,7 +308,6 @@ pub fn general_of(
         .flatten()
         .collect();
     let can = |i: &usize| others[*i].is_none_or(|w| w == Why::Joined || !is_never(w));
-    let is_value = |s: &Statement| s.unknown > 0 && s.turns.iter().any(|turned| !turned);
     let values = list.iter().chain(&besides).filter(|(_, s)| is_value(s));
     let around = Around {
         runs,
@@ -254,18 +327,9 @@ pub fn general_of(
         }
     }
     let beside = limits.len();
-    // HOLES ±0.1 says so wherever it stands.
-    let is_length =
-        |u: &&&Used| u.s.standard.is_some() || u.s.rules.iter().any(|r| r.of != For::Angles);
     if let Some(u) = sure.iter().find(is_length) {
         let asked = asked(&finder.questions);
-        let is_far = |(i, s): &&Said| {
-            is_value(s)
-                && is_of_a_kind(&runs[*i].text)
-                && !changes.has(runs, *i)
-                && !asked.contains(i)
-        };
-        for (i, _) in list.iter().filter(is_far) {
+        for i in for_some.iter().filter(|i| !asked.contains(i)) {
             if !limits.iter().any(|l| l.0 == *i) {
                 limits.push((*i, u));
             }
@@ -320,39 +384,8 @@ pub fn general_of(
         None => questions.extend(finder.sides(&sure, !limits.is_empty())),
     }
     questions.append(&mut finder.questions);
-    // In the name of a standard each letter counts, in a row of values only what can change a number.
-    let is_unclear = |u: &&&Used| {
-        let its = u.ids().into_iter();
-        let mut its = its.flat_map(|i| doubts_of(&runs[i], runs, ground));
-        its.any(|d| u.s.standard.is_some() || d.is_of_number())
-    };
-    let unclear: Vec<&Used> = sure.iter().filter(is_unclear).copied().collect();
-    if !unclear.is_empty() {
-        let text = finder.words_of(&unclear);
-        let one = Question {
-            text: short(&text),
-            why: Open::Unclear,
-            says: None,
-            from: finder.whole(&unclear, &text),
-        };
-        questions.insert(0, one);
-    }
-    // On a picture a rule with a sign that was not read can say something else than the one that is taken.
-    let unread = |i: &usize| {
-        let text = tidy(&runs[*i].text);
-        let s = statement(&readable(&text));
-        let is_rule = s.speaks || !s.rules.is_empty() || NAMED.is(&text);
-        let is_same = || (sure.iter()).any(|u| can_be(&text, &tidy(&runs[u.id].text)));
-        ground.pictured && others[*i] == Some(Why::Strange) && is_rule && !is_same()
-    };
-    let unread = (0..runs.len()).filter(|i| is_short(i) && unread(i) && !changes.has(runs, *i));
-    questions.extend(unread.map(|i| Question {
-        text: short(&readable(&tidy(&runs[i].text))),
-        why: Open::Unclear,
-        says: None,
-        from: vec![i],
-    }));
-    questions.truncate(ASKED);
+    ask_unclear(&finder, ground, &changes, &sure, &mut questions);
+    questions.truncate(most);
     out.from.extend(asked(&questions));
     out.questions = questions;
     if out.sure() {

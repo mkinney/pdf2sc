@@ -1,0 +1,25 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+newyork-web-pulley	252 248 303 295	0	22	size		1 3/8
+newyork-web-pulley	441 398 485 430	90	22	size		1/8
+newyork-web-pulley	341 561 396 610	0	27	size		1 7/16
+newyork-web-pulley	19 718 75 816	90	33	size		1 5/8 D
+newyork-web-pulley	31 761 135 897	90	36	size	left:line	7/8 Bore
+newyork-web-pulley	541 707 592 841	90	33	size		4 1/2 D.
+newyork-web-pulley	177 1041 223 1135	90	53	size	left:line	1/4"
+newyork-web-pulley	475 1245 529 1276	90	24	size		3/16
+newyork-web-pulley	771 967 1055 1010	0	30	size		Drill 3/16 oil hole.
+newyork-web-pulley	514 157 545 291	90	24	number		2° Crown
+newyork-web-pulley	766 831 1044 891	0	36	number		Tap for 5/16" Std.
+newyork-web-pulley	639 840 742 876	0	36	note		Note:
+newyork-web-pulley	636 908 1008 957	0	36	note		S.S. on Tight Pulley.
+newyork-web-pulley	638 1039 948 1087	0	30	note		on Loose Pulley.
+newyork-web-pulley	257 1393 401 1439	0	48	note		WEB
+newyork-web-pulley	433 1389 668 1439	0	53	note		PULLEY
+newyork-web-pulley	555 82 596 299	90	20	note		gle pulleys
+newyork-web-pulley	211 988 232 1054	90	20	note		Note
+newyork-web-pulley	182 1010 212 1086	90	22	note		See

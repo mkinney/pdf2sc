@@ -60,6 +60,7 @@ fn common(c: &Common) -> Value {
 fn general(g: &General) -> Value {
     let state = match g.questions.is_empty() {
         // Taken, and a person has to look: that is not sure (docs/decisions/311-sheet-facts.md, point 4).
+        true if g.basic.is_some() => "basic",
         true if g.sure() && !g.alone.is_empty() => "marked",
         true if g.sure() => "read",
         true => "none",

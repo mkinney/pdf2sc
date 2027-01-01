@@ -60,13 +60,13 @@ export function carryGeneral(old, was, work) {
   if (filled === old && open()) filled = work; // typed and not used yet: it stays in the field
   if (!g || g.from === "drawing") return;
   // What stands on this page wins over what was only assumed, also when it is not clear.
-  if (g.from === "assumed" && ["read", "doubt"].includes(app.result?.general?.state)) {
+  if (g.from === "assumed" && ["read", "doubt", "basic"].includes(app.result?.general?.state)) {
     gone = { drawing: work.drawing, text: `${g.text}, which you assumed on the page before, is not used here: this page says something itself.` };
   } else if (old.drawing.unit === work.drawing.unit) work.drawing.general_tolerance = g;
   else gone = went(work.drawing, g);
 }
 const elsewhere = ({ sha256, page, unit }, result) => {
-  const known = before.general && before.sum === sha256 && before.page !== page.number && result?.general?.state !== "read";
+  const known = before.general && before.sum === sha256 && before.page !== page.number && !["read", "basic"].includes(result?.general?.state);
   const found = known && said(before, unit);
   return found ? { ...found, page: before.page } : null;
 };
@@ -137,6 +137,7 @@ export function generalLine(drawing, result) {
     return `General tolerance, from your saved work: ${values}. ${read || "The page does not read that on the drawing now: look there."}`;
   }
   if (result?.general?.state === "read") return `The drawing gives a general tolerance, and your work does not use it: ${result.general.text}.`;
+  if (result?.general?.state === "basic") return `The drawing calls each size without a tolerance basic, so none gets a general one: ${result.general.basic}`;
   if (result?.general?.state === "doubt") return "The page is not sure about the general tolerance on the drawing. None is used.";
   if (result?.state === "read" && !result.none) {
     const other = elsewhere(drawing, result);
@@ -166,10 +167,11 @@ export function showGeneral() {
   const lines = [generalLine(drawing, result)];
   if (!g && read?.unit && read.unit !== drawing.unit) lines.push(`It is in ${UNITS[read.unit]}, and the drawing is set to ${UNITS[drawing.unit]}.`);
   // Only where an angle needs one: not for a sheet without angles, or with one for reference.
-  if (g && isRead(g) && read?.angles.length && app.work.dimensions.some((d) => d.kind === "angle" && !needsNone(d) && !without(d))) lines.push(`For angles it is not clear: ${read.angles.join("; ")}.`);
+  const unclearAngles = (!g && result?.general?.state === "basic" ? result.general : g && isRead(g) ? read : null)?.angles ?? [];
+  if (unclearAngles.length && app.work.dimensions.some((d) => d.kind === "angle" && !needsNone(d) && !without(d))) lines.push(`For angles it is not clear: ${unclearAngles.join("; ")}.`);
   if (gone?.drawing === drawing) lines.push(gone.text);
   $("general-text").textContent = lines.join(" ");
-  $("general").classList.toggle("look", !g || g.from === "assumed" || Boolean(read && !isRead(g)) || differs(g) || lines.length > 1);
+  $("general").classList.toggle("look", (!g && result?.general?.state !== "basic") || g?.from === "assumed" || Boolean(read && !isRead(g)) || differs(g) || lines.length > 1);
   $("general-doubts").hidden = !doubt;
   // Of two that differ the person takes one; not while it is open in which unit they are.
   const unclear = doubt?.doubts.some(({ why }) => why === "unit") || (doubt?.unit && doubt.unit !== drawing.unit);

@@ -9,7 +9,7 @@ use crate::sizes::{Source, read};
 use crate::tried::{AT_FIRST, Answers, Doubt, Tried, tried};
 use common::drawn::{leader, length, round};
 use common::text;
-use pdf2sc_reader::Drawing;
+use pdf2sc_reader::{Drawing, Page};
 use std::f64::consts::PI;
 
 const INCH: f64 = 25.4;
@@ -40,10 +40,24 @@ pub fn made(bytes: Vec<u8>) -> Result<Tried, Why> {
 
 /// The same with this choice of the form.
 pub fn made_with(bytes: Vec<u8>, doubt: Doubt) -> Result<Tried, Why> {
+    let answers = Answers {
+        thickness: None,
+        doubt,
+    };
+    made_from(bytes, answers, |_| ())
+}
+
+/// The same with these answers, after this change to the page.
+pub fn made_from(
+    bytes: Vec<u8>,
+    answers: Answers,
+    change: impl FnOnce(&mut Page),
+) -> Result<Tried, Why> {
     let drawing = Drawing::open(bytes).map_err(|e| Why::new(e.to_string()))?;
     let (mut page, _) = drawing
         .read_upright(0)
         .map_err(|e| Why::new(e.to_string()))?;
+    change(&mut page);
     let sizes = page.sizes_in(None).map_err(|e| Why::new(e.to_string()))?;
     page.thin_by_color(&sizes);
     let asides = page.asides(&sizes);
@@ -52,10 +66,6 @@ pub fn made_with(bytes: Vec<u8>, doubt: Doubt) -> Result<Tried, Why> {
         sha256: &"a".repeat(64),
         pages: 1,
         kind: "pdf",
-    };
-    let answers = Answers {
-        thickness: None,
-        doubt,
     };
     let read = read(&page, &sizes, &source, None, answers.doubt)?;
     tried(read, answers, &asides).1

@@ -1,6 +1,7 @@
 //! The pen of a stroke, from the way that the file sets it.
 //! Provenance: original code on the public interface of hayro-interpret (MIT or Apache-2.0).
 
+use crate::shapes::{Arc, Point};
 use hayro_interpret::kurbo::Affine;
 use hayro_interpret::{Paint, StrokeProps};
 
@@ -14,6 +15,13 @@ pub struct Pen {
     pub dash: &'static str,
     /// None for a pattern.
     pub color: Option<Color>,
+}
+
+/// The circles that `without_numbers` took out of a page. They are no edges, but who reads its sizes once more has to find them again.
+#[derive(Default)]
+pub(crate) struct TakenOut {
+    pub lines: Vec<([Point; 2], Option<Pen>)>,
+    pub arcs: Vec<(Arc, Pen)>,
 }
 
 impl Pen {

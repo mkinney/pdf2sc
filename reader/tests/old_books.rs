@@ -11,9 +11,9 @@ use std::path::PathBuf;
 
 /// Pixels at 300 dpi, 18 points: so far a number may stand from its place in the list.
 const NEAR: f64 = 75.0;
-/// The one wrong number without a mark of its own that the first count found, on 2026-12-31: the drawing, and how it is read.
-/// No other is allowed. The repair takes this line out.
-const KNOWN: [(&str, &str); 1] = [("leeds09-pulley", r#"angle "6°" for "diameter" "6\"""#)];
+/// Wrong numbers without a mark of their own that are known: the drawing, and how it is read. The first count, on 2026-12-31, found
+/// one, a 6" that was read as 6°. It has its mark now (#163), and no other is allowed.
+const KNOWN: [(&str, &str); 0] = [];
 /// Pictures that are read side by side.
 const SIDE_BY_SIDE: usize = 3;
 
@@ -276,7 +276,7 @@ fn old_books_are_counted() {
     assert_eq!(all.silent, found.len());
     assert_eq!(
         found, KNOWN,
-        "wrong numbers without a mark of their own, and the known one. When that one is repaired, take it out of KNOWN"
+        "wrong numbers without a mark of their own, and those of KNOWN. When one of these is repaired, take it out of KNOWN"
     );
 }
 

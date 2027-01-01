@@ -141,7 +141,7 @@ impl Tones {
 
 #[cfg(test)]
 mod tests {
-    use super::super::words::letter_height;
+    use super::super::heights::heights;
     use super::super::{CAP, REACH, Shot};
     use super::*;
 
@@ -192,7 +192,7 @@ mod tests {
         // As large as the reader makes it (mod.rs).
         let height = |pic: &Grey, far| {
             let all = pic.ink(paper, far).pieces().unwrap();
-            letter_height(&all.list).unwrap()
+            heights(&all.list)[0]
         };
         let k = CAP / height(&small, REACH);
         let pic = small.enlarged(k);

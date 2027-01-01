@@ -22,6 +22,7 @@ mod bores;
 mod boxes;
 mod brackets;
 mod budget;
+mod called_basic;
 mod callouts;
 mod captions;
 mod circled;
@@ -79,6 +80,8 @@ mod near;
 mod nearest;
 mod no_sizes;
 mod none;
+mod not_clear;
+mod not_read;
 mod notation;
 mod note;
 mod note_places;
@@ -149,7 +152,9 @@ mod unit_lean;
 mod unit_scale;
 mod unit_signs;
 mod unit_word;
+mod unowned;
 mod unsaid;
+mod untoleranced;
 mod value;
 mod whole;
 mod word_behind;
@@ -199,6 +204,7 @@ pub use value::Tolerance;
 pub use works::Work;
 
 pub(crate) use asides::asides;
+pub(crate) use called_basic::call_basic;
 pub(crate) use hole_rows::read;
 
 use crate::shapes::Point;
@@ -263,7 +269,7 @@ pub struct Size {
     pub fits: Option<bool>,
     /// Only for reference, by brackets or by REF.
     pub reference: bool,
-    /// In a box: its tolerance stands in a frame.
+    /// In a box: its tolerance stands in a frame. Or a note calls each plain size so (`General::basic`).
     pub basic: bool,
     /// Measured from the place with the 0 of a row of numbers (zero_edge.rs). How many places a count such as 2X says stands in its words.
     pub from_zero: bool,

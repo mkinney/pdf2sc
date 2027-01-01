@@ -6,13 +6,21 @@ use super::Given;
 use super::diagonal::{aslant, ends};
 use super::page::{P, View, dist, near};
 use super::unplaced::{is_round, own};
-use crate::file::{File, Kind};
+use crate::file::{Drawing, File, Kind};
 
 /// Points of the paper: how far a length on the paper may be from what its number says. A length that is measured can be off by
 /// as much, because its ends are drawn no better.
 pub const LIMIT: f64 = 0.2;
+/// Pixels: the same on a picture, at each resolution. How many points a pixel is only says how large the page was made for its letters.
+/// 95 of 100 lengths on made-up pictures at 100 to 300 dots per inch were within 0.31 to 0.41 (docs/decisions/201-assumed.md).
+const PIXELS: f64 = 0.4;
 /// Points: the end of a size stands at a line of the view, as in `Solver::view_of`.
 const AT: f64 = 0.4;
+
+/// The limit for this drawing, in points of its page.
+pub fn limit(drawing: &Drawing) -> f64 {
+    drawing.pixel.map_or(LIMIT, |points| PIXELS * points)
+}
 
 /// A size against the lines of a view.
 pub struct Compared<'a> {

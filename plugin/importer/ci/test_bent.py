@@ -17,6 +17,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / "tests/sheets")]
 from bent import FORMS, GROOVES, write  # noqa: E402
 from test_styles import WORKERS, one, ready  # noqa: E402
+from told import told  # noqa: E402
 
 
 # Not right yet, and why. When one is right, its row goes.
@@ -56,17 +57,19 @@ def main():
 
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
         results = dict(zip(paths, pool.map(tried, paths)))
-    wrong, count = [], collections.defaultdict(collections.Counter)
+    wrong, red, count = [], [], collections.defaultdict(collections.Counter)
     for (form, seed), (now, why) in results.items():
         count[form][now] += 1
         print(f"{form} {seed}: {now}. {why}")
         if now not in allowed(form, seed):
             wrong.append(f"{form} {seed}: {now}, not {' or '.join(allowed(form, seed))}. {why}")
+            red.append((f"{form} {seed}", f"python3 -I tests/sheets/bent.py {form} --seed {seed}", now == "wrong"))
     print()
     for form, states in count.items():
         print(f"{form:18} " + ", ".join(f"{n} {now}" for now, n in states.items()))
     whole = collections.Counter(now for now, _ in results.values())
     print(f"\n{len(results)} sheets in {time.monotonic() - start:.0f} s: " + ", ".join(f"{n} {now}" for now, n in whole.items()), flush=True)
+    told(len(results), red)
     sys.exit("\n".join(["", *wrong, "", "To make a sheet again: python3 -I tests/sheets/bent.py <form> --seed <seed>"]) if wrong else 0)
 
 

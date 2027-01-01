@@ -25,12 +25,14 @@ function row(y, bits) {
   return line;
 }
 // The same picture in runs: one row with a count of single pixels, the others with runs, and the mark for the end.
-function runs(bits) {
+// `notes`: more pixels in a row than it is wide, as single ones and as a run.
+function runs(bits, notes) {
   const rows = [];
   for (let y = H - 1; y >= 0; y -= 1) {
     const one = bits === 8 ? 1 : 0x11;
     if (y === 3) rows.push(Buffer.from([0, 5, ...Array(bits === 8 ? 5 : 3).fill(0), 0, W - 5, one]));
     else rows.push(Buffer.from(dark(0, y) ? [20, 0, W - 20, one] : [W, one]));
+    if (notes && y % 9 === 3) rows.push(Buffer.from([0, bits === 8 ? 24 : 48]), NOTE.subarray(0, 24), Buffer.from([7, 0x50]));
     rows.push(Buffer.from([0, y ? 0 : 1]));
   }
   return Buffer.concat(rows);
@@ -63,7 +65,7 @@ export function bmp({ size = 40, bits = 24, way = 0, down = false, space = 0x735
   const lines = Array.from({ length: H }, (_, y) => row(down ? y : H - 1 - y, bits));
   const used = Math.ceil((W * bits) / 8);
   if (notes) for (const line of lines) line.fill("PLACE", used);
-  const pixels = way === 1 || way === 2 ? runs(bits) : Buffer.concat(lines);
+  const pixels = way === 1 || way === 2 ? runs(bits, notes) : Buffer.concat(lines);
   if (way === 1 || way === 2) own.writeUInt32LE(pixels.length, 20);
   const at = 14 + size + behind.length + table.length + gap.length;
   let last = NONE;
@@ -86,8 +88,15 @@ export const BMPS = [{}, { down: true }, { size: 12 }, { size: 12, bits: 8 }, { 
   { bits: 16 }, { bits: 16, way: 3 }, { bits: 32 }, { size: 108, bits: 32, way: 3 }, { size: 124 }, { size: 124, space: 0x4d424544 }];
 
 // A file with several items. `items`: [{type, data, inMeta, more, props, refs: [[type, ...numbers]]}], the first is
-// number 1; `main`: the number of the main one; `loose`: a text between the items, behind them and in a "mdat" of its own.
-export function heif(brand, items, main, { loose = false, more = [], brands = ["mif1", brand] } = {}) {
+// number 1; `main`: the number of the main one; `loose`: a text between the items, behind them and in a "mdat" of its own,
+// and a box that nobody knows at each level where Chrome passes over it (not in "iprp" and "grpl"); `level` with `what`:
+// these bytes at the end of that one box.
+export const STRANGE = box("abcd", NOTE);
+export const LEVELS = ["", "meta", "iprp", "ipco", "grpl", "moov", "trak", "tref", "edts", "mdia", "minf", "dinf", "dref", "stbl", "stsd", "entry"];
+const strangers = ({ loose = false, level, what = STRANGE }) => (here) => ((loose && !["iprp", "grpl"].includes(here)) || level === here ? what : NONE);
+export function heif(brand, items, main, { more = [], brands = ["mif1", brand], ...how } = {}) {
+  const { loose = false } = how;
+  const odd = strangers(how);
   const gap = loose ? NOTE : NONE;
   const setups = [AVIF.indexOf("av1C"), AVIF.lastIndexOf("av1C")].map((at) => AVIF.subarray(at - 4, at + 8));
   const auxC = AVIF.subarray(AVIF.indexOf("auxC") - 4, AVIF.indexOf("auxC") + 52);
@@ -109,12 +118,12 @@ export function heif(brand, items, main, { loose = false, more = [], brands = ["
     box("iinf", 0, u16(items.length), ...items.map((x, i) => box("infe", 0x02000000, u16(i + 1, 0), x.type, "\0", x.more ?? ""))),
     box("iloc", 0x01000000, u16(0x4400, items.length), ...items.map((x, i) => Buffer.concat([u16(i + 1, x.inMeta ? 1 : 0, 0, 1), box("", x.inMeta ? near.places.get(i) : first + far.places.get(i), x.data.length).subarray(8)]))),
     ...(refs.length ? [box("iref", 0, ...refs)] : []),
-    box("iprp", box("ipco", ...props), box("ipma", 0, items.filter((x) => x.props).length, ...items.map((x, i) => (x.props ? Buffer.concat([u16(i + 1), Buffer.from([x.props.length, ...x.props])]) : NONE)))),
-    ...(near.places.size ? [box("idat", near.all)] : []));
+    box("iprp", box("ipco", ...props, odd("ipco")), box("ipma", 0, items.filter((x) => x.props).length, ...items.map((x, i) => (x.props ? Buffer.concat([u16(i + 1), Buffer.from([x.props.length, ...x.props])]) : NONE))), odd("iprp")),
+    box("grpl", box("altr", 0, 9, 2, 1, 2), odd("grpl")), ...(near.places.size ? [box("idat", near.all)] : []), odd("meta"));
   const head = Buffer.concat([box("ftyp", brand, 0, ...brands), loose ? box("mdat", NOTE) : NONE]);
   const middle = (first) => Buffer.concat(more.map((make) => make(first)));
   const start = head.length + meta(0).length + middle(0).length + 8;
-  return Buffer.concat([head, meta(start), middle(start), box("mdat", far.all), loose ? box("mdat", NOTE) : NONE]);
+  return Buffer.concat([head, meta(start), middle(start), box("mdat", far.all), loose ? box("mdat", NOTE) : NONE, odd("")]);
 }
 
 const CLEAR = AVIF.subarray(0x229, 0x229 + 0x29); // how clear the made-up AVIF is at each place
@@ -140,26 +149,29 @@ export const bright = (brand) => [{ type: own(brand), data: PIXELS, props: tile 
 
 // A film of three frames beside a still picture, and a track that is no picture. Its frames lie in the "mdat" as items
 // that are in no list: `film(first)` names them by their places.
-export function moving(brand, loose = false) {
+export function moving(brand, how = {}) {
+  const { loose = false } = how;
+  const odd = strangers(how);
   const items = [{ type: own(brand), data: PIXELS, props: tile }];
   const gap = loose ? NOTE.length : 0;
   const matrix = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000];
   const track = (id, handler, entry, at, sizes) => box("trak",
     box("tkhd", 7, 0, 0, id, 0, 3, 0, 0, 0, 0, ...matrix, 240 << 16, 160 << 16),
+    box("tref", box("prem", 1), odd("tref")), box("edts", box("elst", 0, 1, 3, 0, 0x10000), odd("edts")),
     box("mdia", box("mdhd", 0, 0, 0, 10, 3, 0), box("hdlr", 0, 0, handler, Buffer.alloc(13)),
-      box("minf", box("vmhd", 1, 0, 0), box("dinf", box("dref", 0, 1, box("url ", 1))),
-        box("stbl", box("stsd", 0, 1, entry), box("stts", 0, 1, sizes.length, 1), box("stsc", 0, 2, 1, 2, 1, 2, 1, 1), box("stsz", 0, 0, sizes.length, ...sizes), box("stco", 0, 2, at, at + sizes[0] + sizes[1] + gap), box("stss", 0, 1, 1)))));
+      box("minf", box("vmhd", 1, 0, 0), box("dinf", box("dref", 0, 1, box("url ", 1), odd("dref")), odd("dinf")),
+        box("stbl", box("stsd", 0, 1, entry, odd("stsd")), box("stts", 0, 1, sizes.length, 1), box("stsc", 0, 2, 1, 2, 1, 2, 1, 1), box("stsz", 0, 0, sizes.length, ...sizes), box("stco", 0, 2, at, at + sizes[0] + sizes[1] + gap), box("stss", 0, 1, 1), odd("stbl")), odd("minf")), odd("mdia")), odd("trak"));
   const setup = AVIF.subarray(AVIF.indexOf("av1C") - 4, AVIF.indexOf("av1C") + 8);
-  const entry = box(own(brand), 0, u16(0, 1), 0, 0, 0, 0, u16(240, 160), 0x480000, 0x480000, 0, u16(1), Buffer.alloc(32), u16(24, 0xffff), setup);
+  const entry = box(own(brand), 0, u16(0, 1), 0, 0, 0, 0, u16(240, 160), 0x480000, 0x480000, 0, u16(1), Buffer.alloc(32), u16(24, 0xffff), setup, odd("entry"));
   const n = PIXELS.length;
   const film = (first) => {
     const at = first + gap + n + gap;
     return box("moov", box("mvhd", 0, 0, 0, 10, 3, 0x10000, 0x01000000, 0, 0, ...matrix, 0, 0, 0, 0, 0, 0, 3),
-      track(1, "pict", entry, at, [n, n, n]), track(2, "meta", box("mett", 0, u16(0, 1)), at + 3 * n + 2 * gap, [5, 5, 5]));
+      track(1, "pict", entry, at, [n, n, n]), track(2, "meta", box("mett", 0, u16(0, 1)), at + 3 * n + 2 * gap, [5, 5, 5]), odd("moov"));
   };
   // Behind the still picture: two frames, the third one, and what the other track has.
   const more = [{ data: Buffer.concat([PIXELS, PIXELS]) }, { data: PIXELS }, { data: Buffer.from("PLACEPLACEPLACE") }];
-  const whole = heif(brand, items, 1, { loose, more: [film], brands: ["avis", "msf1", "mif1", "miaf", brand] });
+  const whole = heif(brand, items, 1, { ...how, more: [film], brands: ["avis", "msf1", "mif1", "miaf", brand] });
   const at = whole.indexOf(PIXELS) - gap - 8;
   const tail = whole.subarray(at + whole.readUInt32BE(at));
   const body = [whole.subarray(at + 8, at + 8 + gap + n), ...more.flatMap((x) => [loose ? NOTE : NONE, x.data]), loose ? NOTE : NONE];

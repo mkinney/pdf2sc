@@ -40,7 +40,7 @@ class Whole(unittest.TestCase):
             self.assertTrue(about and pdf.startswith(b"%PDF"), name)
             self.assertEqual(pdf, draw(name)[0].s.pdf(), name)
             self.assertGreater(part.truth()["volume_mm3"], 0, name)
-            self.assertLessEqual(set(more), {"must_ask", "says", "never"}, name)
+            self.assertLessEqual(set(more), {"must_ask", "says", "never", "quiet", "because"}, name)
 
     def test_the_known_list_names_only_sheets_that_are_there_with_a_reason(self):
         known = json.loads((HERE / "whole/known.json").read_text(encoding="utf-8"))

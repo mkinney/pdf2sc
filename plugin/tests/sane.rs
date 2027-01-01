@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::sheet::{Drawing, across, box_of, down};
+use common::stepped::{chains, rounded, stepped};
 use pdf2sc_plugin::build::plan::plan;
 use pdf2sc_plugin::build::sane::{odd, why};
 use pdf2sc_plugin::file::{File, read};
@@ -20,34 +20,7 @@ fn steps(wide: [f64; 3], total: f64) -> Value {
 
 /// The same with other lengths on the paper than the numbers say, in mm. The last one goes to the end.
 fn drawn(wide: [f64; 3], lines: [f64; 3], total: f64) -> Value {
-    let (x, y, high) = (100.0, 450.0, [12.0, 26.0, 45.0]);
-    let by = 300.0 / total;
-    let mut d = Drawing::new();
-    d.solid.extend(box_of(x, 200.0, x + 300.0, 248.0));
-    let mut outline = vec![[x, y]];
-    let mut from = x;
-    for (i, mm) in lines.into_iter().enumerate() {
-        let to = if i == 2 { x + 300.0 } else { from + by * mm };
-        let up = y - by * high[i];
-        outline.extend([[from, up], [to, up]]);
-        d.sizes.push(across(wide[i], from, to, 480.0));
-        if i > 0 {
-            d.solid.push([from, 200.0, from, 248.0]);
-        }
-        from = to;
-    }
-    outline.push([from, y]);
-    for (i, a) in outline.iter().enumerate() {
-        let b = outline[(i + 1) % outline.len()];
-        d.solid.push([a[0], a[1], b[0], b[1]]);
-    }
-    d.sizes.push(across(total, x, x + 300.0, 500.0));
-    d.sizes.push(down(high[0], y - by * high[0], y, 440.0));
-    d.sizes.push(down(48.0 / by, 200.0, 248.0, 440.0));
-    for (i, side) in [(1, 460.0), (2, 480.0)] {
-        d.sizes.push(down(high[i], y - by * high[i], y, side));
-    }
-    d.file()
+    stepped(wide, lines, [12.0, 26.0, 45.0], total)
 }
 
 fn file(mut from: Value) -> File {
@@ -98,15 +71,100 @@ fn two_sizes_with_a_scale_of_their_own_are_a_detail() {
     assert!(odd(&file(drawing)).is_empty());
 }
 
+/// The marks of a part, by the number of the size.
+fn marks(from: Value) -> Vec<(usize, String)> {
+    let made = plan(&file(from)).unwrap_or_else(|w| panic!("{}: {}", w.rule, w.about));
+    let mut out = made.rounded;
+    out.sort();
+    out
+}
+
+/// The total has a mark, and so has the size that takes up the difference, with both of its lengths (#431).
 #[test]
 fn a_rounded_chain_gives_a_part_that_goes_by_its_total() {
-    let made = plan(&file(steps([33.33, 33.33, 33.33], 100.0))).expect("a part");
-    let [(total, text)] = &made.rounded[..] else {
+    let from = steps([33.33, 33.33, 33.33], 100.0);
+    let made = plan(&file(from.clone())).expect("a part");
+    let [(LAST, member), (TOTAL, total)] = &marks(from)[..] else {
         panic!("{:?}", made.rounded)
     };
-    assert_eq!(*total, TOTAL);
-    assert!(text.contains("differ by 0.01 mm, as after rounding: the part goes by {3}"));
-    assert!(made.assumed.contains(text));
+    assert!(total.contains("differ by 0.01 mm, as after rounding: the part goes by {3}"));
+    assert!(made.assumed.contains(total) && !made.assumed.contains(member));
+    assert!(
+        member.contains("the sheet says {2}, and it is 33.34 mm on the part"),
+        "{member}"
+    );
+}
+
+#[test]
+fn the_member_that_takes_up_the_difference_says_how_long_it_is() {
+    for (unit, sign) in [("mm", "mm"), ("inch", "in")] {
+        for uneven in [false, true] {
+            let all = marks(rounded(unit, uneven));
+            let sizes: Vec<usize> = all.iter().map(|m| m.0).collect();
+            assert_eq!(sizes, [LAST, TOTAL], "{unit} {uneven}: {all:?}");
+            let says = format!("the sheet says {{2}}, and it is 1.8 {sign} on the part");
+            assert!(all[0].1.contains(&says), "{unit} {uneven}: {}", all[0].1);
+        }
+    }
+}
+
+/// Eight chains are the most that are set right, and each has both of its marks. With one more there is no part (#431).
+#[test]
+fn each_of_eight_rounded_chains_has_its_marks() {
+    for many in [1, 7, 8] {
+        let all = marks(chains(many));
+        let sizes: Vec<usize> = all.iter().map(|m| m.0).collect();
+        let members = (0..many).map(|k| 3 * k + LAST);
+        let both: Vec<usize> = members.chain(3 * many..4 * many).collect();
+        assert_eq!(sizes, both, "{many} chains");
+        for (i, text) in &all[..many] {
+            let says = format!("the sheet says {{{i}}}, and it is 1.8 mm on the part");
+            assert!(text.contains(&says), "{many} chains: {text}");
+        }
+    }
+}
+
+#[test]
+fn more_than_eight_rounded_chains_are_a_question() {
+    for many in [9, 10] {
+        is_question(chains(many), "more than eight chains");
+    }
+}
+
+/// 20.1 + 30.1 = 50.4, and that total follows from 49.8 on 100: it is 50.2 in the end, so 30.1 is built as the sheet says it.
+#[test]
+fn a_chain_in_a_chain_says_what_is_built_in_the_end() {
+    let wide = [20.1, 30.1, 49.8];
+    let mut from = stepped(wide, wide, [12.0, 26.0, 45.0], 100.0);
+    let ends = [[100.0, 490.0], [250.6, 490.0]];
+    let both = common::size(&mut from, "length", 50.4, &ends, None);
+    let all = marks(from);
+    assert!(all.iter().all(|m| m.0 != 1), "{all:#?}");
+    let says = format!("the sheet says {{{both}}}, and it is 50.2 mm on the part");
+    let is = |m: &(usize, String)| m.0 == both && m.1.contains(&says);
+    assert!(all.iter().any(is), "{all:#?}");
+}
+
+/// 10.2 and 4.9 overlap by 0.1 on 14.9: the sum says nothing about the one that follows. It has its mark, and no wrong number.
+#[test]
+fn of_sizes_that_overlap_no_wrong_length_is_named() {
+    let by = 300.0 / 14.9;
+    let long = [(10.2, 0.0, 10.1), (4.9, 10.0, 14.9), (0.1, 10.0, 10.1)];
+    for order in [[0, 1, 2], [0, 2, 1]] {
+        let mut from = stepped([10.0, 0.1, 4.8], [10.0, 0.1, 4.8], [2.0, 3.0, 4.5], 14.9);
+        for (k, i) in order.into_iter().enumerate() {
+            let (value, a, b) = long[i];
+            let ends = [a, b].map(|mm| [100.0 + by * mm, 480.0]);
+            let new = json!({"value": value, "text": value.to_string(), "points": ends});
+            common::set(&mut from["dimensions"][k], new);
+        }
+        let all = marks(from);
+        let [(LAST, member), (TOTAL, _)] = &all[..] else {
+            panic!("{all:?}")
+        };
+        let says = "the sheet says {2}, and on the part it is as long as the others leave it";
+        assert!(member.contains(says), "{member}");
+    }
 }
 
 /// The limit follows the decimals that stand there, up to it and not beyond.
@@ -120,7 +178,7 @@ fn one_of_the_last_decimal_for_each_member_is_rounding() {
     ] {
         let made =
             plan(&file(steps(wide, 100.0))).unwrap_or_else(|w| panic!("{wide:?}: {}", w.about));
-        assert_eq!(made.rounded.len(), 1, "{wide:?}");
+        assert_eq!(made.rounded.len(), 2, "{wide:?}");
         let text = &made.rounded[0].1;
         assert!(
             text.contains(&format!("differ by {by} mm, as after rounding")),

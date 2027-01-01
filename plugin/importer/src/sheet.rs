@@ -106,6 +106,28 @@ pub fn known(list: &[Value], per_point: f64, page: &Page) -> Value {
     )
 }
 
+/// A row of the report about the whole sheet.
+#[derive(Clone, Debug)]
+pub struct About {
+    /// The row, and what stands behind it.
+    pub row: [String; 2],
+    /// It was taken by the importer itself, and can be wrong. Then the name says CHECK, and the first line gives the row as the reason.
+    /// Else the row is a fact that the drawing says, and does neither.
+    pub is_assumed: bool,
+}
+
+impl About {
+    pub fn assumed(row: [String; 2]) -> Self {
+        let is_assumed = true;
+        About { row, is_assumed }
+    }
+
+    pub fn fact(row: [String; 2]) -> Self {
+        let is_assumed = false;
+        About { row, is_assumed }
+    }
+}
+
 /// What is taken for the whole sheet although not all on it agrees or says so in words: the rows of the report, and what stands behind each.
 pub fn assumed(page: &Page, sizes: &Sizes, choice: Option<&Choice>) -> Vec<[String; 2]> {
     let mut about = Vec::new();
@@ -126,4 +148,32 @@ pub fn assumed(page: &Page, sizes: &Sizes, choice: Option<&Choice>) -> Vec<[Stri
         ]);
     }
     about
+}
+
+/// One quiet row: why no size has the general tolerance. A note says so, and nothing is assumed.
+pub fn basic(sizes: &Sizes) -> Option<[String; 2]> {
+    let note = sizes.general.basic.as_ref()?;
+    let text = &sizes.general.text;
+    let row = match text.is_empty() {
+        true => "Sizes without a tolerance are basic: a note says so".into(),
+        false => format!(
+            "No size has \"{}\": a note calls them basic",
+            short(text, 24)
+        ),
+    };
+    let more = format!(
+        "The drawing says \"{note}\". So a size without a tolerance of its own is an exact one, and gets none{}.{}",
+        match text.is_empty() {
+            true => String::new(),
+            false => format!(", also not \"{}\"", short(text, 120)),
+        },
+        match &sizes.general.angles[..] {
+            [] => String::new(),
+            all => format!(
+                " For angles it is not clear, so no angle is called so: \"{}\".",
+                short(&all.join("; "), 120)
+            ),
+        }
+    );
+    Some([row, more])
 }

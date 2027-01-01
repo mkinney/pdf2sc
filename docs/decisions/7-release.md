@@ -6,7 +6,7 @@
 
 1. A pull request raises `version` in `plugin/Cargo.toml` (for 0.1.0 it is there), writes the date in [CHANGELOG.md](../../plugin/CHANGELOG.md) in the place of "not released", sets `WHICH_VIEWS_SINCE` in [here.rs](../../plugin/page/src/here.rs) when this version is the first with that field (a test asks for it), and corrects "There is no release yet" in [plugin.md](../plugin.md) and the README.
 2. A person tags the merged commit `v0.1.0`.
-3. A person starts [plugin-release.yml](../../.github/workflows/plugin-release.yml) by hand **on that tag**. It refuses a branch, a tag that is not on `main`, a version that differs from `Cargo.toml` or is not newer than the released ones, and a changelog without a date.
+3. A person starts [plugin-release.yml](../../.github/workflows/plugin-release.yml) by hand **on that tag**. It refuses a branch, a tag that is not on `main`, a version that differs from `Cargo.toml` or is not newer than the released ones, and a changelog without a date. It also refuses a commit without a green full run of the tests: start [made-up-sheets.yml](../../.github/workflows/made-up-sheets.yml) on the tag first and wait for it ([#458](458-merge-and-daily.md#a-release)).
 4. It runs all of [ci.yml](../../.github/workflows/ci.yml) on the tagged commit. The file is packed once, and every test after that runs on what it holds, on Linux, Windows and macOS. It also runs all tests of the page ([page-tests.yml](../../.github/workflows/page-tests.yml)). Without all of them there is no draft (#130).
 5. A person approves the environment `release`. Then the same file, its checksum and the notes become a **draft**.
 6. A person reads the draft and publishes it, as the latest release.

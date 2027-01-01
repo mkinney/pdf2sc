@@ -3,10 +3,6 @@
   "is": "question",
   "comes out": "No part: the size of one circle was not found."
  },
- "untoleranced-is-basic": {
-  "is": "wrong",
-  "comes out": "a size has \"tolerance ±0.1\"; built [(18571.7, [60.0, 8.0, 40.0])], holes [10.0]; right 18571.7, [60.0, 8.0, 40.0], holes [10.0]; to check: nothing; Not in the part: 2 texts of the sheet. See Details"
- },
  "shown-and-opposite": {
   "is": "asked",
   "comes out": "No part: the sheet shows several parts, not one."

@@ -1,7 +1,8 @@
 // AVIF and HEIC: only the bytes of the picture stay (#36). Nothing may move in these files, because they say at which
 // byte the picture begins: what goes becomes empty. Kept are the main picture, what it is made of or shown with, and
-// the frames of a moving one; each other byte of the data becomes zero, whether the file names it or not. An error when
-// it is not sure what belongs to the picture. Public sources: ISO/IEC 14496-12 and 23008-12. Original code.
+// the frames of a moving one; each other byte of the data becomes zero, whether the file names it or not, and so does each
+// box that is in no list. An error when it is not sure what belongs to the picture. Public sources: ISO/IEC 14496-12 and
+// 23008-12. Original code.
 
 import { name, small, view, word } from "./only-parts.js";
 
@@ -24,15 +25,51 @@ function empty(b, { at, body, end }) {
   b.fill(0, body, end);
 }
 
-const TOP = new Set(["ftyp", "meta", "mdat", "moov"]);
-const NOTES = new Set(["udta", "uuid", "udes", "altt", "crtt", "mdft", "xml ", "bxml", "free", "skip"]);
-const WITHIN = { moov: 0, trak: 0, iprp: 0, ipco: 0 };
+const CODECS = ["av01", "hvc1", "hev1", "avc1"];
+const list = (names) => new Set(names.split(" "));
+// How a picture is written, how large it is, its colors, how it is turned and cut, and what a second picture is for.
+const LOOKS = list("av1C hvcC avcC a1op lsel a1lx ispe pasp pixi colr clli mdcv cclv amve reve ndwt irot imir clap iscl auxC auxi ccst btrt");
+// The boxes that stay, by the box that they lie in ("": the file), each with the bytes that stand before the first of them.
+// "iref" has no list: a reader takes no empty box in it, and what it holds is numbers of items.
+const STAY = {
+  "": [0, list("ftyp meta mdat moov")],
+  meta: [4, list("hdlr pitm iinf iloc iref iprp idat dinf grpl")],
+  iinf: [6, list("infe")],
+  iprp: [0, list("ipco ipma")],
+  ipco: [0, LOOKS],
+  grpl: [0, list("altr")],
+  dinf: [0, list("dref")],
+  dref: [8, new Set(["url "])],
+  moov: [0, list("mvhd trak")],
+  trak: [0, list("tkhd tref edts mdia")],
+  tref: [0, list("auxl prem")],
+  edts: [0, list("elst")],
+  mdia: [0, list("mdhd hdlr minf")],
+  minf: [0, list("vmhd dinf stbl")],
+  stbl: [0, list("stsd stts ctts cslg stsc stsz stco co64 stss sdtp")],
+  stsd: [8, new Set(CODECS)],
+};
+for (const type of CODECS) STAY[type] = [78, LOOKS];
 
-function sweep(b, from, to) {
-  for (const x of boxes(b, from, to)) {
-    if (NOTES.has(x.type) || x.type === "meta") empty(b, x); // a second "meta", of the film
-    else if (x.type in WITHIN) sweep(b, x.body, x.end);
+const within = (b, x, type) => (x ? boxes(b, x.body, x.end).find((y) => y.type === type) : undefined);
+
+// Whether a track of a film is one of pictures, not of sound or of notes along the time.
+function isSeen(b, track) {
+  const handler = within(b, within(b, track, "mdia"), "hdlr");
+  return Boolean(handler) && ["pict", "vide", "auxv"].includes(name(b, handler.body + 8));
+}
+
+// Empties each box in `x` that is not in the list, and the last bytes, which are too few for a box.
+function sweep(b, x) {
+  const [before, stay] = STAY[x.type];
+  let at = x.body + (x.type === "iinf" && b[x.body] ? 8 : before);
+  for (const y of boxes(b, at, x.end)) {
+    if (!stay.has(y.type) || (y.type === "trak" && !isSeen(b, y))) empty(b, y);
+    else if (y.type === "url ") b.fill(0, y.body + 4, y.end); // where else the data would be
+    else if (y.type in STAY) sweep(b, y);
+    at = y.end;
   }
+  b.fill(0, at, x.end);
 }
 
 // Reads numbers one after the other; an error at the end of the box.
@@ -46,8 +83,8 @@ function reader(b, { body, end }) {
   };
 }
 
-const MOST = 10_000; // items: a photo of a phone has some hundred
-const PICTURES = new Set(["av01", "hvc1", "hev1", "avc1", "grid", "iovl", "iden", "tmap"]);
+const MOST = 10_000; // items, and what they say of each other: a photo of a phone has some hundred
+const PICTURES = new Set([...CODECS, "grid", "iovl", "iden", "tmap"]);
 
 // What each item says that it is ("iinf"): {number: type}.
 function kindsOf(b, names) {
@@ -102,10 +139,13 @@ function belonging(b, get, kinds) {
   const refs = [];
   const all = get("iref");
   const size = all && b[all.body] ? 4 : 2;
+  let said = 0;
   for (const x of all ? boxes(b, all.body + 4, all.end) : []) {
     const read = reader(b, x);
     const from = read(size);
-    refs.push({ type: x.type, from, to: Array.from({ length: read(2) }, () => read(size)) });
+    const length = read(2);
+    if ((said += 1 + length) > MOST) throw new Error("too many items");
+    refs.push({ type: x.type, from, to: Array.from({ length }, () => read(size)) });
   }
   // Tiles of tiles are rare; more than a few steps only cost time.
   for (let before = 0, step = 0; before < kept.size && step < 8; step += 1) {
@@ -168,16 +208,12 @@ function items(b, inside) {
   return stay;
 }
 
-// The places of the frames of a film ("moov"): only tracks of pictures, not sound or notes along the time.
+// The places of the frames of a film ("moov").
 function frames(b, film) {
   const found = [];
-  for (const track of boxes(b, film.body, film.end).filter((x) => x.type === "trak")) {
-    const inner = (x, type) => (x ? boxes(b, x.body, x.end).find((y) => y.type === type) : undefined);
-    const media = inner(track, "mdia");
-    const handler = inner(media, "hdlr");
-    if (!handler || !["pict", "vide", "auxv"].includes(name(b, handler.body + 8))) continue;
-    const table = inner(inner(media, "minf"), "stbl");
-    const [sizes, groups, chunks] = [inner(table, "stsz"), inner(table, "stsc"), inner(table, "stco") ?? inner(table, "co64")];
+  for (const track of boxes(b, film.body, film.end).filter((x) => x.type === "trak" && isSeen(b, x))) {
+    const table = within(b, within(b, within(b, track, "mdia"), "minf"), "stbl");
+    const [sizes, groups, chunks] = [within(b, table, "stsz"), within(b, table, "stsc"), within(b, table, "stco") ?? within(b, table, "co64")];
     if (!sizes || !groups || !chunks) throw new Error("the film does not say where its frames are");
     const [size, group, chunk] = [sizes, groups, chunks].map((x) => reader(b, x));
     for (const read of [size, group, chunk]) read(4);
@@ -227,14 +263,9 @@ export function family(bytes) {
     const inside = boxes(b, x.body + 4, x.end);
     kept.push(...items(b, inside));
     data.push(...inside.filter((y) => y.type === "idat"));
-    for (const y of inside) if (NOTES.has(y.type)) empty(b, y);
-    for (const y of inside) if (y.type in WITHIN) sweep(b, y.body, y.end);
   }
   kept.sort((x, y) => x[0] - y[0]);
   for (const x of data) onlyKept(b, x, kept);
-  for (const x of top) {
-    if (!TOP.has(x.type)) empty(b, x);
-    if (x.type === "moov") sweep(b, x.body, x.end);
-  }
+  sweep(b, { type: "", body: 0, end: b.length });
   return b;
 }

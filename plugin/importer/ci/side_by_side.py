@@ -3,6 +3,8 @@
 import queue
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+from told import told
+
 AT_ONCE = 3  # The machine of the CI has four cores, and one start uses more than one.
 
 
@@ -29,3 +31,4 @@ def side_by_side(hosts, scratch, jobs):
         except BaseException:
             pool.shutdown(cancel_futures=True)
             raise
+    told(len(jobs))

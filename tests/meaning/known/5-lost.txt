@@ -44,10 +44,9 @@ lost | mm | CAST ±1.5, MACHINED ±0.2 ¦ MEDIUM IS 2102 ¦ ISO 22081 ¦ ISO 806
 lost | inch | CASTINGS ±.03 MACHINED ±.005
 
 == A sentence about all sizes
-why: SIZES WITHOUT A TOLERANCE ARE BASIC takes the general tolerance away, SEE MODEL says that sizes are missing on the sheet.
-repair: statement.rs: BASIC in a sentence about all sizes gives a question; asides.rs says that the model has more sizes.
-lost | inch | SIZES WITHOUT A TOLERANCE ARE BASIC
-lost | mm | ALL DIMENSIONS BASIC UNLESS TOLERANCED ¦ BASIC DIMENSIONS PER CAD MODEL ¦ SEE MODEL FOR DIMENSIONS NOT SHOWN
+why: SEE MODEL and PER CAD MODEL say that sizes are missing on the sheet.
+repair: asides.rs says that the model has more sizes.
+lost | mm | BASIC DIMENSIONS PER CAD MODEL ¦ SEE MODEL FOR DIMENSIONS NOT SHOWN
 
 == The scale behind the name of a view
 why: DETAIL B (2:1) and SECTION A-A 1:2 have their scale without the word SCALE. Who does not know it measures the view wrong.

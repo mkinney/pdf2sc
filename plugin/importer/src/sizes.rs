@@ -9,13 +9,14 @@ use crate::choice::Choice;
 use crate::circles;
 use crate::guesses::Guesses;
 use crate::holes;
+use crate::mixed;
 use crate::nothing;
 use crate::one_size::{is_doubtful, kind_of, words};
 pub use crate::opened::Source;
 use crate::pages::not_read;
 use crate::part::Why;
 use crate::several;
-use crate::sheet::{assumed, far, general, general_open, known, lines, title};
+use crate::sheet::{About as Row, assumed, basic, far, general, general_open, known, lines, title};
 use crate::unit::{self, Taken};
 use pdf2sc_plugin::build::in_line::set_in_line;
 use pdf2sc_plugin::build::not_to_scale::{only_it, without_it};
@@ -40,8 +41,8 @@ pub struct Read {
     pub unused: Vec<[String; 2]>,
     /// What to say about the unit: the row of the report, and what stands behind it.
     pub unit: Option<[String; 2]>,
-    /// What else is not sure about the whole drawing: the row of the report, and what stands behind it.
-    pub about: Vec<[String; 2]>,
+    /// What else is said about the whole drawing.
+    pub about: Vec<Row>,
     /// What the importer took by itself, because the drawing does not say it.
     pub guesses: Guesses,
 }
@@ -251,13 +252,10 @@ pub fn read(
     if let Some(why) = page.no_sizes(sizes) {
         return Err(nothing::why(&why));
     }
-    read_in(
-        page,
-        sizes,
-        source,
-        choice,
-        unit::taken(page, sizes, choice, on_doubt)?,
-    )
+    let mut taken = unit::taken(page, sizes, choice, on_doubt)?;
+    let again = mixed::again(page, sizes, choice, &mut taken);
+    let sizes = again.as_ref().unwrap_or(sizes);
+    read_in(page, sizes, source, choice, taken)
 }
 
 /// The same in this unit, also when there are no sizes.
@@ -272,9 +270,11 @@ pub fn read_in(
     let scale = &sizes.scale;
     about.extend(assumed(page, sizes, choice));
     about.extend(circles::unread(sizes));
+    let mut about: Vec<Row> = about.into_iter().map(Row::assumed).collect();
+    about.extend(basic(sizes).map(Row::fact));
     let mut guesses = Guesses {
         // A picture of which pieces were left out can lack a size, whatever its sizes say.
-        of_the_sheet: !about.is_empty()
+        of_the_sheet: about.iter().any(|a| a.is_assumed)
             || (taken.told.is_some() && !taken.is_said)
             || page.lines_left > 0,
         unit_is_said: taken.is_said,
@@ -338,15 +338,19 @@ pub fn read_in(
         Why::new(why)
     })?;
     // All that is in no size of the file, as the page hands it over too (web/page/make.js): a depth can stand in any of it.
-    // NTS near a size is about that size, and not about the whole sheet.
-    let mut near = sizes.sizes.iter().flat_map(|s| &s.doubts);
-    let is_near =
-        near.any(|d| matches!(d, Doubt::Near(t) | Doubt::NearBoth(t) if without_it(t).is_some()));
-    let left = sizes
-        .left
-        .iter()
-        .map(|l| &l.text)
-        .filter(|t| !(is_near && only_it(t)));
+    // NTS near a size is about that size, and not about the whole sheet. Another one can still be.
+    let is_its =
+        |d: &Doubt| matches!(d, Doubt::Near(t) | Doubt::NearBoth(t) if without_it(t).is_some());
+    let its = sizes.sizes.iter().filter(|s| s.doubts.iter().any(is_its));
+    let nearest = |s: &Size| {
+        let all = sizes.left.iter().enumerate();
+        let all = all.filter(|(_, l)| only_it(&l.text));
+        let apart = all.map(|(i, l)| (i, far([s.at, l.corners[0]]).min(far([s.at, l.corners[2]]))));
+        apart.min_by(|a, b| a.1.total_cmp(&b.1)).map(|a| a.0)
+    };
+    let its: BTreeSet<usize> = its.filter_map(nearest).collect();
+    let left = sizes.left.iter().enumerate();
+    let left = left.filter(|(i, _)| !its.contains(i)).map(|(_, l)| &l.text);
     let comments = page.comments.iter().map(|c| &c.text);
     file.texts = left.chain(comments).chain(&list.lost).cloned().collect();
     let places = sizes.left.iter().map(|l| (l.text.as_str(), &l.corners[..]));
@@ -359,7 +363,9 @@ pub fn read_in(
     let cells = cells.map(|l| l.middle());
     file.in_cells = Some(cells.chain(sizes.projections.iter().copied()).collect());
     file.by_color = page.by_color;
+    file.drawing.pixel = page.quality.map(|q| q.pixel);
     file.drawing.general_open = general_open(sizes);
+    file.drawing.all_basic = sizes.general.basic.is_some();
     // The depth in the note of a thread is as sure as the note, and as the unit.
     for i in 0..file.dimensions.len() {
         let note = file.dimensions[i].note_of(&file);
@@ -377,10 +383,10 @@ pub fn read_in(
     // Putting a detail back or a broken view together is read from the lines, and still counts as a guess: the name says CHECK (#312).
     let drawn = as_drawn(&mut file);
     guesses.of_the_sheet |= !drawn.is_empty();
-    about.extend(drawn);
+    about.extend(drawn.into_iter().map(Row::assumed));
     let moved = set_in_line(&mut file);
     if !moved.is_empty() {
-        about.push(out_of_line(&moved));
+        about.push(Row::assumed(out_of_line(&moved)));
         guesses.of_the_sheet = true;
     }
     Ok(Read {

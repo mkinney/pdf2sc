@@ -86,6 +86,8 @@ pub enum Fact {
     /// A general tolerance: its name, such as places3 or angles, and its limits.
     Rule(String, [f64; 2]),
     Standard(String),
+    /// Each size without a tolerance is a basic one: no general tolerance holds.
+    PlainBasic,
     Unit(Sheet),
     Scale(f64, f64),
 }
@@ -262,6 +264,9 @@ fn fact(text: &str) -> Result<Fact, String> {
     if rule.iter().any(|r| first.starts_with(r)) {
         words.0.next();
         return Ok(Fact::Rule(first.into(), words.two()?));
+    }
+    if first == "plain-basic" {
+        return Ok(Fact::PlainBasic);
     }
     if !["thread", "chamfer", "standard", "unit", "scale"].contains(&first) {
         return Ok(Fact::Size(feature(&mut words)?));

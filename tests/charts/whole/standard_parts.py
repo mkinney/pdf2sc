@@ -2,7 +2,8 @@
 paragraphs. A sheet is a function that gives (the sheet, the part that is right, what else must hold). All parts are made up. Original code.
 
 What else must hold: `must_ask`: no part without a question, and why; `says`: words of which one has to stand in the report or at a size;
-`never`: words that no size may have.
+`never`: words that no size may have; `quiet`: nothing was assumed, so the name has no "CHECK:" and the first line asks for nothing; `because`: what was
+assumed, which the first line has to name.
 """
 
 from lay import Sheet
@@ -33,17 +34,26 @@ def bored(title, wide, high, deep, x, z, d, words="", through=True, **more):
     return flat(title, wide, high, deep, hole, sizes=(*own, Round("front", hole, "right", through=through, letter=words)), **more)
 
 
+def noted(name, sheet):
+    """With the note that plain sizes are exact (#430), when the name of the case ends so. The note says a fact and assumes nothing."""
+    if name.endswith("-basic"):
+        sheet.words(40, 120, "NOTES:", "1. UNTOLERANCED DIMENSIONS ARE BASIC.")
+    return sheet
+
+
 # Units and numbers
 @case("mm-on-an-inch-sheet", "a hole of 8 mm on a sheet in inches")
+@case("mm-on-an-inch-sheet-basic", "a hole of 8 mm on a sheet in inches, and the note that plain sizes are exact")
 def _(name):
     part = bored("PLATE", 3, 2, 0.375, 1, 0.75, 8 / INCH, "8 mm", unit="inch")
-    return Sheet(name, part), part, {}
+    return noted(name, Sheet(name, part)), part, {"quiet": True}
 
 
 @case("inch-on-a-mm-sheet", "a hole of .375 IN on a sheet in mm")
+@case("inch-on-a-mm-sheet-basic", "a hole of .375 IN on a sheet in mm, and the note that plain sizes are exact")
 def _(name):
     part = bored("PLATE", 70, 45, 9, 25, 18, 0.375 * INCH, ".375 IN")
-    return Sheet(name, part), part, {}
+    return noted(name, Sheet(name, part)), part, {"quiet": True}
 
 
 @case("point-at-half-height", "41·7, 8·5 and Ø9·5 with a raised point")
@@ -53,18 +63,24 @@ def _(name):
 
 
 @case("only-minus-on-an-inch-sheet", "a plate that is .640-.008 thick")
+@case("only-minus-on-an-inch-sheet-basic", "a plate that is .640-.008 thick, and the note that plain sizes are exact")
 def _(name):
     part = bored("PLATE", 2.5, 1.75, 0.64, 1, 0.75, 0.5, said=(None, None, ".640-.008"), unit="inch")
-    return Sheet(name, part), part, {"says": ["-0.008", "-.008"]}
+    return noted(name, Sheet(name, part)), part, {"quiet": True, "says": ["-0.008", "-.008"]}
 
 
 # Notes
 @case("untoleranced-is-basic", "a note says that plain sizes are exact, and the title block has a general tolerance")
 def _(name):
     part = bored("PLATE", 60, 40, 8, 22, 16, 10)
-    s = Sheet(name, part, general="±0.1")
-    s.words(40, 120, "NOTES:", "1. UNTOLERANCED DIMENSIONS ARE BASIC.")
-    return s, part, {"never": ["tolerance ±0.1", "tolerance +0.1"]}
+    return noted(name, Sheet(name, part, general="±0.1")), part, {"quiet": True, "never": ["tolerance ±0.1", "tolerance +0.1"]}
+
+
+@case("side-out-of-line", "the view from the side is drawn 6 points too high, and is taken as one of the part")
+@case("side-out-of-line-basic", "the same, and the note that plain sizes are exact: the first line still names what was assumed")
+def _(name):
+    part = bored("PLATE", 60, 40, 8, 22, 16, 10)
+    return noted(name, Sheet(name, part, off=6)), part, {"because": "Assumed: a view a little out of line belongs to the others"}
 
 
 @case("shown-and-opposite", "-1 is as drawn, and -2 is its mirror image")

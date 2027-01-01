@@ -121,3 +121,8 @@ marked | inch | Ø1.250 // behind √32
 why: M12 X 3 is a quarter of the size, and no usual M12 has more than its coarse pitch 1.75 (docs/decisions/311-statements.md): it can be a depth or a length, so it asks. The row holds it for a pitch that can be.
 repair: none in the text alone: a depth or a hole at its place says it.
 marked | mm | M12 X 3
+
+== A note about boxes right above the general tolerance
+why: BASIC DIMENSIONS ARE IN BOXES says how a basic size is drawn, and limits no value. Right beside a tolerance each text that is not understood is a question (#73).
+repair: understood.rs: a sentence about the sizes in boxes is understood.
+asked | mm | BASIC DIMENSIONS ARE IN BOXES // below GENERAL TOLERANCE ±0.1

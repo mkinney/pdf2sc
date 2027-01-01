@@ -4,7 +4,7 @@ std-max-spanish | marked | marked | 34,5 máx.: Other words stand beside it: má
 std-min-spanish | marked | marked | 34,5 min.: Only a limit (MIN): at least this size.
 std-limits-then-fit | asked | asked | Ø17.98/17.96 (18 f7): tolerance None
 std-fit-of-two-items | missed | missed | 2: Ø36 -0.02/-0.04: not found; 1: Ø36 +0.03/0: its number has no value
-std-untoleranced-basic | wrong | wrong | 40: not taken as basic
+std-untoleranced-basic | right | wrong | 40: not taken as basic
 std-st-sign | marked | marked | 12 ±0.2: Near it stands ST. It is not known whether that belongs to it.; Not joined to a line of the drawing.
 std-cf-sign | marked | marked | Ø20: Near it stands CF. It is not known whether that belongs to it.; Not joined to a line of the drawing.
 std-letter-i | marked | marked | Ø14 Ⓘ: Other words stand beside it: Ⓘ.

@@ -3,8 +3,9 @@
 //! Provenance: original code, the same rules as tools/roundtrip/looks.py of this repository.
 
 use super::Given;
-use super::axes::compare;
+use super::axes::{compare, middle_of};
 use super::axis_holes::is_at_a_hole;
+use super::beyond::Across;
 use super::bolt_circle::Bolt;
 use super::diagonal::{aslant, each_way, holes};
 use super::look_middle::usual;
@@ -112,6 +113,9 @@ pub enum Marked {
     Pitch(usize, f64),
 }
 
+/// A length as the drawing has it: which size, how long in mm, along the paper's x or y, and its two ends.
+pub type Length = (usize, f64, usize, [f64; 2]);
+
 /// The view that is a section: what stands on the side of the eye, from `at` on along the axis, is cut away in it.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
 pub struct Section {
@@ -148,6 +152,14 @@ pub struct Sheet {
     /// It is not to scale and says so, and its sizes do not fit its lines: these are no witness (not_to_scale.rs).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub no_witness: bool,
+    /// The views with a middle line through their middle, and the paper's way across it: a size can end there (middle_line.rs).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub evens: Vec<(usize, usize)>,
+    /// The lengths from a line where the part has nothing, as the drawing has them: in `sizes` stands what each is compared by (axes.rs).
+    #[serde(skip)]
+    pub from_axis: Vec<Length>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub across: Vec<Across>,
 }
 
 impl Marked {
@@ -160,9 +172,27 @@ impl Marked {
             | Marked::Pitch(size, _) => *size,
         }
     }
+
+    fn length(&self) -> Option<Length> {
+        match *self {
+            Marked::Length(size, mm, k, ends) => Some((size, mm, k, ends)),
+            _ => None,
+        }
+    }
 }
 
 impl Sheet {
+    /// The lengths as the drawing has them, also those from an axis.
+    pub fn lengths(&self) -> impl Iterator<Item = Length> {
+        let all = self.sizes.iter().filter_map(Marked::length);
+        all.map(|l| self.by_axis(l.0).unwrap_or(l))
+    }
+
+    /// The length from an axis that this size is on the drawing. None: it is none, or it is compared as it stands there.
+    pub fn by_axis(&self, size: usize) -> Option<Length> {
+        self.from_axis.iter().find(|l| l.0 == size).copied()
+    }
+
     pub fn slack(&self, size: usize) -> f64 {
         let its = self.rounded.iter().find(|r| r.0 == size);
         its.map_or(0.0, |r| r.1)
@@ -211,8 +241,16 @@ impl Sheet {
             None => marked(s).into_iter().collect(),
         };
         let mut marks: Vec<Marked> = sizes.iter().flat_map(all).collect();
+        let before: Vec<Option<Length>> = marks.iter().map(Marked::length).collect();
         compare(&views, &mut marks);
+        let both = before.into_iter().zip(&marks);
+        let from_axis = both.filter(|(b, m)| *b != m.length());
+        let from_axis = from_axis.filter_map(|(b, _)| b).collect();
+        let ways = (0..views.len()).flat_map(|i| [(i, 0), (i, 1)]);
+        let evens = ways.filter(|(i, k)| middle_of(&views[*i], *k, section.is_some()).is_some());
         Sheet {
+            evens: evens.collect(),
+            from_axis,
             sizes: marks,
             threads: threaded(&views, sizes),
             views: views.iter().map(|v| shown(groups, v)).collect(),
@@ -224,6 +262,7 @@ impl Sheet {
             rounded: Vec::new(),
             beyond: usual(),
             no_witness: false,
+            across: Vec::new(),
         }
     }
 

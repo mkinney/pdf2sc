@@ -3,7 +3,7 @@
 
 use super::geometry::{Area, around, box_of, grown};
 use super::ground::Ground;
-use super::level::is_signed;
+use super::level::{has_sign, is_signed};
 use super::levels::{crosses, sorted};
 use super::limits::{WIDEST, is_plain, limits_of, number_of};
 use super::near::Near;
@@ -251,7 +251,7 @@ pub fn stack(mut all: Vec<Run>, ground: &Ground) -> Vec<Run> {
             {
                 continue;
             }
-            let has_sign = [a, b].iter().any(|r| r.text.contains(['+', '-']));
+            let one_sign = [a, b].iter().any(|r| has_sign(&r.text));
             let bar = match (whole_number(&a.text), whole_number(&b.text)) {
                 (Some(top), Some(bottom)) if top < bottom && away < 1.7 * em => {
                     bar_of(ground, a, b)
@@ -261,7 +261,7 @@ pub fn stack(mut all: Vec<Run>, ground: &Ground) -> Vec<Run> {
             let what = match bar {
                 Bar::Clear => What::Fraction { crossed: false },
                 Bar::Crossed => What::Fraction { crossed: true },
-                Bar::None if signed && is_signed(&b.text) && has_sign => What::Signed,
+                Bar::None if signed && is_signed(&b.text) && one_sign => What::Signed,
                 Bar::None if is_pair => What::Pair,
                 Bar::None => continue,
             };

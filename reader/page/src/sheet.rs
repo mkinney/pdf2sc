@@ -129,7 +129,7 @@ fn bare([p, q]: [[f64; 2]; 2]) -> Value {
         across(q, BESIDE),
         across(p, BESIDE),
     ];
-    json!({"why": "line", "text": format!("a line of {long:.0} points"), "box": corners})
+    json!({"why": "line", "text": format!("a line of {long:.0} points"), "box": corners, "own": true})
 }
 
 pub fn comments(page: &Page) -> Vec<Value> {
@@ -171,7 +171,9 @@ pub fn others(page: &Page, sizes: &Sizes) -> Vec<Value> {
             Why::Frame => Why::Note,
             other => other,
         };
-        out.push(json!({"why": why(its), "text": l.text, "box": l.corners}));
+        out.push(
+            json!({"why": why(its), "text": l.text, "box": l.corners, "own": l.is_of_the_sheet()}),
+        );
     }
     let frames = sizes.frames.iter();
     out.extend(frames.map(|f| json!({"why": "frame", "text": f.text, "box": f.corners})));

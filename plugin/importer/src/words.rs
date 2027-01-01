@@ -93,7 +93,8 @@ mod tests {
     }
 
     /// Texts of the builder that begin as a reason does and are none.
-    const OTHERS: [&str; 13] = [
+    const OTHERS: [&str; 14] = [
+        pdf2sc_plugin::build::heard::HEARD,
         pdf2sc_plugin::build::fine_sides::STRAIGHT,
         pdf2sc_plugin::build::bolt_circle::AS_IT_IS_DRAWN,
         pdf2sc_plugin::build::unseen::ONLY_END,

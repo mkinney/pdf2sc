@@ -23,11 +23,13 @@ jobs:
         run: |
           rustup toolchain install 1.99.1 --profile minimal
           rustup default 1.99.1
-      - run: cargo build --locked --release -p pdf2sc-letters --example ask --example catalogue --example read_file
+      - run: cargo build --locked --release -p pdf2sc-letters --example ask --example catalogue --example read_file --example values
       - run: python3 -I slices/02-letters/tests/test_score.py
       - name: The catalogue of shapes, on drawn sheets with the signs that are missing most, against the list of them (#493)
         run: python3 -I slices/02-letters/tests/test_catalogue.py
-      - run: cargo test --locked --release -p pdf2sc-letters --example catalogue
+      - name: One value, one test, against the list of what is not right today (#525)
+        run: python3 -I slices/02-letters/tests/test_values.py
+      - run: cargo test --locked --release -p pdf2sc-letters --example catalogue --example values
       - name: The letters cut out of the old plates are what the script makes
         run: python3 -I slices/02-letters/tests/hand/cut.py --check
       - name: The open fonts, each at a fixed commit, kept between runs

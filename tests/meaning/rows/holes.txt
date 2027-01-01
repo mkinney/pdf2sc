@@ -92,7 +92,7 @@ C’BORE .500 | inch | size | cbore dia 0.5 | taken | another sign for the apost
 Ø.266 THRU ⌴Ø.438 ↧.25 | inch | size | dia 0.266 through + cbore dia 0.438 deep 0.25 | taken | a hole for a screw, in one line
 Ø.266 THRU CBORE Ø.438 X .25 DP | inch | size | dia 0.266 through + cbore dia 0.438 deep 0.25 | taken | a hole for a screw, in one line
 Ø.266 THRU // below ⌴Ø.438 ↧.25 | inch | size | dia 0.266 through + cbore dia 0.438 deep 0.25 | taken | in two rows
-4X Ø6.6 THRU // below ⌴Ø11 ↧6.5 | mm | size | dia 6.6 x4 through + cbore dia 11 deep 6.5 | marked | does the count hold for both rows
+4X Ø6.6 THRU // below ⌴Ø11 ↧6.5 | mm | size | dia 6.6 x4 through + cbore dia 11 x4 deep 6.5 | taken | the count holds for both rows (#534), for they are one hole
 S'FACE Ø1.00 | inch | size | cbore dia 1 | marked | a spotface: so deep that it is flat
 SPOTFACE 1.00 DIA | inch | size | cbore dia 1 | marked | a spotface: so deep that it is flat
 SF Ø.750 | inch | size | cbore dia 0.75 | marked | a spotface: so deep that it is flat

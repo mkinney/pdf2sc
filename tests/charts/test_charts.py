@@ -14,7 +14,7 @@ from alphabet import ALL, FONTS, strokes  # noqa: E402
 from compare import compare, in_row, letters, wrong_in  # noqa: E402
 from families import FAMILIES, family, load  # noqa: E402
 from ink import FORMS, book, said  # noqa: E402
-from run import KNOWN, Row, against, names, small  # noqa: E402
+from run import KNOWN, Row, against, names, scores, small  # noqa: E402
 from texts import HEIGHTS, ROWS, TURNS, chart  # noqa: E402
 
 load()
@@ -179,6 +179,12 @@ class Known(unittest.TestCase):
         self.assertEqual(small(names(rows)), {"A/1 1/2 (strokes, typewriter)": "marked"})
         rows += [row("strokes, typewriter", 4, "right")]
         self.assertEqual(small(names(rows)), {"A/1 1/2 (strokes, typewriter)": "marked (2 of 3); right (1 of 3)"})
+
+    def test_a_form_that_is_read_in_part_has_one_row_with_its_counts(self):
+        row = lambda state, why, marked: Row("A", "Arimo", "shapes", 2, "level", "x", 1, "1/2", "1/2", state, why, marked, None, [])  # noqa: E731
+        rows = [row("right", "", False), row("wrong", "value 1", True), row("wrong", "letters lost: 0", False)]
+        self.assertEqual(scores(rows), {"A/shapes/*": "1 right, 0 marked, 0 missed, 1 letters, 1 wrong, 0 invented; 0 wrong or invented without a mark"})
+        self.assertIn("; 1 wrong or", scores([*rows, row("invented", "length 1", False)])["A/shapes/*"])
 
     def test_worse_and_better_both_show(self):
         known = {"a": {"is": "missed", "why": "x"}}

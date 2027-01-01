@@ -8,10 +8,32 @@ use super::doubt::Doubt;
 use super::geometry::round;
 use super::ground::Ground;
 use super::join::Item;
+use super::of_sheet;
 use super::run::Run;
 use crate::shapes::Point;
 use crate::{Page, Text};
 use std::collections::HashSet;
+
+impl Left {
+    /// Whether it is read as something else than a length of the part: it stands between the lines of the title block, all of it is
+    /// the scale, it went into the size beside it, it is the number of the sheet or a date at its edge, or it is a few letters or
+    /// digits at the edge, in a circle or at a surface. One with a decimal point can be a length, but at the sign of a surface it
+    /// says how smooth that is. No word of a note makes it one of these.
+    pub fn is_of_the_sheet(&self) -> bool {
+        let whole = !self.text.contains(['.', ',']) || self.why == Why::Finish;
+        match self.why {
+            Why::Title => self.lined,
+            Why::Second => true,
+            Why::Scale => of_sheet::is_only_scale(&self.text),
+            Why::Zone if of_sheet::is_sheet_or_date(&self.text) => true,
+            why => why.is_mark() && whole && self.text.chars().count() <= 4,
+        }
+    }
+
+    pub fn middle(&self) -> Point {
+        [0, 1].map(|k| self.corners.iter().map(|p| p[k]).sum::<f64>() / 4.0)
+    }
+}
 
 /// A box at the first letter.
 fn corners(t: &Text) -> [Point; 4] {
@@ -31,6 +53,7 @@ pub fn missed(runs: &[Run], others: &[Option<Why>], items: &[Item], ground: &Gro
             why: Why::Note,
             corners: corners(t),
             used: false,
+            lined: false,
         })
         .collect()
 }
@@ -42,6 +65,7 @@ pub fn outside(page: &Page) -> impl Iterator<Item = Left> {
         why: Why::Outside,
         corners: corners(t),
         used: false,
+        lined: false,
     })
 }
 
@@ -65,6 +89,7 @@ pub fn only_words(items: &[Item]) -> Vec<Left> {
             why: Why::Note,
             corners: item.run.corners(0.0).map(round),
             used: false,
+            lined: false,
         })
     });
     each.collect()

@@ -30,6 +30,8 @@ pub struct Said<'a> {
     /// The picture is so coarse that a point can be lost in it.
     pub faint: bool,
     pub framed: bool,
+    /// Small marks that stood at the row are handed on apart from it.
+    pub parted: bool,
     pub crossed: bool,
 }
 
@@ -118,6 +120,7 @@ pub fn claim(said: &Said) -> Claim<Text, Doubt> {
         .signs
         .iter()
         .any(|s| s.letter == NONE || ((!s.sure || s.open) && s.alts.is_empty()));
+    let number = said.signs.iter().any(|s| s.letter.is_ascii_digit());
     let bare = said.signs.iter().all(|s| s.bare || small(s.letter));
     let margin = match narrow || pointed.is_some() || whole.is_some() || cut.is_some() {
         true => Margin::Narrow,
@@ -134,7 +137,7 @@ pub fn claim(said: &Said) -> Claim<Text, Doubt> {
         (bare, Doubt::Bare),
         (said.other.is_some(), Doubt::Turned),
         (said.coarse, Doubt::Coarse),
-        (pointed.is_some(), Doubt::Point),
+        (pointed.is_some() || number && said.parted, Doubt::Point),
         (said.framed, Doubt::Framed),
         (said.crossed, Doubt::Crossed),
     ];
@@ -170,6 +173,7 @@ mod tests {
             coarse: false,
             faint: false,
             framed: false,
+            parted: false,
             crossed: false,
         }
     }
@@ -237,6 +241,17 @@ mod tests {
         let mut row = said(&signs, &[false; 3], &[0.0, 0.1, 0.4]);
         row.faint = true;
         assert!(claim(&row).doubts().is_empty(), "the point is there");
+    }
+
+    #[test]
+    fn a_number_whose_marks_went_elsewhere_is_marked() {
+        let has = |letters: &str| {
+            let signs: Vec<Sign> = letters.chars().map(|c| sign(c, true, &[])).collect();
+            let mut row = said(&signs, &[false; 4][..signs.len()], &[0.1; 4][..signs.len()]);
+            row.parted = true;
+            !claim(&row).doubts().is_empty()
+        };
+        assert!(has("1500") && !has("THRU"));
     }
 
     #[test]

@@ -46,7 +46,6 @@ a hollow without a hatched section | it looks hollow, but no section shows the i
 a dashed line that goes on beyond its view | a dashed line goes on beyond its view | yourself
 a dashed line that goes aslant | it has a slanted dashed line | yourself
 dashed lines that no round and no outline explains | it is not clear what its dashed lines show | yourself
-a middle line where no round is | a center line stands where no hole was found | yourself
 a section that does not show in one way where it is cut | it is not clear where the section is cut | yourself
 lines inside a view that form no closed window | it is not clear what some lines inside a view show | yourself
 lines inside a view: a pocket, a rib or a step that no outline shows | one view has a pocket, rib or step that no other shows | yourself
@@ -81,6 +80,8 @@ a size that no place of the part goes by | it is not clear what one size measure
 a size that ends at no edge | one size ends at no edge of the part | there: check the size that is named below
 a length that belongs to no view | one length stands at no view of the part | there: check the size that is named below
 a length that lies aslant | it has a slanted length | yourself
+a hole across a turned part that is not a plain one | it has a hole across its axis that the builder cannot cut | yourself
+a turned part without a hole across it | no hole across the axis of the turned part was found | yourself
 a radius on a turned part | it is a turned part with a radius | yourself
 a diameter off the middle of a turned part | it is a turned part with a hole off its middle | yourself
 holes around the axis that are not drawn evenly | no size says at which angles its holes stand | yourself
@@ -155,6 +156,7 @@ a size that it needs cannot be used | one size that the part needs cannot be use
 # What the importer finds out about the part that it made.
 two different parts that fit equally well | two different parts fit this drawing | there: answer its questions, which tell the two apart
 one line that does not fit the others | one line does not fit the others | other: look at that line. If all others are right, open this file again and choose "Build it, and mark each guess"
+a middle line where no round is | a center line stands where no hole was found | other: look there. If no hole is missing, open this file again and choose "Build it, and mark each guess"
 a place where the part and the drawing differ | the part differs from the drawing at one place | other: look at that place. If the sizes are right, open this file again and choose "Build it, and mark each guess"
 it has a shape that cannot be checked | its shape cannot be compared with the drawing | yourself
 what its sizes make does not look like the drawing | its sizes make another shape than the drawing shows | there: check each size

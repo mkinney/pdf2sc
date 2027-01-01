@@ -6,14 +6,17 @@
     "round": "This number has no diameter sign. It stands between two extension lines that begin at a round just as wide. The library keeps the length and asks whether it is the diameter of that round (#301). The page does not ask. No size is changed.",
     "mixed": "A plate in inches with one size in mm. The page asks for the unit of the sheet. The library sees that all lines fit in inches at the scale of the size that names its unit, takes inches and converts that size (#301).",
     "drawn": "Letters that are drawn as lines stand beside this size. The library asks about it, once for the letters (#50) and once for what stands in the place of a sign (#301), and the page does not know either. The library only asks more: no size is changed.",
+    "drawn-letters": "All numbers of this sheet are drawn as filled shapes. The library reads the letters by their form (#492) and marks each size. The page's rules find no text in this file; the page reads such a sheet as a picture.",
     "hole": "A plate drawn at home: `6mm HOLE`, `6 mm` or `DRILL 6MM THRU` at a leader that ends at a circle, without the sign of a diameter. The page takes a length or asks about the word. The library sees that the leader ends at one circle and takes its diameter; DRILL and HOLE at a round hole say nothing more (#301).",
-    "tip": "A leader drawn by hand, whose tip does not point at the middle of the circle. The page finds no line for it. The library takes the one circle that the tip touches (#301).",
+    "tip": "A leader at a slant: it touches the circle and does not point at its middle, drawn by hand (#301) or by a program (#501). The page finds no line for it. The library takes the circle that the tip touches. Such a size may be sure only when the truth of the sheet has it at this place (web/tests/tip.mjs).",
     "date": "A date in a table of changes, such as 2026-01-10. The page takes its year for a length without a line. The library knows a date by its form and takes no size from it (#311).",
     "alone": "`ANGLES ±0.5°` with no other word about tolerances. The page says nothing about it. The library takes it for all angles, with a mark: it is never sure of it (#311).",
     "word": "One word alone names the unit: MM, INCH. The page believes it, or does not see it. The library takes it only when the numbers, the tolerances and the lines do not speak for the other unit (#311).",
+    "stated": "The title block names one unit, and its scale fits the lines only in the other one. The page believes the words. The library takes no unit from them and asks (#421).",
     "small": "A bar that is thinner on the paper than 0.8 points. The page finds no line for such a size, or the space between two sizes, and so no scale. The library ties it to its line, and is not sure of it: each small number fits so short a line (#78).",
     "crowded": "A crowded sheet on which the page offers a number as fitting at a wrong line: digits of its neighbour are read with it, it fits the round of another number, or two wrong lines agree on a scale. The library asks (#78).",
-    "weak": "The sheet says no scale, at most five sizes and no more than three quarters of them agree on one, and each of these numbers stands near another line as well. Numbers at wrong lines can do that together, and nothing on the sheet is against it. The page offers them as fitting, the library asks (#78)."
+    "weak": "The sheet says no scale, at most five sizes and no more than three quarters of them agree on one, and each of these numbers stands near another line as well. Numbers at wrong lines can do that together, and nothing on the sheet is against it. The page offers them as fitting, the library asks (#78).",
+    "tongue": "A note in Chinese or German, such as `4 X Ø6.6 完全贯穿` over `⌴ 4 X Ø12.5 ↧ 4`. The page does not know the word and asks about it. The library has it in its table and reads the note as it reads the English one (#495). The size keeps its other doubts."
   },
   "files": {
     "bars/sheets/L-0.4mm-1to1-full.pdf": [
@@ -79,6 +82,11 @@
       {"size":"length 0.4 at 494,381","what":"another line","why":"small"},
       {"size":"a line without a number at 404,381","what":"only the library has it","why":"small"}
     ],
+    "draftforge/eyebolt-1500195-d0.pdf": [
+      {"size":"diameter Ø22 at 309,271","what":"fits true, not null","why":"tip"},
+      {"size":"diameter Ø22 at 309,271","what":"a line, the page has none","why":"tip"},
+      {"size":"diameter Ø22 at 309,271","what":"does not say NotJoined","why":"tip"}
+    ],
     "drawings/05-angles.pdf": [
       {"size":"the general tolerance","what":"state marked, not none","why":"alone"},
       {"size":"the general tolerance","what":"text ANGLES ±0.5°, not none","why":"alone"},
@@ -89,6 +97,20 @@
     ],
     "drawings/15-shop-sheet.pdf": [
       {"size":"diameter Ø.750 at 628,284","what":"does not say OtherCircle","why":"circle"}
+    ],
+    "drawn-letters/032-slotted-tidy.outlines.pdf": [
+      {"size":"the sheet","what":"unit mm, not null","why":"drawn-letters"},
+      {"size":"the sheet","what":"scale agree, not none","why":"drawn-letters"},
+      {"size":"the sheet","what":"perPoint 0.17639037976152483, not undefined","why":"drawn-letters"},
+      {"size":"diameter Ø12 at 73,43","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 52 at 42,214","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 14 at 676,214","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 26 at 66,288","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 44 at 450,383","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 20 at 155,383","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 10 at 760,383","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 40 at 212,407","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 98 at 376,432","what":"only the library has it","why":"drawn-letters"}
     ],
     "full/full-14-0-0.pdf": [
       {"size":"length 2026 at 218,47","what":"only the page has it","why":"date"},
@@ -177,6 +199,9 @@
       {"size":"diameter Ø6 mm at 438,166","what":"does not say NotJoined","why":"tip"}
     ],
     "public/nist-ring.pdf": [
+      {"size":"length 9 at 516,153","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 0 at 423,207","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 0 at 647,455","what":"only the library has it","why":"drawn-letters"},
       {"size":"a line without a number at 438,261","what":"only the library has it","why":"thin"},
       {"size":"a line without a number at 436,474","what":"only the library has it","why":"thin"},
       {"size":"a line without a number at 436,261","what":"only the library has it","why":"thin"}
@@ -208,6 +233,18 @@
     "sure/sheets/unsaid-1638.pdf": [
       {"size":"length 69 at 150,436","what":"asks: WeakScale","why":"weak"}
     ],
+    "tongues/both-faces-de.pdf": [
+      {"size":"diameter Ø6,60 at 1111,213","what":"does not say Among","why":"tongue"},
+      {"size":"diameter Ø12.5 at 1107,230","what":"does not say Near","why":"tongue"},
+      {"size":"diameter Ø6,60 at 1097,657","what":"does not say Among","why":"tongue"},
+      {"size":"diameter Ø10.5 at 1093,675","what":"does not say Near","why":"tongue"}
+    ],
+    "tongues/both-faces-zh.pdf": [
+      {"size":"diameter Ø6.6 at 1110,213","what":"does not say Among","why":"tongue"},
+      {"size":"diameter Ø12.5 at 1107,230","what":"does not say Near","why":"tongue"},
+      {"size":"diameter Ø6.6 at 1096,657","what":"does not say Among","why":"tongue"},
+      {"size":"diameter Ø10.5 at 1093,675","what":"does not say Near","why":"tongue"}
+    ],
     "unit/bevel-against-lines.pdf": [
       {"size":"angle 37.3° at 452,183","what":"asks: DrawnText, Beside","why":"drawn"}
     ],
@@ -223,6 +260,43 @@
       {"size":"length 101,6 mm at 297,369","what":"fits true, not false","why":"mixed"},
       {"size":"length 101,6 mm at 297,369","what":"tolerance 0.003937008 -0.003937008, not 0.1 -0.1","why":"mixed"},
       {"size":"length 101,6 mm at 297,369","what":"does not say DoesNotFit","why":"mixed"}
+    ],
+    "unit/letters-as-shapes.pdf": [
+      {"size":"the sheet","what":"scale lines, not none","why":"drawn-letters"},
+      {"size":"the sheet","what":"perPoint 0.3527777174738944, not undefined","why":"drawn-letters"},
+      {"size":"diameter Ø59 at 295,122","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 67 at 315,122","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 5225 at 342,122","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 9 at 601,124","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length ?00 at 312,392","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 5?569 at 584,495","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 06559 at 709,495","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 75592?56 at 591,512","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length ?5996 at 709,512","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 9?799??99? at 596,529","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 7?66?79592? at 724,529","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length ?7569 at 584,546","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 0295975?99 at 596,563","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 52?29 at 709,563","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 59?69 at 739,563","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 60 at 99,250","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 70 at 312,362","what":"only the library has it","why":"drawn-letters"}
+    ],
+    "unit/stated-inch-mm-lines-half.pdf": [
+      {"size":"the sheet","what":"unit null, not inch","why":"stated"},
+      {"size":"the sheet","what":"scale unit, not differ","why":"stated"}
+    ],
+    "unit/stated-inch-mm-lines.pdf": [
+      {"size":"the sheet","what":"unit null, not inch","why":"stated"},
+      {"size":"the sheet","what":"scale unit, not differ","why":"stated"}
+    ],
+    "unit/stated-mm-inch-lines-half.pdf": [
+      {"size":"the sheet","what":"unit null, not mm","why":"stated"},
+      {"size":"the sheet","what":"scale unit, not differ","why":"stated"}
+    ],
+    "unit/stated-mm-inch-lines.pdf": [
+      {"size":"the sheet","what":"unit null, not mm","why":"stated"},
+      {"size":"the sheet","what":"scale unit, not differ","why":"stated"}
     ],
     "unit/word-inch-numbers-mm.pdf": [
       {"size":"the sheet","what":"unit null, not inch","why":"word"}

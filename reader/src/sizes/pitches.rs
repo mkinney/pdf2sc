@@ -1,9 +1,11 @@
 //! Threads that cannot be as they are written, where whole.rs does not judge them: M12 X 2 has more than the coarse pitch, and
-//! no size has 1/2-10 UNC. The doubts are those of whole.rs.
+//! no size has 1/2-10 UNC. The doubts are those of whole.rs. And how wide the hole of a thread can be (#534).
 //! Provenance: original code (#311). The threads are those of `plugin/src/build/thread_table.rs`, of this repository, with their
 //! public sources there; a test of the importer (pitches_tests.rs) holds the two tables against each other. That no pitch of a metric
-//! thread is more than a quarter of its diameter: threads.rs.
+//! thread is more than a quarter of its diameter: threads.rs. The core of a thread, 1.082532 pitches less than its outside, and the
+//! outside of a numbered size, 0.060 in and 0.013 in more for each number: as that table has them, with its sources.
 
+use super::Unit;
 use super::odd::Odd;
 use super::pattern::patterns;
 use super::value::plain;
@@ -94,9 +96,106 @@ pub fn has_pitch(up: &str) -> bool {
     })
 }
 
+/// How wide a thread is.
+pub struct Width {
+    /// None: no table has this pitch for this size.
+    core: Option<f64>,
+    pub outside: f64,
+    pub unit: Unit,
+}
+
+impl Width {
+    fn of(outside: f64, pitch: Option<f64>, unit: Unit) -> Self {
+        let core = pitch.map(|p| outside - 1.082532 * p);
+        Self {
+            core,
+            outside,
+            unit,
+        }
+    }
+
+    /// Whether this thread can be cut into a hole of this size, which is in the unit of the thread.
+    pub fn is_its_drill(&self, wide: f64) -> bool {
+        self.core
+            .is_some_and(|core| core <= wide && wide < self.outside)
+    }
+}
+
+/// The outside of a size of `INCHES`, in inches.
+fn outside(size: &str) -> Option<f64> {
+    if let Some((a, b)) = size.split_once('/') {
+        return Some(plain(a)? / plain(b)?);
+    }
+    let n = plain(size)?;
+    Some(if size == "1" { 1.0 } else { 0.060 + 0.013 * n })
+}
+
+/// `up`: the note of a thread in capital letters. Of an inch thread only what the table has; the outside of a metric one is its name.
+/// `M8` alone has the coarse pitch.
+pub fn width(up: &str) -> Option<Width> {
+    if OTHER.is(up) {
+        return None;
+    }
+    if let Some(m) = OWN_METRIC.find(up) {
+        let wide = plain(&m.group(1)?)?;
+        // The pitch can stand behind a dash too: M8-1.25.
+        let own = METRIC.find(&format!("{}{}", m.all(), m.after()));
+        let own = own.and_then(|f| f.group(2)).or_else(|| m.group(2));
+        let all = METRICS.iter().find(|k| k.0 == wide).map(|k| k.1);
+        let pitch = match own {
+            Some(own) => plain(&own).filter(|p| all.is_some_and(|all| all.contains(p))),
+            None => all.map(|all| all[0]),
+        };
+        return Some(Width::of(wide, pitch, Unit::Mm));
+    }
+    OWN_INCH.all(up).iter().find_map(|m| {
+        // 1 1/4-20 and 1-1/4-20 can be 1 1/4 inches.
+        let before = m.before().to_string();
+        let whole = before.trim_end_matches(' ');
+        let is_part = whole.len() < before.len() && whole.ends_with(|c: char| c.is_ascii_digit());
+        if is_part || whole.ends_with("1-") {
+            return None;
+        }
+        let (size, n) = (m.group(1)?, m.group(2)?.parse::<u32>().ok()?);
+        let known = INCHES
+            .iter()
+            .find(|(s, all)| *s == size && all.contains(&n))?;
+        let pitch = Some(1.0 / f64::from(n));
+        Some(Width::of(outside(known.0)?, pitch, Unit::Inch))
+    })
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{has_pitch, pitch};
+    use super::{Unit, has_pitch, pitch, width};
+
+    #[test]
+    fn the_width_of_a_thread_is_that_of_its_table() {
+        // One size that is a little less than its core, and its core.
+        for (text, unit, less, core) in [
+            ("2X M10X1.5 THRU", Unit::Mm, 8.376, 8.377),
+            ("M10-6H", Unit::Mm, 8.376, 8.377),
+            ("M10-1.25", Unit::Mm, 8.646, 8.647),
+            ("M10X1.25-6H", Unit::Mm, 8.646, 8.647),
+            ("M6 X 12 DEEP", Unit::Mm, 4.917, 4.918),
+            ("2X 1/4-20 UNC", Unit::Inch, 0.1958, 0.1959),
+            ("4-1/4-20", Unit::Inch, 0.1958, 0.1959),
+            ("#10-32", Unit::Inch, 0.1561, 0.1562),
+            ("1-8 UNC", Unit::Inch, 0.8646, 0.8647),
+        ] {
+            let its = width(text).expect(text);
+            assert_eq!(its.unit, unit, "{text}");
+            assert!(!its.is_its_drill(less) && its.is_its_drill(core), "{text}");
+            assert!(!its.is_its_drill(its.outside), "{text}");
+        }
+        for text in ["M16X2", "M10X20", "M10-8.8"] {
+            let its = width(text).expect(text);
+            assert!(!its.is_its_drill(0.9 * its.outside), "{text}");
+        }
+        for text in ["1/4-18 NPT", "G 1/2", "1/4-18", "1 1/4-20", "1-1/4-20"] {
+            assert!(width(text).is_none(), "{text}");
+        }
+    }
 
     #[test]
     fn only_a_pitch_that_the_size_has_is_one() {

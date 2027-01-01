@@ -74,6 +74,9 @@ pub struct Plan {
     /// The sizes that differ from the sum of others as after rounding, and what is to say about each (rounding.rs).
     #[serde(skip)]
     pub rounded: Vec<(usize, String)>,
+    /// The sizes by which a place goes that only a middle line gives (open_notes.rs).
+    #[serde(skip)]
+    pub even: BTreeSet<usize>,
     /// Which other parts these views fit too, when it was asked for one with places of different height (levels/).
     #[serde(skip)]
     pub levels: Option<Fits>,

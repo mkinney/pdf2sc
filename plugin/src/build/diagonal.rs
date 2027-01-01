@@ -30,6 +30,13 @@ pub fn aslant(s: &Given) -> Option<[P; 2]> {
 /// The middles of the two holes of this view that a slanted length is about: straight across from its two marks, equally far, at 45
 /// degrees. None when no two holes are there, or more than two.
 pub fn ends(v: &View, s: &Given) -> Option<[P; 2]> {
+    let [a, b] = pair(v, s)?;
+    let both = [0, 1].map(|k| (a[k] - b[k]).abs());
+    near(both[0], both[1], SLIP).then_some([a, b])
+}
+
+/// The same at any angle.
+fn pair(v: &View, s: &Given) -> Option<[P; 2]> {
     let [p, q] = aslant(s)?;
     let long = dist(p, q);
     let way = [(q[0] - p[0]) / long, (q[1] - p[1]) / long];
@@ -55,14 +62,22 @@ pub fn ends(v: &View, s: &Given) -> Option<[P; 2]> {
             }
         }
     }
-    let [[a, b]] = found[..] else { return None };
-    let both = [0, 1].map(|k| (a[k] - b[k]).abs());
-    near(both[0], both[1], SLIP).then_some([a, b])
+    let [one] = found[..] else { return None };
+    Some(one)
 }
 
 /// The only view that has these two holes, and their middles.
 pub fn holes(views: &[View], s: &Given) -> Option<(usize, [P; 2])> {
-    let mut all = (0..views.len()).filter_map(|i| Some((i, ends(&views[i], s)?)));
+    only(views, |v| ends(v, s))
+}
+
+/// The same at any angle.
+pub fn between_holes(views: &[View], s: &Given) -> Option<(usize, [P; 2])> {
+    only(views, |v| pair(v, s))
+}
+
+fn only(views: &[View], of: impl Fn(&View) -> Option<[P; 2]>) -> Option<(usize, [P; 2])> {
+    let mut all = (0..views.len()).filter_map(|i| Some((i, of(&views[i])?)));
     all.next().filter(|_| all.next().is_none())
 }
 

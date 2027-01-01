@@ -13,6 +13,7 @@ use crate::sizes::{Read, Source, read_in};
 use crate::tried::Doubt;
 use crate::unit::{self, Taken, word};
 use pdf2sc_plugin::file::{self, File, Kind};
+use pdf2sc_plugin::size_lines::Counted;
 use pdf2sc_plugin::sketches::{Called, Sketches, as_written, go_on, rows};
 use pdf2sc_plugin::unit::is_known;
 use pdf2sc_plugin::unit_named::Named;
@@ -77,6 +78,7 @@ impl Without {
                 assumed: assumed.map(|a| a.row).collect(),
                 views: sketches.as_ref().map_or(0, Sketches::count),
                 unsure: sketches.as_ref().map_or(0, Sketches::unsure),
+                of_sizes: sketches.as_ref().map_or(Counted::default(), |s| s.of_sizes),
                 of_views: sketches
                     .as_ref()
                     .map_or(Vec::new(), |s| s.of_views().to_vec()),

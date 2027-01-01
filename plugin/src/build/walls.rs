@@ -15,6 +15,8 @@ use super::{Given, Res, stop};
 
 /// Points: two places that are one.
 pub const NEAR: f64 = 0.6;
+/// Points: a line that is so near to the side of a hollow is its edge.
+const SAME: f64 = 0.2;
 /// Points: two holes at one height whose radii differ by less may be drawn by the same lines.
 const ALIKE: f64 = 1.5;
 
@@ -31,7 +33,13 @@ pub fn reach(r: f64, given: Option<&Given>) -> [f64; 2] {
 
 /// From where to where along `axis` something else than this hole may have drawn a line that looks like a wall of it: another
 /// round, a slot, a window, a step of the outline, a hidden edge or a hole from behind, in each view that looks the way the hole goes.
-fn others(solver: &Solver, view: usize, round: &Round, axis: usize) -> Vec<[f64; 2]> {
+/// `hollow`: where the sides of a hollow are that is seen from its end: its edges there draw nothing in the walls around it.
+pub(super) fn others(
+    solver: &Solver,
+    (view, round): (usize, &Round),
+    axis: usize,
+    hollow: &[f64],
+) -> Vec<[f64; 2]> {
     let deep = toward(solver.views[view].role).0;
     let middle = [0, 1].map(|j| solver.on(view, j, round.arc.centre[j]));
     let r = round.arc.radius;
@@ -43,7 +51,13 @@ fn others(solver: &Solver, view: usize, round: &Round, axis: usize) -> Vec<[f64;
         };
         let along = |at: f64| solver.on(n, j, at).1;
         let mut spot = |at: f64| out.push([along(at) - NEAR, along(at) + NEAR]);
-        for (a, b) in v.lines.iter().chain(&v.dashed) {
+        // Only the edges that run along the hollow. What ends at the same place, such as a short groove, has lines across it too.
+        let of_hollow = |(a, b): &&Line| {
+            let is = |side: &f64| near(along(a[j]), *side, SAME);
+            near(a[j], b[j], 0.05) && hollow.iter().any(is)
+        };
+        let lines = v.lines.iter().chain(&v.dashed);
+        for (a, b) in lines.filter(|l| !of_hollow(l)) {
             spot(a[j]);
             spot(b[j]);
         }
@@ -175,7 +189,7 @@ fn goes_on(
         }
         let along = solver.on(view, j, round.arc.centre[j]).1;
         let at = (k, page_at(w, k, along));
-        let others = others(solver, view, round, axis);
+        let others = others(solver, (view, round), axis, &[]);
         let around = |c: &&Arc| {
             let one = dist(c.centre, round.arc.centre) < NEAR;
             c.whole() && one && c.radius > round.arc.radius + ALIKE

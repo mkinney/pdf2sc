@@ -32,6 +32,7 @@ Since [#303](https://github.com/mkinney/pdf2sc/issues/303) the page takes the si
 `web/tests/sizes.mjs` runs that reader and the library over each PDF under `tests/` and the page's example. It compares kind, value, tolerance, count, line, doubts, notes, unit, scale, general tolerance, title block, inspection plan and lines without a number.
 
 - **The library never calls a size sure that the page doubts, does not have or reads as another one**, and never refuses a page on which the page finds sizes. The same holds for a note without a doubt, the general tolerance and a field of the title block. No list can allow it. CI also asks this of 620 sheets that `tests/drawings/make.py` and `tests/doubts/make.py` draw.
+- **Proposed for [#501](https://github.com/mkinney/pdf2sc/issues/501), and in force only with the owner's yes:** the one exception is a Ø or R on a slanted leader, which may be sure when its lines on the list have the reason `tip`, "Not joined" is all that the page's old reader doubts, and the truth that was made with the sheet, and by no reader, has this value at this place ([tip.mjs](../../web/tests/tip.mjs)).
 - Each other difference stands in [`reader/tests/differences.json`](../../reader/tests/differences.json) with its reason. A new one fails, and so does one that is gone but still on the list.
 
 On the 62 files there are 509 sizes in both, 363 of them sure in both, and 5 differences for 2 reasons. On the 620 sheets there are 41 more, which CI does not list:

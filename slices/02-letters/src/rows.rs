@@ -158,23 +158,38 @@ fn drafts(
     Ok(drafts)
 }
 
+/// How high the capitals of the page usually are: the middle one of its rows of three signs or more and of the texts that
+/// the file names. What is much higher is a line of the drawing.
+fn usual(drafts: &[Draft], named: &[Lead]) -> Option<f64> {
+    let rows = drafts.iter().filter(|d| d.members.len() > 2);
+    let mut caps: Vec<f64> = rows.map(|d| d.lines.cap()).collect();
+    caps.extend(named.iter().map(|l| l.cap));
+    caps.sort_by(f64::total_cmp);
+    caps.get(caps.len() / 2).copied()
+}
+
+/// A flat bar above or below one sign, as wide as that sign: the bar of a ± can be wider than a capital is high.
+fn of_one_sign(bar: &Span, signs: &[Span], cap: f64) -> bool {
+    let near = |a: f64, b: f64| (a - b).abs() < 0.1 * cap;
+    bar.wide() <= WIDEST * cap
+        && bar.high() < FLAT * bar.wide()
+        && signs
+            .iter()
+            .any(|s| near(s.u0, bar.u0) && near(s.u1, bar.u1))
+}
+
 /// Small marks go to the row at which they stand: a point, a comma, a degree sign, a minus. Two together (the two strokes
 /// of an inch sign) go only to a row that is much higher, so that two small letters stay a text of their own.
 fn marks(
     drafts: &mut Vec<Draft>,
     span: SpanOf,
     named: &[Lead],
+    usual: Option<f64>,
     pairs: &mut usize,
 ) -> Result<(), Refusal> {
     let on_page: Vec<Span> = drafts.iter().map(|d| span(&d.members, &LEVEL)).collect();
-    // How high the capitals of the page usually are: the middle one of its rows of three signs or more and of the texts
-    // that the file names. A piece alone that is much higher is a line of the drawing and no host.
-    let rows = drafts.iter().filter(|d| d.members.len() > 2);
-    let mut caps: Vec<f64> = rows.map(|d| d.lines.cap()).collect();
-    caps.extend(named.iter().map(|l| l.cap));
-    caps.sort_by(f64::total_cmp);
-    let usual = caps.get(caps.len() / 2).copied();
     let mut moves: Vec<(usize, usize)> = Vec::new();
+    let mut robbed: Vec<usize> = Vec::new();
     let few = drafts
         .iter()
         .enumerate()
@@ -183,6 +198,7 @@ fn marks(
         for piece in &small.members {
             let here = span(&[*piece], &LEVEL);
             let mut best: Option<(f64, usize)> = None;
+            let mut inside: Vec<usize> = Vec::new();
             for (to, host) in drafts.iter().enumerate().filter(|(to, _)| *to != from) {
                 *pairs += 1;
                 if *pairs > MOST_PAIRS {
@@ -210,7 +226,7 @@ fn marks(
                     true => (all.v0, all.v1),
                 };
                 let fits = own.high() < LIKE * cap
-                    && own.wide() <= cap
+                    && (own.wide() <= cap || of_one_sign(&own, &host.spans, cap))
                     && -along <= BESIDE * cap
                     && mid >= top - ABOVE * cap
                     && mid <= base + ABOVE * cap;
@@ -221,10 +237,18 @@ fn marks(
                 if fits && best.is_none_or(|(least, _)| far < least) {
                     best = Some((far, to));
                 }
+                // Between head and foot of a row that does not get it: the point of a limit that goes to the limit below.
+                if fits && (top..=base).contains(&mid) {
+                    inside.push(to);
+                }
             }
-            moves.extend(best.map(|(_, to)| (*piece, to)));
+            if let Some((_, to)) = best {
+                moves.push((*piece, to));
+                robbed.extend(inside.into_iter().filter(|i| *i != to));
+            }
         }
     }
+    robbed.iter().for_each(|i| drafts[*i].robbed = true);
     for (piece, to) in moves {
         drafts.iter_mut().for_each(|d| d.take_out(piece));
         let own = span(&[piece], &drafts[to].frame);
@@ -244,7 +268,8 @@ pub fn rows(
 ) -> Result<Vec<Row>, Refusal> {
     let mut pairs = 0;
     let mut drafts = drafts(count, span, named, &mut pairs)?;
-    marks(&mut drafts, span, named, &mut pairs)?;
+    let usual = usual(&drafts, named);
+    marks(&mut drafts, span, named, usual, &mut pairs)?;
     // A sign alone does not say how high a capital is, nor which way it is read: the one who asks does, or what is near.
     let rows_lead = drafts.iter().filter(|d| d.lines.placed).map(|d| Lead {
         area: span(&d.members, &LEVEL),
@@ -337,6 +362,8 @@ pub fn rows(
             led,
             beside,
             guests: d.guests.clone(),
+            parted: d.robbed,
+            large: usual.is_some_and(|u| lines.cap() > HIGHEST * u),
         });
     }
     Ok(out)

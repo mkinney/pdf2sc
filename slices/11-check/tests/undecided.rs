@@ -58,6 +58,7 @@ fn with_middles(
             middle: c,
             radius: K * wide / 2.0,
         },
+        from_nothing: false,
         not_to_scale: false,
         words: format!("\u{d8}{wide}"),
     });

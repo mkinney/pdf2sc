@@ -4,6 +4,14 @@
 use crate::fields::given;
 use serde::Deserialize;
 
+/// Where the view from above stands: above the front view, or below it.
+#[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "lowercase")]
+pub enum Projection {
+    Third,
+    First,
+}
+
 #[derive(Clone, Deserialize, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum ViewKind {

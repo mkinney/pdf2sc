@@ -40,11 +40,11 @@ The way from a drawing to a part is divided into thirteen slices, each with its 
 
 - **One pull request changes one slice.** If it must touch two, its text says which and why, and the reviewer checks that reason. A change of a type at a seam (`sheet/`) is a pull request of its own.
 - **The tests and the score of the slice come first,** then the repair. The pull request shows the score before and after. Until the slice has a score of its own, it shows what there is: for slices 3 and 4 the table of [what a text means](tests/meaning/README.md), for the others the count of the [made-up sheets](tests/sheets/README.md), which judge the whole part.
-- **A slice does not use a later slice.** The uses that are still there are counted in `slices/ahead.txt`, and [scripts/ahead.py](scripts/ahead.py) is red in CI when one is added without a reason in its line, or when one went and the list was not brought up to date (`--write`). A new file gets its line in `slices/today.txt`: until then its uses are not counted.
+- **A slice does not use a later slice.** The uses that are still there are counted in `slices/ahead.txt`, and [scripts/ahead.py](scripts/ahead.py) is red in CI when one is added without a reason in its line, or when one went and the list was not brought up to date (`--write`). A new file gets its own line in `slices/today.tsv` (`python3 -I scripts/one_slice.py --write` sorts them): until then its uses are not counted.
 - **Never a wrong answer without a mark.** A doubt is handed on to the next slice, never dropped.
 - Take the rows of the slice in [HARM.md](docs/standards/HARM.md) first: the ways to write a size that give a wrong part in silence.
 - Counting on real drawings is a working rule of the maintainers and no duty of a contributor ([comment](https://github.com/mkinney/pdf2sc/pull/325#issuecomment-8203734598)): they count a change of what is read or built on private drawings before it goes in. Only the counts are named in public.
-- There is no limit on open pull requests. They go in one at a time. When one clashes with what went in before it, its author merges `main` in and repairs the clash; the repair gets a short second review, but not when the clash is only in a list (`slices/today.txt`, a changelog, an index).
+- There is no limit on open pull requests. They go in one at a time. When one clashes with what went in before it, its author merges `main` in and repairs the clash; the repair gets a short second review, but not when the clash is only in a list (`slices/today.tsv`, a changelog, an index).
 
 ## What a person sees
 

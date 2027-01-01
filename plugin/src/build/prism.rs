@@ -12,6 +12,8 @@ use super::drill_points::drill_points;
 use super::ends::no_open_side;
 use super::explain::{Floor, explained, hidden_too, on_floor, shown};
 use super::floors::{depth_of, fits, taken_through};
+use super::hole_edges::Paper;
+use super::hollows::Bored;
 use super::look_thread::threaded;
 use super::lost::no_shared_middle;
 use super::num::Num;
@@ -54,6 +56,7 @@ pub fn prism<'a>(
     hatched: Option<usize>,
     chamfers: &Chamfers,
     thick: Option<&'a Given>,
+    paper: Paper,
 ) -> Res<(Draft, Option<Section>)> {
     let front = roles(views, first)?;
     let (divided, views) = (undivided(views, groups), &*views);
@@ -67,7 +70,7 @@ pub fn prism<'a>(
         loops,
         follows,
         bent,
-    } = ready(views, sizes, side, chamfers)?;
+    } = ready(views, sizes, side, chamfers, hatched.is_some(), paper)?;
     no_shared_middle(&solver, side)?;
     // Two posts seen from two sides look like four: only a view of the third direction says which places
     // belong together.
@@ -114,9 +117,10 @@ pub fn prism<'a>(
     };
     let mut draft = Draft::new(kind);
     (draft.assumed, draft.not) = follows;
+    draft.even.clone_from(&part.solver.even);
     draft.assumed.extend(bent.into_iter().chain(divided));
     part.told(&mut draft, front, stepped)?;
-    let (mut floors, mut open) = (Vec::new(), Vec::new());
+    let (mut floors, mut open, mut inner) = (Vec::new(), Vec::new(), Vec::new());
     let faces = part.behind(&rounds, &mut floors, &mut script, &mut draft)?;
     let mut in_section = Vec::new();
     for v in 0..views.len() {
@@ -154,9 +158,12 @@ pub fn prism<'a>(
             script.extrude(views[v].role, &sides, &through, How::Cut, &name);
             draft.will.push(format!("{name}, through"));
             open.push((v, w.outline.corners().iter().map(|c| c.at).collect()));
+            inner.push((v, w.outline.clone()));
         }
     }
     part.drill_side(side, &mut script, &mut draft)?;
+    let bored = std::mem::take(&mut draft.bored);
+    part.far_walls(&bored, side, &inner, &mut draft);
     part.mouths(&chamfers.mouths, &rounds, &mut script, &mut draft)?;
     let mut section = None;
     floors.extend(faces);
@@ -251,6 +258,11 @@ impl Prism<'_> {
                 ));
             }
             let cut = self.bore(view, round, floors, draft)?;
+            draft.bored.push(Bored {
+                view,
+                round: round.clone(),
+                cut: cut.clone(),
+            });
             let circle = Side::Circle(
                 spot(&self.solver, view, round.arc.centre)?,
                 round.radius.clone(),

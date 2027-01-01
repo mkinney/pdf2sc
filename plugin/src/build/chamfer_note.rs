@@ -62,6 +62,21 @@ fn count_in(text: &str) -> Option<(Option<u32>, bool)> {
     Some((count, typical))
 }
 
+/// `45.00°` as `45°`: a CAD program writes its angles with as many decimals as it was told to (#469).
+fn plain_angle(text: &str) -> String {
+    let Some((before, behind)) = text.split_once("45.") else {
+        return text.into();
+    };
+    let more = behind.trim_start_matches('0');
+    let is_whole = more.len() < behind.len() && more.starts_with('°');
+    let is_own = !before.ends_with(|c: char| c.is_ascii_digit() || c == '.');
+    if is_whole && is_own {
+        format!("{before}45{more}")
+    } else {
+        text.into()
+    }
+}
+
 /// `C2`, `C 2` and `2 X 2` as `2 X 45°`, and for the last of them whether its two numbers have other decimals. Any other text
 /// stays as it is.
 fn with_angle(text: String) -> (String, Option<bool>) {
@@ -108,7 +123,7 @@ pub fn note(d: &Dimension) -> Option<Said> {
 /// Reads the note; None when it is about something else or says more than this.
 pub fn said(text: &str) -> Option<Said> {
     let text = text.to_uppercase().replace('×', "X").replace(',', ".");
-    let text = text.replace(" DEG", "°").replace("45 °", "45°");
+    let text = plain_angle(&text.replace(" DEG", "°").replace("45 °", "45°"));
     let (text, twice) = with_angle(text);
     let (before, after) = text.split_once("45°")?;
     let number = before.trim_end().strip_suffix('X')?;
@@ -156,6 +171,8 @@ mod tests {
             (".06×.060 TYP", ".06", None, true),
             ("2X 1 x 1", "1", Some(2), false),
             ("2 X 2 X 2", "2", Some(2), false),
+            ("3 X 45.000° 4 PLACES", "3", Some(4), false),
+            ("1 X 45.0 DEG", "1", None, false),
         ] {
             let got = said(text).unwrap();
             assert_eq!(
@@ -200,6 +217,9 @@ mod tests {
             "2 X 45° BOTH ENDS",
             "2X 1 X 45° 4 PLACES",
             "M6 X 45°",
+            "2 X 45.50°",
+            "2 X 145.00°",
+            "2 X 45.°",
             "BREAK EDGES 0.2 X 45° MAX",
             "C",
             "C2 STEEL",

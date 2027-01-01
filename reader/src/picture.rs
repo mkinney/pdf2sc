@@ -24,6 +24,7 @@ pub struct Picture {
 
 /// A page that is painted and not packed yet. To pack a full sheet takes as long as to paint it, so it is done once, when all that
 /// comes into the picture is there (#288).
+#[derive(Clone)]
 pub struct Painted(Pixmap);
 
 impl Painted {

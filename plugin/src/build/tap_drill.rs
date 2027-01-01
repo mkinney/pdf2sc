@@ -258,6 +258,7 @@ impl super::lack::Sheet<'_> {
             mm: degrees,
             off,
             way: format!("in {}", view.called()),
+            more: String::new(),
         };
         Ok(Lack::Point(note, lines))
     }

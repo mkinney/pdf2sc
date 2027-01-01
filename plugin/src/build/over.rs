@@ -10,6 +10,8 @@ use super::of_a_size::{ARROW, ends_at, from_line, is_between, runs_along};
 pub use super::of_a_size::{across_round, drawn_for, goes_on};
 use super::one_width::{COLORED, LOOSE};
 use super::page::{Arc, Group, Line, P, View, circle, dist, near, outlines};
+use super::small_lines;
+pub use super::small_lines::unread_marks;
 use super::turned::aslant;
 use super::{Given, Res};
 use crate::file::Kind;
@@ -21,7 +23,7 @@ const SHARE: f64 = 0.2;
 /// The same where the width does not say that the line is no edge of this view (one_width.rs). A mark at an edge needs no
 /// extension line, so a line that only ends there or goes on behind it is none. A leader does end at an edge: that of a
 /// round points at its middle, and a note has one mark.
-fn drawn_for_not_edge(s: &Given, line: Line, v: &View) -> bool {
+pub(super) fn drawn_for_not_edge(s: &Given, line: Line, v: &View) -> bool {
     let (a, b) = line;
     let at_edge = |p: P| {
         let on = |c: &Arc| near(dist(p, c.centre), c.radius, 1.0);
@@ -52,7 +54,7 @@ fn drawn_for_not_edge(s: &Given, line: Line, v: &View) -> bool {
 
 /// Whether a line ends at edges of its view on both sides, as an edge does, and is not the dimension line between the own marks of
 /// a size. An extension line can end so by chance, and nothing tells the two apart.
-fn joins_edges((a, b): Line, v: &View, sizes: &[Given]) -> bool {
+pub(super) fn joins_edges((a, b): Line, v: &View, sizes: &[Given]) -> bool {
     let on_arc = |p: P, c: &Arc| c.pieces().iter().any(|l| from_line(p, *l).0 < 1.0);
     let meets = |p: P| {
         v.lines.iter().any(|l| from_line(p, *l).0 < 1.0) || v.arcs.iter().any(|c| on_arc(p, c))
@@ -72,7 +74,7 @@ fn joins_edges((a, b): Line, v: &View, sizes: &[Given]) -> bool {
 }
 
 /// How much of a line is inside of a view and not along its sides.
-fn length_inside(v: &View, (a, b): Line) -> f64 {
+pub(super) fn length_inside(v: &View, (a, b): Line) -> f64 {
     let (mut from, mut to) = (0.0_f64, 1.0_f64);
     for (k, low, high) in [(0, v.x0, v.x1), (1, v.y0, v.y1)] {
         let (low, high, way) = (low + 1.0, high - 1.0, b[k] - a[k]);
@@ -88,7 +90,7 @@ fn length_inside(v: &View, (a, b): Line) -> f64 {
 }
 
 /// Whether an arc is the outside of a thread, which is drawn thin around its hole; or a line its leader.
-fn round_thread(t: &Threaded, c: &Arc) -> bool {
+pub(super) fn round_thread(t: &Threaded, c: &Arc) -> bool {
     t.side.is_none()
         && dist(t.middle, c.centre) < 1.0
         && t.drawn - 0.6 < c.radius
@@ -99,6 +101,12 @@ pub fn leads_to_thread(t: &Threaded, (a, b): Line) -> bool {
     let at =
         |p: P, q: P| dist(t.middle, p) < t.outside + 1.0 && dist(t.middle, q) > 3.0 * t.outside;
     at(a, b) || at(b, a)
+}
+
+/// Up to which length a line of this view is a small one.
+fn short_in(v: &View) -> f64 {
+    let [wide, high] = v.size();
+    SHORT.min(SHARE * wide.min(high))
 }
 
 /// The lines and rounds inside of a view that are in another width than its edges, which have this `width`, and are drawn for no
@@ -113,8 +121,7 @@ pub fn other_lines(
 ) -> (Vec<Line>, Vec<Arc>) {
     let is_other = |g: &&Group| !g.dash && g.width != width && g.width != LETTERS;
     let others = || groups.iter().filter(is_other);
-    let [wide, high] = v.size();
-    let short = SHORT.min(SHARE * wide.min(high));
+    let short = short_in(v);
     let counts = |(width, l): &(f64, &Line)| {
         let (a, b) = **l;
         let (colored, loose) = (*width == COLORED, [LOOSE, COLORED].contains(width));
@@ -215,21 +222,14 @@ pub fn passed_over(
     };
     // Then all lines that are not as wide as the edges are so by their color, but for letters.
     let is_colored = groups.iter().any(|g| g.width == COLORED);
-    let others = groups
-        .iter()
-        .filter(|g| !g.dash && g.width != width && g.width != LETTERS);
-    let lines: Vec<Line> = others.clone().flat_map(|g| g.lines.clone()).collect();
-    let arcs: Vec<Arc> = others.flat_map(|g| g.arcs.clone()).collect();
+    let is_other = |g: &&Group| !g.dash && g.width != width && g.width != LETTERS;
+    let others: Vec<&Group> = groups.iter().filter(is_other).collect();
+    let lines: Vec<Line> = others.iter().flat_map(|g| g.lines.clone()).collect();
+    let arcs: Vec<Arc> = others.iter().flat_map(|g| g.arcs.clone()).collect();
     let mut out = Over::default();
     for (i, v) in views.iter().enumerate() {
         let its: Vec<&Threaded> = threads.iter().filter(|t| t.view == i).collect();
         let hatched = cut == Some(i);
-        let (mut mine, mut rounds) = other_lines((groups, width), v, sizes, &its, hatched);
-        if is_colored && mine.len() + rounds.len() > 0 {
-            out.by_color.push(by_color(mine.len() + rounds.len(), v));
-            (mine, rounds) = (Vec::new(), Vec::new());
-        }
-        let letters = letters_in(groups, v);
         let known = Known {
             arrows,
             view: v,
@@ -237,9 +237,19 @@ pub fn passed_over(
             lines: &lines,
             arcs: &arcs,
         };
-        let open = can_be_edges(&known, &mine, &rounds) + letters;
+        let (mut mine, mut rounds) = other_lines((groups, width), v, sizes, &its, hatched);
+        // No line is too small to be named, whatever says that it is no edge.
+        let mut small =
+            small_lines::can_be_edges(&others, &known, sizes, &its, (short_in(v), hatched));
+        if is_colored && mine.len() + rounds.len() + small > 0 {
+            let many = mine.len() + rounds.len() + small;
+            out.by_color.push(by_color(many, v));
+            (mine, rounds, small) = (Vec::new(), Vec::new(), 0);
+        }
+        let asked = can_be_edges(&known, &mine, &rounds);
+        let open = asked + small + letters_in(groups, v);
         let line = |n: usize| format!("{n} {}", if n == 1 { "line" } else { "lines" });
-        let others = mine.len() + rounds.len() + letters - open;
+        let others = mine.len() + rounds.len() - asked;
         if others > 0 {
             let its = v.called();
             out.told

@@ -13,7 +13,7 @@ use std::f64::consts::{FRAC_PI_2, TAU};
 pub const OVER_ROUND: &str =
     ": it ends at the outermost points of the round, which has no size of its own";
 /// Points: so near to an end of the length something else can be what the length is about.
-const BESIDE: f64 = 0.8;
+pub const BESIDE: f64 = 0.8;
 
 /// The places along x (k = 0) or y (k = 1) of the paper where a round goes farthest to a side.
 pub fn outermost(c: &Arc, k: usize) -> impl Iterator<Item = f64> + use<> {
@@ -41,20 +41,29 @@ fn along(s: &Given) -> Option<(usize, P)> {
 }
 
 /// Whether something else than the round stands where the length ends: a straight side, a middle line, a hidden line, the end of a
-/// slanted one, or the middle or the outermost point of another round. Then the length can be about that.
-fn other_there(v: &View, k: usize, value: f64, its: &[&Arc]) -> bool {
+/// slanted one, or the middle or the outermost point of another round. Then the length can be about that. `its`: the rounds that are seen
+/// and are its own. `but`: what stands just at this place is its own too, and then hidden rounds of `its` are (hole_edges.rs). `within`:
+/// so near, in points of the page. `larger`: how many times as large as the sheet the page is.
+pub fn other_there(
+    v: &View,
+    (k, value): (usize, f64),
+    its: impl Fn(&Arc) -> bool,
+    but: Option<f64>,
+    (within, larger): (f64, f64),
+) -> bool {
+    let same = 0.05 * larger;
+    let there = |at: f64| near(at, value, within) && !but.is_some_and(|own| near(at, own, same));
     let here = |(a, b): &(P, P)| {
-        let along = near(a[1 - k], b[1 - k], 0.05);
-        !along && [a, b].iter().any(|p| near(p[k], value, BESIDE))
+        let along = near(a[1 - k], b[1 - k], same);
+        !along && [a, b].iter().any(|p| there(p[k]))
     };
     let lines = v.lines.iter().chain(&v.dashed).chain(&v.middles);
-    let other = |c: &&Arc| !its.iter().any(|i| i.id == c.id);
-    let round = |c: &Arc| {
-        near(c.centre[k], value, BESIDE) || outermost(c, k).any(|at| near(at, value, BESIDE))
-    };
+    let other = |c: &&Arc| !its(c);
+    let hidden = |c: &&Arc| but.is_none() || !its(c);
+    let round = |c: &Arc| there(c.centre[k]) || outermost(c, k).any(there);
     lines.chain(&v.axes).any(here)
         || v.arcs.iter().filter(other).any(round)
-        || v.dashed_arcs.iter().any(round)
+        || v.dashed_arcs.iter().filter(hidden).any(round)
 }
 
 impl Solver<'_> {
@@ -65,6 +74,7 @@ impl Solver<'_> {
         // Other lines can break the round into arcs: a length goes from one of them to another.
         let same = |c: &&Arc| dist(c.centre, arc.centre) < 0.3 && near(c.radius, arc.radius, 0.3);
         let its: Vec<&Arc> = v.arcs.iter().filter(same).collect();
+        let is_its = |c: &Arc| its.iter().any(|i| i.id == c.id);
         // Another width of line can be only a mark (docs/decisions/201-drawn-holes.md).
         if its.iter().any(|c| c.other.is_some()) {
             return None;
@@ -75,8 +85,10 @@ impl Solver<'_> {
         self.sizes.iter().enumerate().find_map(|(given, s)| {
             let (k, [low, high]) = along(s)?;
             let ends: Vec<f64> = its.iter().flat_map(|c| outermost(c, k)).collect();
-            let is_end =
-                |at: f64| ends.iter().any(|e| near(*e, at, 0.4)) && !other_there(v, k, at, &its);
+            let is_end = |at: f64| {
+                ends.iter().any(|e| near(*e, at, 0.4))
+                    && !other_there(v, (k, at), is_its, None, (BESIDE, 1.0))
+            };
             let alone = |at: f64| !others.iter().any(|c| near(c.centre[k], at, BESIDE));
             let is_middle = |at: f64| near(arc.centre[k], at, 0.4) && alone(at);
             let by = if is_end(low) && is_end(high) {

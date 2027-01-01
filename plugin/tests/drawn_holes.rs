@@ -5,7 +5,7 @@
 mod common;
 
 use common::sheet::{Drawing, across, box_of, down, pin, round};
-use common::{asked, built, draw, set, size, told};
+use common::{asked, built, draw, loose, set, size, told};
 use pdf2sc_plugin::assume::assume;
 use pdf2sc_plugin::file::read;
 use serde_json::{Value, json};
@@ -216,16 +216,14 @@ fn a_corner_and_a_hole_of_one_radius_are_counted_each_for_itself() {
 }
 
 #[test]
-fn the_two_axes_of_a_sheet_are_passed_over_and_named() {
+fn middle_lines_without_a_round_are_handed_on() {
     let level = [80.0, 180.0, 520.0, 180.0];
     let upright = [260.0, 80.0, 260.0, 360.0];
     let mut d = plate();
     d.arcs.extend(HOLES.map(|at| circle(at, 20.0)));
     d.chain = vec![level, upright];
-    built(
-        &thick(&d),
-        "the two middle lines across the whole of the front view",
-    );
+    // Where the two cross a hole can be missing, and nothing is measured from them.
+    assert_eq!(loose(&thick(&d)), 2);
     // One alone can be that of a hole that the builder does not see, and so can one that ends inside.
     for chain in [
         vec![level],
@@ -236,13 +234,13 @@ fn the_two_axes_of_a_sheet_are_passed_over_and_named() {
         vec![upright, [350.0, 80.0, 350.0, 360.0]],
     ] {
         d.chain = chain;
-        asked(&thick(&d), "a middle line where no round is");
+        assert_eq!(loose(&thick(&d)), d.chain.len());
     }
 }
 
 /// A line that has its reason is no axis of the sheet: beside it one line without a round is still alone.
 #[test]
-fn a_middle_line_beside_the_usual_ones_is_a_question() {
+fn a_middle_line_beside_the_usual_ones_is_handed_on() {
     let mut d = plate();
     d.arcs.extend(HOLES.map(|at| circle(at, 20.0)));
     let usual = [[80.0, 220.0, 520.0, 220.0], [300.0, 80.0, 300.0, 360.0]];
@@ -250,14 +248,14 @@ fn a_middle_line_beside_the_usual_ones_is_a_question() {
     built(&thick(&d), "hole 1 (4 times)");
     for more in [[260.0, 80.0, 260.0, 360.0], [80.0, 180.0, 520.0, 180.0]] {
         d.chain = [&usual[..], &[more]].concat();
-        asked(&thick(&d), "a middle line where no round is");
+        assert_eq!(loose(&thick(&d)), 1);
     }
     // A shaft with its axis, and the line of a hole across it.
     let mut d = pin(Some("2 X 45°"));
     d.chain = vec![[90.0, 210.0, 230.0, 210.0]];
     built(&d.file(), "");
     d.chain.push([150.0, 155.0, 150.0, 265.0]);
-    asked(&d.file(), "a middle line where no round is");
+    assert_eq!(loose(&d.file()), 1);
 }
 
 /// A size at one of four equal rounds, of which the last ones are drawn in another width.

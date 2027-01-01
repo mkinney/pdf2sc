@@ -32,7 +32,6 @@ text-thread-1-by-8-npt@Cousine | asked | asked | 1/8 NPT: read as length 1/8
 text-thread-1-by-8-npt@Courier Prime | asked | asked | 1/8 NPT: read as length 1/8
 text-tolerance-point-500-plus-minus-point-005@Cousine | marked | marked | .500 ±.005: ±.005 stands a little away from the number, and is taken as its tolerance.
 text-tolerance-point-500-plus-minus-point-005@Courier Prime | marked | marked | .500 ±.005: ±.005 stands a little away from the number, and is taken as its tolerance.
-text-tolerance-stacked-point-500-plus-point-002-by-minus-point-001 | asked | asked | .500+.002/−.001: tolerance None
 text-tolerance-point-500-plus-point-002-point-000@Cousine | marked | marked | .500 +.002 -.000: +.002 stands a little away from the number, and is taken as its tolerance.; Only one limit is written: .500+.002. 0 is taken for the other one.; -.000 stands beside it, and as near to another size: nobody can tell to which one it belongs.
 text-tolerance-point-500-plus-point-002-point-000@Courier Prime | marked | marked | .500 +.002 -.000: +.002 stands a little away from the number, and is taken as its tolerance.; Only one limit is written: .500+.002. 0 is taken for the other one.; -.000 stands beside it, and as near to another size: nobody can tell to which one it belongs.
 text-tolerance-point-500-plus-point-002-by-point-001@Cousine | marked | marked | .500 +.002/-.001: +.002/-.001 stands a little away from the number, and is taken as its tolerance.

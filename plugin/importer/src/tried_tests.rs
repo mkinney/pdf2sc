@@ -6,6 +6,7 @@ use crate::answers_tests::common::sheet::{
     Drawing, across, angle, box_of, clamp, down, plate_among_views, round_corner, step_in_lines,
 };
 use crate::answers_tests::said;
+use crate::circles::NO_ROUND;
 use crate::part::{ODD, Why};
 use crate::report::Report;
 use crate::sizes::Read;
@@ -319,6 +320,70 @@ fn each_row_is_whole_and_about_the_drawing() {
             }
         }
     }
+}
+
+/// The cross of a hole that the drawing does not show (#384): a mark, and with "Stop" a question.
+#[test]
+fn where_a_hole_can_be_missing_is_marked_and_with_stop_asked() {
+    let mut d = angle(false, &[], &[]);
+    assert!(made(&d, None, Doubt::Stop).is_ok());
+    let cross = [[80.0, 330.0, 100.0, 330.0], [90.0, 320.0, 90.0, 340.0]];
+    d.chain.extend(cross);
+    let stop = made(&d, None, Doubt::Stop).err().expect("a question");
+    assert_eq!(stop.rule, NO_ROUND);
+    let there = "On the drawing two middle lines cross in ";
+    assert!(stop.about.starts_with(there), "{}", stop.about);
+    let tried = made(&d, None, Doubt::Build).map_err(|w| w.rule);
+    let checks = tried.expect("a part").built.params.checks;
+    assert!(checks.iter().any(|c| c.ask == "is a hole missing near it?"));
+}
+
+/// The same at a block that only the way for places of different height builds (#362), 3 points for a mm: 80 x 60 mm, 40 high at the left,
+/// and at the right 12 high in front and 24 behind. Its cross is on the high place.
+#[test]
+fn stop_asks_where_a_hole_can_be_missing_in_a_block_of_three_heights_too() {
+    let mut d = Drawing::new();
+    d.solid.extend([
+        [200.0, 370.0, 440.0, 370.0],
+        [440.0, 370.0, 440.0, 298.0],
+        [440.0, 298.0, 290.0, 298.0],
+        [290.0, 334.0, 290.0, 250.0],
+        [290.0, 250.0, 200.0, 250.0],
+        [200.0, 250.0, 200.0, 370.0],
+        [290.0, 334.0, 440.0, 334.0],
+    ]);
+    d.solid.extend(box_of(200.0, 40.0, 440.0, 220.0));
+    d.solid
+        .extend([[290.0, 40.0, 290.0, 220.0], [290.0, 145.0, 440.0, 145.0]]);
+    d.solid.extend(box_of(520.0, 250.0, 700.0, 370.0));
+    d.solid.extend([
+        [520.0, 334.0, 595.0, 334.0],
+        [595.0, 334.0, 595.0, 298.0],
+        [595.0, 298.0, 700.0, 298.0],
+    ]);
+    d.sizes.extend([
+        across(80.0, 200.0, 440.0, 410.0),
+        across(30.0, 200.0, 290.0, 390.0),
+        down(40.0, 250.0, 370.0, 160.0),
+        down(24.0, 298.0, 370.0, 460.0),
+        down(12.0, 334.0, 370.0, 480.0),
+        down(60.0, 40.0, 220.0, 160.0),
+        down(25.0, 145.0, 220.0, 460.0),
+    ]);
+    for doubt in [Doubt::Build, Doubt::Stop] {
+        let tried = made(&d, None, doubt).map_err(|w| w.rule);
+        let built = tried.expect("a part").built;
+        assert!(built.levels.is_some_and(|its| its.others.is_empty()));
+        let right = 30.0 * 60.0 * 40.0 + 50.0 * (25.0 * 12.0 + 35.0 * 24.0);
+        is_about(built.solid.volume(), right);
+    }
+    d.chain
+        .extend([[235.0, 85.0, 255.0, 85.0], [245.0, 75.0, 245.0, 95.0]]);
+    let tried = made(&d, None, Doubt::Build).map_err(|w| w.rule);
+    let checks = tried.expect("a part").built.params.checks;
+    assert!(checks.iter().any(|c| c.ask == "is a hole missing near it?"));
+    let stop = made(&d, None, Doubt::Stop).err().map(|why| why.rule);
+    assert_eq!(stop.as_deref(), Some(NO_ROUND));
 }
 
 /// When only a whole view is thin, no side of the first look is there to be named, and the text begins with the next one.

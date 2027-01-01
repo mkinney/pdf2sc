@@ -18,7 +18,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import aged  # noqa: E402
 import wording  # noqa: E402
-from asides import balloons, beside, free, watermark  # noqa: E402
+from asides import balloons, beside, free, pressed, watermark  # noqa: E402
 from byhand import crossed  # noqa: E402
 from cuts import LETTERS, Broken, Cut, Detail, broken, plane, small_size, trace  # noqa: E402
 from drawn import View  # noqa: E402
@@ -50,12 +50,12 @@ def placed(views, reach, space, angle):
     side = next((n for n in views if n in ("left", "right")), None)
     if side:
         at[side] = front[2] + space - reach[side][0], 0.0
-    if "above" in views:
-        way = 1 if angle == "third" else -1
-        y = front[3] + space - reach["above"][1] if way > 0 else front[1] - space - reach["above"][3]
-        while side and not apart(moved(reach["above"], 0, y), moved(reach[side], *at[side]), space / 2):
+    for name in [n for n in ("above", "below") if n in views]:
+        way = 1 if (angle == "third") == (name == "above") else -1
+        y = front[3] + space - reach[name][1] if way > 0 else front[1] - space - reach[name][3]
+        while side and not apart(moved(reach[name], 0, y), moved(reach[side], *at[side]), space / 2):
             y += way * 4
-        at["above"] = 0.0, y
+        at[name] = 0.0, y
     return at
 
 
@@ -130,7 +130,7 @@ def attempt(part, look, words, paper, scale, name):
     at = placed(names, reach, look["space"], look["angle"])
     whole = around(*(moved(reach[n], *at[n]) for n in names))
     title = Title(look, fields(part, look, scale, luck), s.width)
-    some = [luck.pick((wording.NOTES if look["by_hand"] else NOTES)[i::2]) for i in range(int(luck.between(0, 2.99)))]
+    some = [luck.pick((wording.NOTES if look["by_hand"] else NOTES)[i::2]) for i in range(int(luck.between(0, 2.99)))] + list(part.notes)
     changes = wording.was(sorted(c for n in names for c in views[n].changes()), look, luck)
     lines = note_lines(look, some, changes)[1]
     low = MARGIN + (title.high + lines if title.form == "strip" else max(title.high, lines)) + 10
@@ -161,6 +161,8 @@ def attempt(part, look, words, paper, scale, name):
         zoom.draw()
     if not beside(s, part, look["asides"], taken, (MARGIN + 8, MARGIN + 8, s.width - MARGIN - 8, s.height - MARGIN - 8), words, luck):
         return None
+    if look["pressed"]:
+        pressed(s, views[names[0]].box(), luck)
     s.labels = {"format": FORMAT, "made": name, "page": {"width": s.width, "height": s.height, "unit": "point", "from": "top left"},
                 "unit": part.unit, "projection": look["angle"], "scale": scale, "points_per_unit": round(k, 6), **s.labels}
     return s
@@ -174,10 +176,10 @@ def clear(labels):
     return all(apart(a, b) for i, a in enumerate(sizes) for b in sizes[i + 1:] + others) and all(apart(a, b) for a in views for b in others)
 
 
-def sheet(part, style, seed=0):
-    """(the sheet, the truth of its part)"""
+def sheet(part, style, seed=0, other=None):
+    """(the sheet, the truth of its part). `other`: what of its look is not as the style has it (pairs.py)."""
     words = sheet_name(part, style, seed)
-    look, made = looks(style, Luck(words)), PARTS[part]()
+    look, made = {**looks(style, Luck(words)), **(other or {})}, PARTS[part]()
     look["sheet"] = words
     if not fits(part, style):
         raise ValueError(f"{part}: this part has nothing for the style {style}")

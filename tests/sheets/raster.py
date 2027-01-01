@@ -157,14 +157,33 @@ def roughened(picture, words, luck, two):
             yield bytes(min(255, max(0, int(level[n] + grains[m]))) for n, m in zip(row, noise))
 
 
-def png(wide, high, rows):
+def png(wide, high, rows, colours=False):
+    """In grey, or with three bytes for each dot."""
     def part(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
     data = b"".join(b"\0" + row for row in rows)
     blocks = [data[i:i + 65535] for i in range(0, len(data), 65535)]
     # Pieces as they are, not packed: a program for packing may write other bytes in its next version.
     stream = b"\x78\x01" + b"".join(struct.pack("<BHH", i == len(blocks) - 1, len(b), 65535 - len(b)) + b for i, b in enumerate(blocks)) + struct.pack(">I", zlib.adler32(data))
-    return b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", wide, high, 8, 0, 0, 0, 0)) + part(b"IDAT", stream) + part(b"IEND", b"")
+    return b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", wide, high, 8, 2 if colours else 0, 0, 0, 0)) + part(b"IDAT", stream) + part(b"IEND", b"")
+
+
+def in_colours(out, wide, high, place, dots):
+    """The rows of a screenshot that keeps its colours: what has one colour is painted alone, and where two meet the darker one is seen."""
+    layers, now = {}, (0.0, 0.0, 0.0)
+    for one in out:
+        if one.endswith(" rg"):
+            now = tuple(map(float, one.split()[-4:-1]))
+        else:
+            layers.setdefault(now, []).append(one)
+    rows = [bytearray(b"\xff" * (3 * wide)) for _ in range(high)]
+    for colour, own in layers.items():
+        for row, ink in zip(rows, Picture(wide, high, place).paint(own, dots).ink):
+            for x, n in enumerate(ink):
+                if n:
+                    for k in range(3):
+                        row[3 * x + k] = min(row[3 * x + k], 255 - round(n * (1 - colour[k])))
+    return [bytes(row) for row in rows]
 
 
 def pdf(width, height, wide, high, rows, two, colours=None):
@@ -199,6 +218,9 @@ def picture(s, words, luck):
     a, b, c, d = dots * math.cos(turn), dots * math.sin(turn), -dots * math.sin(turn) * pull, dots * math.cos(turn) * pull
     e, f = wide / 2 - a * s.width / 2 - c * s.height / 2, high / 2 - b * s.width / 2 - d * s.height / 2
     place = lambda p: (a * p[0] + c * (s.height - p[1]) + e, b * p[0] + d * (s.height - p[1]) + f)
+    if kind == "screen" and s.look["colours"]:
+        said = {"kind": "screenshot", "dots_per_inch": dpi, "width": wide, "height": high, "matrix": [round(n, 6) for n in (a, b, c, d, e, f)]}
+        return png(wide, high, in_colours(s.out, wide, high, place, dots), True), ".png", said
     done = Picture(wide, high, place, 1.0 if kind == "screen" else s.look["soft"]).paint(s.out, dots)
     said = {"kind": "screenshot" if kind == "screen" else "scan", "dots_per_inch": dpi, "width": wide, "height": high, "matrix": [round(n, 6) for n in (a, b, c, d, e, f)]}
     if kind == "screen":

@@ -9,7 +9,7 @@ The web page reads a PDF with the same library as the importer. So it takes four
 | `about` | What was taken | It goes when |
 |---|---|---|
 | `projection` | the drawn symbol, and no word names the projection | the person chooses the projection |
-| `unit` | one of the two units that stand at the sizes | the person chooses the unit |
+| `unit` | one of the two units that stand at the sizes; or the unit that alone fits the scale, when the words of the sheet name the other one ([#421](https://github.com/mkinney/pdf2sc/issues/421)); or a unit from another page of the PDF, where the page asked for a look at it | the person chooses the unit |
 | `origin` | the small circle at the origin of a table of holes is no hole | never |
 | `holes` | rows of that table fit no circle | never |
 

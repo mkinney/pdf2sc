@@ -30,6 +30,7 @@ fn size(kind: Kind, words: &str, view: usize, place: Place) -> Size {
         count: 1,
         view,
         place,
+        from_nothing: false,
         not_to_scale: false,
         words: words.to_string(),
     }
@@ -353,5 +354,35 @@ fn a_number_that_is_only_near_closes_no_doubt() {
             closes,
             "{length}: {found:?}"
         );
+    }
+}
+
+/// A size from a line where the part has nothing: only that the part has nothing there is no finding, and a wrong number is one (#383).
+#[test]
+fn a_size_from_nothing_is_still_held_against_its_line() {
+    for (words, from_nothing, right) in [
+        ("35.00", false, Finding::NoPlace { size: 4 }),
+        ("35.00", true, Finding::NoWord { size: 4 }),
+        (
+            "35.40",
+            true,
+            Finding::Off {
+                size: 4,
+                line: 35.0,
+            },
+        ),
+    ] {
+        let mut given = disc(1);
+        let [from, to] = [[215.0, 200.0], [250.0, 200.0]];
+        let line = [[215.0, 130.0], [250.0, 130.0]];
+        let its = size(Kind::Length, words, 0, Place::Between { from, to, line });
+        given.sizes.push(Size {
+            from_nothing,
+            ..its
+        });
+        let all = check(&given, &Fine::default()).findings;
+        assert!(all.contains(&right), "{words}: {all:?}");
+        let says = all.contains(&Finding::NoPlace { size: 4 });
+        assert_eq!(says, !from_nothing, "{words}: {all:?}");
     }
 }

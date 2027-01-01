@@ -19,7 +19,7 @@
 | More lines close to each other than the plugin can look through | A question (plugin only) |
 | The same, when it hangs on the frame of the sheet | A question (plugin only, the test builder knows no frame) |
 | A dashed line that goes on beyond its view | A question |
-| A middle line that goes on beyond its view, where no round is | A question. The plugin passes over and names [the two axes of a sheet](201-drawn-holes.md); the test builder still asks |
+| A middle line where no round is | [Said, or marked where a hole can be missing](201-asked.md#a-middle-line-without-a-round); a question with "Stop and tell me", and when the part could be round about it. The plugin passes over and names [the two axes of a sheet](201-drawn-holes.md); the test builder still asks |
 | A length that no other size ties to the part | A question |
 | An edge that is drawn and would not be in the part, because its two ends or two places of the outline fall together: a slightly slanted side, a small step, a small chamfer, also a hidden one of a turned part | From a PDF whose lines meet exactly: it is built, or a slanted side is built straight and a row says which one. Else a question (plugin only) |
 | A hole that would get the place of another hole, or of an edge, that is drawn beside its middle and not at it | A question (plugin only) |

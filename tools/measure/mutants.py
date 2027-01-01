@@ -3,7 +3,7 @@
 
 python3 tools/measure/mutants.py choose <out.json> [--each 24] [--seed 328]
     asks `cargo mutants --list --json` in both workspaces and takes, by chance with a fixed seed, so many faults in the files
-    of each slice (slices/today.txt): not in tests, at most two in one function and four in one file.
+    of each slice (slices/today.tsv): not in tests, at most two in one function and four in one file.
 python3 tools/measure/mutants.py run <chosen.json> <results.jsonl> <work folder> [--workers 4] [--first 12]
     each worker has a copy of the tree (git archive of HEAD) in the work folder. For each fault: change the one place and
     run the tests that can see it, the quick ones first, as `cargo test` of the CI has them: for a file of the reader its

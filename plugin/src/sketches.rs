@@ -5,6 +5,7 @@
 //! Provenance: original code; the fields of a sketch are those of SolidCraft's design format (crates/doc, v0.75.0).
 
 mod agree;
+mod by_scale;
 mod folded;
 mod held;
 mod outlines;
@@ -24,16 +25,18 @@ pub use written::Called;
 use crate::build::by_kind::groups;
 use crate::build::given::Turn;
 use crate::build::heaps::{Heap, heaps, line_up, numbered};
-use crate::build::page::{Arc, Group, Line, P, bounds, circle, dist, outlines};
+use crate::build::page::{Arc, Group, Line, P, bounds, outlines};
 use crate::build::pictures::{pictures, specks};
 use crate::build::together::{Answer, Together};
 use crate::build::views::{at_places, marks, owners};
 use crate::build::witnesses::without_ends;
 use crate::build::{Given, frame::without_frame, scale::scale};
-use crate::file::{Drawing, File, Kind};
+use crate::file::File;
 use crate::measure::tidy;
+use crate::size_lines::{Counted, still_goes_around};
 use crate::unit::is_known;
 use crate::{CHECK, short};
+use by_scale::{by_sizes, by_title, fits, says};
 use folded::{Place, begins, folded};
 use held::Held;
 use serde_json::{Value, json};
@@ -114,6 +117,8 @@ pub struct Sketches {
     drawn: Vec<[f64; 4]>,
     /// mm of the part for one unit of the page.
     pub by: f64,
+    /// The lines of the sizes that are no real lines of these sketches.
+    pub of_sizes: Counted,
     /// The page as it lies in the design: x to the right and y up, in mm of the part.
     flat: Place,
     begins: Option<f64>,
@@ -161,47 +166,6 @@ pub fn check_title(name: Option<&str>) -> String {
         })
     };
     format!("CHECK: {}", short(&name.map_or("part".into(), bare), 80))
-}
-
-/// What one unit of the page is on the part, by each size that has a line or a round.
-fn says(file: &File, sizes: &[Given]) -> Vec<(usize, f64, f64)> {
-    let unit = file.drawing.unit.map_or(1.0, |u| u.factor());
-    let one = |s: &Given| {
-        let value = file.dimensions[s.size].value.filter(|v| *v > 0.0)? * unit;
-        let long = match (s.kind, s.points.as_slice()) {
-            (Kind::Length, &[p, q]) => dist(p, q),
-            (Kind::Diameter, all) => 2.0 * circle(all)?.1,
-            (Kind::Radius, all) => circle(all)?.1,
-            _ => return None,
-        };
-        (long > 1.0).then_some((s.size, value / long, long))
-    };
-    sizes.iter().filter_map(one).collect()
-}
-
-fn fits(by: f64, (_, ratio, long): &(usize, f64, f64)) -> bool {
-    (ratio / by - 1.0).abs() < NEAR + SLIP / long
-}
-
-/// The scale that most sizes say, when two or more do. A longer line says it more exactly.
-fn by_sizes(all: &[(usize, f64, f64)]) -> Option<f64> {
-    let group = |by: f64| all.iter().filter(move |s| fits(by, s));
-    let best = all.iter().map(|s| s.1);
-    let best = best.max_by_key(|by| group(*by).count())?;
-    let n = group(best).count();
-    let long: f64 = group(best).map(|s| s.2).sum();
-    let mean = group(best).map(|s| s.1 * s.2).sum::<f64>() / long;
-    (n >= 2 && 2 * n > all.len()).then_some(mean)
-}
-
-/// `1:2` and `1/2` of the title block, for one unit of the page.
-fn by_title(drawing: &Drawing) -> Option<f64> {
-    let said = drawing.title_block.scale.as_deref()?;
-    let (paper, part) = said.split_once([':', '/'])?;
-    let number = |t: &str| t.trim().replace(',', ".").parse::<f64>().ok();
-    let (paper, part) = (number(paper)?, number(part)?);
-    let by = POINT * part / paper;
-    (!drawing.is_picture() && paper > 0.0 && (1e-4..1e4).contains(&by)).then_some(by)
 }
 
 /// The kind of line of the outlines; when no size points at one, the widest.
@@ -261,7 +225,14 @@ impl Sketches {
             let arcs = arcs.filter(|c| c.extremes().iter().all(holds)).copied();
             (lines.collect(), arcs.collect())
         };
-        let is_view: Vec<bool> = shapes.iter().map(Heap::goes_around).collect();
+        // Numbers and scales are found by now. What is left of a shape without the lines of its sizes says whether it is a view.
+        let size_lines = file.size_lines.placed(&turn, &outline.lines);
+        let mut shapes = shapes;
+        let mut counted = vec![Counted::default(); shapes.len()];
+        let all = shapes.iter_mut().zip(&mut counted);
+        let doubtful: Vec<_> = all.map(|(s, n)| size_lines.taken_out(s, n)).collect();
+        let all = shapes.iter().zip(&doubtful);
+        let is_view: Vec<bool> = all.map(|(s, d)| still_goes_around(s, d)).collect();
         let mut gone = pictures(&shapes, &sizes);
         gone.extend(specks(&shapes, &sizes));
         // Without the pictures the person would have nothing.
@@ -287,24 +258,35 @@ impl Sketches {
             let its = together.parts.iter().position(|p| p.contains(&i));
             its.filter(|_| are_several)
         };
-        let views = shapes.into_iter().zip(sure).enumerate();
+        let views = shapes.into_iter().zip(sure).zip(doubtful).enumerate();
         let views: Vec<Drawn> = views
             .filter(|(i, _)| is_view[*i] && !gone.contains(i))
-            .map(|(i, (shape, sure))| Drawn {
-                number: i + 1,
-                hidden: hidden(&shape.bounds),
-                shape,
-                sure,
-                against: votes[i].1 > votes[i].0,
-                held: None,
-                place: place(i),
-                part: part(i),
+            .map(|(i, ((shape, sure), (lines, arcs)))| {
+                let mut hidden: (Vec<Line>, Vec<Arc>) = hidden(&shape.bounds);
+                hidden.0.extend(lines);
+                hidden.1.extend(arcs);
+                Drawn {
+                    number: i + 1,
+                    hidden,
+                    shape,
+                    sure,
+                    against: votes[i].1 > votes[i].0,
+                    held: None,
+                    place: place(i),
+                    part: part(i),
+                }
             })
             .filter(|v| v.many() <= MOST)
             .collect();
+        let its = views.iter().map(|v| counted[v.number - 1]);
+        let of_sizes = its.fold(Counted::default(), |a, b| Counted {
+            left_out: a.left_out + b.left_out,
+            doubtful: a.doubtful + b.doubtful,
+        });
         (!views.is_empty()).then_some(Sketches {
             views,
             by,
+            of_sizes,
             begins: folded.as_ref().map(|all| begins(all, &boxes)),
             is_one: together.answer == Answer::One,
             of_views: told(&together, folded.is_some().then_some(projection), is_said),

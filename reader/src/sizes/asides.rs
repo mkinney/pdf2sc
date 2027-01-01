@@ -6,10 +6,10 @@ use super::areas::Why;
 use super::idle::is_idle;
 use super::inspected::told;
 use super::left_out::of_picture;
-use super::letters::tidy;
+use super::letters::{readable, tidy};
 use super::not_read::not_read;
+use super::of_sheet::counts_sheets;
 use super::pattern::patterns;
-use super::rows::is_month;
 use super::said::scale_of;
 use super::size_table::tables;
 use super::speaks::{shows_a_blank, speaks_of_shape};
@@ -22,8 +22,6 @@ use crate::shapes::distance;
 const MOST: usize = 6;
 
 patterns! {
-    /// 2026-12-24 and SHEET 1 OF 2 say nothing about the shape. 1-1/16 and 2-10-32 can, so a date needs its whole year.
-    OF_SHEET = any_case(r"^\d{{4}}[-./]\d{{1,2}}[-./]\d{{1,2}}$|^\d{{1,2}}[-./]\d{{1,2}}[-./]\d{{4}}$|^(?:(?:SHEET|PAGE|BLATT):? ?)?\d{{1,3}} (?:OF|VON) \d{{1,3}}$");
     SCALE = any_case(r"\d+(?:\.\d+)? ?[:/] ?\d+(?:\.\d+)?|\b(?:FULL|HALF) (?:SIZE|SCALE)\b");
     /// The words around a scale, and the size of the sheet that it is for: DRAWING SCALE, @ A3. In front, the number of the note.
     OF_SCALE = any_case(r"^\d{{1,2}}[.)] |\b(?:(?:DRAWING|PLOT|PRINT) )?(?:SCALE|SIZE)\b|(?:@|\b(?:AT|ON|FOR)\b)? ?\bA[0-4]\b");
@@ -72,7 +70,8 @@ pub enum Topic {
 pub struct Aside {
     pub topic: Topic,
     pub text: String,
-    /// The same one by one and all of them, for a list: the text, a length or a number, and why it is not used.
+    /// The same one by one and all of them, for a list: the text, a length or a number, and why it is not used. Each text is whole:
+    /// who judges it needs its end too, and who shows it cuts it (#469).
     pub each: Vec<[String; 2]>,
 }
 
@@ -80,7 +79,7 @@ pub struct Aside {
 fn once(all: &[&Left]) -> Vec<[String; 2]> {
     let mut out: Vec<[String; 2]> = Vec::new();
     for l in all {
-        let one = [shown(&l.text), l.why.said().to_string()];
+        let one = [readable(&l.text), l.why.said().to_string()];
         if !out.contains(&one) {
             out.push(one);
         }
@@ -92,6 +91,7 @@ fn once(all: &[&Left]) -> Vec<[String; 2]> {
 fn list(all: &[[String; 2]], why: bool) -> Option<String> {
     let mut out: Vec<String> = Vec::new();
     for [text, reason] in all {
+        let text = shown(text);
         let one = if why {
             format!("\"{text}\" ({reason})")
         } else {
@@ -121,7 +121,7 @@ pub fn named(all: &[String]) -> Option<String> {
 fn general(sizes: &Sizes) -> Option<Aside> {
     let g = &sizes.general;
     if g.sure() && !g.alone.is_empty() {
-        let each = plain(g.alone.iter().map(|a| shown(a)).collect());
+        let each = plain(g.alone.iter().map(|a| readable(a)).collect());
         let all = list(&each, false)?;
         return Some(Aside {
             topic: Topic::Angles,
@@ -132,7 +132,9 @@ fn general(sizes: &Sizes) -> Option<Aside> {
         });
     }
     let asked = g.questions.iter();
-    let asked: Vec<[String; 2]> = asked.map(|q| [shown(&q.text), q.why.to_string()]).collect();
+    let asked: Vec<[String; 2]> = asked
+        .map(|q| [readable(&q.text), q.why.to_string()])
+        .collect();
     let is_asked = !asked.is_empty();
     let (each, before) = if is_asked {
         let before =
@@ -140,7 +142,10 @@ fn general(sizes: &Sizes) -> Option<Aside> {
         (asked, before)
     } else {
         let before = "The general tolerance for angles is not clear, and was given to none";
-        (plain(g.angles.iter().map(|a| shown(a)).collect()), before)
+        (
+            plain(g.angles.iter().map(|a| readable(a)).collect()),
+            before,
+        )
     };
     let text = list(&each, is_asked)?;
     Some(Aside {
@@ -177,7 +182,7 @@ fn no_number(sizes: &Sizes) -> Option<Aside> {
 
 /// Does a text that names a scale say more than that and the name of a view: SCALE 1:1, ALL CHAMFERS 1 X 45°? The two numbers of a
 /// scale can also be texts of their own, and those say no more.
-fn is_more_than_scale(text: &str) -> bool {
+pub(super) fn is_more_than_scale(text: &str) -> bool {
     let text = tidy(text);
     let Some(m) = SCALE.find(&text) else {
         return false;
@@ -191,7 +196,7 @@ fn is_more_than_scale(text: &str) -> bool {
 /// can. That the letters of a field or of the scale are somewhere in it does not make it one of them.
 fn is_loose_in_title(sizes: &Sizes, text: &str) -> bool {
     let mut text = tidy(text);
-    if OF_SHEET.is(&text) || is_month(&text) {
+    if counts_sheets(&text) {
         return false;
     }
     // What speaks of the shape is looked for in all of it: 1/4 THK looks like a scale too.
@@ -267,7 +272,7 @@ fn left(sizes: &Sizes) -> [Option<Aside>; 5] {
         named(
             &works
                 .iter()
-                .map(|[text, what]| format!("{what} {text}"))
+                .map(|[text, what]| format!("{what} {}", shown(text)))
                 .collect::<Vec<_>>(),
         )
         .map(|all| Aside {
@@ -292,7 +297,7 @@ fn file(page: &Page, sizes: &Sizes) -> [Option<Aside>; 6] {
     };
     let comments = page.comments.len() + page.comments_left;
     let hidden = page.texts.iter().filter(|t| t.unsure);
-    let hidden = plain(hidden.map(|t| shown(&t.text)).collect());
+    let hidden = plain(hidden.map(|t| readable(&t.text)).collect());
     // When that is why no size was found, it is said there.
     let is_told = !sizes.drawn.is_empty() && page.no_sizes(sizes) == Some(NoSizes::Drawn);
     let drawn = if is_told { 0 } else { sizes.drawn.len() };

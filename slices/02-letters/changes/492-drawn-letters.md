@@ -1,0 +1,1 @@
+- The letters of a PDF that are drawn as filled shapes are read, by the net of the picture reader and not by this crate: of 923 sizes on made-up sheets 904 are the same as with text, and the others have a mark or are not there (#492).

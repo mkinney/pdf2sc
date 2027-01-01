@@ -1,0 +1,1 @@
+- Reads the sizes of a PDF whose letters are drawn as filled shapes and not as text, and keeps the lines, arrows and circles of the file ([#492](https://github.com/mkinney/pdf2sc/issues/492)); letters that are drawn as single strokes are still not read. Each size says "?? check this:", the name of the part begins with "CHECK:", and the report says it once.

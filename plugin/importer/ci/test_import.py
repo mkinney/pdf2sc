@@ -32,7 +32,7 @@ from no_part import a_little_off, is_refused  # noqa: E402
 from only_end import goes_through, without_unit  # noqa: E402
 from pictures import from_pictures  # noqa: E402
 from seats import SEATS  # noqa: E402
-from several import as_drawn, full_sheet, one_part  # noqa: E402
+from several import as_drawn, full_sheet, in_a_language, one_part  # noqa: E402
 from side_by_side import AT_ONCE, side_by_side  # noqa: E402
 from sheets import SHEETS, example, module, one_view, overfull, with_a_wrong_number, with_an_unclear_size, with_more, with_nothing_more  # noqa: E402
 from test_sheet import has_its_holes  # noqa: E402
@@ -340,6 +340,8 @@ def sample(host, name, why, plates):
         one_part(host, name)
     elif why is None and name.startswith("full/"):
         full_sheet(host, name)
+    elif why is None and name.startswith("tongues/"):
+        in_a_language(host, name)
     elif name == PIN:
         the_step_pin(host)
     elif name.startswith("plain/") or why is None and name.startswith(("bars/", "one-or-several/")):

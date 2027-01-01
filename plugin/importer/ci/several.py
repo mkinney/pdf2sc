@@ -1,6 +1,6 @@
 """Sheets of tests/assembly in the importer (#293): one sign of several parts gives the part with a question at each size, and a sheet with
 one part gives it without. Those that give no part are in samples.json. And the sheet as full as a
-real one (#288). Used by test_import.py. Original code."""
+real one (#288), and the block whose note is in three languages (#495). Used by test_import.py. Original code."""
 
 import json
 import math
@@ -52,3 +52,17 @@ def full_sheet(host, name):
     assert all(near(a, b) for a, b in zip(sorted(box), sorted((60, 90, 30 * ribs)))), (name, box)
     assert any(p["comment"].startswith(MARK) for p in without_unit(name, listed)), (name, reply["loss_report"])
     print(f"{name}: built with its volume and box, and it asks", flush=True)
+
+
+def in_a_language(host, name):
+    """A block of 70 x 45 x 30 with holes of 6.6 through it, the same in each language (tests/sheets/tongues.py): one that is 11 wide for
+    the first 6, or two that are also 13 wide for the last 2.5, which a note at the view from below says."""
+    disc = lambda d, high: math.pi / 4 * d * d * high
+    one = disc(11, 6) + disc(6.6, 24)
+    both = 2 * (disc(11, 6) + disc(6.6, 21.5) + disc(13, 2.5))
+    reply, (measured,) = host.open(ROOT / "tests" / name, MEASURE)
+    got, box = volume_and_box(name, measured)
+    right = 70 * 45 * 30 - (both if "both-faces" in name else one)
+    assert near(got, right), (name, got, right, reply["loss_report"])
+    assert all(near(a, b) for a, b in zip(sorted(box), (30, 45, 70))), (name, box)
+    print(f"{name}: built with its volume and box", flush=True)

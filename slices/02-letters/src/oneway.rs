@@ -112,9 +112,10 @@ impl Reader {
                     .any(|s| s.sure && digit_at_bar(s.letter).is_none())
                 && !self.is_row(sheet, f, !ruled)
         });
-        // A comma that has grown into the bar, or ends close to it, is one piece with it.
+        // In a picture a point can be lost as dust and a comma can look like a part of the bar: no fraction is sure there.
+        // In strokes a comma that has grown into the bar, or ends close to it, is one piece with it.
         for f in &mut all {
-            f.marked |= !sheet.is_flat(f.bar, &f.frame);
+            f.marked |= sheet.in_picture(&f.pieces()) || !sheet.is_flat(f.bar, &f.frame);
         }
         all.into_iter().partition(Fraction::is_fraction)
     }

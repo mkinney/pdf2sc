@@ -24,18 +24,21 @@ Out: `Reader::read` gives one `Claim<Text, Doubt>` for each text, with the degre
 
 ### A small mark at a fraction
 
-`2.5` above a stroke and `64` below it are two sizes, and `3/4, DRILL` is one text. The place of the mark tells them apart (`apart.rs`), and the ink of the bar (`flat.rs`):
+`2.5` above a stroke and `64` below it are two sizes, and `3/4, DRILL` is one text. The place of the mark tells them apart (`apart.rs`), and in strokes the ink of the bar (`flat.rs`). In a picture the mark can be lost: a point is dust there, and a comma one or two pixels more on a thin bar. No measure of the pixels told these from a plain bar (#620), so there no fraction is sure:
 
 | what there is | what comes out |
 |---|---|
-| the bar is a plain flat stroke, with no more ink at any place than it is thick, and no small piece stands at one of the two numbers | a fraction without a doubt about it |
+| **ink of a picture**, whatever the bar and the gaps look like | a fraction with the doubt `AtBar`, or none by the last row of this table |
+| strokes or filled shapes: the bar is flat, with at no place more than one and a half times its usual ink and a little (`flat.rs`), and no small piece stands at one of the two numbers | a fraction without a doubt about it |
 | a small piece is near a number, but its place is one of the row: before or behind the whole fraction, a dash at the height of the bar (`1-3/4`, `3/4-16`), or a point or comma at the feet of the row (`3/4, DRILL`), which are at the upper half of the number below the bar | a fraction with the doubt `AtBar`, and the piece stays in the text |
 | ink hangs on the bar, or ends so close to it that the two are one piece: a comma of the number above it | a fraction with the doubt `AtBar` |
-| any other small piece at one of the two numbers: a point, a comma or a minus before, between or behind its digits | no fraction: two texts, each read the way the bar says. One that lost its mark or a digit (`,15` as `15`) has the doubt `AtBar` |
+| any other small piece at one of the two numbers: a point, a comma or a minus before, between or behind its digits | no fraction: two texts, each read the way the bar says. One that lost its mark or a digit (`,15` as `15`), or has the mark of the other number (`8'` below `5,`), has the doubt `AtBar` |
 
 These do not count as such a piece: a part of a digit (the hat of a 5), the inch sign, a dash farther from the feet of the number than 0.15 of a digit, and what is farther than 0.75 of a digit before or behind a number.
 
 `tests/by_chance.rs` draws 3,000 pages in strokes, with and without such marks, level and on their side. A wrong number without a doubt stands on 0 of them, where it was 352 before this rule. Each of the 1,657 fractions is read, and the 326 without a mark are read as before it, 323 of them without any doubt. Of the 673 with a dash 97 have the doubt. The digits of these pages are 10 high, a mark keeps clear of them, and the bar is at least 0.8 from them and 2 longer on each side.
+
+`tests/no_sure_wrong.rs` has the pages where a mark is lost most easily. In pixels, 960 pages with `2,5`, `1,5`, `3,5` or `3.5` at a bar and `32` or `64` on its other side, digits 10 to 30 pixels high: no fraction is sure, where 25 were. On 9 of them one digit of a number that came apart (`2` of `2,5`) is sure and wrong; no fraction is found there, and it was so before fractions were read. In strokes, 1,800 pages with a comma beside one of two digits: nothing is sure and wrong, where 86 pages were. What it costs: of 720 plain fractions in pixels 538 are read as one text, and 406 of these had no doubt before.
 
 ## The numbers of the network: how they are made again
 
@@ -305,7 +308,7 @@ Each value of a drawing is cut out whole (a size with its limits, a sign with it
 - A level row that reads as well from its other end (66 and 99, 68 and 89) is taken level, without a mark. Rule 10 of [RULES.md](../../docs/standards/RULES.md) asks for a mark there. A decimal point at half height (`23·4`, row 11 of [HARM.md](../../docs/standards/HARM.md)) is not tested.
 - Signs of tolerance frames, welds and surfaces come out as `�` or with `Framed`, not as what they are.
 - A colon alone, with a blank before and behind it, comes out as two points or is not handed on at all ([#518](https://github.com/mkinney/pdf2sc/issues/518)).
-- A number above another without a bar comes out as rows of their own. So does a fraction whose bar hangs together with a digit or a line, is thicker than half its length, or has no digit that can be read as one, and, until [#629](https://github.com/mkinney/pdf2sc/issues/629), one whose bar is flush with its digits: as wide as both numbers, within a tenth of its length at each end, it is taken for the middle letter of a word. These rows can be without a mark (`15` and `32` for `15/32`). A point or comma that hangs together with a digit at a bar is not seen, as elsewhere (`15` above a stroke and `3.2` below it can be a sure `15/32`). And a short word of low letters that touch (`UNITS`, 9 pixels high) can still be taken for a fraction on its side, with a mark.
+- A number above another without a bar comes out as rows of their own. So does a fraction whose bar hangs together with a digit or a line, is thicker than half its length, or has no digit that can be read as one, and, until [#629](https://github.com/mkinney/pdf2sc/issues/629), one whose bar is flush with its digits: as wide as both numbers, within a tenth of its length at each end, it is taken for the middle letter of a word. These rows can be without a mark (`15` and `32` for `15/32`). A point or comma that hangs together with a digit at a bar is not seen, as elsewhere: in strokes `15` above a stroke and `3.2` below it can be a sure `15/32`; in a picture it has the doubt of each fraction there. A fraction in a picture is never sure. And a short word of low letters that touch (`UNITS`, 9 pixels high) can still be taken for a fraction on its side, with a mark.
 - Real sheets: three texts of four get a mark (above), and how many of the sure ones are right is not known. Private files have no labels; a set of real scans with labels that may be published is what is missing most.
 - Lettering by hand is not better than in the first round, and the teaching with our own pen strokes was not taken (above). Fractions, degree signs, commas as short strokes and a 7 with a bar have shapes in the teaching code and no test that measures them.
 - Worn paper: faint ink, broken and thick strokes, fax and JPEG still give wrong answers without a mark (the table above).

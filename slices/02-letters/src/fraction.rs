@@ -46,7 +46,8 @@ pub struct Fraction {
     pub under: Vec<Vec<usize>>,
     /// The strokes of an inch sign high behind it: its feet stand above the bar, where no comma stands.
     pub inch: Vec<usize>,
-    /// A small mark stands at it, or ink hangs on its bar, that can belong to one of its two numbers.
+    /// A small mark stands at it, or ink hangs on its bar, that can belong to one of its two numbers; or it is ink of a picture,
+    /// where such a mark can be lost.
     pub marked: bool,
     /// The small marks that belong to the number above the bar, and to that below it: then the two are no fraction.
     pub apart: [Vec<usize>; 2],

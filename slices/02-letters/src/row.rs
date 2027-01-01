@@ -31,8 +31,9 @@ pub struct Row {
     pub guests: Vec<usize>,
     /// Its fractions with a level bar. Their digits and bars stand among `signs`, each as wide as its whole fraction.
     pub fractions: Vec<Fraction>,
-    /// Its numbers that have the form of a fraction with another one and are none, by a small mark: their digits, and that mark.
-    pub halves: Vec<[Vec<usize>; 2]>,
+    /// Its numbers that have the form of a fraction with another one and are none, by a small mark: their digits, their
+    /// marks, and the marks of the other number.
+    pub halves: Vec<[Vec<usize>; 3]>,
     /// Its capitals are much higher than those of the page: it can be lines of the drawing.
     pub large: bool,
     /// A small mark that stands at it was taken away again, or put to another row: it can have been its point.

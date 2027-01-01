@@ -627,6 +627,7 @@ slices/02-letters/tests/at_the_bar.rs	2
 slices/02-letters/tests/by_chance.rs	2
 slices/02-letters/tests/fractions.rs	2
 slices/02-letters/tests/hand.rs	2
+slices/02-letters/tests/no_sure_wrong.rs	2
 slices/02-letters/tests/pairs.rs	2
 slices/02-letters/tests/strokes/mod.rs	2
 slices/10-features/src/build.rs	10

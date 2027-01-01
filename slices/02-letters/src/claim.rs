@@ -23,7 +23,7 @@ pub struct Said<'a> {
     pub breaks: &'a [bool],
     /// The gap before each sign, in heights of a capital.
     pub gaps: &'a [f64],
-    /// Which signs are of a fraction with a level bar: its digits are no others, and no point is lost before it.
+    /// Which signs are of a fraction with a level bar: the gaps between them say nothing.
     pub stacked: &'a [bool],
     pub area: Area,
     /// What the row says when it is read from its other end, where that is a reading too.
@@ -37,7 +37,7 @@ pub struct Said<'a> {
     pub crossed: bool,
     /// It has a fraction that no rule in inches has.
     pub odd: bool,
-    /// A small mark at a fraction of it can belong to one of the two numbers.
+    /// A small mark at a level bar can belong to one of the two numbers there, or can be lost in the picture.
     pub marked: bool,
 }
 

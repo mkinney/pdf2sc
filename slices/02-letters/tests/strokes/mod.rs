@@ -5,7 +5,7 @@
 // Each test file takes only what it needs of this.
 #![allow(dead_code)]
 
-use pdf2sc_letters::ink::Stroke;
+use pdf2sc_letters::ink::{Picture, Stroke};
 use pdf2sc_letters::{Found, Page, Reader};
 use pdf2sc_sheet::Point;
 
@@ -109,6 +109,54 @@ pub fn page_of(lines: Vec<Vec<Point>>, pen: f64, on_its_side: bool) -> Page {
     }
 }
 
+/// The same strokes as a picture: `scale` pixels for each unit, each as dark as the part of it that the pen covers.
+pub fn in_pixels(page: &Page, scale: f64) -> Page {
+    const FINE: usize = 4;
+    const ROUND: f64 = 6.0;
+    let points = || page.strokes.iter().flat_map(|s| &s.points);
+    let end = |of: fn(f64, f64) -> f64, i: usize| points().map(|p| p[i]).reduce(of).unwrap_or(0.0);
+    let from = [0, 1].map(|i| end(f64::min, i) - ROUND);
+    let size = [0, 1].map(|i| ((end(f64::max, i) + ROUND - from[i]) * scale).ceil() as usize);
+    let [w, h] = size.map(|s| s * FINE);
+    let fine = scale * FINE as f64;
+    let mut ink = vec![false; w * h];
+    for s in &page.strokes {
+        let half = s.pen * fine / 2.0;
+        let place = |p: &Point| [0, 1].map(|i| (p[i] - from[i]) * fine);
+        let all: Vec<Point> = s.points.iter().map(place).collect();
+        for ends in all.windows(2) {
+            let ([x0, y0], [x1, y1]) = (ends[0], ends[1]);
+            let (dx, dy) = (x1 - x0, y1 - y0);
+            let long = (dx * dx + dy * dy).max(f64::MIN_POSITIVE);
+            let reach =
+                |a: f64, b: f64| (a.min(b) - half) as usize..(a.max(b) + half + 1.0) as usize;
+            for (x, y) in reach(y0, y1).flat_map(|y| reach(x0, x1).map(move |x| (x, y))) {
+                let (px, py) = (x as f64 + 0.5 - x0, y as f64 + 0.5 - y0);
+                let t = ((px * dx + py * dy) / long).clamp(0.0, 1.0);
+                ink[y * w + x] |= (px - t * dx).hypot(py - t * dy) <= half;
+            }
+        }
+    }
+    let grey = |i: usize| {
+        let (x, y) = (i % size[0] * FINE, i / size[0] * FINE);
+        let all = (y..y + FINE).flat_map(|y| (x..x + FINE).map(move |x| y * w + x));
+        let dark = all.filter(|at| ink[*at]).count();
+        (255 - 255 * dark / (FINE * FINE)) as u8
+    };
+    let step = 1.0 / scale;
+    Page {
+        width: size[0] as f64 * step,
+        height: size[1] as f64 * step,
+        pictures: vec![Picture {
+            w: size[0],
+            h: size[1],
+            grey: (0..size[0] * size[1]).map(grey).collect(),
+            to_page: [step, 0.0, 0.0, step, step / 2.0, step / 2.0],
+        }],
+        ..Page::default()
+    }
+}
+
 /// A page with letters at their places and with straight strokes.
 pub fn page(letters: &[(&str, Point)], bars: &[[Point; 2]], on_its_side: bool) -> Page {
     let mut all: Vec<Vec<Point>> = bars.iter().map(|b| b.to_vec()).collect();
@@ -165,9 +213,9 @@ pub fn read(page: &Page) -> Vec<Found> {
     READER.with(|reader| reader.read(page).expect("a page that can be read").texts)
 }
 
-pub fn said(found: &[Found]) -> Vec<&str> {
+pub fn said<'a>(found: impl IntoIterator<Item = &'a Found>) -> Vec<&'a str> {
     found
-        .iter()
+        .into_iter()
         .map(|f| f.claim.value().letters.as_str())
         .collect()
 }

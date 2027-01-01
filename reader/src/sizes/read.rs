@@ -143,7 +143,7 @@ pub fn ties_of(places: Places<'_>) -> Ties<'_> {
     };
     beside(&mut items, &stray, &mut seen.sheet.others, &texts);
     // Only now a count that stands as a text of its own is at its size.
-    hand_down(&mut items, &callouts);
+    hand_down(&mut items, &callouts, unit);
     // A line through a fraction makes all that its text says doubtful, a thread too.
     for item in items.iter_mut().filter(|i| i.run.crossed) {
         let reads = std::iter::once(&mut item.main).chain(&mut item.more);

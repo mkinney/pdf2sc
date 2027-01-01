@@ -200,7 +200,7 @@ An even seed is in mm, an odd one in inch, and two of four seeds have no hidden 
 
 ## Sheets whose note counts its holes once
 
-[counted.py](counted.py) makes a block with two to four holes whose note says in one of its rows only how many there are ([#534](https://github.com/mkinney/pdf2sc/issues/534)). `python3 -I tests/sheets/counted.py --list` names the 24 forms. With an even seed the leader ends at the small round of the hole, with an odd one at the large one.
+[counted.py](counted.py) makes a block with two to four holes whose note says in one of its rows only how many there are ([#534](https://github.com/mkinney/pdf2sc/issues/534)). `python3 -I tests/sheets/counted.py --list` names the 26 forms. With an even seed the leader ends at the small round of the hole, with an odd one at the large one.
 
 | Form | The note | What has to come out |
 |---|---|---|
@@ -210,6 +210,8 @@ An even seed is in mm, an odd one in inch, and two of four seeds have no hidden 
 | `two-notes`, `two-and-one` | two notes with the same counterbore; the second one for one hole, without a count | the part |
 | `both` | the count in both rows | the part |
 | `fewer`, `low-only` | `1X` at the counterbore of `2X` holes, as drawn; the count at the counterbore only | the part, marked |
+| `list` | `2X Ø9 THRU` over `M6X1 THRU`, each row at a leader of its own: two holes and one thread | the part |
+| `list-alike` | the same, and a second hole is drawn as that of the thread | the part, marked |
 | `one-drawn`, `three-said`, `more-below` | the note says more rounds than are drawn | a question |
 
 [test_counted.py](../../plugin/importer/ci/test_counted.py) builds two of each with SolidCraft, and names the forms that give a question today. It is red too when the report asks how many there are although the note says it.

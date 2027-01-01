@@ -39,6 +39,8 @@ def by_hand(name):
         "two-and-one": 2 * BORED + SMALL,
         "fewer": BORED + PLAIN,
         "one-drawn": BORED + PLAIN,
+        "list": 2 * PLAIN + rod(5, 30),
+        "list-alike": 2 * PLAIN + 2 * rod(5, 30),
     }
     return BLOCK - holes.get(name, 2 * BORED)
 

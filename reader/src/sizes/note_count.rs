@@ -1,20 +1,30 @@
 //! How often a hole is there holds for every row of its note (#534): `2X Ø9 THRU` over `⌴ Ø14 ↧6` are two holes and two counterbores.
-//! Only a row that says that it is of the same hole takes the count, and one with a count of its own keeps it.
-//! Provenance: original code.
+//! Only a row that says that it is of the same hole, and can be it by its size, takes the count. One with a count of its own keeps it,
+//! and one with a leader of its own begins another note.
+//! Provenance: original code. Which drill fits a thread: pitches.rs. How much a reamer takes away: "Fundamentals of Machine Tools", TC
+//! 9-524, US Department of the Army, October 1996, page 4-24, https://archive.org/details/tc9-524, read 2027-01-01: 1/64 in for machine
+//! reamers from 1/2 to 1 in, less for smaller ones, and more for larger ones, without a number.
 
+use super::Unit;
 use super::doubt::{Doubt, Taken};
-use super::join::Item;
+use super::join::{Item, Leader, leaders_at};
+use super::letters::{tidy, upper};
 use super::pattern::patterns;
+use super::pitches::{Width, width};
 use super::reading::{About, Reading, Sort};
 use super::rings::is_of_a_hole;
 use super::unsaid::{shown, text_of};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 patterns! {
     THROUGH = any_case(r"\b(?:THRU|THROUGH|DURCH)\b");
     DRILLED = any_case(r"\bDRILL(?:ED)?\b");
     REAMED = any_case(r"\bREAM(?:ED)?\b");
 }
+
+/// What a reamer takes away at most, and the largest one for which that is known, in inches.
+const ALLOWANCE: f64 = 1.0 / 64.0;
+const LARGEST: f64 = 1.0;
 
 /// How the wall of a hole is made. Two rows that say it in the same way are two holes.
 #[derive(Clone, Copy, PartialEq)]
@@ -33,7 +43,11 @@ struct Row {
     deep: bool,
     /// A depth by itself, without a diameter.
     only_deep: bool,
+    /// Its diameter, in the unit of the sheet.
     value: Option<f64>,
+    unit: Option<Unit>,
+    /// Of a thread.
+    width: Option<Width>,
 }
 
 fn is_counted(read: &Reading) -> bool {
@@ -42,7 +56,7 @@ fn is_counted(read: &Reading) -> bool {
 
 impl Row {
     /// None: this row is about no hole, or about the circle through the middles of holes.
-    fn of(item: &Item) -> Option<Self> {
+    fn of(item: &Item, unit: Option<Unit>) -> Option<Self> {
         let main = &item.main;
         let only_deep = main.sort == Sort::Note(About::Depth);
         let thread = main.sort == Sort::Note(About::Thread);
@@ -64,26 +78,111 @@ impl Row {
             wider: main.words.iter().any(named),
             deep: item.more.iter().any(about_depth),
             only_deep,
-            value: main.value,
+            value: main.value.filter(|_| hole),
+            unit: unit.or(main.unit),
+            width: thread.then(|| width(&upper(&tidy(&text)))).flatten(),
         })
     }
 
-    /// Does this row say more about the hole of `head`, and not name another hole?
+    /// Does this row say more about the hole of `head`, and can both be one hole by their sizes?
     fn is_of(&self, head: &Self) -> bool {
-        if self.wider || self.only_deep {
-            return true;
+        let is_cut = |row: &Self| row.made == Some(Made::Cut);
+        // A wider one with its depth is a counterbore also without the word.
+        let is_bore = |row: &Self| row.wider || (row.deep && row.made.is_none());
+        let goes_on = self.through && !head.through;
+        match (is_cut(self), is_cut(head)) {
+            _ if self.only_deep => true,
+            (true, true) => false,
+            (true, false) => {
+                let is_above = head.wider || (is_bore(head) && goes_on);
+                head.is_drill_of(self) || (is_above && head.is_around(self))
+            }
+            (false, true) => {
+                let says = self.made == Some(Made::Drilled) || self.deep || goes_on;
+                (!self.wider && says && self.is_drill_of(head))
+                    || (is_bore(self) && self.is_around(head))
+            }
+            (false, false) => self.is_of_round(head, goes_on),
+        }
+    }
+
+    /// The same for two diameters.
+    fn is_of_round(&self, head: &Self, goes_on: bool) -> bool {
+        let Some((own, its)) = self.value.zip(head.value) else {
+            return false;
+        };
+        if self.wider {
+            // Below a counterbore it can be a narrower one.
+            return own > its || (head.wider && own < its);
         }
         if self.made.is_some() && head.made.is_some() {
-            return self.made != head.made;
+            return match self.made {
+                Some(Made::Reamed) => head.is_before_reamer(self),
+                _ => self.is_before_reamer(head),
+            };
         }
-        if self.made == Some(Made::Cut) {
-            return true;
+        if head.made == Some(Made::Reamed) && !head.deep && own <= its {
+            return goes_on && self.is_before_reamer(head);
         }
-        let wide = self.value.zip(head.value);
-        let wider = wide.is_none_or(|(own, its)| own > its);
-        // A wider one with its depth is a counterbore also without the word. A narrower one goes on where the first one ends.
-        (self.deep && wider) || (self.through && !head.through && !wider)
+        // A narrower one goes on where the first one ends.
+        (self.deep && own > its) || (goes_on && own <= its)
     }
+
+    /// The diameter in this unit. Where nobody knows the unit of the sheet, it is taken to be this one.
+    fn value_in(&self, unit: Unit) -> Option<f64> {
+        let by = match (self.unit, unit) {
+            (Some(Unit::Mm), Unit::Inch) => 1.0 / 25.4,
+            (Some(Unit::Inch), Unit::Mm) => 25.4,
+            _ => 1.0,
+        };
+        self.value.map(|v| v * by)
+    }
+
+    fn is_drill_of(&self, thread: &Self) -> bool {
+        let its = thread.width.as_ref().filter(|_| !self.wider);
+        let fits = |w: &Width| self.value_in(w.unit).is_some_and(|d| w.is_its_drill(d));
+        self.made != Some(Made::Reamed) && its.is_some_and(fits)
+    }
+
+    /// Whether this one is wider than the thread, as its counterbore or countersink is.
+    fn is_around(&self, thread: &Self) -> bool {
+        let is = |w: &Width| self.value_in(w.unit).is_some_and(|d| d > w.outside);
+        thread.width.as_ref().is_some_and(is)
+    }
+
+    /// Whether this drill is the one before that reamer. Where nobody knows the unit, nobody can tell.
+    fn is_before_reamer(&self, reamer: &Self) -> bool {
+        let both = [self, reamer].map(|r| r.unit.and_then(|_| r.value_in(Unit::Inch)));
+        let [Some(drill), Some(reamer)] = both else {
+            return false;
+        };
+        let away = reamer - drill;
+        // 25.4 mm are not quite 1 in for a computer.
+        away > 0.0 && away <= ALLOWANCE && reamer <= LARGEST + 1e-9
+    }
+}
+
+/// The notes with more than one row, by `Item::id`, each from the top down. `tops`: for each item, which text its note begins with. A row
+/// with a leader of its own begins another note: a list of holes.
+pub fn callouts(items: &[Item], tops: &[usize], leaders: &[Leader]) -> Vec<Vec<usize>> {
+    let mut order: Vec<usize> = (0..items.len()).collect();
+    order.sort_by(|a, b| items[*b].run.y.total_cmp(&items[*a].run.y));
+    let mut all: Vec<(Vec<usize>, HashSet<usize>)> = Vec::new();
+    let mut last: HashMap<usize, usize> = HashMap::new();
+    for i in order {
+        let own = leaders_at(&items[i].run, leaders);
+        let at = last.get(&tops[i]).copied();
+        let at = at.filter(|n| own.is_empty() || !own.is_disjoint(&all[*n].1));
+        let at = at.unwrap_or(all.len());
+        if at == all.len() {
+            all.push((Vec::new(), HashSet::new()));
+            last.insert(tops[i], at);
+        }
+        all[at].0.push(items[i].id);
+        all[at].1.extend(own);
+    }
+    let rows = all.into_iter().map(|one| one.0);
+    rows.filter(|rows| rows.len() > 1).collect()
 }
 
 /// The doubt of a count that stood in a row of its own goes with the count.
@@ -93,8 +192,8 @@ fn doubts_of_count(head: &Reading) -> Vec<Doubt> {
 }
 
 /// `callouts`: the texts of each note by their `Item::id`, from the top down. Each size has the texts beside it already: a count
-/// of its own can be one of them.
-pub fn hand_down(items: &mut [Item], callouts: &[Vec<usize>]) {
+/// of its own can be one of them. `unit`: of the sheet.
+pub fn hand_down(items: &mut [Item], callouts: &[Vec<usize>], unit: Option<Unit>) {
     let places: HashMap<usize, usize> = items
         .iter()
         .enumerate()
@@ -109,7 +208,7 @@ pub fn hand_down(items: &mut [Item], callouts: &[Vec<usize>]) {
         // A row that counts otherwise stood between: for what comes below it, nobody can tell.
         let mut unlike = false;
         for i in rows {
-            let Some(row) = Row::of(&items[i]) else {
+            let Some(row) = Row::of(&items[i], unit) else {
                 continue;
             };
             let Some((top, _)) = head.as_ref().filter(|(_, top)| row.is_of(top)) else {

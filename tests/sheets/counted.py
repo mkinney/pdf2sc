@@ -8,6 +8,7 @@ sheets. With an even seed the leader ends at the small round of the hole, with a
 words are made up; the drawing of a thread is that of tapped.py. Original code, no packages.
 """
 
+import math
 import pathlib
 import sys
 from dataclasses import dataclass
@@ -19,13 +20,13 @@ from letters import CBORE, DEEP, DEG, DIA  # noqa: E402
 from notes import AT, BOX, Cone, Note  # noqa: E402
 from parts import INCH, Bar, Long, Part, Rod  # noqa: E402
 from styles import Luck  # noqa: E402
-from tapped import SIZES, Hole, Tapped, laid, main, save  # noqa: E402
+from tapped import SIZES, Hole, Sizes, Tapped, laid, main, save  # noqa: E402
 
 BORE, SINK = f"{CBORE} {DIA}14 {DEEP}6", f"CSK {DIA}16 X 90{DEG}"
 # What is cut at a place, from the top down: (diameter, how deep it ends, the diameter at its lower end when it is a cone).
 PLAIN, BORED, SUNK = ((9, None),), ((14, 6), (9, None)), ((16, 3.5, 9), (9, None))
 SMALL, DEEPER = ((14, 6), (7, None)), ((16, 1, 14), (14, 6), (9, None))
-INCHES = ((0.5, 0.2), (0.25, None))
+INCHES, TAPPED = ((0.5, 0.2), (0.25, None)), ((5, None),)
 
 
 @dataclass(frozen=True)
@@ -36,9 +37,19 @@ class Form:
     comes: str = "part"  # "part": the part; "mark": the part, and never without a mark; "question": no part
     unit: str = "mm"
     stray: bool = False  # a number that belongs to nothing stands at a short line beside the view
-    threads: int = 0  # so many of the holes have a thread
-    body = "block"
+    threads: tuple = ()  # at which places the hole has a thread
+    leads: int | None = None  # the second row has a leader of its own, to this place
+    thread, body = SIZES["mm"], "block"
     end, through, point, wide = "even", True, False, "wider"  # of the threads, as in tapped.py
+
+
+# A thread and its drill by plugin/src/build/thread_table.rs; the other numbers of `Sizes` are not used here.
+M6 = Sizes("M6X1", 6, 5, 1, 12, 16, (), BOX["mm"], AT["mm"][0], (0, 0))
+
+
+class Listed(Form):
+    """Rows for unlike holes, one below the other, each with a leader of its own. The thread has no counterbore."""
+    thread, wide = M6, ""
 
 
 def bored(about, *rows, **more):
@@ -66,7 +77,7 @@ FORMS = {
     "sink": bored("a countersink", HEAD, SINK, cut=SUNK),
     "sink-stray": bored("the same, and a number beside the view that belongs to nothing", HEAD, SINK, cut=SUNK, stray=True),
     "three": bored("three rows: the hole, its counterbore and its countersink", HEAD, BORE, SINK, cut=DEEPER),
-    "thread": bored("a thread and its counterbore", "2X M10X1.5 THRU", BORE, cut=((14, 6), (8.5, None)), threads=2),
+    "thread": bored("a thread and its counterbore", "2X M10X1.5 THRU", BORE, cut=((14, 6), (8.5, None)), threads=(0, 1)),
     # Two notes: the counts of both are for the equal counterbores together.
     "two-notes": Form("two notes with the same counterbore", (BORED, BORED, SMALL, SMALL),
                       ((f"{HEAD}\n{BORE}", 1, "right"), (f"2X {DIA}7 THRU\n{BORE}", 3, "left"))),
@@ -76,6 +87,10 @@ FORMS = {
     "both": bored("the count in both rows", HEAD, f"2X {BORE}"),
     "fewer": Form("one of the two holes has the counterbore, and its row says so", (BORED, PLAIN), ((f"{HEAD}\n1X {BORE}", 0, "right"),), "mark"),
     "low-only": bored("the count in the second row only", f"{DIA}9 THRU", f"2X {BORE}", comes="mark"),
+    # Two rows for unlike holes: the count of the first one says nothing about the second one.
+    "list": Listed("a list: two holes, and a thread at one place", (PLAIN, TAPPED, PLAIN), ((f"{HEAD}\nM6X1 THRU", 0, "right"),), threads=(1,), leads=1),
+    "list-alike": Listed("the same, and a second hole is drawn as that of the thread", (PLAIN, TAPPED, PLAIN, TAPPED),
+                         ((f"{HEAD}\nM6X1 THRU", 0, "right"),), "mark", threads=(1, 3), leads=1),
     # The sheet contradicts its note.
     "one-drawn": Form("two holes, and only one is drawn with the counterbore", (BORED, PLAIN), ((f"{HEAD}\n{BORE}", 0, "right"),), "question"),
     "three-said": bored("three are said, and two are drawn", f"3X {DIA}9 THRU", BORE, comes="question"),
@@ -116,10 +131,28 @@ class Counted(Tapped):
     """A view with the whole note in its rows, and the number that belongs to nothing."""
 
     def holes(self):
-        return [Hole(self.form, SIZES["mm"], at) for at in AT["mm"][:self.form.threads]]
+        return [Hole(self.form, self.form.thread, AT["mm"][i]) for i in self.form.threads]
 
     def round(self, one, rows, nth):
         Rows.round(self, one, rows, nth)
+        if self.form.leads is not None:
+            self.lead(AT[self.form.unit][self.form.leads], self.ends, self.form.thread.drill / 2 * self.k)
+
+    def leader(self, one, rows, nth, half, lines):
+        self.ends = super().leader(one, rows, nth, half, lines)
+        return self.ends
+
+    def lead(self, at, end, r):
+        """The leader of the second row, from the round at this place. `end`: of the leader of the first row."""
+        s, look, (x, y) = self.s, self.look, self.flat((*at, 0))
+        low = end[1] - 1.5 * look["size"]
+        bend = end[0] - look["shoulder"], low
+        far = math.dist(bend, (x, y))
+        way = (bend[0] - x) / far, (bend[1] - y) / far
+        tip = x + r * way[0], y + r * way[1]
+        s.line(*tip, *bend, look["thin"])
+        s.line(*bend, end[0], low, look["thin"])
+        s.tip(*tip, math.degrees(math.atan2(-way[1], -way[0])))
 
     def draw(self):
         super().draw()
@@ -144,7 +177,7 @@ def sheet(name, seed=0):
     if form.comes != "part":
         truth |= {"must_ask": form.about, "asks": "part"}
     if form.threads:
-        truth["threads_mm"] = [SIZES["mm"].outside] * form.threads
+        truth["threads_mm"] = [form.thread.outside] * len(form.threads)
     return s, truth
 
 

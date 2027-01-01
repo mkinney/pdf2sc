@@ -7,6 +7,7 @@ use super::doubt::Doubt;
 use super::geometry::{along, around, box_of, cross, dot, holds, minus};
 use super::ground::Ground;
 use super::leaders::Circle;
+use super::note_count::callouts;
 use super::pairs::{Open, Pair};
 use super::reading::{Reading, Sort};
 use super::run::{Run, over};
@@ -228,18 +229,20 @@ pub fn above(runs: &[&Run]) -> Vec<Option<usize>> {
     up
 }
 
+/// The leaders that end at an end of this row, by their arrows.
+pub fn leaders_at(r: &Run, leaders: &[Leader]) -> HashSet<usize> {
+    let at = |l: &&Leader| {
+        let [x, y] = r.local(l.path[l.path.len() - 1]);
+        y > r.low - 0.1 * r.size
+            && y < r.high + 0.1 * r.size
+            && (x - r.x0).abs().min((x - r.x1).abs()) < 1.1 * r.size
+    };
+    leaders.iter().filter(at).map(|l| l.arrow).collect()
+}
+
 /// Holes named one below the other, each by a leader of its own, are no callout: the leader of a row ends at an end of this
 /// row and of no other one (#48).
 fn part(up: &mut [Option<usize>], items: &[Item], leaders: &[Leader]) {
-    let own = |r: &Run| -> HashSet<usize> {
-        let at = |l: &&Leader| {
-            let [x, y] = r.local(l.path[l.path.len() - 1]);
-            y > r.low - 0.1 * r.size
-                && y < r.high + 0.1 * r.size
-                && (x - r.x0).abs().min((x - r.x1).abs()) < 1.1 * r.size
-        };
-        leaders.iter().filter(at).map(|l| l.arrow).collect()
-    };
     for low in 0..items.len() {
         let Some(high) = up[low].filter(|h| *h < items.len()) else {
             continue;
@@ -248,7 +251,7 @@ fn part(up: &mut [Option<usize>], items: &[Item], leaders: &[Leader]) {
         if both.iter().any(|i| !i.main.signed || !i.main.is_round()) {
             continue;
         }
-        let [a, b] = both.map(|i| own(&i.run));
+        let [a, b] = both.map(|i| leaders_at(&i.run, leaders));
         if !a.is_empty() && !b.is_empty() && a.is_disjoint(&b) {
             up[low] = None;
         }
@@ -259,7 +262,7 @@ pub struct Candidates {
     pub list: Vec<Candidate>,
     /// Of each item the first one of the callout that it stands in.
     pub head: Vec<usize>,
-    /// The callouts with more than one item, by `Item::id`, each from the top down.
+    /// See `note_count::callouts`.
     pub callouts: Vec<Vec<usize>>,
 }
 
@@ -299,15 +302,7 @@ pub fn candidates(
         first.unwrap_or(i)
     };
     let head: Vec<usize> = (0..items.len()).map(head).collect();
-    let mut callouts = vec![Vec::new(); runs.len()];
-    for i in 0..items.len() {
-        callouts[tops[i]].push(i);
-    }
-    callouts.retain(|c| c.len() > 1);
-    for c in &mut callouts {
-        c.sort_by(|a, b| runs[*b].y.total_cmp(&runs[*a].y));
-        c.iter_mut().for_each(|i| *i = items[*i].id);
-    }
+    let callouts = callouts(items, &tops, &drawn.leaders);
     let mut list = Vec::new();
     for (i, item) in items.iter().enumerate().filter(|(_, i)| i.main.is_size()) {
         let r = &item.run;

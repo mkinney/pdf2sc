@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::drawn::{arm, one, others_are_sure, read, round};
+use common::drawn::{arm, head, one, others_are_sure, read, round};
 use common::text;
 use pdf2sc_reader::sizes::{Doubt, Sizes};
 
@@ -141,4 +141,110 @@ fn another_hole_and_the_circle_of_the_holes_do_not_take_the_count() {
     let all = sheet(2, &rows);
     assert_eq!(said(&all, "Ø14"), (2, true));
     assert_eq!(said(&all, "Ø12"), (3, true));
+}
+
+/// How often the second row is there: a thread is a note, all else a size.
+fn second(all: &Sizes, row: &str) -> u32 {
+    let name = row
+        .split(' ')
+        .find(|w| w.contains(|c: char| c.is_ascii_digit()));
+    let name = name.expect("a size").replace("\\330", "Ø");
+    let note = all.notes.iter().find(|n| n.text.starts_with(&name));
+    note.map_or_else(|| one(all, &name).count, |n| n.count)
+}
+
+/// Each pair with whether its rows can be one hole by their sizes.
+fn compare(pairs: &[(&str, &str, bool)]) {
+    let is_wrong = |(top, low, is): &&(&str, &str, bool)| {
+        let count = second(&sheet(2, &[&format!("2X {top}"), low]), low);
+        count != if *is { 2 } else { 1 }
+    };
+    let wrong: Vec<_> = pairs.iter().filter(is_wrong).collect();
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// A list of holes: what the first one counts says nothing about the next one.
+#[test]
+fn a_hole_that_cannot_be_the_same_one_does_not_take_the_count() {
+    compare(&[
+        ("\\3309 THRU", "M6X1 THRU", false),
+        ("M6X1 THRU", "\\33020 DRILL THRU", false),
+        ("\\33010 REAM THRU", "\\3306 DRILL THRU", false),
+        ("\\33010 REAM", "\\3306 THRU", false),
+        ("\\3309 THRU", "C'BORE \\3308 X 6 DEEP", false),
+        ("M10X1.5 THRU", "C'BORE \\3309 X 6 DEEP", false),
+    ]);
+}
+
+/// The drill of a thread is wider than its core and narrower than its outside (docs/decisions/62-tap-drill.md): 4.917 and 6 for M6X1.
+#[test]
+fn a_thread_and_its_drill_are_one_hole_between_the_core_and_the_outside() {
+    compare(&[
+        ("\\3304.91 THRU", "M6X1 THRU", false),
+        ("\\3304.92 THRU", "M6X1 THRU", true),
+        ("\\3305 THRU", "M6 THRU", true),
+        ("\\3305.99 THRU", "M6X1 THRU", true),
+        ("\\3306 THRU", "M6X1 THRU", false),
+        ("M6X1 THRU", "\\3304.91 DRILL THRU", false),
+        ("M6X1 THRU", "\\3304.92 DRILL THRU", true),
+        ("M6X1 THRU", "\\3305.99 DRILL THRU", true),
+        ("M6X1 THRU", "\\3306 DRILL THRU", false),
+        // Each pitch has its own core: 8.376 and 8.647.
+        ("M10X1.5 THRU", "\\3308.5 DRILL THRU", true),
+        ("M10X1.25 THRU", "\\3308.5 DRILL THRU", false),
+        // In the unit of the sheet: .1959 in are 4.975 mm.
+        ("1/4-20 UNC THRU", "\\3304.97 DRILL THRU", false),
+        ("1/4-20 UNC THRU", "\\3304.98 DRILL THRU", true),
+        // No table has the drill of this one.
+        ("M16X2 THRU", "\\33014 DRILL THRU", false),
+    ]);
+}
+
+#[test]
+fn a_counterbore_is_wider_than_its_thread() {
+    compare(&[
+        ("M10X1.5 THRU", "C'BORE \\33010 X 6 DEEP", false),
+        ("M10X1.5 THRU", "C'BORE \\33010.1 X 6 DEEP", true),
+        ("M16X2 THRU", "C'BORE \\33026 X 6 DEEP", true),
+        ("C'BORE \\33010.1 X 6 DEEP", "M10X1.5 THRU", true),
+        ("C'BORE \\33010 X 6 DEEP", "M10X1.5 THRU", false),
+        ("C'BORE \\33014 X 6 DEEP", "M10X1.5", true),
+        // Without the word it can be another hole.
+        ("\\33014 X 6 DEEP", "M10X1.5", false),
+    ]);
+}
+
+/// 1/64 in, 0.397 mm, is what a reamer of up to 1 in takes away at most.
+#[test]
+fn a_drill_is_smaller_than_its_reamer_by_the_usual_allowance() {
+    compare(&[
+        ("\\33010 REAM", "\\33010.1 DRILL", false),
+        ("\\33010 REAM", "\\3309.8 DRILL", true),
+        ("\\33010 REAM", "\\3309.61 DRILL", true),
+        ("\\33010 REAM", "\\3309.6 DRILL", false),
+        ("\\3309.61 DRILL", "\\33010 REAM", true),
+        ("\\3309.6 DRILL", "\\33010 REAM", false),
+        ("\\33010.1 DRILL", "\\33010 REAM", false),
+        // For a larger one no number is known.
+        ("\\33025.4 REAM", "\\33025.1 DRILL", true),
+        ("\\33026 REAM", "\\33025.7 DRILL", false),
+    ]);
+}
+
+/// Two holes, one below the other, and a row of text at the leader of each. By their sizes they could be one hole.
+#[test]
+fn a_row_with_a_leader_of_its_own_does_not_take_the_count() {
+    let (x, y) = (120.0, 230.0);
+    let (tip, down) = (x + 14.0, y - 45.0);
+    for (own, count) in [(false, 2), (true, 1)] {
+        let mut out = arm(x, y, 14.0) + &round(x, down, 14.0);
+        out += &text("2X \\3305 THRU", x + 57.0, y - 3.5);
+        out += &text("M6X1 THRU", x + 57.0, y - 16.5);
+        if own {
+            let (bend, end) = (tip + 20.0, x + 54.0);
+            out += &format!("{tip} {down} m {bend} {down} l {end} {} l S\n", y - 13.0);
+            out += &head(tip, down, -1.0);
+        }
+        assert_eq!(second(&read(&out), "M6X1 THRU"), count, "{own}");
+    }
 }

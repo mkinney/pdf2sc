@@ -24,7 +24,7 @@ const WORDS: [&str; 30] = [
 ];
 
 /// The fonts of a page that have no such table.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Numbered {
     fonts: Vec<u128>,
 }

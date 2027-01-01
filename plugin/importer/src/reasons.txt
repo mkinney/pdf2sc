@@ -36,6 +36,7 @@ views that make no part, and one of them could be a flat plate with another thic
 views that make no part, and one of them could be a flat plate with more than one thickness | it could be a flat plate, but the drawing does not say so | other: is it a flat plate? Then open this file again, choose "Build it, and mark each guess", and type the right thickness
 # Lines that nothing explains.
 a view without a closed outline | the outline of one view has a gap | yourself
+a view with a gap in its edges, and nothing may be guessed | one view has a gap in its edges | other: open this file again and choose "Build it, and mark each guess", if both pieces are one view
 an edge that is drawn too small to be built | one edge is drawn too small to be built | yourself
 two places that are drawn too close to tell apart | two places are drawn too close to tell apart | yourself
 an outline that is not the outermost one | the outer edge of one view was not found | yourself

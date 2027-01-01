@@ -1,6 +1,6 @@
 # Changes of the SolidCraft plugin
 
-The part of a version is also the text of its release. Before a version is tagged, its date takes the place of "not released".
+The part of a version is also the text of its release. Add no row here: each new change is a file in `plugin/changes/`, and the release gathers them ([how](../docs/decisions/7-release.md)).
 
 ## The next version - not released
 

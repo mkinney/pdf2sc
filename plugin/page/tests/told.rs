@@ -102,6 +102,7 @@ fn a_wrong_size_that_is_alone_in_its_view_is_named_before_the_save() {
         ..Drawing::new()
     };
     let rows = [
+        "The 2 views were taken as those of one part",
         "View 2 has no dimension: it stays when a size is changed",
         "25 mm is only in Parameters: it has no place in a sketch",
     ];
@@ -113,7 +114,9 @@ fn a_wrong_size_that_is_alone_in_its_view_is_named_before_the_save() {
 fn the_page_promises_only_what_a_size_moves() {
     let moves = "In the sketches, a size that you change moves the outline, but not everywhere:";
     let nothing = "In the sketches, a change of a size moves nothing:";
-    assert_eq!(instead(&steps(84.0))["above"], moves);
+    // Which views are of one part is said first (#360).
+    let of_views = format!("How the views were taken. {moves}");
+    assert_eq!(instead(&steps(84.0))["above"], of_views);
     // Too many places, and both sizes are right.
     let many = instead(&plate(40));
     assert_eq!(many["above"], nothing, "{many}");

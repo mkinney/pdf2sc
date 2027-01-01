@@ -20,12 +20,12 @@
 4 reader/src/sizes: agree.rs asides.rs bores.rs budget.rs called_basic.rs captions.rs dates.rs depth.rs facts.rs frames.rs gather.rs general.rs hole_cells.rs hole_table.rs left_out.rs limited.rs limits.rs lost.rs meaning.rs measure.rs no_sizes.rs not_clear.rs not_read.rs notation.rs note.rs note_places.rs note_units.rs odd.rs one_side.rs order.rs other_words.rs pitches.rs reading.rs second.rs size_table.rs sound.rs speaks.rs statement.rs steps.rs sums.rs synonyms.rs threads.rs times.rs tried.rs tubes.rs turned.rs twice.rs two_lines.rs understood.rs unit_lean.rs unit_signs.rs unit_word.rs unowned.rs unsaid.rs untoleranced.rs value.rs whole.rs word_behind.rs words.rs works.rs
 4 reader/tests: asides.rs counts.rs for_some_sizes.rs limited.rs limited_orders.rs limits.rs no_sizes.rs ruled_rows.rs size_table.rs through.rs two_named.rs two_units.rs unit_signs.rs
 
-5 plugin/src/build: axes.rs beside.rs beyond.rs bridges.rs broken.rs by_kind.rs closed.rs cut.rs dashes.rs detail.rs divided.rs drawn_turns.rs enlarged.rs faces.rs frame.rs hatched.rs heads.rs heaps.rs in_line.rs in_pieces.rs left_lines.rs letters.rs meets.rs of_a_size.rs one_width.rs outer.rs ovals.rs page.rs pictures.rs readings.rs round_edges.rs settled.rs sides.rs signs.rs strokes.rs title_block.rs too_full.rs twice.rs views.rs zigzag.rs zigzag_index.rs
+5 plugin/src/build: axes.rs beside.rs beyond.rs bridges.rs broken.rs by_kind.rs closed.rs cut.rs dashes.rs detail.rs divided.rs drawn_turns.rs enlarged.rs faces.rs frame.rs gaps.rs hatched.rs heads.rs heaps.rs in_line.rs in_pieces.rs left_lines.rs letters.rs meets.rs of_a_size.rs one_width.rs outer.rs ovals.rs page.rs pictures.rs readings.rs round_edges.rs settled.rs sides.rs signs.rs strokes.rs title_block.rs together.rs too_full.rs twice.rs views.rs witnesses.rs zigzag.rs zigzag_index.rs
 5 reader/src: on_picture.rs
 5 reader/src/sizes: in_pictures.rs projection.rs symbol.rs symbol_alone.rs symbol_pic.rs
-5 reader/src: by_color.rs linework.rs one_pen.rs one_pen_heads.rs
+5 reader/src: by_color.rs closed_views.rs linework.rs net_of_lines.rs one_pen.rs one_pen_heads.rs views_alone.rs
 5 reader/tests: by_color.rs one_pen.rs symbol_hidden.rs symbol_pictures.rs
-5 plugin/importer/src: as_drawn.rs one_pen.rs several.rs
+5 plugin/importer/src: as_drawn.rs one_or_several.rs one_pen.rs several.rs
 
 6 reader/src/sizes: angles.rs arrows.rs bare.rs ends.rs half_heads.rs leaders.rs levels.rs none.rs pairs.rs stepped.rs strip.rs zero_lines.rs
 6 reader/src/scan: bare.rs marks.rs
@@ -60,7 +60,7 @@
 12 plugin/importer/src: again_marks.rs ask.rs circles.rs design.rs doubts.rs features.rs formula.rs guesses.rs holes.rs hollow.rs kept.rs mark.rs measured.rs model.rs not_built.rs nothing.rs one_plate.rs pages.rs params.rs points.rs reasons.txt report.rs rows.rs sha256.rs stands.rs texts.rs thoughts.rs unread.rs without.rs words.rs
 12 plugin/src: sketches.rs
 
-road plugin/importer/src: all_outputs.rs component.rs either_way.rs levels.rs lib.rs one_size.rs opened.rs part.rs saved.rs sheet.rs sizes.rs some_views.rs tried.rs want.rs
+road plugin/importer/src: all_outputs.rs built.rs component.rs either_way.rs levels.rs lib.rs one_size.rs opened.rs part.rs saved.rs second.rs sheet.rs sizes.rs some_views.rs tried.rs want.rs
 road plugin/src/build: given.rs known.rs mod.rs num.rs plan.rs plan_told.rs stopped.rs work.rs
 road reader/src: page_sizes.rs
 road reader/src/scan: mod.rs

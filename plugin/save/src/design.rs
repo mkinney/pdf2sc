@@ -59,7 +59,8 @@ pub fn design(built: &Built, unit: &Named, paper: &Paper, picture: Option<&Pictu
     out
 }
 
-/// `title`: it says that this is no part. The drawing lies under the sketches of its views, as large as they are.
+/// `title`: it says that this is no part. The drawing is as large as the sketches of its views. It lies under them, or left of them when
+/// they lie on their own planes.
 pub fn without_part(
     title: &str,
     sketches: Option<&Sketches>,
@@ -71,7 +72,9 @@ pub fn without_part(
     let wide = paper.wide / paper.unit * sketches.map_or(paper.unit, |s| s.by);
     let (features, own) = sketches.map_or_else(Default::default, |s| s.features(FIRST));
     let params = [params, &own].concat();
-    let canvas = picture.map(|p| canvas(p, 0.0, wide, true));
+    let begins = sketches.and_then(Sketches::begins);
+    let left = begins.map_or(0.0, |x| x - APART - wide);
+    let canvas = picture.map(|p| canvas(p, left, wide, true));
     let mut out = whole(title, &params, &features, canvas);
     unit.put(&mut out);
     out

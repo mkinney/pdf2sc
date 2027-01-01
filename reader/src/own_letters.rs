@@ -41,7 +41,7 @@ impl Substitutes {
     }
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct OwnLetters {
     pub substitutes: Substitutes,
     fonts: HashMap<u128, HashMap<u32, char>>,

@@ -62,7 +62,8 @@ A pull request changes files of one slice. One that must touch two gives its rea
 `plugin/CHANGELOG.md`, `tests/sheets/known.json` and the lists of modules are where pull requests of different slices meet. The plan has one file for each change and for each known sheet, with a script that gathers them (its step 8).
 
 - [scripts/gather.py](../../scripts/gather.py) is that script. A change is one small file with its rows for the changelog, and the rows are gathered in the order of the names of the files, so that the list is the same whichever pull request is merged first. A known sheet `block/tidy` is the file `block/tidy.json`. `split` writes the list of today into such files, and the test holds that they say the same when they are gathered again.
-- **The switch is not made yet.** `plugin/ci/release.py` reads the changelog and `test_styles.py` reads `known.json`, so the switch changes files that 10 and 7 of the open pull requests touch. It is the first pull request after they are in: `plugin/changes/` and `tests/sheets/known/` are proposed as the folders, until each slice has its own.
+- **The changelog is switched** ([#600](https://github.com/mkinney/pdf2sc/issues/600)): a change is a file in `plugin/changes/`, and `plugin/ci/release.py` gathers them for a release. `plugin/CHANGELOG.md` keeps the rows that it had.
+- **The known sheets are not switched yet.** `test_styles.py` reads `known.json`, which open pull requests touch. `tests/sheets/known/` is proposed as the folder, until each slice has its own.
 - The lists of modules end when each slice is a crate.
 
 ## The way there
@@ -72,9 +73,10 @@ A pull request changes files of one slice. One that must touch two gives its rea
 | The board: an issue for each slice, the table in #301 | done |
 | The crate `sheet` with `Claim`, the seam types and the test that no doubt gets lost; nobody uses it | [#321](https://github.com/mkinney/pdf2sc/pull/321) |
 | `slices/today.txt` and the script of the CI rule, not switched on | [#321](https://github.com/mkinney/pdf2sc/pull/321) |
-| The script that gathers one file for each change and each known sheet; nothing reads it | [#321](https://github.com/mkinney/pdf2sc/pull/321) |
+| The script that gathers one file for each change and each known sheet | [#321](https://github.com/mkinney/pdf2sc/pull/321) |
+| The release reads the gathered changes | [#600](https://github.com/mkinney/pdf2sc/issues/600) |
 | `read()` of the reader is five public functions, each of which shows what it found in the seam types; the same output byte for byte | [#324](https://github.com/mkinney/pdf2sc/pull/324) |
-| The release and `test_styles.py` read the gathered files; the two lists go | after that |
+| `test_styles.py` reads the gathered sheets; `known.json` goes | after that |
 | Views before the ties, from lines alone; `Settled` as the one place for unit, scale and projection; the importer hands claims to the builder | steps 4 to 6 of the plan |
 | Each slice a crate in its folder; the CI rule on | step 7 of the plan |
 

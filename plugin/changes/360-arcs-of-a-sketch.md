@@ -1,0 +1,1 @@
+- Repaired: in a sketch without a part, an arc that is nearly a whole circle was left out, and an arc round the middle of another curve could make SolidCraft mark the sketch as broken ([#360](https://github.com/mkinney/pdf2sc/issues/360)).

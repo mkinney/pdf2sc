@@ -169,8 +169,11 @@ pub struct Without {
     /// Which sizes and places of the sketches do not move or do not agree: each row, and what stands behind it.
     pub told: Vec<[String; 2]>,
     /// The words above them: whether a size moves anything at all.
-    pub above: &'static str,
+    pub above: String,
 }
+
+/// Above the rows when some are about the views.
+const OF_VIEWS: &str = "How the views were taken";
 
 type Doubts = BTreeMap<usize, Vec<String>>;
 
@@ -233,9 +236,18 @@ pub fn without(mut file: File, mut doubts: Doubts, against: bool) -> Option<With
     let told = sketches.as_ref().zip(params.as_ref()).map(|(s, p)| {
         let size = |i: usize| as_written(&p.names, &p.all, i);
         let told = s.told();
-        (rows(&told, &size, inch), above(&told))
+        (rows(&told, &size, inch), above(&told).to_string())
     });
-    let (told, above) = told.unwrap_or_default();
+    let (mut told, mut above) = told.unwrap_or_default();
+    // Which views are of one part comes first, also when no size is there (#360).
+    let of_views = sketches.as_ref().map_or(&[][..], Sketches::of_views);
+    if !of_views.is_empty() {
+        above = match told.is_empty() {
+            true => format!("{OF_VIEWS}:"),
+            false => format!("{OF_VIEWS}. {above}"),
+        };
+        told.splice(0..0, of_views.iter().cloned());
+    }
     let params = params.map_or(Vec::new(), |p| p.all);
     let out = Without {
         views: sketches.as_ref().map_or(0, Sketches::count),

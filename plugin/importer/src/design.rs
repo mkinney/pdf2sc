@@ -126,7 +126,9 @@ pub fn design(page: Option<&Page>, picture: Option<&Picture>, more: &More) -> Va
     let mut canvases = Vec::new();
     let mut hidden = Vec::new();
     if let Some(page) = page {
-        let left = more.from.map_or(0.0, |x| x - APART - page.width * MM);
+        // Views on their own planes stand beside the sheet, as a part does.
+        let from = more.from.or(views.and_then(Sketches::begins));
+        let left = from.map_or(0.0, |x| x - APART - page.width * mm);
         canvases.extend(picture.map(|p| canvas(p, page, left, mm, !alone)));
         if !alone || picture.is_none() {
             let plane = json!({"type": "origin", "name": "XY"});

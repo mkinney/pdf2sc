@@ -74,7 +74,7 @@ pub fn parts(shapes: &[Heap]) -> Vec<Vec<usize>> {
 }
 
 /// `1, 3 and 4`.
-fn listed(all: &[usize]) -> String {
+pub(super) fn listed(all: &[usize]) -> String {
     let all: Vec<String> = all.iter().map(|i| (i + 1).to_string()).collect();
     match all.as_slice() {
         [first @ .., last] if !first.is_empty() => format!("{} and {last}", first.join(", ")),

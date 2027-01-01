@@ -8,9 +8,9 @@ name: Letters slice
 on:
   push:
     branches: [main]
-    paths: ["slices/02-letters/**", "sheet/**", "Cargo.toml", "tests/sheets/**", "tests/signs/**", "tests/drawings/pen.py", ".github/workflows/letters-slice.yml"]
+    paths: ["slices/02-letters/**", "sheet/**", "Cargo.toml", "tests/sheets/**", "tests/signs/**", "tests/charts/**", "tests/drawings/pen.py", ".github/workflows/letters-slice.yml"]
   pull_request:
-    paths: ["slices/02-letters/**", "sheet/**", "Cargo.toml", "tests/sheets/**", "tests/signs/**", "tests/drawings/pen.py", ".github/workflows/letters-slice.yml"]
+    paths: ["slices/02-letters/**", "sheet/**", "Cargo.toml", "tests/sheets/**", "tests/signs/**", "tests/charts/**", "tests/drawings/pen.py", ".github/workflows/letters-slice.yml"]
 permissions: {contents: read}
 jobs:
   letters-slice:
@@ -23,8 +23,11 @@ jobs:
         run: |
           rustup toolchain install 1.99.1 --profile minimal
           rustup default 1.99.1
-      - run: cargo build --locked --release -p pdf2sc-letters --example ask --example read_file
+      - run: cargo build --locked --release -p pdf2sc-letters --example ask --example catalogue --example read_file
       - run: python3 -I slices/02-letters/tests/test_score.py
+      - name: The catalogue of shapes, on drawn sheets with the signs that are missing most, against the list of them (#493)
+        run: python3 -I slices/02-letters/tests/test_catalogue.py
+      - run: cargo test --locked --release -p pdf2sc-letters --example catalogue
       - name: The letters cut out of the old plates are what the script makes
         run: python3 -I slices/02-letters/tests/hand/cut.py --check
       - name: The open fonts, each at a fixed commit, kept between runs

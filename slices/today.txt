@@ -44,7 +44,7 @@
 
 9 plugin/src/build: bent.rs corners.rs diameters.rs drill_points.rs ends.rs flat.rs flat_plan.rs from_lines.rs net.rs no_flat_side.rs one_plate.rs plate_side.rs prism.rs steps.rs turned.rs turned_reading.rs
 
-10 plugin/src/build: about.rs across.rs advice.rs alike.rs angles.rs aside.rs axis_holes.rs behind.rs bites.rs bolt_circle.rs chamfer_note.rs chamfers.rs counts.rs diagonal.rs drawn_holes.rs equal.rs equal_chamfers.rs explain.rs far_side.rs flat_holes.rs follows.rs harmless.rs lack.rs lengths.rs mouth_cuts.rs mouths.rs no_drill.rs no_round.rs noted_turns.rs own.rs ready.rs reference.rs round_sizes.rs side_drill.rs side_holes.rs side_walls.rs slots.rs tap_drill.rs tap_lines.rs tap_marks.rs tap_words.rs thread_groups.rs thread_note.rs thread_table.rs thread_words.rs threads.rs tolerances.rs unplaced.rs unused.rs windows.rs
+10 plugin/src/build: about.rs across.rs advice.rs alike.rs angles.rs aside.rs axis_holes.rs behind.rs bites.rs bolt_circle.rs chamfer_note.rs chamfers.rs counts.rs diagonal.rs drawn_holes.rs equal.rs equal_chamfers.rs explain.rs far_side.rs flat_holes.rs follows.rs harmless.rs lack.rs lengths.rs mouth_cuts.rs mouths.rs no_drill.rs no_round.rs noted_turns.rs own.rs ready.rs reference.rs rims.rs round_sizes.rs side_drill.rs side_holes.rs side_walls.rs slots.rs tap_drill.rs tap_lines.rs tap_marks.rs tap_words.rs thread_groups.rs thread_note.rs thread_table.rs thread_words.rs threads.rs tolerances.rs unplaced.rs unused.rs windows.rs
 10 slices/10-features/src: build.rs doubt.rs draft.rs drawn.rs explain.rs feature.rs frame.rs lib.rs nodes.rs note.rs rest.rs roles.rs shapes.rs sizes.rs sort.rs tokens.rs walls.rs words.rs
 10 slices/10-features/tests: note_forms.rs sheets.rs words.rs
 

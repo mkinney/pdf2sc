@@ -4,8 +4,10 @@
 
 use super::assign::Got;
 use super::doubt::Doubt;
-use super::join::{Drawn, Item, Place};
+use super::join::{Drawn, Item, Place, above};
 use super::pattern::patterns;
+use super::reading::Sort;
+use super::run::Run;
 use super::scale::is_off;
 use crate::shapes::distance;
 use std::collections::BTreeMap;
@@ -83,10 +85,29 @@ impl<'a> Rings<'a> {
     }
 }
 
+/// Whether it is the size of the circle through the middles of holes.
+pub fn is_bolt_circle(item: &Item) -> bool {
+    item.main.words.iter().any(|w| BOLTS.is(w))
+}
+
+/// The holes that a count in the row below their bolt circle is for, `Ø12 THRU`, `EQ SP ON Ø64 B.C.`, `8 PLCS`: there is one
+/// circle, and the diameter in the row above it has no count of its own (#475). `i`: the size of the circle.
+pub fn holes_above(items: &[Item], i: usize) -> Option<usize> {
+    let runs: Vec<&Run> = items.iter().map(|i| &i.run).collect();
+    let is = |k: &usize| {
+        let main = &items[*k].main;
+        main.sort == Sort::Diameter
+            && main.is_size()
+            && main.count == 1
+            && !is_bolt_circle(&items[*k])
+    };
+    let high = above(&runs)[i].filter(is);
+    high.filter(|_| is_bolt_circle(&items[i]))
+}
+
 pub fn is_of_a_hole(item: &Item) -> bool {
     // The circle through the middles of holes is none of the rings of one hole, and it asks already.
-    let of_bolts = |w: &String| BOLTS.is(w);
-    item.main.is_plain() && item.main.value.is_some() && !item.main.words.iter().any(of_bolts)
+    item.main.is_plain() && item.main.value.is_some() && !is_bolt_circle(item)
 }
 
 /// Gives each size of a note the ring that is as large as it says, and asks where the rings do not tell. `by_words`: the scale that

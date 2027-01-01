@@ -109,6 +109,7 @@ pub mod prism;
 pub mod readings;
 mod ready;
 pub mod reference;
+pub mod rims;
 mod round_edges;
 pub mod round_sizes;
 pub mod rounded;

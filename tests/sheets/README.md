@@ -198,25 +198,6 @@ An even seed is in mm, an odd one in inch, and two of four seeds have no hidden 
 
 [test_worded.py](../../plugin/importer/ci/test_worded.py) builds two of each with SolidCraft.
 
-## Sheets whose note counts its holes once
-
-[counted.py](counted.py) makes a block with two to four holes whose note says in one of its rows only how many there are ([#534](https://github.com/mkinney/pdf2sc/issues/534)). `python3 -I tests/sheets/counted.py --list` names the 28 forms. With an even seed the leader ends at the small round of the hole, with an odd one at the large one.
-
-| Form | The note | What has to come out |
-|---|---|---|
-| `sign`, `small-x`, `behind`, `places`, `above`, `one-line`, `four`, `inch` | `2X Ø9 THRU` over `⌴ Ø14 ↧6`, with the count as `2 x`, behind the hole, as `2 PLACES`, in a row of its own | the part |
-| `sign-stray`, `sink-stray` | the same beside a number that belongs to nothing | the part |
-| `word`, `word-behind`, `no-word`, `sink`, `three`, `thread` | the lower row is `C'BORE Ø14`, `Ø14 C'BORE`, `Ø14 X 6 DEEP`, `CSK Ø16 X 90°`, or both; a thread is the first row | the part |
-| `two-notes`, `two-and-one` | two notes with the same counterbore; the second one for one hole, without a count | the part |
-| `both` | the count in both rows | the part |
-| `fewer`, `low-only` | `1X` at the counterbore of `2X` holes, as drawn; the count at the counterbore only | the part, marked |
-| `list` | `2X Ø9 THRU` over `M6X1 THRU`, each row at a leader of its own: two holes and one thread | the part |
-| `list-alike` | the same, and a second hole is drawn as that of the thread | the part, marked |
-| `one-drawn`, `one-drawn-low`, `three-said`, `more-below` | the note says more rounds than are drawn; with `-low` its leader ends at the lower row | a question |
-| `one-drawn-two-leaders` | the same, and each of the two rows has a leader, to another hole | the part, marked |
-
-[test_counted.py](../../plugin/importer/ci/test_counted.py) builds two of each with SolidCraft, and names the forms that give a question today. It is red too when the report asks how many there are although the note says it.
-
 ## Sheets whose note settles how deep a thread goes
 
 [settled.py](settled.py) makes a turned part, an angle and a block in two or three views with one tapped hole whose note says how deep it goes ([#371](https://github.com/mkinney/pdf2sc/issues/371)). The forms with `-off` have one size with two limits, one over the other, whose line is not as long as they say. `python3 -I tests/sheets/settled.py --list` names the 178 forms.
@@ -269,6 +250,23 @@ python3 -I tests/sheets/leftout.py plate-mm-none           # leftout-plate-mm-no
 | `line` | a single one is missing in a view that has others | a question |
 
 [test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft.
+
+## Sheets with round bites at the rim
+
+[rims.py](rims.py) makes sheets of a turned part with a hub (`knob`) and of a round plate (`disc`) with 3, 4, 6 or 8 equal round bites around the rim, in mm and in inch ([#475](https://github.com/mkinney/pdf2sc/issues/475)). The note stands at one bite and says how many there are. The bites are arcs and no whole circles. `python3 -I tests/sheets/rims.py --list` names the sheets, and `rims.py knob-mm-8` makes one:
+
+| How | The sheet | What has to come out |
+|---|---|---|
+| none | as it is drawn | the part |
+| `rows` | the note has three rows, and its leader ends at the middle of a bite, beside the part | the part |
+| `behind` | one bite is not drawn in the view of the end | a question |
+| `larger` | one bite is a little larger | a question |
+| `off` | one bite stands a little off the circle | a question |
+| `aside` | one bite stands a little aside | a question |
+| `more` | the note says one more than there are | a question |
+| `ring` | as many holes as wide stand on a second circle | a question |
+
+Some `knob` sheets have as many whole holes between the bites and the hub: in one flange (`holes`, and `holes-bare` without any hidden line: the part), or before a second flange that the bites do not reach (`two`, with the walls of the holes drawn in both: the part; `two-bare`, where the holes can go through one flange or both: a question). [test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft. Of the 64 without whole holes that have to become a part, 4 are still a question: a short length between slashes, with its number in the line, is not read as one. Of the 24 with whole holes one is still a question: a round is not found where its size is marked.
 
 ## Sheets that do not name their projection
 
@@ -387,11 +385,12 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [causes.py](causes.py), [test_causes.py](test_causes.py) | the sheets with one trouble each, and their test |
 | [eitherway.py](eitherway.py), [test_eitherway.py](test_eitherway.py) | the sheets that do not name their projection, and their test |
 | [leftout.py](leftout.py), [test_leftout.py](test_leftout.py) | the sheets that leave hidden lines out, and their test |
+| [rims.py](rims.py), [test_rims.py](test_rims.py) | the sheets with round bites at the rim, and their test |
 | [laid.py](laid.py), [meeting.py](meeting.py), [test_meeting.py](test_meeting.py) | how a sheet with views of its own is laid out; the sheets whose holes end in a curve, and their test |
 | [heights.py](heights.py), [areas.py](areas.py), [slants.py](slants.py), [levels.py](levels.py), [test_levels.py](test_levels.py) | parts whose places have different heights, or one slanted edge, how they look from a side, their sheets, and their test |
 | [tapped.py](tapped.py), [test_tapped.py](test_tapped.py) | the sheets with a tapped hole from the side, and their test |
 | [worded.py](worded.py), [test_worded.py](test_worded.py) | the sheets with a thread in other words, and their test |
-| [counted.py](counted.py), [test_counted.py](test_counted.py) | the sheets whose note counts its holes once, and their test |
+| [counted.py](counted.py), [test_counted.py](test_counted.py) | the sheets whose note counts its holes once, [their forms](counted.md), and their test |
 | [settled.py](settled.py), [test_settled.py](test_settled.py) | the sheets whose note settles how deep a thread goes, and their test |
 | [crowded.py](crowded.py), [test_crowded.py](test_crowded.py) | the sheets with far more lines than their part has, and their test |
 | [notes.py](notes.py), [unsigned.py](unsigned.py), [test_notes.py](test_notes.py) | the sheets whose note is easily misread, and their test |

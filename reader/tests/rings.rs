@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::drawn::{arm, one, round, sizes_of};
+use common::drawn::{arm, head, one, round, sizes_of, two};
 use common::{text, with};
 use pdf2sc_reader::sizes::{Doubt, Size, Sizes};
 
@@ -129,6 +129,64 @@ fn a_count_holds_for_all_rings_of_the_note() {
         assert!(size.doubts.is_empty(), "{text}: {:?}", size.doubts);
         assert_eq!(size.alike.len(), 3, "{text}");
     }
+}
+
+/// The left third of a round of 12 points, with the rim through its two ends: a bite whose middle lies beside the part. Its leader ends
+/// at that middle.
+fn bite() -> String {
+    let [x, y] = AT;
+    corner() + &round(x - 6.0 - 792.0_f64.sqrt(), y, 30.0)
+}
+
+/// The same third without a rim, as at a round corner.
+fn corner() -> String {
+    let ([x, y], r) = (AT, 12.0);
+    let (c, s) = (-r * 0.5, r * 0.75_f64.sqrt());
+    let k = 4.0 / 3.0 * (std::f64::consts::PI / 6.0).tan();
+    let (u, v) = (k * s, k * c);
+    let (up, low) = (y + s, y - s);
+    format!(
+        "{} {up} m {} {} {} {} {} {low} c S\n{x} {y} m {} {y} l S\n",
+        x + c,
+        x + c - u,
+        up + v,
+        x + c - u,
+        low - v,
+        x + c,
+        x + 40.0,
+    ) + &head(x, y, -1.0)
+}
+
+/// Three rows: the count in the last one is that of the bites, and not of the circle on which they stand (#475).
+fn rows() -> String {
+    let [x, y] = [AT[0] + 43.0, AT[1] - 3.5];
+    text("\\33012 THRU", x, y)
+        + &text("EQ SP ON \\33064 B.C.", x, y - 15.0)
+        + &text("8 PLCS", x, y - 30.0)
+}
+
+#[test]
+fn a_count_below_the_bolt_circle_is_that_of_the_holes() {
+    let all = read(&(two() + &bite() + &rows()));
+    let (holes, circle) = (one(&all, "Ø12"), one(&all, "Ø64"));
+    assert_eq!((holes.count, circle.count), (8, 1));
+    is_at(&all, "Ø12", 12.0);
+    assert!(circle.points.is_empty(), "{circle:?}");
+}
+
+/// Two arcs about one middle: nobody can tell which one the leader means.
+#[test]
+fn a_leader_to_the_middle_of_two_arcs_has_no_place() {
+    let wide = format!("q 2 0 0 2 {} {} cm\n{}Q\n", -AT[0], -AT[1], bite());
+    let all = read(&(two() + &wide + &bite() + &rows()));
+    assert!(one(&all, "Ø12").points.is_empty(), "{all:?}");
+}
+
+/// Only a bite is meant by its middle: an arrow that ends at the middle of a round corner says nothing about the corner.
+#[test]
+fn a_leader_to_the_middle_of_a_round_corner_has_no_place() {
+    let all = read(&(two() + &corner() + &rows()));
+    assert!(one(&all, "Ø12").points.is_empty(), "{all:?}");
 }
 
 /// The circle through the middles of the holes is no ring of one hole.

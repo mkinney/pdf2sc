@@ -1,0 +1,51 @@
+{
+ "plates": {
+  "was a flat plate before #382, at once or after a typed thickness": {
+   "question": ["short-slope-below-letter 2", "short-slope-below-letter 3", "short-slope-below-odd 2", "short-slope-below-odd 3", "side-channel-below-letter 2", "side-channel-below-letter 3", "side-channel-below-odd 2", "side-channel-below-odd 3", "side-short-slope-below-letter 2", "side-short-slope-below-letter 3", "side-short-slope-below-odd 2", "side-short-slope-below-odd 3", "side-slope-letter 2", "side-slope-letter 3", "side-slope-odd 2", "side-slope-odd 3", "side-slope-tall-letter 0", "side-slope-tall-letter 1", "side-slope-tall-letter 2", "side-slope-tall-letter 3", "side-slope-tall-odd 0", "side-slope-tall-odd 2", "side-slope-tall-odd 3", "side-step-below-letter 2", "side-step-below-letter 3", "side-step-below-odd 2", "side-step-below-odd 3", "side-step-below-tall-letter 2", "side-step-below-tall-letter 3", "side-step-below-tall-odd 2", "slope-letter 0", "slope-letter 1", "slope-letter 2", "slope-letter 3", "slope-odd 0", "slope-odd 1", "slope-odd 2", "slope-odd 3", "slope-tall-letter 0", "slope-tall-letter 1", "slope-tall-letter 2", "slope-tall-letter 3", "slope-tall-odd 2", "slope-tall-odd 3"]
+  },
+  "the odd size is only named as not used (#395)": {
+   "part": ["part-slope-odd 1", "side-slope-tall-odd 1", "slope-tall-odd 0", "slope-tall-odd 1", "step-odd 3"]
+  },
+  "one of each other form": {
+   "part": ["chamfer 0", "channel 0", "channel-below 0", "counterbore 0", "part-slope 0", "plain 0", "short-slope 0", "short-slope-below 0", "side-short-slope-below 0", "side-slope 0", "side-slope-tall 0", "side-step-below 0", "side-step-below-tall 0", "slope 0", "slope-tall 0", "step 0", "step-below 0"],
+   "question": ["channel-below-letter 0", "channel-below-odd 0", "channel-below-unsaid 0", "channel-letter 0", "channel-odd 0", "channel-unsaid 0", "part-slope-letter 0", "part-slope-unsaid 0", "plain-odd 0", "short-slope-below-unsaid 0", "short-slope-letter 0", "short-slope-odd 0", "short-slope-unsaid 0", "side-channel-below 0", "side-channel-below-unsaid 0", "side-short-slope-below-unsaid 0", "side-slope-tall-unsaid 0", "side-slope-unsaid 0", "side-step-below-tall-unsaid 0", "side-step-below-unsaid 0", "slope-tall-unsaid 0", "slope-unsaid 0", "step-below-letter 0", "step-below-odd 0", "step-below-unsaid 0", "step-letter 0", "step-unsaid 0"]
+  }
+ },
+ "levels": {
+  "was a wrong part without a mark in the first form of #362 (the review of #396)": {
+   "question": ["either-back-holes 0"],
+   "wrong, marked": ["slanted edge front-above holes 3", "slanted edge front-side holes 11", "slanted-back-holes 0", "slanted-back-holes 2", "slanted-back-holes 3", "unseen-floor 0", "unseen-floor 3"]
+  },
+  "gave no part before #362: one of each form": {
+   "part": ["boss 0", "boss 0 without size 0", "cut-pad 0", "cut-pad 0 without size 0", "deep-rim 0", "deep-rim 0 without size 0", "holes 0", "holes 0 without size 0", "luck 4", "luck hollow 1", "luck hollow two views 5", "luck slanted front-above 1", "luck slanted hollow three 3", "luck two views 2", "pocket-and-step 0", "pocket-and-step 0 without size 0", "rim 0", "rim 0 without size 0", "round-pad 0", "round-pad 0 without size 0", "round-rim 0", "round-rim 0 without size 0", "slanted edge three holes 1", "slanted edge three holes 2", "slanted edge three holes 4", "slanted edge three holes 5", "slanted edge three holes 6", "slanted edge three holes 7", "slanted edge three holes 8", "slanted edge three holes 9", "slanted edge three holes 10", "three-heights 1", "window 0", "window 0 without size 0"]
+  },
+  "one of each other form, each edge, each kind of part by chance, and one size left out": {
+   "question": ["blind-side 0", "either-back 0", "either-pad 0", "either-slant 0", "flat-pad 0", "luck slanted front-side 0", "luck slanted hollow front-above 0", "luck slanted hollow front-side 0", "luck slanted three 0", "round-root 0", "slanted 0", "three-heights 0 without size 0", "undercut 0", "unseen-pad 0"],
+   "part": ["corners 0", "corners 0 without size 0", "one-step 0", "one-step 0 without size 0", "pad 0", "pad 0 without size 0", "side-hole 0", "side-hole 0 without size 0", "three-view-step 0", "three-view-step 0 without size 0", "two-steps 0", "two-steps 0 without size 0"],
+   "wrong, marked": ["slanted edge front-above 0", "slanted-back 0"]
+  },
+  "in first angle, for each form that had none here": {
+   "part": ["one-step 1", "rim 3", "window 3", "deep-rim 1", "slanted edge front-side 0", "slanted edge front-side holes 0", "slanted edge three 2", "luck slanted hollow three 0", "luck slanted three 4", "luck hollow two views 4", "luck hollow 5"],
+   "question": ["either-back-holes 2", "unseen-floor 1", "unseen-pad 2", "slanted 1", "round-root 1", "slanted edge front-above 2", "slanted edge front-above holes 0", "luck slanted hollow front-side 3"]
+  }
+ },
+ "crowded": {
+  "gave a part without the hole in the first form of #367, and nothing named the hole (the answer in #399)": {
+   "question": ["logo cover 0 large", "logo cover 0 small", "frame cover 0 large", "frame cover 0 small", "all cover 0 large", "all cover 0 small"]
+  },
+  "gave no part before #367: one of each crowd and part": {
+   "part": ["all cover 0", "all sleeve 0", "frame cover 0", "frame sleeve 0", "logo cover 0", "logo sleeve 1", "noted cover 0", "noted sleeve 0", "picture cover 0", "picture sleeve 0", "steps cover 0", "steps sleeve 0", "turns cover 0", "turns sleeve 0"]
+  },
+  "named in #457": {
+   "question": ["too-full cover 0", "too-full cover 1", "too-full sleeve 0", "too-full sleeve 1", "words cover 0 large", "words cover 0 small", "words sleeve 0", "words sleeve 1"],
+   "part": ["words cover 0", "words cover 1"]
+  },
+  "one of each other crowd and part, and each size of a hole without a size": {
+   "question": ["arcs cover 0", "arcs sleeve 0", "circles cover 0", "circles sleeve 0"],
+   "part": ["hatch cover 0", "hatch sleeve 0", "plain cover 0", "plain sleeve 0"]
+  },
+  "turns left out without a question in the first two forms of #367: the other looks (the second review of #399)": {
+   "part": ["turns cover 1", "turns sleeve 1", "all cover 1", "all sleeve 1"]
+  }
+ }
+}

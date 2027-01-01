@@ -237,6 +237,10 @@ FORMS = {name + end: shape for name, shape in SHAPES.items() for end in ("", UNS
 FORMS["plain" + ODD] = SHAPES["plain"]
 
 
+class NoRoom(ValueError):
+    """The sizes of this seed fit on no paper without lying on each other."""
+
+
 def height_of(part):
     """The size that says how far the form goes down: the last upright one at the right."""
     *_, its = (one for one in part.sizes if isinstance(one, Long) and one.side == "right")
@@ -281,7 +285,7 @@ def sheet(form, seed=0):
             # No size may lie on another one: nobody could read it, and a question would prove nothing.
             if (s := attempt(part, look, words, paper, scale, {"form": form, "seed": seed})) and clear(s.labels):
                 return s, truth
-    raise ValueError(f"{words}: no paper has room for it")
+    raise NoRoom(f"{words}: no paper has room for it")
 
 
 def write(out, form, seed=0):

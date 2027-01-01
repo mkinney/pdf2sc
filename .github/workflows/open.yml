@@ -1,12 +1,10 @@
 # What SolidCraft does with the importer that opens a PDF (#166): packed once, then its tests in jobs side by side, because one job came to
-# its limit of 20 minutes. What each part runs stands in plugin/importer/ci/ci_jobs.py, which prints the time of each test. Used by
-# ci.yml, and once a day by made-up-sheets.yml. No job here has an `if`: a skipped one would count as passed (plugin/ci/test_release.py).
+# its limit of 20 minutes. What each part runs stands in tests/groups.json (jobs open-1 to open-3), and scripts/groups.py runs it and says how
+# long each group took. Used by ci.yml. More of the same sheets run once a day (made-up-sheets.yml). No job here has an `if`: a skipped one
+# would count as passed (scripts/test_groups.py).
 name: Open
 on:
   workflow_call:
-    inputs:
-      parts: {type: string, required: true, description: "the parts of ci_jobs.py, as a list in JSON"}
-      limit: {type: number, default: 20, description: "minutes for one part"}
 permissions: {contents: read}
 jobs:
   pack:
@@ -46,10 +44,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.parts) }}
+        part: [1, 2, 3]
     name: part ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.limit }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -61,4 +59,7 @@ jobs:
       - name: Compile it once for all starts of SolidCraft after this (#328)
         run: python3 -I plugin/ci/precompile.py target/pdf2sc-open "$RUNNER_TEMP/compiled"
       - name: The tests of this part, and the time of each
-        run: python3 plugin/importer/ci/ci_jobs.py ${{ matrix.part }} target/pdf2sc-open "$RUNNER_TEMP/tests"
+        run: python3 scripts/groups.py merge open-${{ matrix.part }} "$RUNNER_TEMP/groups"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "times-open-${{ matrix.part }}", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}

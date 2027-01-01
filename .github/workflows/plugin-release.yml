@@ -1,6 +1,7 @@
 # A release of the SolidCraft plugin, as a draft (docs/decisions/7-release.md). Only a person starts it, on a version tag:
 # Actions > Plugin release > Run workflow > Use workflow from: the tag. It never makes a tag, never publishes, and does
-# not know the release `page`, which pages.yml keeps. Everything runs as it stands at the tag.
+# not know the release `page`, which pages.yml keeps. Everything runs as it stands at the tag. First a full run of all groups of tests has
+# to be green on the same commit (#458): Actions > Made-up sheets > Run workflow > Use workflow from: the tag.
 name: Plugin release
 on:
   workflow_dispatch:
@@ -14,7 +15,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      actions: read # whether the environment asks a person
+      actions: read # whether the environment asks a person, and the full run
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,6 +35,18 @@ jobs:
           released=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1000 --json tagName --jq '.[].tagName')
           environment=$(gh api "repos/$GH_REPO/environments/release" || true)
           python3 -I plugin/ci/release.py check "$TAG" "$GITHUB_SHA" "$released" "$environment"
+      - name: All groups of tests at their full size are green on this commit (#458)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          asked="repos/$GH_REPO/actions/workflows/made-up-sheets.yml/runs?head_sha=$GITHUB_SHA&event=workflow_dispatch&status=success&per_page=1"
+          if ! green=$(gh api "$asked" --jq '.workflow_runs[].html_url') || [ -z "$green" ]; then
+            echo "::error::no full run of the tests is green on this commit. Start one and wait for it: Actions > Made-up sheets > Run workflow > Use workflow from: $TAG, or: gh workflow run made-up-sheets.yml --ref $TAG"
+            exit 1
+          fi
+          echo "the full run: $green"
   # The build and every test of CI, on the file that is released.
   plugin:
     needs: check

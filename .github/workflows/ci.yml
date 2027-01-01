@@ -14,7 +14,7 @@ jobs:
     uses: ./.github/workflows/changes.yml
   rules:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false, fetch-depth: 2} # with the commit before, for scripts/ahead.py
@@ -22,13 +22,14 @@ jobs:
       - run: python3 scripts/test_ahead.py
       - run: python3 scripts/test_download.py
       - run: python3 scripts/test_text_only.py
-      # One after another they took more than four of the five minutes. Each writes to a folder of its own only.
-      - name: The tests of the made-up sheets, four at a time, the longest first, and the time of each
-        run: |
-          one() { start=$SECONDS; said=$(python3 "tests/sheets/test_$1.py" 2>&1); ended=$?; printf 'test_%s: ended with %s after %s s\n%s\n' "$1" "$ended" "$((SECONDS - start))" "$said"; return "$ended"; }
-          export -f one
-          printf '%s\n' make meeting plates dual old notes levels crowded eitherway settled tapped worded causes leftout slant_first judge |
-            xargs -P 4 -I{} bash -c 'one {}'
+      - run: python3 scripts/test_groups.py
+      - run: python3 scripts/test_daily.py
+      - run: python3 scripts/test_tell.py
+      - name: The tests of the made-up sheets, four at a time, and the time of each (tests/groups.json)
+        run: python3 scripts/groups.py merge rules "$RUNNER_TEMP/groups"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "times-rules", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}
       - run: python3 tests/plain/test_make.py && python3 tests/bars/test_make.py && python3 -I tests/one-or-several/test_check.py && python3 -I tests/one-or-several/check.py
       - run: python3 tests/charts/test_charts.py
       - run: python3 tests/charts/test_cases.py && python3 tests/charts/test_standards.py
@@ -121,12 +122,12 @@ jobs:
             plugin/target/reader.bin
           if-no-files-found: error
           retention-days: 30
-  # What the packed file does, in two jobs of about the same length (#328): `roundtrip` has the many parts that go through the page
-  # and the plugin, `plugin` the rest. The times of the steps in a run say which one a new step goes to.
+  # What the packed file does, in two jobs of about the same length (#328). What each runs stands in tests/groups.json, with its time: a new
+  # test goes to the shorter one (python3 scripts/groups.py list).
   plugin:
     needs: pack
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     defaults:
       run: {working-directory: plugin}
     steps:
@@ -146,60 +147,19 @@ jobs:
       - name: Install, update and remove it
         run: python3 -I ci/install.py target/to-install "$RUNNER_TEMP/install"
       - run: solidcraft-cli plugin check target/pdf2sc
-      - name: One case or more for each entry
-        run: solidcraft-cli plugin test target/pdf2sc --require-cases
-      - name: What a person clicks, one after the other
-        run: python3 -I ci/clicks.py target/pdf2sc "$RUNNER_TEMP/clicks"
-      - name: No size is taken for another one
-        run: python3 -I ci/again.py target/pdf2sc "$RUNNER_TEMP/again"
-      - name: The button Build the part, on designs that are not empty
-        run: python3 -I ci/builds.py target/pdf2sc "$RUNNER_TEMP/builds"
-      - name: A flat part from its outline and its thickness, against a calculation by hand
-        run: python3 -I ci/flat.py target/pdf2sc "$RUNNER_TEMP/flat"
       - name: The page, with the reader and the rules that `pack` has built
         run: PDF2SC_READER="$PWD/target/reader.bin" PDF2SC_RULES="$PWD/target/rules.bin" sh ../web/build.sh "$RUNNER_TEMP/page"
-      - name: The whole way of a part
-        run: |
-          PAGE="$RUNNER_TEMP/page" ROUNDTRIP_ALL=1 python3 ../tools/roundtrip/test_whole.py
-          PAGE="$RUNNER_TEMP/page" ROUNDTRIP_ALL=1 python3 ../tools/roundtrip/test_smooth.py
-          PAGE="$RUNNER_TEMP/page" ROUNDTRIP_ALL=1 python3 ../tools/roundtrip/test_same.py
-          PAGE="$RUNNER_TEMP/page" ROUNDTRIP_ALL=1 python3 ../tools/roundtrip/test_evidence.py
-          PAGE="$RUNNER_TEMP/page" python3 ../tools/roundtrip/test_small_views.py
-      - name: Each size as precise as on the drawing, and its tolerance
-        run: python3 ../tools/roundtrip/test_precision.py "$RUNNER_TEMP/page" "$RUNNER_TEMP/precision" target/pdf2sc
-      - name: The test drawings through the page and the plugin
-        run: |
-          mkdir "$RUNNER_TEMP/drawings"
-          python3 ../tools/roundtrip/test_drawings.py target/pdf2sc "$RUNNER_TEMP/page" "$RUNNER_TEMP/drawings"
-      - name: A shop sheet from the page to the part, with its volume, box and holes
-        run: |
-          mkdir "$RUNNER_TEMP/sheet"
-          python3 ../tools/roundtrip/test_sheet.py target/pdf2sc "$RUNNER_TEMP/page" "$RUNNER_TEMP/sheet"
-      - name: Models of other people, from the STEP file to the plugin
-        run: |
-          mkdir "$RUNNER_TEMP/models"
-          python3 ../tools/roundtrip/test_models.py target/pdf2sc "$RUNNER_TEMP/page" "$RUNNER_TEMP/models"
-      - name: What a sheet says without a number of its own
-        run: python3 ../tools/roundtrip/test_follows.py target/pdf2sc "$RUNNER_TEMP/follows"
-      - name: Made-up shop sheets of the usual kind, from the file of the page to the part, with volume and box
-        run: python3 ../tools/roundtrip/test_parts.py target/pdf2sc "$RUNNER_TEMP/parts"
-      # What a new person does first (#151): in headless Chrome the page's own example is opened, confirmed and saved.
-      - name: The page's own example, from the page to the part
-        run: |
-          mkdir "$RUNNER_TEMP/example"
-          python3 ../tools/roundtrip/test_example.py target/pdf2sc "$RUNNER_TEMP/page" "$RUNNER_TEMP/example"
-      - name: What the page says before the save is what the plugin says after it
-        run: |
-          mkdir "$RUNNER_TEMP/said"
-          python3 ../tools/roundtrip/test_said.py target/pdf2sc "$RUNNER_TEMP/page" "$RUNNER_TEMP/said"
-      - name: The SolidCraft files that the page saves, opened, changed and saved again (#189)
-        run: |
-          mkdir "$RUNNER_TEMP/saved"
-          python3 ../tools/roundtrip/test_saved.py "$RUNNER_TEMP/page" "$RUNNER_TEMP/saved"
+      - name: What a person clicks, and the drawings through the page and the plugin
+        working-directory: .
+        env: {PAGE: "${{ runner.temp }}/page"}
+        run: python3 scripts/groups.py merge plugin "$RUNNER_TEMP/groups"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "times-plugin", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}
   roundtrip:
     needs: pack
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     defaults:
       run: {working-directory: plugin}
     steps:
@@ -216,36 +176,24 @@ jobs:
           python3 -I ci/cases.py ci/cases.json target/pdf2sc/tests
       - name: Compile it once for all starts of SolidCraft after this (#328)
         run: python3 -I ci/precompile.py target/pdf2sc "$RUNNER_TEMP/compiled"
-      # The round trip (#8), here because its tests draw and compare with solidcraft-cli.
-      - run: python3 ../tools/roundtrip/test_roundtrip.py
       - name: The page, with the reader and the rules that `pack` has built
         run: PDF2SC_READER="$PWD/target/reader.bin" PDF2SC_RULES="$PWD/target/rules.bin" sh ../web/build.sh "$RUNNER_TEMP/page"
-      - run: python3 ../tools/roundtrip/test_another.py
-      # STEP file, drawing, the page's own reader and file, the plugin, and the part compared with the STEP file by number.
-      # The two plain plates are a question: their two views would also fit a wedge (#78).
-      - name: 42 parts through the page and the plugin
-        run: |
-          python3 ../tools/roundtrip/own_parts.py "$RUNNER_TEMP/own"
-          python3 ../tools/roundtrip/roundtrip.py "$RUNNER_TEMP/own" --out "$RUNNER_TEMP/run" --page "$RUNNER_TEMP/page" --workers 4
-          node ../tools/roundtrip/pagefile.mjs "$RUNNER_TEMP/page" "$RUNNER_TEMP/files" "$RUNNER_TEMP"/run/*.pdf
-          python3 ../tools/roundtrip/by_plugin.py target/pdf2sc "$RUNNER_TEMP/run" "$RUNNER_TEMP/files" --out "$RUNNER_TEMP/by-plugin.jsonl" --least 40
-      - name: Bars with a small end view, from 1 mm, through the page and the plugin
-        run: |
-          python3 ../tools/roundtrip/small_parts.py "$RUNNER_TEMP/bars"
-          python3 ../tools/roundtrip/roundtrip.py "$RUNNER_TEMP/bars" --out "$RUNNER_TEMP/bars-run" --page "$RUNNER_TEMP/page" --workers 4
-          node ../tools/roundtrip/pagefile.mjs "$RUNNER_TEMP/page" "$RUNNER_TEMP/bars-files" "$RUNNER_TEMP"/bars-run/*.pdf
-          python3 ../tools/roundtrip/by_plugin.py target/pdf2sc "$RUNNER_TEMP/bars-run" "$RUNNER_TEMP/bars-files" --out "$RUNNER_TEMP/bars.jsonl" --least 40
+      - name: The round trip (#8), from the STEP file through the page and the plugin, and compared by number
+        working-directory: .
+        env: {PAGE: "${{ runner.temp }}/page"}
+        run: python3 scripts/groups.py merge roundtrip "$RUNNER_TEMP/groups"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "times-roundtrip", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}
   # The reader as programs and as the page, built once (reader.yml) for `compare` and for all jobs of `signs`.
   reader:
     needs: changes
     if: needs.changes.outputs.text_only != 'true'
     uses: ./.github/workflows/reader.yml
-  # All made-up tests of signs, texts and fonts, side by side (signs.yml, #311). On main: all cases, and new seeds.
+  # All made-up tests of signs, texts and fonts, side by side (signs.yml, #311). All cases and new seeds: once a day (#458).
   signs:
     needs: reader
     uses: ./.github/workflows/signs.yml
-    with:
-      all: ${{ github.event_name == 'push' }}
   # The PDF reader and the importer that opens a PDF in SolidCraft (#166). It is in no release yet.
   # Side by side: `rust` has the lint and the tests of the code, in three jobs (rust.yml), `compare` the page's reader against the Rust
   # reader, and `open` what SolidCraft does with the importer (open.yml).
@@ -256,37 +204,22 @@ jobs:
   compare:
     needs: reader
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: {name: reader, path: "${{ runner.temp }}"}
       - run: tar -xzf "$RUNNER_TEMP/reader.tar.gz"
-      - name: The same texts, lines and sizes as the page's reader before #303
-        run: node web/tests/readers.mjs target/web-page target/release/examples/read tests target/web-page/example.pdf
-      # The rules in Rust against those of the page (#167): each difference is on the list with its reason.
-      - name: The sizes that the Rust library finds, and what it doubts
-        run: |
-          node web/tests/sizes.mjs target/web-page target/release/examples/sizes --list reader/tests/differences.json tests target/web-page/example.pdf
-          mkdir -p "$RUNNER_TEMP/styles" "$RUNNER_TEMP/doubts" "$RUNNER_TEMP/doubt-styles"
-          python3 -I tests/drawings/make.py "$RUNNER_TEMP/styles" --styles
-          python3 -I tests/doubts/make.py "$RUNNER_TEMP/doubts"
-          python3 -I tests/doubts/make.py "$RUNNER_TEMP/doubt-styles" --styles
-          node web/tests/sizes.mjs target/web-page target/release/examples/sizes "$RUNNER_TEMP/styles" "$RUNNER_TEMP/doubts" "$RUNNER_TEMP/doubt-styles"
-      - name: The page gets the sizes that its reader before gave, on each page of all these drawings (#303)
-        run: node web/tests/same.mjs target/web-page --list reader/tests/differences.json tests target/web-page/example.pdf "$RUNNER_TEMP/styles" "$RUNNER_TEMP/doubts" "$RUNNER_TEMP/doubt-styles"
-      # `--asked`: so many right lengths ask whether they are diameters. That may not grow (docs/decisions/301-round-or-flat.md).
-      - name: No diameter without a sign is a length without a question (#301), and no size fits a wrong place (#78), on made-up sheets
-        run: |
-          python3 -I tests/round-or-flat/score.py target/release/examples/sizes --strict --asked 10
-          python3 -I tests/round-or-flat/score.py target/release/examples/sizes --strict --asked 0 --sheets 1
-          python3 -I tests/sure/score.py target/release/examples/sizes --seeds 1500 --list --strict
+      - name: The Rust reader against the page's reader, and no size in doubt without a question
+        run: python3 scripts/groups.py merge compare "$RUNNER_TEMP/groups"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "times-compare", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}
   open:
     needs: changes
     if: needs.changes.outputs.text_only != 'true'
     uses: ./.github/workflows/open.yml
-    with: {parts: '["1", "2", "3"]'}
   # The same file on the other systems that people have (#130), with solidcraft-cli from its official release.
   systems:
     needs: pack
@@ -336,7 +269,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {pattern: "times-*", path: times}
+      - name: The slowest ten groups of tests in this run (#458)
+        run: python3 scripts/groups.py table times
       - name: Did all of them pass?
+        if: always()
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |

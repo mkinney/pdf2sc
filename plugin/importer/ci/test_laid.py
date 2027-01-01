@@ -17,6 +17,7 @@ sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / "tests/sheets")]
 from test_styles import WORKERS, one, ready  # noqa: E402
+from told import told  # noqa: E402
 
 SEEDS = 2
 # File in tests/sheets: so many of its sheets become the right part.
@@ -34,10 +35,11 @@ def main():
     said = ask.parse_args()
     start, scratch = time.monotonic(), pathlib.Path(said.scratch).resolve()
     files = [said.only] if said.only else list(COUNT)
-    paths = {}
+    jobs = {}
     for file in files:
         made = importlib.import_module(file)
-        paths |= {(file, name, seed): made.write(scratch / "sheets", name, seed) for name in made.SHEETS for seed in range(SEEDS)}
+        jobs |= {f"{file} {name} {seed}": (made, (file, name, seed)) for name in made.SHEETS for seed in range(SEEDS)}
+    paths = {key: made.write(scratch / "sheets", *key[1:]) for made, key in jobs.values()}
     hosts = queue.SimpleQueue()
     for i in range(WORKERS):
         hosts.put(ready(said.cli, said.package, scratch / f"host-{i}"))
@@ -63,6 +65,8 @@ def main():
         if got != COUNT[file]:
             wrong.append(f"{file}: {got} sheets are the right part, and the list says {COUNT[file]}")
     print(f"\n{len(results)} sheets in {time.monotonic() - start:.0f} s", flush=True)
+    told(len(results), [(f"{file} {name} {seed}", f"python3 -I tests/sheets/{file}.py {name} --seed {seed}", now == "wrong")
+                        for (file, name, seed), (now, _) in results.items() if any(line.startswith(f"{file} {name} {seed}: ") for line in wrong)])
     sys.exit("\n".join(["", *wrong, "", "To make a sheet again: python3 -I tests/sheets/<file>.py <name> --seed <seed>"]) if wrong else 0)
 
 

@@ -1,0 +1,86 @@
+# A run on main that is red or was cut off is told in an issue (#458): GitHub calls a job that it cuts off "cancelled", and tells nobody.
+# One issue, and then comments there. The first job reads the run and makes the text with scripts/daily_issue.py, which puts names and lines of
+# logs into code only. The second job is the only one that can write, and only issues: it has no code of the repository, and gets the text as files.
+# Both are always the version of main. Runs of pull requests are not told here: their own page shows them, and nothing of a fork gets here.
+# What GitHub said about the run when it ended is enough for a text: when it does not answer, or names no job, the run is told all the same.
+# Each question to GitHub is asked once more when it fails.
+name: Tell
+on:
+  workflow_run:
+    workflows: [CI, Pages, Made-up sheets]
+    types: [completed]
+    branches: [main]
+permissions: {}
+jobs:
+  text:
+    if: >-
+      github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.conclusion != 'skipped' &&
+      github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.event != 'pull_request_target' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # the jobs of the run, and what it kept
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false, fetch-depth: 0} # the commits since the last green run
+      - name: What the run says
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          WORKFLOW: ${{ github.event.workflow_run.workflow_id }}
+          NAME: ${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          again() { "$@" > answer || { sleep 20; "$@" > answer; } || return; cat answer; } # a try that fails can print something too
+          mkdir kept
+          again gh api "repos/$GH_REPO/actions/runs/$RUN/jobs?per_page=100" > jobs.json || echo "GitHub does not name the jobs"
+          green=$(again gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?branch=main&status=success&per_page=50" --jq 'first(.workflow_runs[] | select(.event != "pull_request")) | .head_sha') || green=
+          again gh run download "$RUN" --dir kept --pattern 'times-*' || echo "no times were kept"
+          again gh run download "$RUN" --dir kept --pattern 'result' || echo "no result was kept"
+          run=(--name "$NAME" --conclusion "$CONCLUSION" --commit "$COMMIT" --run "https://github.com/$GH_REPO/actions/runs/$RUN" --out text)
+          set -- --jobs jobs.json --times kept --since "$green"
+          if [ -f kept/result/result.json ]; then set -- kept/result/result.json "$@"; fi
+          python3 scripts/daily_issue.py "$@" "${run[@]}" || python3 scripts/daily_issue.py "${run[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: text, path: text/, if-no-files-found: error, retention-days: 30}
+  tell:
+    needs: text
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    # One after the other, so that two red runs do not open two issues. `queue: max`: up to 100 wait. Without it only one waits, and the next one
+    # takes its place, so a red run would be lost. It is at this job and not at the workflow, so that a green run, which skips it, takes no place.
+    concurrency: {group: tell, cancel-in-progress: false, queue: max}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {name: text, path: text}
+      - name: Comment in the open issue, or open it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TITLE=$(cat text/title)
+          export TITLE
+          cat > tell.sh <<'END'
+          # Only an issue of this workflow or of a person with rights here: a stranger cannot draw the reports to an issue of their own.
+          number=$(gh api --paginate "repos/$GH_REPO/issues?state=open&labels=bug&per_page=100" --jq '.[] | select(.pull_request == null and .title == env.TITLE and (.user.login == "github-actions[bot]" or (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR")))) | .number' | sort -n | sed -n 1p)
+          if [ -z "$number" ]; then
+            address=$(gh issue create --title "$TITLE" --body-file text/body.md --label bug)
+            number=${address##*/}
+          else
+            gh issue comment "$number" --body-file text/body.md
+          fi
+          echo "$number" > number
+          END
+          # Once more from its start: when the issue was opened and only the answer got lost, the second try finds it and opens no other one.
+          bash -eo pipefail tell.sh || { sleep 30; bash -eo pipefail tell.sh; }
+          number=$(cat number)
+          while read -r label; do
+            set -- gh api --silent --method POST "repos/$GH_REPO/issues/$number/labels" -f "labels[]=$label"
+            "$@" || { sleep 20; "$@"; }
+          done < text/labels

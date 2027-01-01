@@ -180,12 +180,13 @@ Every set runs with each pull request that touches code ([signs.yml](../../.gith
 | Job | What it runs |
 |---|---|
 | `signs` | the checks of the tools, the small set, the surface sign, all signs on tiny sheets, both doors |
-| `large` | one of four of the 78,753 cases, always the same ones; on main all of them |
+| `large` | one of four of the 78,753 cases, always the same ones |
 | `damage` | both kinds of scanner fuzz with their fixed seeds |
 | `texts`, four parts | each text in each font once, with damage |
 | `charts`, three parts by the form of the letters | all charts of [tests/charts](../charts/README.md) in all typefaces |
 | `ways` | each box and row of the charts alone, the ways to write a tolerance, inch or mm |
-| `new-seeds` | on main only |
+
+Once a day all 78,753 cases run, and 1000 new seeds for signs and 900 for whole texts ([458-merge-and-daily.md](../../docs/decisions/458-merge-and-daily.md)). [tests/groups.json](../groups.json) has the command of each group.
 
 The fonts are fetched at a fixed commit, each with its sum, and kept in the cache of the CI. A download that fails ends the job with the name of the font: no test runs without its font, and none passes without it.
 

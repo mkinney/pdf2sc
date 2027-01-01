@@ -35,8 +35,8 @@ static WORDS: LazyLock<Vec<Word>> = LazyLock::new(|| rows().filter_map(word_of).
 
 patterns! {
     /// How often, as it is written in Asia: 4-Ø5, 4-M6. The sign or the M says that 4-5 is meant as no range.
-    /// Only a large M: a small one is the fit of a shaft, 12-m6.
-    DASH_COUNT = new(r"^(?<n>[1-9]\d?) ?- ?(?=[⌴⌵]? ?Ø ?[\d.,]|M\d)");
+    /// Only a large M: a small one is the fit of a shaft, 12-m6. And M7 only with its pitch: alone it is a usual fit of a hole, 12-M7.
+    DASH_COUNT = new(r"^(?<n>[1-9]\d?) ?- ?(?=[⌴⌵]? ?Ø ?[\d.,]|M(?!7(?!\d|[.,]\d))\d|M7 ?[X×] ?(?:1(?:[.,]0)?|0?[.,]\d+)(?![\d.,]))");
     THREADED = any_case(r"(?<![A-Z])(?:M|G|TR) ?\d|\d ?- ?\d|(?<![A-Z])(?:UN[CFS]?|NPT|THREAD)(?![A-Z])");
     /// The circle on which holes stand: PCD 35, Ø35 PCD.
     CIRCLE_FIRST = any_case(r"(?<before>^|.* )(?:PCD|B\.C\.) ?(?:Ø ?)?(?<d>\d+(?:[.,]\d+)?)$");

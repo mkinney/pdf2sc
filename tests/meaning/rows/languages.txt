@@ -30,6 +30,11 @@ ANSICHT C2 | mm | none | - | ignored | the name of a view
 20-k6 | mm | size | len 20 | marked | a fit too
 12-h7 | mm | size | len 12 | marked | a fit too
 12-H7 | mm | size | len 12 | marked | the fit of a hole, in a large letter
+12-M7 | mm | size | len 12 | marked | the fit of a hole too, and hardly used as a thread
+52-M7 | mm | size | len 52 | marked | a bore of 52 with its fit, and not 52 threads
+12 - M7 | mm | size | len 12 | marked | with blanks
+4-M7 | mm | size | ? | asked | the fit of a small hole, or four threads that are hardly used
+12-M7 贯穿 | mm | size | len 12 through | marked | the fit of a hole that goes through
 CHAMFER C1/16 | mm | size | ? | asked | a fraction of an inch or not: no whole number behind the C
 倒角 C1/16 | mm | size | ? | asked | the same beside the Chinese word
 倒角 C0.5-1 | mm | size | ? | asked | from 0.5 to 1
@@ -63,6 +68,8 @@ FASE C0,5-1 | mm | size | ? | asked | the same beside the German word
 4-Ø5 贯穿 | mm | count | dia 5 x4 through | taken | and through
 4-Ø5 深12 | mm | count | dia 5 x4 deep 12 | taken | and a depth
 4-M6 | mm | count | thread M6 x4 | taken | four threads
+6-M8 | mm | count | thread M8 x6 | taken | six threads
+4-M7X1 | mm | count | thread M7X1 x4 | taken | with a pitch M7 is a thread and no fit
 4-M6 深12 | mm | count | thread M6 x4 deep 12 | taken | four threads and their depth
 6-Ø5 EQS | mm | count | dia 5 x6 | marked | #495: equally spaced, and not where they stand
 6-Ø5 均匀分布 | mm | count | dia 5 x6 | marked | equally spaced

@@ -14,6 +14,16 @@ pub struct Unusable {
     pub value: Option<f64>,
     /// None when no line was found.
     pub points: Vec<[f64; 2]>,
+    /// Around its text, the lower left one first and then on along its line. None when nobody knows where it stands.
+    pub corners: Option<[[f64; 2]; 4]>,
+}
+
+impl Unusable {
+    /// All its places, for what moves the whole sheet.
+    pub fn places(&mut self) -> impl Iterator<Item = &mut [f64; 2]> {
+        let corners = self.corners.iter_mut().flatten();
+        self.points.iter_mut().chain(corners)
+    }
 }
 
 /// The sizes that the importer left out, and those in the file without a number or a line: some of these stop no part, such as one
@@ -34,11 +44,12 @@ pub fn unusable(file: &File, turn: &Turn) -> Vec<Unusable> {
             .filter(|_| d.other_readings.is_empty())
             .and_then(|v| Some(v * by(d)?)),
         points: d.points.clone(),
+        corners: None,
     });
     let all = own.chain(file.unusable.iter().cloned());
-    all.map(|u| Unusable {
-        points: u.points.iter().map(|p| turn.at(*p)).collect(),
-        ..u
+    all.map(|mut u| {
+        u.places().for_each(|p| *p = turn.at(*p));
+        u
     })
     .collect()
 }

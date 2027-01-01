@@ -349,13 +349,14 @@ impl Sheet<'_> {
     /// A size that was seen and could not be used, when it can be the missing one. A number that is larger than the whole view is
     /// neither a place nor a round in it.
     fn can_be_about(&self, about: &About, v: &View) -> Option<&Unusable> {
-        let whole = mm_per_point(v, &self.sizes).map(|by| by * dist([v.x0, v.y0], [v.x1, v.y1]));
+        let by = mm_per_point(v, &self.sizes);
+        let whole = by.map(|by| by * dist([v.x0, v.y0], [v.x1, v.y1]));
         let too_large = |u: &Unusable| {
             let larger = u.value.zip(whole).is_some_and(|(mm, all)| mm > all);
             u.points.is_empty() && larger
         };
         let mut all = self.unusable.iter();
-        all.find(|u| !too_large(u) && can_be_about(u, about, v))
+        all.find(|u| !too_large(u) && can_be_about(u, about, v, by))
     }
 }
 

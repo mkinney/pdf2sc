@@ -70,6 +70,8 @@ function against(unit, result) {
   if (own && own !== unit && byFractions(result)) return "The sizes are fractions, as on a drawing in inches, please check.";
   if (own && own !== unit) return result.unit ? `The drawing says ${WORDS[own]}, please check.` : `The lengths fit the scale only in ${WORDS[own]}, please check.`;
   const other = unit === "mm" ? "inch" : "mm";
+  // The reader took this one, and the sheet names both (reader/src/sizes/unit_rule.rs).
+  if (result?.unit && result.units?.length > 1) return `But the drawing names ${WORDS[other]} too, please check.`;
   const n = result?.marks?.[other];
   return n ? `But ${n} ${sizesSay(n, other)}, please check.` : "";
 }

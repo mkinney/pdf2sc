@@ -226,6 +226,7 @@ fn an_arc_is_measured_in_its_own_view_wherever_its_middle_lies() {
         text: "R3S".into(),
         value: None,
         points: at.to_vec(),
+        corners: None,
     });
     says(unusable, "the size \"R3S\" can be about this");
 }

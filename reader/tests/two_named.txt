@@ -1,0 +1,60 @@
+inch, note in MILLIMETERS, amount,  / : jjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjjjjjj jjjjjjjjjj jjjjjjjjjjjjjjjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjj
+inch, note in MILLIMETERS, amount, UNITS: / : jjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjjjjjj jjjjjjjjjj jjjjjjjjjjjjjjjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjj
+inch, note in MILLIMETERS, amount, DIMENSIONS ARE IN / : jjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjjjjjj jjjjjjjjjj jjjjjjjjjjjjjjjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjj
+inch, note in MILLIMETERS, amount, UNITS: / IN: jjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjjjjjj jjjjjjjjjj jjjjjjjjjjjjjjjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjj
+inch, note in MILLIMETERS, no amount, UNITS: / IN: MMMMMMMMMMMMMMM MMMMMMMMMMMMMMM MMMmMMmMmm MMMmMMmMmm MMMMMMMMMMMMMMMMMMMMMMMMMMMM MMMMMMMMMMmMMMM MMMMMM
+inch, note in MILLIMETERS, amount, UNITS: / DECIMAL INCH: jjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjjjjjj jjjjjjjjjj jjjjjjjjjjjjjjjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjj
+inch, note in MILLIMETERS, no amount, UNITS: / DECIMAL INCH: MMMMMMMMMMMMMMM MMMMMMMMMMMMMMM MMMmMMmMmm MMMmMMmMmm MMMMMMMMMMMMMMMMMMMMMMMMMMMM MMMMMMMMMMmMMMM MMMMMM
+inch, note in MILLIMETERS, amount, DECIMAL INCH / : jjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjjjjjj jjjjjjjjjj jjjjjjjjjjjjjjjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjj
+inch, note in MILLIMETERS, no amount, DECIMAL INCH / : MMMMMMMMMMMMMMM MMMMMMMMMMMMMMM MMMmMMmMmm MMMmMMmMmm MMMMMMMMMMMMMMMMMMMMMMMMMMMM MMMMMMMMMMmMMMM MMMMMM
+inch, note in MILLIMETERS, amount, DIMENSIONS ARE IN / IN.: jjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjjjjjj jjjjjjjjjj jjjjjjjjjjjjjjjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjj
+inch, note in MILLIMETERS, no amount, DIMENSIONS ARE IN / IN.: MMMMMMMMMMMMMMM MMMMMMMMMMMMMMM MMMmMMmMmm MMMmMMmMmm MMMMMMMMMMMMMMMMMMMMMMMMMMMM MMMMMMMMMMmMMMM MMMMMM
+inch, note in MILLIMETERS, amount, UNITS: IN / : jjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjjjjjj jjjjjjjjjj jjjjjjjjjjjjjjjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjj
+inch, note in MILLIMETERS, no amount, UNITS: IN / : jjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjjjjjj jjjjjjjjjj jjjjjjjjjjjjjjjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjj
+inch, note in MILLIMETERS, amount, DIMENSIONS ARE IN INCHES / : jjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjjjjjj jjjjjjjjjj jjjjjjjjjjjjjjjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjj
+inch, note in MILLIMETERS, no amount, DIMENSIONS ARE IN INCHES / : jjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjjjjjj jjjjjjjjjj jjjjjjjjjjjjjjjjjjjjjjjjjjjj jjjjjjjjjjjjjjj jjjjjj
+inch, note in (MM), amount,  / : IIIIIIIIIIIIIII jjIIIjIIIIIIIII jjIjjIjIjj IIIjIIjIjj IIIIIIIIIIIIIIIIIIIIIIIIIIII IIIIIIIIIIjIIII IIIIII
+inch, note in (MM), amount, UNITS: / : IIIIIIIIIIIIIII jjIIIjIIIIIIIII jjIjjIjIjj IIIjIIjIjj IIIIIIIIIIIIIIIIIIIIIIIIIIII IIIIIIIIIIjIIII IIIIII
+inch, note in (MM), amount, DIMENSIONS ARE IN / : IIIIIIIIIIIIIII jjIIIjIIIIIIIII jjIjjIjIjj IIIjIIjIjj IIIIIIIIIIIIIIIIIIIIIIIIIIII IIIIIIIIIIjIIII IIIIII
+inch, note in (MM), amount, UNITS: / IN: IIIIIIIIIIIIIII jjIIIjIIIIIIIII jjIjjIjIjj IIIjIIjIjj IIIIIIIIIIIIIIIIIIIIIIIIIIII IIIIIIIIIIjIIII IIIIII
+inch, note in (MM), no amount, UNITS: / IN: iiiiiiiiiiiiiii MMiiiMiiiiiiiii MMimMimimm iiimiimimm iiiiiiiiiiiiiiiiiiiiiiiiiiii iiiiiiiiiimiiii iiiiii
+inch, note in (MM), amount, UNITS: / DECIMAL INCH: IIIIIIIIIIIIIII jjIIIjIIIIIIIII jjIjjIjIjj IIIjIIjIjj IIIIIIIIIIIIIIIIIIIIIIIIIIII IIIIIIIIIIjIIII IIIIII
+inch, note in (MM), no amount, UNITS: / DECIMAL INCH: iiiiiiiiiiiiiii MMiiiMiiiiiiiii MMimMimimm iiimiimimm iiiiiiiiiiiiiiiiiiiiiiiiiiii iiiiiiiiiimiiii iiiiii
+inch, note in (MM), amount, DECIMAL INCH / : IIIIIIIIIIIIIII jjIIIjIIIIIIIII jjIjjIjIjj IIIjIIjIjj IIIIIIIIIIIIIIIIIIIIIIIIIIII IIIIIIIIIIjIIII IIIIII
+inch, note in (MM), no amount, DECIMAL INCH / : iiiiiiiiiiiiiii MMiiiMiiiiiiiii MMimMimimm iiimiimimm iiiiiiiiiiiiiiiiiiiiiiiiiiii iiiiiiiiiimiiii iiiiii
+inch, note in (MM), amount, DIMENSIONS ARE IN / IN.: IIIIIIIIIIIIIII jjIIIjIIIIIIIII jjIjjIjIjj IIIjIIjIjj IIIIIIIIIIIIIIIIIIIIIIIIIIII IIIIIIIIIIjIIII IIIIII
+inch, note in (MM), no amount, DIMENSIONS ARE IN / IN.: iiiiiiiiiiiiiii MMiiiMiiiiiiiii MMimMimimm iiimiimimm iiiiiiiiiiiiiiiiiiiiiiiiiiii iiiiiiiiiimiiii iiiiii
+inch, note in (MM), amount, UNITS: IN / : IIIIIIIIIIIIIII jjIIIjIIIIIIIII jjIjjIjIjj IIIjIIjIjj IIIIIIIIIIIIIIIIIIIIIIIIIIII IIIIIIIIIIjIIII IIIIII
+inch, note in (MM), no amount, UNITS: IN / : IIIIIIIIIIIIIII jjIIIjIIIIIIIII jjIjjIjIjj IIIjIIjIjj IIIIIIIIIIIIIIIIIIIIIIIIIIII IIIIIIIIIIjIIII IIIIII
+inch, note in (MM), amount, DIMENSIONS ARE IN INCHES / : IIIIIIIIIIIIIII jjIIIjIIIIIIIII jjIjjIjIjj IIIjIIjIjj IIIIIIIIIIIIIIIIIIIIIIIIIIII IIIIIIIIIIjIIII IIIIII
+inch, note in (MM), no amount, DIMENSIONS ARE IN INCHES / : IIIIIIIIIIIIIII jjIIIjIIIIIIIII jjIjjIjIjj IIIjIIjIjj IIIIIIIIIIIIIIIIIIIIIIIIIIII IIIIIIIIIIjIIII IIIIII
+mm, note in INCHES, amount,  / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in INCHES, amount, UNITS: / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in INCHES, amount, DIMENSIONS ARE IN / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in INCHES, amount, UNITS: / MM: nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in INCHES, no amount, UNITS: / MM: nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in INCHES, amount, UNITS: / METRIC: nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in INCHES, no amount, UNITS: / METRIC: nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in INCHES, amount, METRIC / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in INCHES, no amount, METRIC / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in INCHES, amount, DIMENSIONS ARE IN / MM.: nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in INCHES, no amount, DIMENSIONS ARE IN / MM.: IIIIIIIIIIIIIII IIIIIIIIIIIIIII IIIiIIiIii IIIiIIiIii IIIIIIIIIIIIIIIIIIIIIIIIIIII IIIIIIIIIIiIIII IIIIII
+mm, note in INCHES, amount, UNITS: MM / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in INCHES, no amount, UNITS: MM / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in INCHES, amount, DIMENSIONS ARE IN MM / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in INCHES, no amount, DIMENSIONS ARE IN MM / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnannnnnnn nnnnnn
+mm, note in (INCHES), amount,  / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn
+mm, note in (INCHES), amount, UNITS: / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn
+mm, note in (INCHES), amount, DIMENSIONS ARE IN / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn
+mm, note in (INCHES), amount, UNITS: / MM: nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn
+mm, note in (INCHES), no amount, UNITS: / MM: nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn
+mm, note in (INCHES), amount, UNITS: / METRIC: nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn
+mm, note in (INCHES), no amount, UNITS: / METRIC: nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn
+mm, note in (INCHES), amount, METRIC / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn
+mm, note in (INCHES), no amount, METRIC / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn
+mm, note in (INCHES), amount, DIMENSIONS ARE IN / MM.: nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn
+mm, note in (INCHES), no amount, DIMENSIONS ARE IN / MM.: IIIIIIIIIIIIIII IIIIIIIIIIIIIII IIIiIIiIii IIIiIIiIii IIIIIIIIIIIIIIIIIIIIIIIIIIII IIIIIIIIIIiIIII IIIIII
+mm, note in (INCHES), amount, UNITS: MM / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn
+mm, note in (INCHES), no amount, UNITS: MM / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn
+mm, note in (INCHES), amount, DIMENSIONS ARE IN MM / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn
+mm, note in (INCHES), no amount, DIMENSIONS ARE IN MM / : nnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnnnnnn nnnnnnnnnn nnnnnnnnnnnnnnnnnnnnnnnnnnnn nnnnnnnnnnnnnnn nnnnnn

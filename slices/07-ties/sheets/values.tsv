@@ -1,0 +1,41 @@
+# What a value with its line gives today where it is not right (#525): its name and the verdict. test_values.py --write makes it.
+from a zero: 35	asked
+from a zero, upright: 35	asked
+from a zero: 12.5	asked
+from a zero, upright: 12.5	asked
+from a zero: 80	asked
+from a zero, upright: 80	asked
+from a zero: 150	asked
+from a zero, upright: 150	asked
+from a zero: 6	asked
+from a zero, upright: 6	asked
+on a sheet with one pen: 42	asked
+on a sheet with one pen: 14.5	asked
+on a sheet with one pen: 108	asked
+on a sheet with one pen: 7.5	asked
+on a sheet with one pen: 255	asked
+shorter than 2.5 points: 0.5	asked
+shorter than 2.5 points: 1.1	asked
+shorter than 2.5 points: 0.8	asked
+shorter than 2.5 points: 0.3	asked
+shorter than 2.5 points: 2.3	asked
+a long line, its arrows rounded to a tenth of a point: 170	asked
+a long line, its arrows rounded to a tenth of a point: 200	asked
+a long line, its arrows rounded to a tenth of a point: 260	asked
+a long line, its arrows rounded to a tenth of a point: 320	asked
+a long line, its arrows rounded to a tenth of a point: 450	asked
+an angle: 30°	asked
+an angle: 45°	asked
+an angle: 60°	asked
+an angle: 90°	asked
+an angle: 120°	asked
+a small round at a leader: Ø3.5	wrong, marked
+a small round at a leader: Ø2	wrong, marked
+a small round at a leader: 4-Ø3	wrong, marked
+a thread of two rounds at a leader: M12	right, marked
+a thread of two rounds at a leader: M16	right, marked
+a thread of two rounds at a leader: M10	right, marked
+a thread of two rounds at a leader: M20x1.5	right, marked
+a thread of two rounds at a leader: M14	right, marked
+a note of two rows at a leader: Ø5 / ↧ 12	right, marked
+a note of two rows at a leader: Ø11 / ↧ 6.5	right, marked

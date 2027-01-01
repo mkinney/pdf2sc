@@ -368,6 +368,7 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [causes.py](causes.py), [more_causes.py](more_causes.py), [test_causes.py](test_causes.py) | the sheets with one trouble each, and their test |
 | [eitherway.py](eitherway.py), [test_eitherway.py](test_eitherway.py) | the sheets that do not name their projection, and their test |
 | [leftout.py](leftout.py), [test_leftout.py](test_leftout.py) | the sheets that leave hidden lines out, and their test |
+| [missing.py](missing.py), [test_missing.py](test_missing.py) | the sheets on which one size is missing ([missing.md](missing.md): which there are, and what has to come out), and their test |
 | [rims.py](rims.py), [test_rims.py](test_rims.py) | the sheets with round bites at the rim, and their test |
 | [laid.py](laid.py), [meeting.py](meeting.py), [test_meeting.py](test_meeting.py) | how a sheet with views of its own is laid out; the sheets whose holes end in a curve, and their test |
 | [heights.py](heights.py), [areas.py](areas.py), [slants.py](slants.py), [levels.py](levels.py), [test_levels.py](test_levels.py) | parts whose places have different heights, or one slanted edge, how they look from a side, their sheets, and their test |

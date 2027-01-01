@@ -3,8 +3,9 @@
 //! Provenance: original code; plane geometry. The rules are docs/decisions/201-assumed.md.
 
 use super::Given;
+use super::other_scale::InLine;
 use super::page::{View, near};
-use super::true_scale::{all, longest};
+use super::true_scale::{Compared, all, longest};
 use crate::file::{File, PageUnit};
 
 /// What the sizes of a view say about its scale.
@@ -34,10 +35,32 @@ impl Sure {
         [points * self.by, self.limit * self.by * (1.0 + beyond)]
     }
 
+    /// Whether both say the same of a line that is as long as their sizes, within what each of them can be off.
+    pub fn agrees(&self, other: &Sure) -> bool {
+        let long = |s: &Sure| s.longest.into_iter().flatten().fold(0.0, f64::max);
+        let points = long(self).min(long(other));
+        near(
+            points * self.by,
+            points * other.by,
+            4.0 * self.limit * self.by,
+        )
+    }
+
     /// Whether a size of this view runs the same way.
     pub fn runs(&self, k: usize) -> bool {
         self.longest[k].is_some()
     }
+}
+
+/// The scale of a view that says none itself, by that of another view of the part that lines up with it (other_scale.rs). None when a size of
+/// this view speaks against it, or when no size says it the way in which they line up.
+pub fn borrowed(v: &View, sizes: &[&Given], from: &Sure, by: &InLine) -> Option<Sure> {
+    let long = from.longest[by.k]?.min(by.points);
+    let (by, limit) = (from.by, from.limit);
+    let fits = |c: &Compared| near(c.points * by, c.mm, limit * (1.0 + c.points / long) * by);
+    let longest = [Some(long); 2];
+    let sure = Sure { by, longest, limit };
+    all(v, sizes).iter().all(fits).then_some(sure)
 }
 
 /// `sizes`: all that the drawing gives, also those for reference. `limit`: how far a line can be from its place (true_scale.rs).
@@ -54,10 +77,44 @@ pub fn stated(file: &File) -> Option<f64> {
     Some(25.4 / 72.0 * part? / paper?).filter(|by| in_points && by.is_finite())
 }
 
+/// How far below and above its number the line of a size with two limits may be drawn, in mm: a CAD program draws it at either of them or at
+/// the plain size, which can lie outside of both, by no more than they are apart (#376).
+fn drawn_within(given: &Given) -> Option<[f64; 2]> {
+    let [less, more] = given.limits?;
+    Some([less + less + more, more + less + more])
+}
+
 /// The same with a second witness for a view whose sizes are all as long (#301): the scale that the sheet `stated`, when the
 /// line of the longest size is as long as that scale says.
 pub fn scale_with(v: &View, sizes: &[&Given], stated: Option<f64>, limit: f64) -> Scale {
     let all = all(v, sizes);
+    let said = by_all(v, &all, stated, limit);
+    if !matches!(said, Scale::Wrong(_)) {
+        return said;
+    }
+    // The plain sizes have to agree without those that have two limits. One of these whose line fits its number is a witness too, and any
+    // other one speaks against the scale only when its line fits none of its values.
+    let (two, mut plain): (Vec<_>, Vec<_>) =
+        (all.into_iter()).partition(|c| drawn_within(c.given).is_some());
+    let Scale::Sure(Sure { by, .. }) = by_all(v, &plain, stated, limit) else {
+        return said;
+    };
+    let off = |c: &Compared| c.points * by - c.mm;
+    let (exact, other): (Vec<_>, Vec<_>) =
+        (two.into_iter()).partition(|c| off(c).abs() < limit * by);
+    let fits = |c: &Compared| {
+        let [low, high] = drawn_within(c.given).unwrap_or_default();
+        (-low - limit * by..high + limit * by).contains(&off(c))
+    };
+    if !other.iter().all(fits) {
+        return said;
+    }
+    plain.extend(exact);
+    by_all(v, &plain, stated, limit)
+}
+
+/// What these sizes say, each by its one number.
+fn by_all(v: &View, all: &[Compared], stated: Option<f64>, limit: f64) -> Scale {
     // A number with a second reading may have been read by the length of its line: it cannot prove that line.
     let witnesses = || all.iter().filter(|c| c.given.one_reading);
     let no_size = || Scale::Unknown(format!("no size at {} says its scale", v.called()));
@@ -65,7 +122,7 @@ pub fn scale_with(v: &View, sizes: &[&Given], stated: Option<f64>, limit: f64) -
         return no_size();
     };
     let by = first.mm / first.points;
-    for c in &all {
+    for c in all {
         let slip = limit * (1.0 + c.points / first.points);
         if !near(c.points * by, c.mm, slip * by) {
             let why = format!(
@@ -241,6 +298,57 @@ mod tests {
         // 0.2 points of the paper are 0.4 mm of this part, and a little more for the long one.
         assert!(!is_wrong(&[wide(200.0), part(80.4)]));
         assert!(is_wrong(&[wide(200.0), part(80.7)]));
+    }
+
+    /// A size with two limits, `less` under its number and nothing over it: 80 is the length of the line at 40 points.
+    fn limited(value: f64, less: f64) -> Given {
+        Given {
+            limits: Some([less, 0.0]),
+            ..part(value)
+        }
+    }
+
+    #[test]
+    fn a_size_with_two_limits_can_be_drawn_at_each_of_them_or_at_the_plain_size() {
+        let sure = |limited: Given| {
+            let found = scale(&[wide(200.0), high(100.0), limited]);
+            matches!(found, Scale::Sure(s) if s.measure(0, 25.0)[0] == 50.0)
+        };
+        // Drawn at the upper limit, at the lower one, and 1 mm over the upper one.
+        assert!(sure(limited(80.0, 1.0)) && sure(limited(81.0, 1.0)) && sure(limited(79.0, 1.0)));
+        // Farther away than both limits allow.
+        assert!(!sure(limited(83.0, 1.0)) && !sure(limited(77.0, 1.0)));
+        // A plain size that does not fit is no better for it, and one plain size alone proves nothing.
+        let wrong = |sizes: &[Given]| matches!(scale(sizes), Scale::Wrong(_));
+        assert!(wrong(&[wide(200.0), high(104.0), limited(81.0, 1.0)]));
+        assert!(wrong(&[wide(200.0), limited(81.0, 1.0)]));
+    }
+
+    #[test]
+    fn a_view_without_a_size_goes_by_the_one_that_it_lines_up_with() {
+        let Scale::Sure(from) = scale(&[wide(200.0), part(80.0)]) else {
+            panic!("two agree");
+        };
+        let in_line = |k: usize| InLine {
+            other: 0,
+            k,
+            points: 100.0,
+        };
+        let lent = |sizes: &[Given], k: usize| {
+            borrowed(
+                &view(),
+                &sizes.iter().collect::<Vec<_>>(),
+                &from,
+                &in_line(k),
+            )
+        };
+        let sure = lent(&[], 0).expect("nothing speaks against it");
+        assert!(sure.runs(0) && sure.runs(1));
+        assert_eq!(sure.measure(1, 50.0)[0], 100.0);
+        // Its own one size fits, or does not. And no size says the scale of the other view up and down.
+        assert!(lent(&[high(100.0)], 0).is_some());
+        assert!(lent(&[high(104.0)], 0).is_none());
+        assert!(lent(&[], 1).is_none());
     }
 
     #[test]

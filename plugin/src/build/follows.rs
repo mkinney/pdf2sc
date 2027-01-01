@@ -7,7 +7,6 @@
 
 use super::diagonal::aslant;
 use super::equal::equal;
-use super::lack::told_middle;
 use super::num::Num;
 use super::outer::Loop;
 use super::page::{Arc, View, near};
@@ -231,6 +230,15 @@ fn in_the_middle(
         solver.solve()?;
     }
     Ok(())
+}
+
+/// What is told about a hole whose middle is that of its view.
+fn told_middle(s: &Given, v: &View) -> String {
+    let (name, view) = (s.name(), v.called());
+    if s.centered.as_deref() == Some(AS_DRAWN) {
+        return format!("{name} is drawn in the middle of {view}, and no text says where it is");
+    }
+    format!("{name} is CENTERED: its middle is that of {view}")
 }
 
 /// Comes back with the counts that say nothing to the builder.

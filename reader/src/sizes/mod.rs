@@ -171,7 +171,7 @@ mod zones;
 pub use agree::Common;
 pub use areas::IN_TABLE;
 pub use areas::Why;
-pub use asides::{Aside, Topic};
+pub use asides::{Aside, Topic, counts_sheets};
 pub use assembly::{Sign, are_several};
 pub use doubt::{Doubt, Taken, Word};
 pub use facts::{

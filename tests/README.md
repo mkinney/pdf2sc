@@ -323,6 +323,12 @@ Ten sheets from documents of the US government, and two more as scans only ([#11
 
 [old-us-sheets.sha256](old-us-sheets.sha256) has the sum of each of the 43 files. [web/tests/old-us.mjs](../web/tests/old-us.mjs) checks the sums, reads each scan and each clean PDF, and fails when a row of [the table](../docs/old-us-sheets.md) gets worse, or when a size on one of the two blotted scans is called sure.
 
+## Sizes cut out of drawings
+
+| File | What it shows | Source | Licence |
+|---|---|---|---|
+| [cases.tsv](../slices/02-letters/tests/draftforge/cases.tsv) | the ink of 50 sizes of 8 sheets, each with what it says; no whole drawing | [DraftForge](https://huggingface.co/datasets/dattasid/draftforge-cad-engineering-drawings) by Siddhartha Datta, test split, revision `ef6f394eee898b58e26265b149ecd51deaa15d5a`; cut, set level, scaled, in another font ([what was changed](../slices/02-letters/tests/draftforge/README.md)) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the letters are DejaVu Sans, Bitstream Vera licence |
+
 ## What is not here
 
 **Not taken:** the pictures of *Blueprint Reading* (wtcs.pressbooks.pub/blueprintreading). The text of that book is CC BY 4.0, but its chapters say that all images are "licensed under CC BY-NC 4.0 except where otherwise noted", and not for commercial use is not free for all.

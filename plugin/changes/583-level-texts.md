@@ -1,0 +1,1 @@
+- A Ø or R with a level text belongs to its round also when its line bends a little where it leaves the round ([#583](https://github.com/mkinney/pdf2sc/issues/583)). Before, the report asked which line the size belongs to.

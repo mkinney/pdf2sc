@@ -95,6 +95,21 @@ fn all_missing_sizes_are_one_list_and_a_no_asks_for_the_first() {
     is(&said(&file, &yes), "can", "can");
 }
 
+/// The page keeps the yes to one odd line while the sizes change. It is none to a size whose number was not read (#469).
+#[test]
+fn a_yes_to_one_line_measures_nothing_at_a_line_without_its_number() {
+    let mut file = without_places().file();
+    typed(&mut file, 10.0);
+    let plate = said(&file, &json!({}))["plate"].clone();
+    // From the left edge to the hole.
+    let unread = json!([[[100.0, 130.0], [160.0, 130.0]]]);
+    for despite in [Value::Null, json!([[532.0, 150.0], [532.0, 270.0]])] {
+        let answers = json!({"plate": plate, "unread": unread, "despite": despite});
+        let asks = said(&file, &answers);
+        assert_eq!(asks["state"], "cannot", "{despite}: {asks}");
+    }
+}
+
 #[test]
 fn a_line_that_does_not_fit_is_named_and_lit_up() {
     let file = angle(false, &[6.0], &[]).file();

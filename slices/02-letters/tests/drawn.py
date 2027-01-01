@@ -107,7 +107,11 @@ def pdf(rows, upright=()):
         body += row(name, size, LEFT, HEIGHT - height(n), words)
     for n, (name, size, words) in enumerate(upright):
         body += [f"q 0 1 -1 0 {WIDTH / 2 + STEP * n} 100 cm", *row(name, size, 0, 0, words), "Q"]
-    body = "\n".join(body)
+    return page("\n".join(body))
+
+
+def page(body):
+    """One page with these commands."""
     objects = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
                f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {WIDTH} {HEIGHT}] /Resources << >> /Contents 4 0 R >>",
                f"<< /Length {len(body)} >>\nstream\n{body}\nendstream"]

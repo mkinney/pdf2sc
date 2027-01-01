@@ -6,7 +6,7 @@ use super::arrows::{Arrows, far_end};
 use super::doubt::Doubt;
 use super::geometry::{along, around, box_of, cross, dot, holds, minus};
 use super::ground::Ground;
-use super::leaders::Circle;
+use super::leaders::{Circle, over_tip};
 use super::pairs::{Open, Pair};
 use super::parted::part;
 use super::reading::{Reading, Sort};
@@ -128,7 +128,8 @@ pub fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<f6
     }
     if d.inside && !gap && d.from > -1.0 && d.to < d.long + 1.0 {
         let ends = (t0 - d.long).abs().min(t1.abs()) < 1.3 * em;
-        return (ends && centre < 0.9 * em).then_some(0.8);
+        let at_end = (ends && centre < 0.9 * em).then_some(0.8);
+        return at_end.or_else(|| out_of_round(r, d, ground, arrows));
     }
     // Where the next arrow of a chain stops the line, no number stands at its end.
     let [before, after] = d.shut;
@@ -158,6 +159,15 @@ pub fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<f6
             (!shut && over > 2.0 && near < 0.6).then_some(0.5 + near)
         })
     })
+}
+
+/// The same for a diameter with its line inside the round, which goes on to the number from the rim with a bend (#583).
+fn out_of_round(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<f64> {
+    d.circle?;
+    let open = (0..2).filter(|i| !d.shut[*i]);
+    let paths = open.filter_map(|i| over_tip(ground, &arrows.ends, &arrows.all[d.of[i]]));
+    let scores = paths.filter_map(|path| at_leader(r, &path));
+    scores.min_by(f64::total_cmp)
 }
 
 /// Does the line go on to the number with a bend? The line itself, which runs back to its other end, is none; one that goes

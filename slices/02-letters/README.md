@@ -277,6 +277,10 @@ The sheets are drawn with the open fonts of `tests/charts` and with strokes of o
 
 What the tool cannot do: two rows that nearly touch are taken for one; a single upright stroke that is no outline of a font is taken for a line of the drawing; a sign that stands alone beside a text, as the finish sign does, is only taken when it is on three sheets or more.
 
+## One value, one test
+
+Each value of a drawing is cut out whole (a size with its limits, a sign with its number, a frame with its cells) and read alone: `tests/test_values.py` ([#525](https://github.com/mkinney/pdf2sc/issues/525)). Of 352 values of our own and of DraftForge 181 are right, 42 of them with a mark, and 39 are wrong without one. Of 50,360 on private sheets 35,096 are right, 8,473 of them with a mark, 1,226 are wrong without one, and of 607 nobody can tell whether they are one number or two. [VALUES.md](tests/VALUES.md) has the tables by way and by kind, how sure the counts are, and the causes.
+
 ## What it cannot do
 
 - A text whose ink hangs together with a line is marked, and often not read.
@@ -312,13 +316,14 @@ What the tool cannot do: two rows that nearly touch are taken for one; a single 
     python3 -I slices/02-letters/tests/catalogue.py table OUT                           what they use, from two lists of labels
     python3 -I slices/02-letters/tests/drawn.py OUT                                     the sheets for what is missing most
     python3 -I slices/02-letters/tests/test_catalogue.py                                the tool and its judge on those sheets
+    python3 -I slices/02-letters/tests/test_values.py                                   one value, one test
     python3 -I slices/02-letters/tests/own/run.py [--new 3000] [--eye FOLDER]           our own values in the patterns of real sheets
 
 `examples/read_file` reads a real file (above). `examples/ask` reads a pack and prints one line of JSON for each page; `examples/trace` shows the pieces and rows of a page. The judges are Python and share no code with the reader. `tests/pairs.rs` holds the pairs that are easily taken for each other (the point and the comma, 1 and 7, 6 and 8, 0 and O and Ø, ± and +) on `tests/pairs.pack`.
 
 The form of a pack: `case <name> [words]`, `size <w> <h>`, `cap <points>`, `s <pen> x,y ...` a stroke, `f x,y ... ; x,y ...` a filled shape with its outlines, `p <w> <h> <offset> a b c d e f` a picture whose pixels are in `<pack>.bin`, `n <left> <top> <right> <bottom> <text>` a named text, `end`.
 
-The tests of the crate run in `ci.yml` with those of the workspace. The workflow `letters-slice.yml` runs the judges of the doors, the words with signs that look alike, the sheets, the damaged sheets, the catalogue and the fixed set of `tests/own`. It is red when a sign or a text is wrong without a mark that [known.txt](tests/known.txt) does not name, and when one of that list went; and when an answer of `tests/own` is not the one of its list. It also checks that the cut-outs of `tests/hand` are what `cut.py` makes.
+The tests of the crate run in `ci.yml` with those of the workspace. The workflow `letters-slice.yml` runs the judges of the doors, the words with signs that look alike, the sheets, the damaged sheets, the catalogue, the values and the fixed set of `tests/own`. It is red when a sign or a text is wrong without a mark that [known.txt](tests/known.txt) does not name, and when one of that list went; and when an answer of `tests/own` is not the one of its list. It also checks that the cut-outs of `tests/hand` are what `cut.py` makes.
 
 ## For the slice that follows, and what the first user left open
 

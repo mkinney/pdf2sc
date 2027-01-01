@@ -1,15 +1,17 @@
 //! A sheet that is drawn with one pen (#312): the lines of its sizes are as wide as its edges, and no color tells them apart. What
 //! belongs to a size is found from the lines themselves, and no size is read for it: a line that runs into the back of an arrow
 //! head, a line that a head points at and that ends at nothing, as an extension line does shortly before its edge, and what hangs
-//! on such a line with a loose end. An edge closes an outline, so neither of its ends is loose. These lines get a thinner pen
-//! here, as other sheets draw them, so that every rule about widths holds.
+//! on such a line with a loose end; and the strokes of dashed lines and middle lines (one_pen_rows.rs). An edge closes an outline,
+//! so neither of its ends is loose. These lines get a thinner pen here, as other sheets draw them, so that every rule about widths
+//! holds.
 //! Provenance: original code; plane geometry, and the usual forms of a dimension: arrow heads that are filled, open or a slash,
 //! extension lines that go a little beyond the dimension line, and a leader with a shoulder.
 
 use crate::Page;
 use crate::one_pen_heads::{Head, heads};
 use crate::pen::Pen;
-use crate::shapes::{Point, distance};
+use crate::shapes::{Arc, Point, distance};
+use std::f64::consts::TAU;
 
 /// Points: two places are one.
 pub(crate) const AT: f64 = 0.6;
@@ -63,6 +65,17 @@ pub(crate) fn off(p: Point, [a, b]: Line) -> f64 {
     distance(p, [a[0] + along * u[0], a[1] + along * u[1]])
 }
 
+/// Whether a place is on an arc, or as good as at its end.
+pub(crate) fn is_on(arc: &Arc, p: Point) -> bool {
+    let [x, y] = minus(p, arc.centre);
+    if (x.hypot(y) - arc.radius).abs() >= AT {
+        return false;
+    }
+    let turn = (y.atan2(x) - arc.from).rem_euclid(TAU);
+    let slack = AT / arc.radius.max(AT);
+    turn < arc.sweep + slack || turn > TAU - slack
+}
+
 /// What the lines of the one pen are taken for.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Is {
@@ -76,7 +89,7 @@ pub(crate) struct Lines {
     pub all: Vec<Line>,
     pub is: Vec<Is>,
     /// The rounds of the same pen: an edge can end at one.
-    rounds: Vec<(Point, f64)>,
+    pub rounds: Vec<Arc>,
 }
 
 impl Lines {
@@ -90,14 +103,15 @@ impl Lines {
         };
         let others = (0..self.all.len()).filter(|j| *j != i && self.is[*j] == Is::Edge);
         let mut others = others.map(|j| self.all[j]).filter(|l| !same(l));
-        !others.any(|l| off(end, l) < AT)
-            && !self
-                .rounds
-                .iter()
-                .any(|(c, r)| (distance(*c, end) - r).abs() < AT)
+        !others.any(|l| off(end, l) < AT) && !self.is_at_round(end)
     }
 
-    fn take(&mut self, i: usize) -> bool {
+    /// Only where the round is drawn: the other half of the end of a slot is none.
+    pub(crate) fn is_at_round(&self, end: Point) -> bool {
+        self.rounds.iter().any(|arc| is_on(arc, end))
+    }
+
+    pub(crate) fn take(&mut self, i: usize) -> bool {
         let new = self.is[i] == Is::Edge;
         self.is[i] = Is::OfASize;
         new
@@ -226,13 +240,12 @@ impl Page {
         if which.len() > MOST {
             return 0;
         }
-        let whole =
-            |(_, pen): &&(crate::shapes::Arc, Pen)| pen.dash == "none" && is_one(pen.width, width);
+        let whole = |(_, pen): &&(Arc, Pen)| pen.dash == "none" && is_one(pen.width, width);
         let rounds = self.arcs.iter().filter(whole);
         let mut lines = Lines {
             all: which.iter().map(|i| self.lines[*i].0).collect(),
             is: vec![Is::Edge; which.len()],
-            rounds: rounds.map(|(arc, _)| (arc.centre, arc.radius)).collect(),
+            rounds: rounds.map(|(arc, _)| arc.clone()).collect(),
         };
         // A slash often has a pen of its own.
         let other = |(_, pen): &&(Line, Option<Pen>)| {
@@ -257,6 +270,7 @@ impl Page {
             lines.shafts(head);
         }
         lines.between(&heads);
+        lines.rows();
         for (i, line) in lines.all.iter().enumerate() {
             let at_tip = |h: &Head| !h.slash && off(h.tip, *line) < AT;
             if lines.is[i] == Is::Edge && heads.iter().any(at_tip) {
@@ -274,6 +288,15 @@ impl Page {
         let next: Vec<usize> = (0..lines.all.len()).filter(joined).collect();
         pointed.extend(next);
         lines.loose_ends(pointed);
+        let of_pen: Vec<usize> = (0..self.arcs.len())
+            .filter(|i| whole(&&self.arcs[*i]))
+            .collect();
+        let few = of_pen.len() <= MOST;
+        let arcs_of_sizes: Vec<usize> = (0..of_pen.len())
+            .filter(|_| few)
+            .filter(|i| lines.leads_on(*i, &heads))
+            .map(|i| of_pen[i])
+            .collect();
         let of_sizes = (0..which.len()).filter(|i| lines.is[*i] == Is::OfASize);
         let slashes = heads.iter().filter_map(|h| h.tick.map(|t| ticks[t]));
         let of_sizes: Vec<usize> = of_sizes.map(|i| which[i]).chain(slashes).collect();
@@ -301,7 +324,10 @@ impl Page {
                 pen.width = THIN * width;
             }
         }
-        self.one_pen = of_sizes.len();
-        of_sizes.len()
+        for i in &arcs_of_sizes {
+            self.arcs[*i].1.width = THIN * width;
+        }
+        self.one_pen = of_sizes.len() + arcs_of_sizes.len();
+        self.one_pen
     }
 }

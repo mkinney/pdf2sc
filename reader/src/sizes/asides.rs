@@ -6,7 +6,7 @@ use super::areas::Why;
 use super::idle::is_idle;
 use super::inspected::told;
 use super::left_out::of_picture;
-use super::letters::tidy;
+use super::letters::{readable, tidy};
 use super::not_read::not_read;
 use super::pattern::patterns;
 use super::rows::is_month;
@@ -72,7 +72,8 @@ pub enum Topic {
 pub struct Aside {
     pub topic: Topic,
     pub text: String,
-    /// The same one by one and all of them, for a list: the text, a length or a number, and why it is not used.
+    /// The same one by one and all of them, for a list: the text, a length or a number, and why it is not used. Each text is whole:
+    /// who judges it needs its end too, and who shows it cuts it (#469).
     pub each: Vec<[String; 2]>,
 }
 
@@ -80,7 +81,7 @@ pub struct Aside {
 fn once(all: &[&Left]) -> Vec<[String; 2]> {
     let mut out: Vec<[String; 2]> = Vec::new();
     for l in all {
-        let one = [shown(&l.text), l.why.said().to_string()];
+        let one = [readable(&l.text), l.why.said().to_string()];
         if !out.contains(&one) {
             out.push(one);
         }
@@ -92,6 +93,7 @@ fn once(all: &[&Left]) -> Vec<[String; 2]> {
 fn list(all: &[[String; 2]], why: bool) -> Option<String> {
     let mut out: Vec<String> = Vec::new();
     for [text, reason] in all {
+        let text = shown(text);
         let one = if why {
             format!("\"{text}\" ({reason})")
         } else {
@@ -121,7 +123,7 @@ pub fn named(all: &[String]) -> Option<String> {
 fn general(sizes: &Sizes) -> Option<Aside> {
     let g = &sizes.general;
     if g.sure() && !g.alone.is_empty() {
-        let each = plain(g.alone.iter().map(|a| shown(a)).collect());
+        let each = plain(g.alone.iter().map(|a| readable(a)).collect());
         let all = list(&each, false)?;
         return Some(Aside {
             topic: Topic::Angles,
@@ -132,7 +134,9 @@ fn general(sizes: &Sizes) -> Option<Aside> {
         });
     }
     let asked = g.questions.iter();
-    let asked: Vec<[String; 2]> = asked.map(|q| [shown(&q.text), q.why.to_string()]).collect();
+    let asked: Vec<[String; 2]> = asked
+        .map(|q| [readable(&q.text), q.why.to_string()])
+        .collect();
     let is_asked = !asked.is_empty();
     let (each, before) = if is_asked {
         let before =
@@ -140,7 +144,10 @@ fn general(sizes: &Sizes) -> Option<Aside> {
         (asked, before)
     } else {
         let before = "The general tolerance for angles is not clear, and was given to none";
-        (plain(g.angles.iter().map(|a| shown(a)).collect()), before)
+        (
+            plain(g.angles.iter().map(|a| readable(a)).collect()),
+            before,
+        )
     };
     let text = list(&each, is_asked)?;
     Some(Aside {
@@ -187,11 +194,17 @@ fn is_more_than_scale(text: &str) -> bool {
     !rest.is_empty() && !is_idle(&rest, false)
 }
 
+/// Whether it is the date or the number of the sheet and nothing else: no size of a part.
+pub fn counts_sheets(text: &str) -> bool {
+    let text = tidy(text);
+    OF_SHEET.is(&text) || is_month(&text)
+}
+
 /// A caption or a name says nothing about the shape. What has a number, is a whole sentence or has one of the words of `speaks.rs`
 /// can. That the letters of a field or of the scale are somewhere in it does not make it one of them.
 fn is_loose_in_title(sizes: &Sizes, text: &str) -> bool {
     let mut text = tidy(text);
-    if OF_SHEET.is(&text) || is_month(&text) {
+    if counts_sheets(&text) {
         return false;
     }
     // What speaks of the shape is looked for in all of it: 1/4 THK looks like a scale too.
@@ -267,7 +280,7 @@ fn left(sizes: &Sizes) -> [Option<Aside>; 5] {
         named(
             &works
                 .iter()
-                .map(|[text, what]| format!("{what} {text}"))
+                .map(|[text, what]| format!("{what} {}", shown(text)))
                 .collect::<Vec<_>>(),
         )
         .map(|all| Aside {
@@ -292,7 +305,7 @@ fn file(page: &Page, sizes: &Sizes) -> [Option<Aside>; 6] {
     };
     let comments = page.comments.len() + page.comments_left;
     let hidden = page.texts.iter().filter(|t| t.unsure);
-    let hidden = plain(hidden.map(|t| shown(&t.text)).collect());
+    let hidden = plain(hidden.map(|t| readable(&t.text)).collect());
     // When that is why no size was found, it is said there.
     let is_told = !sizes.drawn.is_empty() && page.no_sizes(sizes) == Some(NoSizes::Drawn);
     let drawn = if is_told { 0 } else { sizes.drawn.len() };

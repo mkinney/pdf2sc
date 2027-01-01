@@ -37,6 +37,7 @@ class Look:
     block: str = "iso-7200"
     wide: float = 1.0  # how much wider the texts are than usual
     high: float = 1.0  # and how much more room the rows of sizes need
+    side: float = 1.0  # and how much more those of upright lines: level texts stand beside them
 
     def on(self, inch):
         """This look on the sheet of a part with inch sizes or with millimetres."""

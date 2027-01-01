@@ -172,6 +172,15 @@ pub fn unit(page: &Page, sizes: &Sizes) -> Fact<UnitSaid> {
         return Fact::new(None, Sure::Asked, words(sizes), why);
     }
     match sizes.unit {
+        // Each word that names a unit says this one, and another rule does not (unit_rule.rs). It is taken, and asked about.
+        Some(unit) if sizes.units.len() > 1 => {
+            let fact = named(page, unit, sizes);
+            let why = match fact.sure {
+                Sure::Marked => format!("it names more than one unit, and {}", fact.why),
+                _ => format!("it names more than one unit, and {unit} can be that of one thing"),
+            };
+            Fact::new(fact.value, Sure::Asked, fact.by, why)
+        }
         Some(unit) => named(page, unit, sizes),
         None if sizes.units.len() > 1 => Fact::new(
             None,

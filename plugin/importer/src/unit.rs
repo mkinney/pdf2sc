@@ -172,6 +172,17 @@ pub fn taken(
         };
         told = Some([row, format!("{}.", large(&fact.why))]);
     }
+    if fact.sure == Sure::Asked {
+        if on_doubt != Doubt::Build {
+            return Err(refused("it names more than one unit", None));
+        }
+        let mut taken = named_both(page, sizes, unit);
+        // What else is asked about the unit stays.
+        if let (Some([_, all]), Some([_, more])) = (&mut taken.told, told) {
+            *all += &format!(" {more}");
+        }
+        return Ok(taken);
+    }
     Ok(Taken {
         unit,
         from: "drawing",
@@ -235,11 +246,7 @@ fn not_named(
         let Some(unit) = fits.and_then(|f| f.value).map(|v| v.unit) else {
             return Err(refused("it names more than one unit", None));
         };
-        let (yes, no) = (word(unit), word(other(unit)));
-        let row = format!("Guess: the unit is {yes}, but the sheet names {no} too");
-        let begin = "The drawing names mm and inches".to_string();
-        let guess = format!("it names mm and inches: it is taken as {yes}.");
-        return Ok(guessed(unit, row, &begin, signs.of(unit), Some(guess)));
+        return Ok(named_both(page, sizes, unit));
     }
     let Some(unit) = likely.filter(|_| builds || matches!(says, Says::Likely(_))) else {
         if says == Says::Differ {
@@ -275,6 +282,16 @@ fn not_named(
     };
     let guess = format!("its unit is not named: it is taken as {its}.");
     Ok(guessed(unit, row, &begin, signs.of(unit), Some(guess)))
+}
+
+/// The sheet names both units. This one is taken, and each number asks about it.
+fn named_both(page: &Page, sizes: &Sizes, unit: Unit) -> Taken {
+    let (yes, no) = (word(unit), word(other(unit)));
+    let row = format!("Guess: the unit is {yes}, but the sheet names {no} too");
+    let guess = format!("it names mm and inches: it is taken as {yes}.");
+    let signs = page.unit_signs(sizes);
+    let begin = "The drawing names mm and inches";
+    guessed(unit, row, begin, signs.of(unit), Some(guess))
 }
 
 /// Each number of the part says it, and one row of the report. `guess`: for its first line, when less than two signs say the unit.

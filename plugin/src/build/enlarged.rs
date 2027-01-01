@@ -236,6 +236,8 @@ fn set_one_back(file: &mut File, turn: &Turn) -> Option<String> {
         ends.iter_mut().for_each(go);
     }
     for u in &mut file.unusable {
+        // Without a line nobody knows if it stands at the detail, so it can be at any place.
+        u.corners = None;
         if !u.points.is_empty() && is_its(&u.points) {
             u.points.iter_mut().for_each(go);
         }

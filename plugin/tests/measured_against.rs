@@ -176,6 +176,7 @@ fn a_dimension_line_for_the_depth_is_heard_at_each_view_that_shows_the_depth() {
                 text: "l3".into(),
                 value: None,
                 points: line.to_vec(),
+                corners: None,
             });
             says(unusable, "the size \"l3\" can be about this");
         }

@@ -29,6 +29,22 @@ def inch_plate(notes, about):
     return draw
 
 
+def inch_block(notes, about, cells=()):
+    """A block of 4.50 x 2.50 x 1.25 inch at 1:1. Only its numbers, its notes and these cells speak of a unit: the title block has no scale."""
+    def draw():
+        s = pen.Sheet(size=11, unit=pen.INCH)
+        s.frame([("TITLE", "BLOCK"), ("PROJECTION", "THIRD ANGLE"), *cells], notes=("MADE UP. NO REAL PART.", *notes))
+        s.view(170, 250)
+        box(s, 4.5, 2.5)
+        s.across((0, 0), (4.5, 0), -60, "4.50", 4.5)
+        s.across((0, 0), (0, 2.5), 60, "2.50", 2.5)
+        s.view(560, 250)
+        box(s, 1.25, 2.5)
+        s.across((0, 0), (1.25, 0), -34, "1.25", 1.25)
+        return s, truth(about, 4.5 * 2.5 * 1.25, (4.5, 1.25, 2.5), k=INCH)
+    return draw
+
+
 def bush():
     """A bush of 40 x 50 in one view from outside. Its bore of 16 is given by a leader at its end, as on a sheet without hidden lines."""
     s = sheet("BUSH").view(170, 250)
@@ -57,11 +73,22 @@ def drilled_pin():
     return s, truth("the pin has a hole of 6 in its end, 12 deep", rod(30, 40) + rod(20, 48) + cone(20, 16, 2) - rod(6, 12), (90, 30, 30))
 
 
+FILM = "3. FILM THICKNESS IN MM: 0.02 TO 0.05."
+BROKEN = ("2. TIGHTEN SCREWS TO 25 POUND-INCHES.", "3. PLATING THICKNESS 0.005", "MILLIMETERS.")
 CASES = {
     "inch-plain": inch_plate((), "inches, and no word names the unit"),
     "inch-plating-mm": inch_plate(("2. PLATING THICKNESS 0.005 MILLIMETERS MINIMUM.",), "inches; a note gives the plating in millimeters"),
     "inch-screw-mm": inch_plate(("2. FOR SCREWS OF 6 MM.",), "inches; a note names a screw in mm"),
     "inch-film-mm": inch_plate(("2. FILM THICKNESS IN MM: 0.02 TO 0.05.",), "inches; a note gives a film in mm"),
+    "inch-tolerance-film": inch_block(("2. TOLERANCES ±0.005 INCHES.", FILM), "inches, as the general tolerance; a note gives a film in mm"),
+    "inch-amount-film": inch_block(("2. PLATING THICKNESS 0.0002 INCHES.", FILM), "inches; one note gives a plating in inches, one a film in mm"),
+    "inch-torque-screw": inch_block(("2. TIGHTEN SCREWS TO 25 POUND-INCHES.", "3. SCREW SIZES IN MM."), "inches; one note gives a torque in pound-inches, one says that screw sizes are in mm"),
+    "inch-broken-units-in": inch_block(BROKEN, "inches, in a cell beside UNITS:; a note for the plating is broken before MILLIMETERS", [("UNITS:", "IN")]),
+    "inch-broken-decimal-inch": inch_block(BROKEN, "the same, with DECIMAL INCH in the cell", [("UNITS:", "DECIMAL INCH")]),
+    "inch-broken-units-empty": inch_block(BROKEN, "the same, and the cell beside UNITS: is empty", [("UNITS:", "")]),
+    "inch-broken-dimensions-in": inch_block(BROKEN, "the same, with DIMENSIONS ARE IN beside IN.", [("DIMENSIONS ARE IN", "IN.")]),
+    "inch-short-tolerance-film": inch_block(("2. TOLERANCES ±0.005 IN.", FILM), "inches, as the short sign at the tolerance; a note gives a film in mm"),
+    "mm-plating-pipe": bar(USUAL, notes=("2. PIPE SIZES IN INCHES.", "3. PLATING THICKNESS 0.005 MILLIMETERS."), about="mm; one note says that pipe sizes are in inches, one gives the plating in millimeters"),
     "mm-microinches": bar(USUAL, notes=("2. SURFACE FINISH 125 MICROINCHES.",), about="mm; a note gives the finish in microinches"),
     "mm-torque": bar(USUAL, notes=("2. TIGHTEN SCREWS TO 25 POUND-INCHES.",), about="mm; a note gives a torque in pound-inches"),
     "mm-pipe": bar(USUAL, notes=("2. PIPE SIZES IN INCHES.",), about="mm; a note says that pipe sizes are in inches"),

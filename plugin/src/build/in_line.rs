@@ -137,6 +137,8 @@ pub fn set_in_line(file: &mut File) -> Vec<String> {
             }
         }
         for u in &mut file.unusable {
+            // Without a line nobody knows at which view it stands, so it can be at any place.
+            u.corners = None;
             if is_its(&u.points, u.kind) {
                 u.points.iter_mut().for_each(go);
             }

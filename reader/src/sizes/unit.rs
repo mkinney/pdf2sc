@@ -25,14 +25,17 @@ patterns! {
     PART = new(r"[,;]|\. | [-—] |\b(?:AND|WITH|UNLESS|EXCEPT)\b|\((?=[A-Z]+ )|(?<= [A-Z]{{1,20}})\)");
 }
 
-const MM: [&str; 5] = [
+pub const MM: [&str; 5] = [
     "MM",
     "MILLIMETER",
     "MILLIMETERS",
     "MILLIMETRE",
     "MILLIMETRES",
 ];
-const INCH: [&str; 2] = ["INCH", "INCHES"];
+pub const INCH: [&str; 2] = ["INCH", "INCHES"];
+/// Of these the words that name a unit wherever they stand.
+pub const LONG_MM: [&str; 2] = ["MILLIMETERS", "MILLIMETRES"];
+pub const LONG_INCH: [&str; 1] = ["INCHES"];
 const CM: [&str; 5] = [
     "CM",
     "CENTIMETER",
@@ -75,7 +78,7 @@ pub const NAMES_ELSEWHERE: [&str; 18] = [
 ];
 
 /// Do these texts say one of these words as the unit: DIMENSIONS IN INCHES, ALL MM, (MM)?
-fn says(texts: &[String], words: &[&str]) -> bool {
+pub fn says(texts: &[String], words: &[&str]) -> bool {
     texts.iter().any(|text| {
         let inner = text.strip_prefix('(').unwrap_or(text);
         let inner = inner.strip_suffix(')').unwrap_or(inner);
@@ -103,12 +106,14 @@ fn says(texts: &[String], words: &[&str]) -> bool {
     })
 }
 
-fn has(texts: &[String], words: &[&str]) -> bool {
-    let one = |t: &String| words.iter().any(|w| !places(t, w).is_empty());
-    texts.iter().any(one)
+/// Does one of these words stand at a place that counts? `is`: a text, and from where to where the word goes in it.
+pub fn has(texts: &[String], words: &[&str], is: impl Fn(&str, (usize, usize)) -> bool) -> bool {
+    let is_there = |t: &str, w: &str| places(t, w).into_iter().any(|at| is(t, at));
+    texts.iter().any(|t| words.iter().any(|w| is_there(t, w)))
 }
 
-fn first(text: &str) -> String {
+/// A text without the second unit of a sheet that has both.
+pub fn first(text: &str) -> String {
     let mut out = text.to_string();
     if IN_BRACKETS.is(text) {
         let parts = PART.replaced(text, |_| "\n".into());
@@ -125,18 +130,19 @@ pub fn says_both(text: &str) -> bool {
     found.is_some_and(|f| f.group(1).as_deref() == Some("HYBRID"))
 }
 
-/// The units that the words of a drawing name: none, one, or both. `texts`: in capital letters.
+/// Is this the word for the system of units?
+pub fn is_system(texts: &[String], word: &str) -> bool {
+    let mut found = texts.iter().filter_map(|t| SYSTEM.find(t.trim()));
+    found.any(|f| f.group(1).as_deref() == Some(word))
+}
+
+/// The units that the words of a drawing name: none, one, or both. Each word counts (unit_rule.rs). `texts`: in capital letters.
 pub fn units_of(texts: &[String]) -> Vec<Unit> {
     let texts: Vec<String> = texts.iter().map(|t| first(t)).collect();
-    let system = |word: &str| {
-        let found = texts.iter().filter_map(|t| SYSTEM.find(t.trim()));
-        found
-            .into_iter()
-            .any(|f| f.group(1).as_deref() == Some(word))
-    };
-    let (metric, hybrid) = (system("METRIC"), system("HYBRID"));
-    let mm = says(&texts, &MM) || has(&texts, &["MILLIMETERS", "MILLIMETRES"]) || metric;
-    let inch = says(&texts, &INCH) || has(&texts, &["INCHES"]) || texts.iter().any(|t| IN.is(t));
+    let (metric, hybrid) = (is_system(&texts, "METRIC"), is_system(&texts, "HYBRID"));
+    let has = |words: &[&str]| has(&texts, words, |_, _| true);
+    let mm = says(&texts, &MM) || has(&LONG_MM) || metric;
+    let inch = says(&texts, &INCH) || has(&LONG_INCH) || texts.iter().any(|t| IN.is(t));
     // HYBRID says less than words that name the units: INCH [mm] beside it says which one is first.
     let (mm, inch) = if hybrid && !mm && !inch {
         (true, true)
@@ -159,14 +165,14 @@ fn number_with(text: &str, ends: &[&str], more: &str) -> bool {
     })
 }
 
-/// A unit that this library does not have, in words or at a size. On a picture a speck beside a number, or the end of a line, looks
-/// like the mark of a foot: there a third of the numbers have to have it.
-pub fn foreign_of(texts: &[String], items: &[Item], is_picture: bool) -> Option<&'static str> {
+/// A unit that this library does not have, in words or at a size. `in_feet`: one of so many numbers has to have the mark of a foot
+/// (`Heard::in_feet`), because something else can look like it.
+pub fn foreign_of(texts: &[String], items: &[Item], in_feet: usize) -> Option<&'static str> {
     let at: Vec<String> = items.iter().map(|i| upper(&tidy(&i.run.text))).collect();
     let cm = |t: &String| number_with(t.trim_start_matches(['Ø', 'R', ' ']), &["CM"], ".,");
     let feet = |t: &String| number_with(t, &["FEET", "FT.", "FT"], ".,/ -");
     let marked = at.iter().filter(|t| number_with(t, &["'"], "./ ")).count();
-    let has_marks = marked > 0 && (!is_picture || 3 * marked >= at.len());
+    let has_marks = marked > 0 && marked.saturating_mul(in_feet) >= at.len();
     if says(texts, &CM) || at.iter().any(cm) {
         Some("centimeters")
     } else if says(texts, &["METERS", "METRES"]) {

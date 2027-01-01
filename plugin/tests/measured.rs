@@ -316,6 +316,7 @@ fn a_size_that_was_seen_and_could_not_be_used_is_a_question() {
             text: "3O".into(),
             value,
             points: points.to_vec(),
+            corners: None,
         });
         file
     };

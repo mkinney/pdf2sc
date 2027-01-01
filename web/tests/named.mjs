@@ -188,6 +188,13 @@ check("the scale fits in only one unit", () => {
   assert.deepEqual(filled(result), ["inch", "drawing", "From the drawing: only with it the lengths fit the scale."]);
   assert.equal(say("mm", "person", result), "You chose it. The lengths fit the scale only in inches, please check.");
 });
+check("a unit that the reader took from a sheet that names both is to be checked", () => {
+  const result = { ...read(["200", "120"], ["DIMENSIONS IN MM"]), units: ["mm", "inch"] };
+  assert.deepEqual(firstUnit(result), { unit: "mm", unit_from: "drawing" });
+  const { text, check: look } = why({ unit: "mm", unit_from: "drawing" }, result);
+  assert.deepEqual([text, look], ["From the drawing. But the drawing names inches too, please check.", true]);
+  assert.equal(say("inch", "person", result), "You chose it. The drawing says millimeters, please check.");
+});
 check("the unit of an older work stays on the next page", () => {
   const none = read(["200", "120"]);
   assert.equal(firstUnit(none, { unit: "inch" }).unit, "inch");

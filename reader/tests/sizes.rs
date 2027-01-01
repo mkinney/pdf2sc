@@ -294,6 +294,22 @@ fn a_unit_is_named_in_these_words() {
     ] {
         assert_eq!(named(words), Some(Unit::Inch), "{words}");
     }
+    // A note in two lines is two texts.
+    let sheet = |notes: &[&str]| {
+        let row = |(i, n): (usize, &&str)| text(n, 60.0, 80.0 - 12.0 * i as f64);
+        let notes: String = notes.iter().enumerate().map(row).collect();
+        sizes_of(&with(&(length("4.50", 60.0, 340.0, 200.0) + &notes)))
+    };
+    let two = ["DIMENSIONS ARE IN", "INCHES UNLESS OTHERWISE SPECIFIED"];
+    assert_eq!(sheet(&two).unit, Some(Unit::Inch));
+    // It names both, so which one it is stays a question.
+    let film = sheet(&[two[0], two[1], "FILM THICKNESS IN MM: 0.02 TO 0.05"]);
+    assert_eq!(film.unit, None);
+    let general = sheet(&["TOLERANCES \\2610.005 INCHES"]);
+    assert_eq!(
+        (general.unit, general.general.unit),
+        (None, Some(Unit::Inch))
+    );
     for words in ["DIMENSIONS IN MM [INCH]", "ALL DIMENSIONS IN [MM]"] {
         assert_eq!(named(words), Some(Unit::Mm), "{words}");
     }

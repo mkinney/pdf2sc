@@ -170,7 +170,7 @@ What the page cannot see: a groove whose width is drawn in another view only. Th
 
 The page takes the unit that the drawing names. It can stand in three places:
 
-- in words: `DIMENSIONS IN INCHES`, `ALL DIMENSIONS IN MM`, `UNITS: IN`. Of two units the one in brackets, as in `INCHES [MM]`, and one that is said of the sizes in brackets are not the unit of the drawing;
+- in words: `DIMENSIONS IN INCHES`, `ALL DIMENSIONS IN MM`, `UNITS: IN`. Of two units the one in brackets, as in `INCHES [MM]`, and one that is said of the sizes in brackets are not the unit of the drawing. The unit of the general tolerance, as in `TOLERANCES ±0.005 INCHES`, is only a sign ([decision 187](decisions/187-unit-from-the-sheet.md)). On a drawing that names one unit only, the one right behind an amount or before the word for a pipe or a thread, as in `PLATING 0.005 MILLIMETERS` or `2 INCHES PIPE`, is not its unit either: then the sizes have to say it, or it is asked. The number of a note or a standard is no amount: `1. INCHES`. When a drawing names two units anywhere, also at an amount, a torque or a tolerance, each word that names one counts, for a note can be broken over two lines, as `PLATING THICKNESS 0.005` / `MILLIMETERS.`, and then nobody can say for sure what it speaks of. A unit that can be that of one thing, as in `FILM THICKNESS IN MM`, is taken there with "please check";
 - at the sizes: `2"`, `1/2"`, `2'-6"`, `50.8 mm`. More than half of the sizes must say it, and at least four times as many as say the other unit;
 - in two numbers for one size, as `25.4 [1.00]`: the first one is the size, and only in millimeters both are the same.
 
@@ -183,7 +183,7 @@ The page takes the unit that the drawing names. It can stand in three places:
 | only a few sizes say one | Only 1 of 4 sizes says inches, please check. It does not decide: a pipe has inches on a drawing in millimeters too |
 | centimeters, meters or feet | The drawing says feet, which this page does not have. Please check. This stays after you choose a unit, also above the button that saves |
 
-A thread (`1/2"-13 UNC`), a pipe, the seconds of an angle and a word in quotation marks say nothing about the unit. Feet and inches name the unit, but the page does not read their number: you type it in inches.
+A thread (`1/2"-13 UNC`), a pipe, the seconds of an angle and a word in quotation marks say nothing about the unit. `5 FT` at a size says "feet". The mark alone, `5'`, says it only when at least a quarter of the numbers have it, and a third on a picture, where a speck looks like it; on a drawing that names another unit too, one is enough, except on a picture. Feet and inches name the unit, but the page does not read their number: you type it in inches.
 
 ## The scale
 

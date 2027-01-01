@@ -3,6 +3,7 @@
 //! with it. Above and below such a bar stand digits only.
 //! Provenance: original code. Which fractions a drawing writes, halves to 64ths, is the division of a rule in inches.
 
+use crate::apart::one_at;
 use crate::draft::heads_and_feet;
 use crate::frame::{Frame, LEVEL, Lines, Span, UPRIGHT};
 
@@ -19,7 +20,7 @@ const AWAY: f64 = 0.6;
 const INTO: f64 = 0.3;
 /// The lower one of two digits beside each other has this part of the height of the higher one, and the lower one of the two
 /// numbers that of the other.
-const LIKE: f64 = 0.6;
+pub(crate) const LIKE: f64 = 0.6;
 const LESS: f64 = 0.5;
 /// Two digits beside each other have their heads and their feet so near to one height, in heights of the higher one.
 const LEVEL_WITH: f64 = 0.3;
@@ -31,6 +32,8 @@ const STROKE: [f64; 2] = [0.15, 0.65];
 const FLAT_STROKE: f64 = 1.3;
 const ABOVE: f64 = 1.1;
 const BEHIND: f64 = 0.9;
+/// A point is lower than this part of a digit.
+const POINT: f64 = 0.3;
 /// The letters of a word across a row have their heads and their feet so near to one line, and the next one stands at most so
 /// far away, in heights of a letter.
 const IN_LINE: f64 = 0.25;
@@ -171,6 +174,11 @@ fn number(
     fits.then(|| (own.into_iter().map(|(all, _)| all).collect(), high))
 }
 
+/// A piece too small for two strokes that stands at the feet of the number: a point.
+fn is_point(s: &Span, head: &Span, high: f64) -> bool {
+    s.high() < POINT * high && s.v1 > head.v1 - POINT * high
+}
+
 /// The two strokes of an inch sign among the pieces that are left: beside each other, high behind the number above the bar
 /// (`head`). `high`: how high the digits are.
 fn inch(mut free: Vec<(usize, Span)>, head: &Span, bar: &Span, high: f64) -> Vec<usize> {
@@ -191,8 +199,8 @@ fn inch(mut free: Vec<(usize, Span)>, head: &Span, bar: &Span, high: f64) -> Vec
             let pair = -along <= large && down >= 0.5 * low && low >= 0.5 * large;
             if pair { vec![*a, *b] } else { Vec::new() }
         }
-        // Two strokes whose ink hangs together.
-        [(both, s)] if s.wide() > 0.6 * s.high() => vec![*both],
+        // Two strokes whose ink hangs together. A point at the feet of the number is as wide as high too, and smaller.
+        [(both, s)] if s.wide() > 0.6 * s.high() && !is_point(s, head, high) => vec![*both],
         _ => Vec::new(),
     }
 }
@@ -268,11 +276,20 @@ pub fn fractions(count: usize, span: SpanOf) -> Vec<Fraction> {
                 continue;
             }
             let free = near.into_iter().filter(|i| !used.contains(i));
-            let free = free.map(|i| (i, spans[i])).collect();
+            let free: Vec<(usize, Span)> = free.map(|i| (i, spans[i])).collect();
+            let inch = inch(free.clone(), &head, own, high);
+            let left = free.iter().filter(|(i, _)| !inch.contains(i));
+            let left: Vec<Span> = left.map(|(_, s)| *s).collect();
+            let boxes = |all: &[Vec<usize>]| -> Vec<Span> {
+                all.iter().map(|d| whole(std::slice::from_ref(d))).collect()
+            };
+            if one_at(&left, [&boxes(&over), &boxes(&under)]) {
+                continue;
+            }
             let found = Fraction {
                 frame,
                 bar,
-                inch: inch(free, &head, own, high),
+                inch,
                 over,
                 under,
             };

@@ -4,6 +4,7 @@
 
 pub mod alike;
 pub mod alone;
+mod apart;
 pub mod arcs;
 pub mod blobs;
 pub mod claim;

@@ -11,7 +11,7 @@
 2 reader/src/sizes: at_ends.rs bits.rs brackets.rs drawn.rs drawn_words.rs filled.rs frame_signs.rs guard.rs letters.rs own_line.rs pictured.rs sign.rs sign_beside.rs square.rs underline.rs
 2 reader/src/scan: beside.rs cut.rs is_text.rs letters.rs meant.rs net.rs passes.rs points.rs second.rs signs.rs small.rs tail.rs teach.rs text.rs twofold.rs unread.rs ways.rs words.rs
 2 reader/tests: no_scale.rs own_letters.rs scan_faults.rs scans.rs second_reader.rs
-2 slices/02-letters/src: alike.rs alone.rs arcs.rs blobs.rs claim.rs decimal.rs doubt.rs draft.rs form.rs fraction.rs frame.rs heads.rs ink.rs joined.rs judge.rs kept.rs lib.rs line.rs lines.rs look.rs mend.rs net.rs oneway.rs pack.rs paint.rs paper.rs pieces.rs read.rs rings.rs row.rs rows.rs settle.rs sheet.rs signs.rs stacked.rs stubs.rs through.rs turn.rs
+2 slices/02-letters/src: alike.rs alone.rs apart.rs arcs.rs blobs.rs claim.rs decimal.rs doubt.rs draft.rs form.rs fraction.rs frame.rs heads.rs ink.rs joined.rs judge.rs kept.rs lib.rs line.rs lines.rs look.rs mend.rs net.rs oneway.rs pack.rs paint.rs paper.rs pieces.rs read.rs rings.rs row.rs rows.rs settle.rs sheet.rs signs.rs stacked.rs stubs.rs through.rs turn.rs
 2 slices/02-letters/tests: fractions.rs hand.rs pairs.rs
 
 3 reader/src/sizes: alone.rs apart.rs areas.rs assembly.rs balloons.rs blocks.rs boxes.rs callouts.rs circled.rs drawn_numbers.rs frame.rs further.rs glued.rs grids.rs idle.rs inspected.rs inspection.rs level.rs marks.rs measured_at.rs notes.rs own.rs parts.rs phrases.rs rows.rs run.rs sheet_signs.rs slanted.rs stack.rs title.rs title_values.rs unclear.rs zones.rs

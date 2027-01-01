@@ -18,7 +18,8 @@ const MEET: f64 = 0.6;
 #[derive(Clone, Copy, Debug)]
 pub struct Bend {
     pub at: Point,
-    /// The line ends here and touches nothing else. Else it only has a corner here, or runs into other lines.
+    /// The line ends here, and no other line ends here and no arrow has its tip here. Only the ends of other lines are looked at: one that
+    /// runs past here, or a curve, is not seen. Where this is false, the line has a corner here, meets the end of another one, or is dashed.
     pub free: bool,
 }
 

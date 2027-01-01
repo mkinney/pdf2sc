@@ -118,6 +118,7 @@ mod sound;
 mod speaks;
 mod square;
 mod stack;
+mod stand;
 mod statement;
 mod stepped;
 mod steps;

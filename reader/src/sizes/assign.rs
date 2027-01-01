@@ -3,6 +3,7 @@
 
 use super::angles::FanId;
 use super::join::{Candidate, Drawn, Item, Place};
+use super::stand::Stand;
 use crate::shapes::distance;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -28,6 +29,7 @@ pub struct Got {
     pub place: Place,
     pub score: f64,
     bare: f64,
+    stand: Stand,
     off: bool,
     pub next: Option<f64>,
     /// It also stands at a line that it does not fit.
@@ -50,12 +52,19 @@ impl Got {
             },
             score: 0.0,
             bare: 0.0,
+            stand: Stand::plain(0.0),
             off: false,
             next: None,
             moved: false,
             pushed: false,
             twin: false,
         }
+    }
+
+    /// How well it stands at another place, to be compared with its `score` here, or with `bare` without what a misfit costs.
+    fn second(&self, c: &Self) -> [f64; 2] {
+        let bare = self.stand.against(&c.stand);
+        [bare + c.score - c.bare, bare]
     }
 }
 
@@ -98,6 +107,7 @@ pub fn assign(
                 place: c.place,
                 score: c.score + if off { 1.5 } else { 0.0 },
                 bare: c.score,
+                stand: c.stand,
                 off,
                 next: None,
                 moved: false,
@@ -121,7 +131,8 @@ pub fn assign(
                 // The same two ends found in two ways are no second place.
                 let both = c.place.turn.zip(mine.place.turn);
                 if both.is_none_or(|(a, b)| distance(a.centre, b.centre) > 3.0) {
-                    mine.next.get_or_insert(c.score);
+                    let [next, _] = mine.second(c);
+                    mine.next = Some(mine.next.map_or(next, |n| n.min(next)));
                 }
             }
             Some(_) => {}
@@ -145,7 +156,7 @@ pub fn assign(
         let Some(back) = ways[&other].get(&key(drawn, &a.place)) else {
             continue;
         };
-        let worse = c.score + back - a.score - b.score;
+        let worse = a.second(c)[0] + back - a.score - b.score;
         for i in [*item, other] {
             if let Some(x) = done.get_mut(&i) {
                 let next = x.score + worse;
@@ -192,7 +203,7 @@ fn moved(
             done.get(&o)
                 .is_some_and(|got| !got.off && got.bare < best[&o] + 0.01)
         });
-        let doubt = c.off && !mine.off && (c.bare < mine.bare + 0.25 || next) && !own;
+        let doubt = c.off && !mine.off && (mine.second(c)[1] < mine.bare + 0.25 || next) && !own;
         if doubt && let Some(mine) = done.get_mut(item) {
             mine.moved = true;
         }

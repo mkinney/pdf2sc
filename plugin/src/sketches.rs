@@ -1,16 +1,22 @@
 //! What a person gets when no part can be made (#201): the outline of each view as a sketch in true size, on its place of the
 //! sheet. It is no part, and its name says so. Whether the scale is sure is said at each view, never guessed in silence.
-//! With its sizes a sketch has the dimensions of the drawing, and follows when one is changed (#359).
+//! With its sizes a sketch has the dimensions of the drawing, and follows when one is changed (#359). The views of one part lie on their
+//! own planes, folded round one corner (#360).
 //! Provenance: original code; the fields of a sketch are those of SolidCraft's design format (crates/doc, v0.75.0).
 
 mod agree;
+mod folded;
 mod held;
+mod outlines;
+mod rounded;
 mod said;
 mod sized;
 mod solve;
 mod ties;
+mod views_told;
 mod written;
 
+pub use outlines::Outline;
 pub use said::{above, as_written, go_on, rows};
 pub use sized::{Off, Told};
 pub use written::Called;
@@ -20,13 +26,18 @@ use crate::build::given::Turn;
 use crate::build::heaps::{Heap, heaps, line_up, numbered};
 use crate::build::page::{Arc, Group, Line, P, bounds, circle, dist, outlines};
 use crate::build::pictures::{pictures, specks};
+use crate::build::together::{Answer, Together};
 use crate::build::views::{at_places, marks, owners};
+use crate::build::witnesses::without_ends;
 use crate::build::{Given, frame::without_frame, scale::scale};
 use crate::file::{Drawing, File, Kind};
+use crate::measure::tidy;
 use crate::unit::is_known;
 use crate::{CHECK, short};
+use folded::{Place, begins, folded};
 use held::Held;
 use serde_json::{Value, json};
+use views_told::{projection, told};
 use written::{Pen, sketch};
 
 /// The first words of a design without a part.
@@ -51,12 +62,46 @@ struct Drawn {
     against: bool,
     /// With its sizes, when they were asked for.
     held: Option<Held>,
+    /// On its own plane, or as it stands on the sheet.
+    place: Place,
+    /// Of which part it is, by its number from 0, when the sheet shows several.
+    part: Option<usize>,
 }
 
 impl Drawn {
     fn many(&self) -> usize {
         let (lines, arcs) = &self.hidden;
         self.shape.lines.len() + self.shape.arcs.len() + lines.len() + arcs.len()
+    }
+
+    fn name(&self) -> String {
+        let (seen, n) = (self.place.seen.words(), self.number);
+        let part = self.part.map(|n| format!("Part {}, view ", n + 1));
+        if self.sure {
+            format!("{}{n}{seen} (no part)", part.unwrap_or("View ".into()))
+        } else {
+            let part = part.map_or("view ".into(), |p| p.to_lowercase());
+            format!("{CHECK}size of {part}{n}{seen} (no part)")
+        }
+    }
+
+    /// The outline is real lines, so that a person can make a solid of it. What is hidden is only for construction, and comes
+    /// behind it: how many curves and how many places the outline has.
+    fn pen(&self, place: &Place) -> (Pen, [usize; 2]) {
+        let mut pen = Pen::new(place.clone());
+        pen.draw(&self.shape.lines, &self.shape.arcs);
+        let edges = [pen.shape.curves.len(), pen.shape.spots.len()];
+        pen.draw(&self.hidden.0, &self.hidden.1);
+        (pen, edges)
+    }
+
+    fn plane(&self) -> Value {
+        let plane = json!({"type": "origin", "name": self.place.plane});
+        let far = self.place.offset;
+        if far.abs() < 1e-9 {
+            return plane;
+        }
+        json!({"type": "offset", "base": plane, "distance": format!("{} mm", tidy(far, 6))})
     }
 }
 
@@ -65,10 +110,15 @@ pub struct Sketches {
     views: Vec<Drawn>,
     /// All shapes with their numbers, also those that are taken for no view: left, upper, right and lower end.
     shapes: Vec<(usize, [f64; 4])>,
+    /// Where anything was drawn in the pen of the outlines, also what is too small for a shape.
+    drawn: Vec<[f64; 4]>,
     /// mm of the part for one unit of the page.
     pub by: f64,
-    /// Left, upper, right and lower end of the page as it is turned.
-    page: [f64; 4],
+    /// The page as it lies in the design: x to the right and y up, in mm of the part.
+    flat: Place,
+    begins: Option<f64>,
+    of_views: Vec<[String; 2]>,
+    is_one: bool,
     /// Two sizes or more, or the title block, say how large the views are, in a unit that is known.
     is_known: bool,
     can_be_known: bool,
@@ -172,10 +222,9 @@ impl Sketches {
         let page = bounds(&[[0.0, 0.0], turn.at([d.page.width, d.page.height])]);
         let sizes = marks(file, &turn);
         let outline = outline(&groups, &sizes)?;
-        let shapes = numbered(
-            heaps(&without_frame(outline, &groups, &sizes, page).0),
-            page,
-        );
+        let all = heaps(&without_frame(outline, &groups, &sizes, page).0);
+        let drawn = all.iter().map(|h| h.bounds).collect();
+        let shapes = numbered(all, page);
         let all = says(file, &sizes);
         let known = by_sizes(&all);
         let by = known.or_else(|| scale(d)).or_else(|| by_title(d));
@@ -220,6 +269,24 @@ impl Sketches {
             gone.clear();
         }
         let every = (1..).zip(shapes.iter().map(|s| s.bounds)).collect();
+        let seen: Vec<usize> = (0..shapes.len())
+            .filter(|i| is_view[*i] && !gone.contains(i))
+            .collect();
+        let signs = file.how_many.with(pictures(&shapes, &sizes).len());
+        let together = Together::new(&groups, &shapes, &seen, &sizes, &signs);
+        let boxes: Vec<[f64; 4]> = shapes.iter().map(without_ends).collect();
+        let (projection, is_said) = projection(d, &together, &boxes);
+        let folded = folded(&together, &boxes, projection, by);
+        let flat = Place::flat(page, by);
+        let place = |i: usize| {
+            let its = folded.iter().flatten().find(|(n, _)| *n == i);
+            its.map_or_else(|| flat.clone(), |(_, place)| place.clone())
+        };
+        let are_several = together.answer == Answer::Several && together.parts.len() > 1;
+        let part = |i: usize| {
+            let its = together.parts.iter().position(|p| p.contains(&i));
+            its.filter(|_| are_several)
+        };
         let views = shapes.into_iter().zip(sure).enumerate();
         let views: Vec<Drawn> = views
             .filter(|(i, _)| is_view[*i] && !gone.contains(i))
@@ -230,18 +297,24 @@ impl Sketches {
                 sure,
                 against: votes[i].1 > votes[i].0,
                 held: None,
+                place: place(i),
+                part: part(i),
             })
             .filter(|v| v.many() <= MOST)
             .collect();
         (!views.is_empty()).then_some(Sketches {
             views,
             by,
-            page,
+            begins: folded.as_ref().map(|all| begins(all, &boxes)),
+            is_one: together.answer == Answer::One,
+            of_views: told(&together, folded.is_some().then_some(projection), is_said),
+            flat,
             is_known,
             can_be_known,
             called: Called::default(),
             without: Vec::new(),
             shapes: every,
+            drawn,
         })
     }
 
@@ -270,16 +343,26 @@ impl Sketches {
         self.views.iter().filter(|v| !v.sure).count()
     }
 
+    /// Where the views begin along X. None when they stay as they stand on the sheet.
+    pub fn begins(&self) -> Option<f64> {
+        self.begins
+    }
+
+    /// What was found out about the views: which are of one part, and from where they are seen. Each row with what stands behind it.
+    pub fn of_views(&self) -> &[[String; 2]] {
+        &self.of_views
+    }
+
+    /// All views are of one part, and nothing speaks against it: the first row of `of_views` is then no doubt.
+    pub fn is_one(&self) -> bool {
+        self.is_one
+    }
+
     /// One sketch for each view, with the ids from `first` on, and the parameters of their dimensions.
     pub fn features(&self, first: u64) -> (Vec<Value>, Vec<Value>) {
         let (mut features, mut params, mut dimensions) = (Vec::new(), Vec::new(), 0);
         for (id, v) in (first..).zip(&self.views) {
-            let name = if v.sure {
-                format!("View {} (no part)", v.number)
-            } else {
-                format!("{CHECK}size of view {} (no part)", v.number)
-            };
-            let (pen, [edges, _]) = self.pen(v);
+            let (pen, [edges, _]) = v.pen(&v.place);
             let bare;
             let held = match &v.held {
                 Some(held) => held,
@@ -291,21 +374,11 @@ impl Sketches {
             let (sketch, its) = sketch(held, edges, &self.called, &mut dimensions);
             params.extend(its);
             features.push(json!({
-                "id": id, "name": name, "type": "sketch", "plane": {"type": "origin", "name": "XY"},
+                "id": id, "name": v.name(), "type": "sketch", "plane": v.plane(),
                 "sketch": sketch,
             }));
         }
         (features, params)
-    }
-
-    /// The outline is real lines, so that a person can make a solid of it. What is hidden is only for construction, and comes
-    /// behind it: how many curves and how many places the outline has.
-    fn pen(&self, v: &Drawn) -> (Pen, [usize; 2]) {
-        let mut pen = Pen::new(self.page, self.by);
-        pen.draw(&v.shape.lines, &v.shape.arcs);
-        let edges = [pen.shape.curves.len(), pen.shape.spots.len()];
-        pen.draw(&v.hidden.0, &v.hidden.1);
-        (pen, edges)
     }
 }
 

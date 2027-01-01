@@ -3,6 +3,7 @@
 
 use super::{From, Report, Said};
 use crate::kept::{self, Kept};
+use crate::one_or_several;
 use crate::part::Why;
 use crate::points::{ABOUT, LEFT, LOOK, ROW};
 use crate::several;
@@ -63,7 +64,12 @@ impl Report {
             kept.other_unit = !can_be_why;
         }
         let of_a_file = self.from == From::File;
-        if let Some([row, more]) = said.and_then(Said::moved) {
+        let is_new = |row: &&[String; 2]| {
+            let has_sketch_row = row[0] == one_or_several::ROW && !kept.of_views.is_empty();
+            !has_sketch_row && kept.assumed.iter().all(|k| k[0] != row[0])
+        };
+        let more = said.into_iter().flat_map(Said::assumed).filter(is_new);
+        for [row, more] in kept.assumed.iter().chain(more) {
             self.add(LOOK, "drawing", row, more);
         }
         if let Some(drawn) = &kept.drawn {

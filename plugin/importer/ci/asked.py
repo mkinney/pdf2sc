@@ -104,6 +104,8 @@ def asks(host, scratch, measure):
         said = " ".join([report["summary"], *(i["title"] for i in report["items"])])
         assert ("leave the thickness empty" in said) == (name == "plate") and "type its thickness" not in said, (name, said)
         assert len(report["items"]) < 8, (name, said)
+        # That all views are of one part is sure here: it stands behind a row, and is none (#360).
+        assert "views were taken as those of one part" in report["items"][-1]["message"] and "taken as those" not in said, (name, report)
         saved = scratch / f"asked-{name}-saved.sc"
         reply, (measured, tree, _) = host.open(path, measure, ("component.list", {}), ("file.save", {"path": str(saved)}))
         report = reply["loss_report"]

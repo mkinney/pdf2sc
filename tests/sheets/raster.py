@@ -19,6 +19,7 @@ def commands(out):
             r, g, b = map(float, now[:3])
             dark, now = 1 - (0.299 * r + 0.587 * g + 0.114 * b), now[4:]
         numbers, runs, width = [], [], 0.0
+        now = iter(now)
         for word in now:
             if word == "w":
                 width, numbers = numbers[-1], []
@@ -42,8 +43,29 @@ def commands(out):
             elif word in ("S", "f"):
                 yield dark, width if word == "S" else None, runs
                 numbers, runs = [], []
+            elif word in ("q", "Q", "cm"):  # around a picture
+                pass
+            elif word == "BI":
+                yield from points(numbers, now)
+                numbers = []
             else:
                 numbers.append(float(word))  # a word that is no number is something that can not be painted here
+
+
+def points(place, words):
+    """A small picture of points inside of the sheet, as asides.py writes it: runs of one grey, each a filled shape. `place`: its size and corner."""
+    wide, _, _, high, left, low = place
+    said = [*iter(lambda: next(words), "EI")]
+    columns, rows, colours = int(said[1]), int(said[3]), said[-1].rstrip(">")
+    tones = [1 - sum(int(colours[i + k:i + k + 2], 16) * n for k, n in ((0, 0.299), (2, 0.587), (4, 0.114))) / 255 for i in range(0, 6 * columns * rows, 6)]
+    for j in range(rows):
+        row, top, i = tones[j * columns:(j + 1) * columns], low + high * (rows - j) / rows, 0
+        while i < columns:
+            n = next((n for n in range(i, columns) if row[n] != row[i]), columns)
+            if row[i] > 0.004:
+                a, b, under = left + wide * i / columns, left + wide * n / columns, top - 1.5 * high / rows  # no white seam between two rows
+                yield row[i], None, [[(a, under), (b, under), (b, top), (a, top), (a, under)]]
+            i = n
 
 
 class Picture:

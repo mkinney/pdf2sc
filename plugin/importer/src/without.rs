@@ -6,6 +6,7 @@
 use crate::choice::Choice;
 use crate::kept::Kept;
 use crate::mixed;
+use crate::one_or_several;
 use crate::part::review;
 use crate::sheet::all_lines;
 use crate::sizes::{Read, Source, read_in};
@@ -18,6 +19,9 @@ use pdf2sc_plugin::unit_named::Named;
 use pdf2sc_reader::Page;
 use pdf2sc_reader::sizes::{Sizes, State, Unit};
 use serde_json::Value;
+
+/// A sketch is no part: a gap in the edges of a view is closed in it with either choice, and a row says so.
+pub const CLOSED: Doubt = Doubt::Build;
 
 #[derive(Default)]
 pub struct Without {
@@ -50,7 +54,7 @@ impl Without {
     pub fn new(read: Read) -> Self {
         // Such a question is only about the unit.
         let unit_doubt = read.doubts.values().flatten().any(|q| q.of_unit);
-        let file = read.file.clone();
+        let (file, about) = (read.file.clone(), read.about.clone());
         // Without a size nothing is as large as the unit says.
         let has_sizes = file.dimensions.iter().any(|d| d.value.is_some());
         let unit = read.unit.clone();
@@ -64,10 +68,18 @@ impl Without {
         });
         let sketches = Sketches::new(&file, unit_doubt);
         let sketches = sketches.map(|s| s.with_sizes(&file, called.unwrap_or_default()));
+        // What was assumed is said in every outcome. Whether all views are of one part has a row with the sketches.
+        let has_own_row = |row: &[String; 2]| sketches.is_some() && row[0] == one_or_several::ROW;
+        let assumed = about.into_iter().filter(|a| !has_own_row(&a.row));
+        let assumed = assumed.filter(|a| a.is_assumed);
         let mut out = Without {
             kept: Kept {
+                assumed: assumed.map(|a| a.row).collect(),
                 views: sketches.as_ref().map_or(0, Sketches::count),
                 unsure: sketches.as_ref().map_or(0, Sketches::unsure),
+                of_views: sketches
+                    .as_ref()
+                    .map_or(Vec::new(), |s| s.of_views().to_vec()),
                 unit: unit.filter(|_| has_sizes),
                 unit_doubt,
                 circles,
@@ -89,7 +101,17 @@ impl Without {
             let inch = file.drawing.unit == Some(file::Unit::Inch);
             if let Some(told) = out.sketches.as_ref().map(Sketches::told) {
                 out.kept.dimensions = rows(&told, &size, inch);
-                out.kept.dimensions.extend(go_on(&told));
+                let mut next = go_on(&told);
+                // What is sure needs no row of its own: it stands behind the one that says how to go on (#360).
+                let is_one = out.sketches.as_ref().is_some_and(Sketches::is_one);
+                if let Some([_, more]) = next
+                    .as_mut()
+                    .filter(|_| is_one && !out.kept.of_views.is_empty())
+                {
+                    let [row, weighed] = out.kept.of_views.remove(0);
+                    *more = format!("{more} {row}. {weighed}");
+                }
+                out.kept.dimensions.extend(next);
             }
             out.params = params.all;
         }
@@ -125,7 +147,7 @@ pub fn without(
         Ok(mut taken) => {
             let again = mixed::again(page, sizes, choice, &mut taken);
             let sizes = again.as_ref().unwrap_or(sizes);
-            read_in(page, sizes, source, choice, taken)
+            read_in(page, sizes, source, choice, (taken, CLOSED))
         }
         Err(why) if sizes.foreign.is_some() => Err(why),
         Err(_) => {
@@ -136,7 +158,7 @@ pub fn without(
                 its.as_ref().unwrap_or(sizes),
                 source,
                 None,
-                guess(unit),
+                (guess(unit), CLOSED),
             )
         }
     };
@@ -146,7 +168,7 @@ pub fn without(
         bare.sizes.clear();
         bare.notes.clear();
         (bare.scale.per_point, bare.scale.per_words) = (None, None);
-        read_in(page, &bare, source, None, guess(Unit::Mm))
+        read_in(page, &bare, source, None, (guess(Unit::Mm), CLOSED))
     });
     let Ok(mut read) = read else {
         return Without::default();

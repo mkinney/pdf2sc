@@ -1,7 +1,6 @@
 //! What was not sure when the sizes were read, as the report says it.
 //! Provenance: original code; moved out of report.rs.
 
-use crate::as_drawn::OUT_OF_LINE;
 use crate::sheet::About;
 use crate::sizes::Read;
 
@@ -24,10 +23,10 @@ impl Said {
         }
     }
 
-    /// The row about a view that was set in line. Without a part it counts too: the reason rests on it.
-    pub(super) fn moved(&self) -> Option<&[String; 2]> {
-        let mut all = self.about.iter().map(|a| &a.row);
-        all.find(|row| row[0] == OUT_OF_LINE)
+    /// What was assumed for the whole sheet. Without a part it counts too: the reason rests on it.
+    pub(super) fn assumed(&self) -> impl Iterator<Item = &[String; 2]> {
+        let all = self.about.iter().filter(|a| a.is_assumed);
+        all.map(|a| &a.row)
     }
 
     /// What was assumed for the whole sheet, and never a row that only says a fact: the unit is one when words of the sheet name it.

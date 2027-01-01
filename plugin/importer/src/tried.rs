@@ -6,6 +6,7 @@
 
 use crate::again_marks::{differs, unproved};
 use crate::answers::{BELOW, BEYOND, NOTHING, answered};
+use crate::as_drawn::or_a_gap;
 use crate::circles::asked;
 use crate::compare::are_alike;
 use crate::either_way::either_way;
@@ -98,6 +99,8 @@ pub struct Tried {
     pub unit: Named,
     pub built: Built,
     pub guesses: Guesses,
+    /// The numbers of the views that it is made of; none: all.
+    pub picked: Vec<usize>,
     /// Its box: `100 x 10 x 60 mm`.
     pub measures: String,
 }
@@ -115,6 +118,7 @@ fn made(read: Read, asides: &[Aside]) -> Result<Tried, Why> {
     let its = read.file.drawing.unit.unwrap_or(Unit::Mm);
     let material = read.file.drawing.title_block.material.clone();
     let texts = read.file.texts.clone();
+    let picked = read.file.picked.clone();
     let mut built = part(read)?;
     guesses.steps += usize::from(built.odd.is_some());
     if let Some(again) = &built.again {
@@ -134,6 +138,7 @@ fn made(read: Read, asides: &[Aside]) -> Result<Tried, Why> {
         unit,
         built,
         guesses,
+        picked,
         measures: format!("{} {}", long.join(" x "), its.sign()),
     })
 }
@@ -188,13 +193,18 @@ fn or_a_plate(views: &Why, plate: Why) -> Why {
 /// The part that these sizes make, or why there is none. `asides`: what stands on the sheet and is in no size.
 /// First the rows of the report about the thickness that was typed: it has them with a part and without.
 /// When all shapes of the sheet together do not line up, only some of them may be its views (some_views.rs).
-/// With "Stop and tell me" what the part says about itself is asked here, whichever way it came.
+/// With "Stop and tell me" what the part says about itself is asked here, whichever way it came, and so is a gap that alone stops it.
 pub fn tried(read: Read, typed: Answers, asides: &[Aside]) -> Went {
-    let (rows, made) = by_each_way(read, typed, asides);
-    match typed.doubt {
-        Doubt::Build => (rows, made),
-        Doubt::Stop => (rows, made.and_then(agrees).and_then(has_all_circles)),
+    if typed.doubt == Doubt::Build {
+        return by_each_way(read, typed, asides);
     }
+    let go = |read: Read| {
+        let (rows, made) = by_each_way(read, typed, asides);
+        (rows, made.and_then(agrees).and_then(has_all_circles))
+    };
+    let (rows, made) = go(read.clone());
+    let is_part = |read| go(read).1.is_ok();
+    (rows, made.map_err(|why| or_a_gap(&read, why, &is_part)))
 }
 
 /// By all shapes of the sheet, by places of different height, by some of the shapes.

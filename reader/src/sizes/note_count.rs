@@ -1,6 +1,6 @@
 //! How often a hole is there holds for every row of its note (#534): `2X Ø9 THRU` over `⌴ Ø14 ↧6` are two holes and two counterbores.
-//! Only a row that says that it is of the same hole, and can be it by its size, takes the count. One with a count of its own keeps it,
-//! and one with another leader than the rows above it asks: it can be of another hole.
+//! Only a row that is a further step of the same hole, and can be it by its size, takes the count: each hole goes through once. One with
+//! a count of its own keeps it. One that can be of another hole asks: a second one that goes through, or one with another leader.
 //! Provenance: original code. Which drill fits a thread: pitches.rs. How much a reamer takes away: "Fundamentals of Machine Tools", TC
 //! 9-524, US Department of the Army, October 1996, page 4-24, https://archive.org/details/tc9-524, read 2027-01-01: 1/64 in for machine
 //! reamers from 1/2 to 1 in, less for smaller ones, and more for larger ones, without a number.
@@ -27,7 +27,7 @@ patterns! {
 const ALLOWANCE: f64 = 1.0 / 64.0;
 const LARGEST: f64 = 1.0;
 
-/// How the wall of a hole is made. Two rows that say it in the same way are two holes.
+/// How the wall of a hole is made.
 #[derive(Clone, Copy, PartialEq)]
 enum Made {
     Drilled,
@@ -89,11 +89,57 @@ impl Row {
         })
     }
 
-    /// Both drilled, both reamed, both bored: these are two holes, whatever their sizes. A counterbore or a depth says more about one.
-    fn is_made_as(&self, other: &Self) -> bool {
-        let same = self.made.is_some() && self.made == other.made;
+    /// A thread or a reamer: it is cut into the drill of its hole.
+    fn is_finish(&self) -> bool {
+        matches!(self.made, Some(Made::Cut | Made::Reamed))
+    }
+
+    /// Whether this row and that one are a thread or a reamer and its drill, by their sizes.
+    fn fits(&self, other: &Self) -> bool {
+        let is = |drill: &Self, finish: &Self| match finish.made {
+            _ if drill.is_finish() => false,
+            Some(Made::Cut) => drill.is_drill_of(finish),
+            Some(Made::Reamed) => drill.is_before_reamer(finish),
+            _ => false,
+        };
+        is(self, other) || is(other, self)
+    }
+
+    /// Whether this row can be the one of its hole that goes through, whatever word it has: one that does not say where it ends, and a
+    /// drill where the hole has a thread or a reamer. Those two go with their drill.
+    fn is_wall(&self, hole: &[Self]) -> bool {
+        let is_drill = |f: &Self| f.is_finish() && (self.made.is_some() || self.fits(f));
+        let goes_through = self.through || !self.deep || hole.iter().any(is_drill);
+        !self.wider && !self.only_deep && (self.is_finish() || goes_through)
+    }
+
+    /// Whether this is the second row that goes through, or is made as one above it. `hole`: those above it, and this row. A hole has one
+    /// such row, and a thread or a reamer that it fits. A thread can make two drills of two rows above it.
+    fn is_second(&self, hole: &[Self]) -> bool {
+        let (is_wall, above) = (self.is_wall(hole), &hole[..hole.len() - 1]);
         let is_hole = |row: &Self| !row.wider && !row.only_deep;
-        is_hole(self) && is_hole(other) && (same || (self.bored && other.bored))
+        let is_made_as = |row: &Self| {
+            let same = self.made.is_some() && self.made == row.made;
+            is_hole(self) && is_hole(row) && (same || (self.bored && row.bored))
+        };
+        let is_drill = |row: &&Self| row.is_wall(hole) && !row.is_finish();
+        let is_odd = |row: &Self| {
+            let pair = self.is_finish() || row.is_finish();
+            pair && row.is_wall(hole) && !(self.fits(row) && self.is_of(row))
+        };
+        let two = hole.iter().filter(is_drill).count() > 1;
+        above.iter().any(is_made_as) || (is_wall && (two || above.iter().any(is_odd)))
+    }
+
+    /// Whether one of the two is the counterbore or countersink of a hole and not wider than the other one, which goes through.
+    fn is_too_narrow(&self, hole: &[Self]) -> bool {
+        let is_bad = |row: &Self| match (self.is_wall(hole), row.is_wall(hole)) {
+            _ if self.only_deep || row.only_deep => false,
+            (false, true) => !self.is_of(row),
+            (true, false) => !row.is_of(self),
+            _ => false,
+        };
+        hole[..hole.len() - 1].iter().any(is_bad)
     }
 
     /// Does this row say more about the hole of `head`, and can both be one hole by their sizes?
@@ -222,7 +268,7 @@ pub fn hand_down(items: &mut [Item], callouts: &[Callout], unit: Option<Unit>) {
         let mut hole: (usize, Vec<Row>) = (0, Vec::new());
         // A row that counts otherwise stood between: for what comes below it, nobody can tell.
         let mut unlike = false;
-        // So can nobody when this row, or one above it, has another leader than the first one.
+        // So can nobody when this row, or one above it, can be of another hole: by its leader, or since it goes through too.
         let mut apart = false;
         for (i, is_other) in rows {
             apart |= is_other;
@@ -230,12 +276,23 @@ pub fn hand_down(items: &mut [Item], callouts: &[Callout], unit: Option<Unit>) {
                 continue;
             };
             let is_of = hole.1.first().is_some_and(|head| row.is_of(head));
-            let has_its_own = is_other && is_counted(&items[i].main);
-            if !is_of || has_its_own || hole.1.iter().any(|other| row.is_made_as(other)) {
-                (hole, unlike, apart) = ((i, vec![row]), false, false);
+            hole.1.push(row);
+            let row = &hole.1[hole.1.len() - 1];
+            let is_second = row.is_second(&hole.1);
+            // With a count or a leader of its own the second one begins another hole, and nobody has to ask.
+            let has_its_own = is_counted(&items[i].main);
+            let is_next = (is_other && (has_its_own || is_second)) || (is_second && has_its_own);
+            if !(is_of || is_second) || is_next {
+                (hole.0, unlike, apart) = (i, false, false);
+                hole.1.drain(..hole.1.len() - 1);
                 continue;
             }
-            hole.1.push(row);
+            apart |= is_second || row.is_too_narrow(&hole.1);
+            if row.only_deep
+                && let [.., above, _] = &mut hole.1[..]
+            {
+                above.deep = true;
+            }
             let first = &items[hole.0].main;
             let unclear = first.doubts.iter().any(|d| matches!(d, Doubt::Count(_)));
             if !is_counted(first) || unclear {

@@ -30,7 +30,7 @@ Rules for each contributor, human or agent. Adapted from [nc2sc](https://github.
 - The page reads a PDF with the Rust reader too ([#303](https://github.com/mkinney/pdf2sc/issues/303)). A fix goes into `reader/`, and its test is a drawing with the sizes that are right. Making an existing rule right for one more drawing is a fix. For a whole new kind of thing to read (say, weld symbols) ask in the issue first. Scans and photos stay in JavaScript until a decision moves them; `web/page/read.js` and `read-*.js` are there for them alone, and get no new repair.
 - What stays as it is: JavaScript for what only a browser does (buttons, painting, the camera), for the send service (`send/`) and for the tests of both; Python for the tools that make test drawings and judge the reader, for `send/fetch.py`, the CI and the scripts. A judge shares no code with what it judges. A new language or runtime needs a decision file.
 - A drawing is hostile input: sizes are capped, and a broken file ends with a clear message.
-- Few dependencies, each named and justified in its PR. Files stay under 400 lines, in each language, tests too; a longer one is split by what its parts do, not by squeezing lines.
+- Few dependencies, each named and justified in its PR. Files stay under 400 lines, in each language, tests too, but not a table of data (`.tsv`): that stays whole; a longer one is split by what its parts do, not by squeezing lines.
 
 ## The slices
 

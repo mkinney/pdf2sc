@@ -44,7 +44,7 @@ The other merged pull requests up to a3c4fa0b name no wrong made-up sheet of a g
 ## Limits
 
 - The groups of a job take half of its limit at most, by their measured minutes. [scripts/test_groups.py](../../scripts/test_groups.py) is red when they take more.
-- `sheets` in the list is how many a group has. One that ran fewer is red, also when all of them were right: a test that loses its sheets would stay green. Where new seeds can leave out a few, `least` says how many have to be there.
+- `sheets` in the list is a lower bound: how many a group had when the number was written. It stays when sheets are added, so that two pull requests do not clash there ([#600](https://github.com/mkinney/pdf2sc/issues/600)); the run counts them and prints the number. A group that ran fewer is red, also when all of them were right: a test that loses its sheets would stay green. Where new seeds can leave out a few, `least` says how many have to be there.
 - Each group has a budget on a merge (`most`). When it is over, the run says so at that moment and names the group. That is a warning, because a runner can be slow.
 - [groups.py](../../scripts/groups.py) ends a group three minutes before the job comes to its limit. Then the job is red, which everybody sees, and not "cancelled".
 

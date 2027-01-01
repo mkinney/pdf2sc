@@ -54,6 +54,11 @@ def form_of(name):
     return re.sub(r" \d+(?: without size \d+| large| small)?$", "", name)
 
 
+def bound(what, there, group):
+    """The number in the list is a lower bound (#600): more sheets do not change it, and the run counts them. One that is more than there are makes each run red."""
+    assert 0 < what["sheets"] <= there, f"tests/groups.json asks for {what['sheets']} sheets of {group}, and there are {there}"
+
+
 def test_list(every):
     listed = json.loads(sharp.LIST.read_text(encoding="utf-8"))
     runs = {g["name"]: g for g in json.loads((ROOT / "tests/groups.json").read_text(encoding="utf-8"))["groups"]}
@@ -61,9 +66,11 @@ def test_list(every):
         names = [name for some in rows.values() for sheets in some.values() for name in sheets]
         assert len(names) == len(set(names)), f"{group}: a sheet is there more than once"
         assert set(names) <= set(every[group]), (group, set(names) - set(every[group]))
-        assert "--small" in runs[group]["merge"]["run"] and runs[group]["merge"]["sheets"] == len(names), f"tests/groups.json: {group} has {len(names)} sheets on a merge"
+        assert "--small" in runs[group]["merge"]["run"], group
+        bound(runs[group]["merge"], len(names), group)
     for group in set(every) - set(listed):
-        assert "--small" not in runs[group]["merge"]["run"] and runs[group]["merge"]["sheets"] == len(every[group]), group
+        assert "--small" not in runs[group]["merge"]["run"], group
+        bound(runs[group]["merge"], len(every[group]), group)
 
 
 def test_wrong_once(every):
@@ -106,7 +113,9 @@ def test_styles(_):
     first = {(part, style) for part, style in every if styles.looks(style, styles.Luck(styles.sheet_name(part, style, styles.seed_of(part, style))))["angle"] == "first"}
     assert first and first <= set(stay), first - set(stay)
     runs = next(g for g in json.loads((ROOT / "tests/groups.json").read_text(encoding="utf-8"))["groups"] if g["name"] == "styles")
-    assert runs["merge"]["sheets"] == len(stay) == len(set(stay)) and runs["daily"]["sheets"] == len(every)
+    assert len(stay) == len(set(stay))
+    bound(runs["merge"], len(stay), "styles")
+    bound(runs["daily"], len(every), "styles, once a day")
 
 
 if __name__ == "__main__":

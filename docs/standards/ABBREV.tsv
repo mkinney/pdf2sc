@@ -1,4 +1,214 @@
 short form	meaning	kind of sheet	source
+1/2DP	half dog point (end of a set screw)	American	ASME Y14.38-2007 p.65
+1/2H	half hard	American	ASME Y14.38-2007 p.65
+1/2RD	half round	American	ASME Y14.38-2007 p.65
+a (before a weld sign)	height of a fillet weld	Indian and ISO	SP 46:2003 fig. 18.7, p.165
+A/R	as required (quantity in a list)	American	NASA X-673-64-1F:1994 app. A(e), p.107
+ACME C, ACME G	Acme thread that centres, general	American	ASME Y14.6-2001 Table 1, p.3
+ACR	across	American	MIL-STD-12D:1981, p.5
+ACRFLT	across flats	American	MIL-STD-12D:1981, p.5
+ACS	any cross-section: the frame holds in each cut by itself	ISO	DSTU ISO 1101:2009 (ISO 1101:2004) Table 2, p.5
+AD	as drawn	American	ASME Y14.38-2007 p.66
+AF	across flats	Indian	IS 11670:1993 Table 1, p.2
+AL	aluminum	American	MIL-STD-12D:1981, p.7
+ALT	alternation (of a drawing)	Indian	IS 11670:1993 Table 1, p.2
+ALTN	alternate, alternation	American	ASME Y14.38-2007 p.67
+ALY STL	alloy steel	American	MIL-STD-12D:1981, p.7
+AME	actual mating envelope	American	ASME Y14.5-2018 5.8.1(e), p.35
+AMO	microscope objective thread	American	ASME Y14.6-2001 Table 1, p.3
+ANG	angle	American	MIL-STD-12D:1981, p.7
+APPD	approved	Indian	IS 11670:1993 Table 1, p.2
+APPROX	approximate	American	MIL-STD-12D:1981, p.8
+AR	as required	American	MIL-STD-12D:1981, p.8
+ARRGT	arrangement	Indian	IS 11670:1993 Table 1, p.2
+ASSY	assembly	American	MIL-STD-12D:1981, p.9
+AUX	auxiliary: only for help, like REF	Indian and ISO	IS 11670:1993 Table 1, p.2; IS 11669:1986 (ISO 129:1985) 3.1.1.3, p.3
+AVG	average, at a diameter	American	ASME Y14.5-2018 8.5, p.150
+AVGDIA	average diameter	American	ASME Y14.38-2007 p.69
+AWG	American wire gage: a number, not a size	American	ASME Y14.38-2007 p.70
+B&S	Brown and Sharpe wire gage	American	MIL-STD-12D:1981, p.13
+B.A.	British Association thread	British	BS 93:2008 Table 1, p.7
+BDN	bend down	American	MIL-STD-12D:1981, p.11
+BETW	between	American	MIL-STD-12D:1981, p.11
+BEV	bevel	American	MIL-STD-12D:1981, p.11
+BF	both faces	American	MIL-STD-12D:1981, p.13
+BHA	base helix angle of a gear	American	ASME Y14.38-2007 p.71
+BHN	Brinell hardness number	American	MIL-STD-12D:1981, p.13
+BL	bend line	American	MIL-STD-12D:1981, p.11
+BLT	bolt	American	MIL-STD-12D:1981, p.12
+BOT	bottom	American	MIL-STD-12D:1981, p.13
+BR	bend radius	American	MIL-STD-12D:1981, p.11
+BRK	break	American	MIL-STD-12D:1981, p.13
+BRKT	bracket	American	MIL-STD-12D:1981, p.13
+BRS	brass	American	MIL-STD-12D:1981, p.13
+BRZ	bronze	American	MIL-STD-12D:1981, p.13
+BRZG	brazing	American	ASME Y14.38-2007 p.72
+BS	both sides	American	MIL-STD-12D:1981, p.13
+BSC	basic (exact size, tolerance is in a frame)	American	MIL-STD-12D:1981, p.11
+BSHG	bushing (other form: BUSH)	American	MIL-STD-12D:1981, p.13
+BTNHD	button head	American	ASME Y14.38-2007 p.73
+BUP	bend up	American	MIL-STD-12D:1981, p.11
+BUTT, PUSH-BUTT	buttress thread for pull, for push	American	ASME Y14.6-2001 p.2
+C	before a profile: cold formed	ISO	ISO 129-5:2018 6.1-6.2, p.2-3
+C TO C	center to center	American	MIL-STD-12D:1981, p.15
+CARBZ	carburize: hard skin	American	ASME Y14.38-2007 p.73
+CBORE	counterbore	American	MIL-STD-12D:1981, p.20
+CBOREO	counterbore, other side	American	MIL-STD-12D:1981, p.20
+CCW	counterclockwise	American	MIL-STD-12D:1981, p.20
+CD	cold drawn	American	ASME Y14.38-2007 p.74
+CDRILL	counterdrill	American	MIL-STD-12D:1981, p.20
+CDRILLO	counterdrill, other side	American	MIL-STD-12D:1981, p.20
+CDS	cold drawn steel	American	MIL-STD-12D:1981, p.17
+CF	cold finished	American	MIL-STD-12D:1981, p.17
+CF (in a six-sided sign)	continuous feature: a broken surface counts as one	American	ASME Y14.5-2009 3.3.23, p.44
+CFS	cold finished steel	American	MIL-STD-12D:1981, p.17
+CG	centre of gravity	Indian	IS 11670:1993 Table 1, p.2
+CH HD	cheese head	Indian	IS 11670:1993 Table 1, p.2
+CHAM	chamfer	American	MIL-STD-12D:1981, p.15
+CHD	chord	American	MIL-STD-12D:1981, p.16
+CHKD	checked	Indian	IS 11670:1993 Table 1, p.2
+CI	cast iron	American	MIL-STD-12D:1981, p.14
+CIR	circle	American	MIL-STD-12D:1981, p.16
+CIRC	circular	American	MIL-STD-12D:1981, p.16
+CLRN	clearance	American	ASME Y14.38-2007 p.74
+CNCTRC	concentric (other form: CONC)	American	MIL-STD-12D:1981, p.18
+COAX	coaxial	American	MIL-STD-12D:1981, p.16
+CONC	concentric	American	ASME Y14.38-2007 p.75
+CONL	conical	American	ASME Y14.38-2007 p.75
+CONST	constant	Indian	IS 11670:1993 Table 1, p.2
+CONTD	continued	Indian	IS 11670:1993 Table 1, p.2
+COR	corner	American	ASME Y14.38-2007 p.75
+CP	circular pitch of a gear	American	ASME Y14.38-2007 p.75
+CRE	corrosion resistant	American	MIL-STD-12D:1981, p.20
+CRES	corrosion resistant steel	American	MIL-STD-12D:1981, p.20
+CRS (Indian sheets)	centres: distance between middles	Indian	IS 11670:1993 Table 1, p.2
+CS	cast steel	American	ASME Y14.38-2007 p.76
+CS1, CS2	coordinate system 1, 2: each has its own zero	ISO	ISO 129-1:2018 fig. 97, p.53
+CSK	countersink	American	MIL-STD-12D:1981, p.20
+CSK HD	countersunk head	Indian	IS 11670:1993 Table 1, p.2
+CSKH	countersunk head	American	MIL-STD-12D:1981, p.20
+CSKO	countersink, other side	American	MIL-STD-12D:1981, p.20
+CTG	coating	American	ASME Y14.38-2007 p.76
+CTS	thread or knurl close to the shoulder	American	ASME Y14.38-2007 p.77
+CTSK	countersunk	American	MIL-STD-12D:1981, p.20
+CW	clockwise	American	MIL-STD-12D:1981, p.16
+CYL	cylinder	American	MIL-STD-12D:1981, p.21
+CZ	common zone: one zone for several faces (ISO)	both	Krulikowski, GD&T Pocket Guide, 2nd ed. p.108; DSTU ISO 1101:2009 (ISO 1101:2004) 8.5, p.10; ISO 5458:2018 Table 1, p.3
+CZR	combined zone, turning only	ISO	ISO 5458:2018 Table 1, p.3
+Cầu	Vietnamese: ball, before Ø or R	Vietnamese	Vietnamese school book on technical drawing, 2020, p.20
+D	deep	American	MIL-STD-12D:1981, p.21
+DAT	datum	American	MIL-STD-12D:1981, p.21
+DBC	diameter bolt circle	American	MIL-STD-12D:1981, p.22
+DBLF	double face	American	ASME Y14.38-2007 p.77
+DD	deep drawn	American	ASME Y14.38-2007 p.78
+DEG	degree	American	MIL-STD-12D:1981, p.22
+DET	detail	American	MIL-STD-12D:1981, p.22
+DEV LG	developed length (flat length before bending); also written DEVLG	American	MIL-STD-12D:1981, p.22; ASME Y14.38-2007 p.78
+DF	drive fit	American	MIL-STD-12D:1981, p.25
+DFT	draft: slant of a cast or forged wall	American	ASME Y14.38-2007 p.78
+DIA	diameter	American	MIL-STD-12D:1981, p.22
+DIAG	diagonal	American	MIL-STD-12D:1981, p.22
+DIM	dimension	American	MIL-STD-12D:1981, p.23
+DN (American sheets)	down	American	ASME Y14.38-2007 p.79
+DN (metric pipes)	trade size of a pipe, no true size	metric	SP 46:2003 9.1.3.1, p.87
+DO	ditto	American	MIL-STD-12D:1981, p.24
+DPH	diamond pyramid hardness	American	MIL-STD-12D:1981, p.22
+DRF_ABC	name of the axes in a model that belong to datums A, B, C	American	ASME Y14.5-2018 7.21(c), p.82
+DRG	drawing	Indian	IS 11670:1993 Table 1, p.2
+DVTL	dovetail	American	MIL-STD-12D:1981, p.24
+DWG	drawing	American	MIL-STD-12D:1981, p.25
+DWL	dowel	American	MIL-STD-12D:1981, p.24
+EA	each	American	MIL-STD-12D:1981, p.25
+ECC	eccentric	American	MIL-STD-12D:1981, p.25
+EF	each face	American	MIL-STD-12D:1981, p.25
+EI, ES	lower and upper deviation of a hole; small letters ei, es for a shaft	Vietnamese	Vietnamese school book on technical drawing, 2020, Table 6-2, p.69
+EQL	equal	American	MIL-STD-12D:1981, p.27
+EQL SP	equally spaced (other form: EQ SP); also written EQUI SP, EQLSP	both	MIL-STD-12D:1981, p.27; IS 11670:1993 Table 1, p.2; ASME Y14.38-2007 p.83
+ET	edge thickness	American	ASME Y14.38-2007 p.83
+EW	each way	American	ASME Y14.38-2007 p.83
+EXTD	extruded	American	ASME Y14.38-2007 p.84
+F (at a size, ISO 1985)	functional size	ISO	PN-ISO 129:1996 (ISO 129:1985) p.5
+F in a circle (behind a value)	free state: the part is not clamped	both	ASME Y14.5-2018 6.3.20, p.56; ISO GPS Handbook (Nielsen, 2012) 7.4, p.230
+f, m, c, v	classes of ISO 2768-1: fine, medium, coarse, very coarse	ISO	ISO GPS Handbook (Nielsen, 2012) 8.1, p.234
+F-PTF	fine cone pipe thread	American	ASME Y14.6-2001 Table 1, p.3
+F/P	flat pattern of a sheet part	American	ASME Y14.38-2007 p.84
+F1S	finish one side	American	MIL-STD-12D:1981, p.29
+F2S	finish two sides	American	MIL-STD-12D:1981, p.29
+FAO	finish all over	American	MIL-STD-12D:1981, p.29
+FB	flat bar	American	ASME Y14.38-2007 p.84
+FEM	female (inner thread or socket)	American	ASME Y14.38-2007 p.84
+FFILH	flat fillister head	American	ASME Y14.38-2007 p.85
+FH	flat head (first form: FLH); also written FLH	American	MIL-STD-12D:1981, p.30; ASME Y14.38-2007 p.85
+FHT	fully heat treated	American	ASME Y14.38-2007 p.85
+FIG	figure	American	MIL-STD-12D:1981, p.29
+FILH	fillister head	American	MIL-STD-12D:1981, p.29
+FIM	full indicator movement	American	MIL-STD-12D:1981, p.32
+FIR	full indicator reading	American	MIL-STD-12D:1981, p.32
+FIX	mark for setting out heights	ISO	PN-ISO 129:1996 (ISO 129:1985) p.17
+FL	flag note: go to the note with this number	American	ASME Y14.38-2007 p.85
+FLG	flange	American	MIL-STD-12D:1981, p.30
+FN	find number in the parts list	American	ASME Y14.38-2007 p.86
+FNSH	finish (other form: FIN)	American	MIL-STD-12D:1981, p.29
+FORG	forging	American	MIL-STD-12D:1981, p.31
+FP	flat point of a set screw	American	ASME Y14.38-2007 p.86
+FTHRD	female thread	American	MIL-STD-12D:1981, p.29
+FV	front view	American	ASME Y14.38-2007 p.87
+FXTR	fixture	American	MIL-STD-12D:1981, p.30
+G	pipe thread, straight	Vietnamese	Vietnamese school book on technical drawing, 2020, 7.1.2, p.79 (after TCVN 4681-89)
+G (before a thread size)	pipe thread	Indian and ISO	IS 10715-1:1999 (ISO 6410-1:1993) 4.1, p.5; [1] in annex A, p.7
+GA	gage	American	MIL-STD-12D:1981, p.32
+GALV	galvanized	American	ASME Y14.38-2007 p.87
+GEN	general	Indian	IS 11670:1993 Table 1, p.2
+GPS	geometrical product specifications: family name of the ISO tolerance standards, not a place finder	ISO	ISO GPS Handbook (Nielsen, 2012) p.3
+GRD	grind	American	MIL-STD-12D:1981, p.34
+GRSHFT	gear shaft	American	ASME Y14.38-2007 p.88
+GRV	groove	American	MIL-STD-12D:1981, p.34
+H, K, L	classes of ISO 2768-2: fine, medium, coarse	ISO	ISO GPS Handbook (Nielsen, 2012) 8.2, p.237
+HCS	high-carbon steel	American	ASME Y14.38-2007 p.89
+HD	head	American	MIL-STD-12D:1981, p.35
+HDN	harden	American	MIL-STD-12D:1981, p.34
+HDNS	hardness	American	MIL-STD-12D:1981, p.35
+HEX	hexagon	American	MIL-STD-12D:1981, p.35
+HEX HD	hexagonal head	American	MIL-STD-12D:1981, p.35
+HEX SOCH	hexagonal socket head; also written HEXSOCH	American	MIL-STD-12D:1981, p.35; ASME Y14.38-2007 p.90
+HGT	height	American	MIL-STD-12D:1981, p.35
+HLXA	helix angle	American	ASME Y14.38-2007 p.90
+HOL	hollow	American	MIL-STD-12D:1981, p.36
+HORIZ	horizontal	American	MIL-STD-12D:1981, p.36
+HORZ	horizontal	Indian	IS 11670:1993 Table 1, p.2
+HR	hot rolled	American	ASME Y14.38-2007 p.90
+HRS	hot rolled steel	American	MIL-STD-12D:1981, p.37
+HSS	high-speed steel	American	ASME Y14.38-2007 p.91
+HT TR	heat treat	American	MIL-STD-12D:1981, p.35
+HTS	strong steel	American	ASME Y14.38-2007 p.91
+HYD	hydraulic	Indian	IS 11670:1993 Table 1, p.2
+ID	inside diameter	American	MIL-STD-12D:1981, p.39
+IML	inside mold line: inner sharp corner of a bent sheet	American	ASME Y14.38-2007 p.92
+IN	inch	American	MIL-STD-12D:1981, p.37
+INCL	include, inclusive	American	MIL-STD-12D:1981, p.38
+INSP	inspection, inspected	Indian	IS 11670:1993 Table 1, p.2
+INSTL	install	American	ASME Y14.38-2007 p.93
+INSUL	insulation, insulated	Indian	IS 11670:1993 Table 1, p.2
+INT (Indian sheets)	internal	Indian	IS 11670:1993 Table 1, p.2
+INTL	internal	American	MIL-STD-12D:1981, p.40
+IPS	iron pipe size	American	MIL-STD-12D:1981, p.40
+IR	inside radius	American	MIL-STD-12D:1981, p.39
+IRREG	irregular	American	MIL-STD-12D:1981, p.40
+IT	tolerance grade; IT with a number gives the width	ISO	ISO GPS Handbook (Nielsen, 2012) 2.8, p.45
+KNRL	knurl	American	MIL-STD-12D:1981, p.41
+KST	keyseat	American	MIL-STD-12D:1981, p.41
+KWY	keyway	American	MIL-STD-12D:1981, p.41
+LC	length of chord	American	MIL-STD-12D:1981, p.42
+LCRV	length of curve	American	MIL-STD-12D:1981, p.42
+LD, MD, PD	minor, major, pitch diameter of a thread (ISO frames)	both	Krulikowski, GD&T Pocket Guide, 2nd ed. p.108
+LE (at an ISO frame)	line element: each line by itself	ISO	DSTU ISO 1101:2009 (ISO 1101:2004) Table 2, p.5
+LH	left hand	American	MIL-STD-12D:1981, p.42
+LHS	left-hand side	American	ASME Y14.38-2007 p.96
+LK WASH	lock washer	American	MIL-STD-12D:1981, p.43
+LMC	least material condition	American	MIL-STD-12D:1981, p.41
+LMR	least material requirement	ISO	ISO GPS Handbook (Nielsen, 2012) 6.4, p.215
+LOA	length overall	American	MIL-STD-12D:1981, p.42
+lỗ	Vietnamese: holes; stands where English has 'holes' (6 lỗ Ø8)	Vietnamese	Vietnamese school book on technical drawing, 2020, p.64, p.67
 MACH	machine	American	MIL-STD-12D:1981, p.44
 MATL	material	American	MIL-STD-12D:1981, p.46
 MAX	maximum	American	MIL-STD-12D:1981, p.46

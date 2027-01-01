@@ -137,7 +137,7 @@ fn each_point(file: &mut File, go: &dyn Fn(P) -> P) {
         d.points.iter_mut().for_each(to);
     }
     for u in &mut file.unusable {
-        u.points.iter_mut().for_each(to);
+        u.places().for_each(to);
     }
     for ends in file.unread.iter_mut().flatten() {
         ends.iter_mut().for_each(to);

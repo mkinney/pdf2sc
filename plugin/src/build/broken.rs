@@ -266,7 +266,11 @@ fn close_one(file: &mut File, turn: &Turn) -> Option<String> {
     file.dimensions
         .iter_mut()
         .for_each(|d| points(&mut d.points));
-    file.unusable.iter_mut().for_each(|u| points(&mut u.points));
+    for u in &mut file.unusable {
+        points(&mut u.points);
+        let corners = u.corners.iter_mut().flatten();
+        corners.for_each(|p| go(&mut p[k]));
+    }
     for ends in file.unread.iter_mut().flatten() {
         ends.iter_mut().for_each(|p| go(&mut p[k]));
     }

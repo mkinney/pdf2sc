@@ -85,6 +85,7 @@ fn beside_a_number_that_cannot_be_read_the_report_does_not_ask() {
         text: "8?".into(),
         value: None,
         points: Vec::new(),
+        corners: None,
     });
     let read = crate::sizes::Read {
         file,

@@ -11,7 +11,7 @@ use crate::guesses::Guesses;
 use crate::holes;
 use crate::mixed;
 use crate::nothing;
-use crate::one_size::{is_doubtful, kind_of, words};
+use crate::one_size::{is_doubtful, unusable, words};
 pub use crate::opened::Source;
 use crate::pages::not_read;
 use crate::part::Why;
@@ -119,26 +119,7 @@ impl List {
 
     /// It can be the size that is missing somewhere, so nothing is measured in its place (docs/decisions/201-assumed.md).
     fn against(&mut self, size: &Size) {
-        // That it has no line, or stands at an odd place or by a word, says nothing against its number. Digits, a point or a unit
-        // beside it can.
-        let is_word = |t: &str| t.chars().filter(|c| c.is_alphabetic()).count() > 3;
-        let harmless = |d: &Doubt| match d {
-            Doubt::NotJoined | Doubt::Where(_) | Doubt::Picture => true,
-            Doubt::Near(t) => is_word(t) && !t.contains(|c: char| c.is_numeric()),
-            _ => false,
-        };
-        let sure = size.others.is_empty() && size.doubts.iter().all(harmless);
-        let unit = if self.unit == "inch" {
-            file::Unit::Inch
-        } else {
-            file::Unit::Mm
-        };
-        self.unusable.push(Unusable {
-            value: size.value.filter(|_| sure).map(|v| v * unit.factor()),
-            kind: kind_of(size.kind),
-            text: size.text.clone(),
-            points: size.points.clone(),
-        });
+        self.unusable.push(unusable(size, self.unit));
     }
 
     fn size(&mut self, size: &Size, per_point: Option<f64>) {

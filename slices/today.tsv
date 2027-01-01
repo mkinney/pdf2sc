@@ -32,6 +32,7 @@ plugin/importer/src/hollow.rs	12
 plugin/importer/src/kept.rs	12
 plugin/importer/src/levels.rs	road
 plugin/importer/src/lib.rs	road
+plugin/importer/src/looks.rs	road
 plugin/importer/src/mark.rs	12
 plugin/importer/src/measured.rs	12
 plugin/importer/src/meet.rs	11
@@ -61,6 +62,7 @@ plugin/importer/src/sha256.rs	12
 plugin/importer/src/sheet.rs	road
 plugin/importer/src/shot.rs	11
 plugin/importer/src/sizes.rs	road
+plugin/importer/src/small_hole.rs	10b
 plugin/importer/src/solid.rs	11
 plugin/importer/src/some_views.rs	road
 plugin/importer/src/stands.rs	12
@@ -132,6 +134,7 @@ plugin/src/build/harmless.rs	10
 plugin/src/build/hatched.rs	5
 plugin/src/build/heads.rs	5
 plugin/src/build/heaps.rs	5
+plugin/src/build/hole_edges.rs	7
 plugin/src/build/hole_ends.rs	11
 plugin/src/build/in_line.rs	5
 plugin/src/build/in_pieces.rs	5
@@ -187,6 +190,7 @@ plugin/src/build/own.rs	10
 plugin/src/build/page.rs	5
 plugin/src/build/pictures.rs	5
 plugin/src/build/places.rs	7
+plugin/src/build/places/axis.rs	7
 plugin/src/build/plan.rs	road
 plugin/src/build/plan_told.rs	road
 plugin/src/build/plate_side.rs	9
@@ -209,6 +213,7 @@ plugin/src/build/side_walls.rs	10
 plugin/src/build/sides.rs	5
 plugin/src/build/signs.rs	5
 plugin/src/build/slots.rs	10
+plugin/src/build/small_lines.rs	11
 plugin/src/build/small_sides.rs	11
 plugin/src/build/speaks.rs	10b
 plugin/src/build/steps.rs	9
@@ -253,7 +258,9 @@ reader/src/clip.rs	1
 reader/src/closed_views.rs	5
 reader/src/comments.rs	1
 reader/src/enlarge.rs	1
+reader/src/in_rows.rs	5
 reader/src/lib.rs	1
+reader/src/line_colors.rs	5
 reader/src/linework.rs	5
 reader/src/loose.rs	1
 reader/src/net_of_lines.rs	5
@@ -269,12 +276,15 @@ reader/src/page.rs	1
 reader/src/page_sizes.rs	road
 reader/src/pen.rs	1
 reader/src/picture.rs	1
+reader/src/runs_on.rs	5
 reader/src/scan/arrows.rs	1
+reader/src/scan/aslant.rs	2
 reader/src/scan/axes.rs	1
 reader/src/scan/bare.rs	6
 reader/src/scan/beside.rs	2
 reader/src/scan/blunt.rs	1
 reader/src/scan/closed.rs	1
+reader/src/scan/colored.rs	1
 reader/src/scan/continued.rs	1
 reader/src/scan/crowd.rs	1
 reader/src/scan/cut.rs	2
@@ -290,6 +300,7 @@ reader/src/scan/heights.rs	1
 reader/src/scan/is_text.rs	2
 reader/src/scan/joined.rs	1
 reader/src/scan/leader.rs	1
+reader/src/scan/leftover.rs	1
 reader/src/scan/letters.rs	2
 reader/src/scan/light.rs	1
 reader/src/scan/lines.rs	1
@@ -300,6 +311,7 @@ reader/src/scan/meet.rs	1
 reader/src/scan/mirror.rs	1
 reader/src/scan/mod.rs	road
 reader/src/scan/net.rs	2
+reader/src/scan/on_lines.rs	1
 reader/src/scan/open.rs	1
 reader/src/scan/paint.rs	1
 reader/src/scan/passes.rs	2
@@ -327,6 +339,7 @@ reader/src/scan/text.rs	2
 reader/src/scan/thin.rs	1
 reader/src/scan/through.rs	1
 reader/src/scan/tidy.rs	1
+reader/src/scan/tint.rs	1
 reader/src/scan/tips.rs	1
 reader/src/scan/tones.rs	1
 reader/src/scan/twofold.rs	2
@@ -339,6 +352,7 @@ reader/src/scan/worn.rs	1
 reader/src/shapes.rs	1
 reader/src/sight.rs	1
 reader/src/sign_shape.rs	2
+reader/src/size_lines.rs	5
 reader/src/sizes/agree.rs	4
 reader/src/sizes/alone.rs	3
 reader/src/sizes/amounts.rs	8
@@ -520,6 +534,7 @@ reader/tests/balloons.rs	3
 reader/tests/bent_at_rim.rs	6
 reader/tests/by_color.rs	5
 reader/tests/callouts.rs	3
+reader/tests/colored_pictures.rs	1
 reader/tests/contradictions.rs	3
 reader/tests/counts.rs	4
 reader/tests/crowded.rs	7

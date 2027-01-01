@@ -5,9 +5,11 @@ use crate::part::Params;
 use crate::points::ROW;
 use pdf2sc_plugin::build::alike::ONE_MIDDLE;
 use pdf2sc_plugin::build::all_through::HAS_FLOOR;
+use pdf2sc_plugin::build::hole_edges::SMALL;
 use pdf2sc_plugin::build::not_to_scale::{ALONE, NOT_COMPARED};
 use pdf2sc_plugin::build::over::BY_COLOR;
 use pdf2sc_plugin::build::over_round::OVER_ROUND;
+use pdf2sc_plugin::build::small_lines::NOT_READ;
 use pdf2sc_plugin::build::turned_reading::{ANYWHERE, NO_SIGN};
 use pdf2sc_reader::sizes::{Aside, Topic};
 use serde_json::Value;
@@ -181,12 +183,13 @@ pub fn assumed(text: &str, params: &Params) -> Option<String> {
         }
     }
     // The hole itself asks whether it is in the middle, a slanted length whether it is at 45 degrees, and one across a round part
-    // whether it is a diameter. The end out of line is among the guesses (guesses.rs).
+    // whether it is a diameter, one at a small hole whether it goes to its edge. The end out of line is among the guesses (guesses.rs).
     if [
         ", and no text says where it is",
         ", and no text says so",
         NO_SIGN,
         ANYWHERE,
+        SMALL,
     ]
     .iter()
     .any(|end| text.ends_with(end))
@@ -202,6 +205,8 @@ pub fn assumed(text: &str, params: &Params) -> Option<String> {
         format!("{size} is used, though it is only for reference")
     } else if let Some((lines, _)) = text.split_once(BY_COLOR) {
         format!("{lines} by color")
+    } else if let Some((marks, _)) = text.split_once(NOT_READ) {
+        marks.into()
     } else if let Some((hole, _)) = text.split_once(" goes through: ") {
         format!("{hole} goes through")
     } else if let Some((hole, _)) = text.split_once(HAS_FLOOR) {

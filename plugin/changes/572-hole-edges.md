@@ -1,0 +1,1 @@
+- Uses a size that goes to the edge of a hole and not to its middle, also between two holes ([#572](https://github.com/mkinney/pdf2sc/issues/572)): the middle is half the diameter farther, as a formula, so it follows when you change the diameter. At a hole so small that its edge and its middle are one place on the drawing, the size says "check this" with both values.

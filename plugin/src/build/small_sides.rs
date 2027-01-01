@@ -142,6 +142,10 @@ fn each_point(file: &mut File, go: &dyn Fn(P) -> P) {
     for ends in file.unread.iter_mut().flatten() {
         ends.iter_mut().for_each(to);
     }
+    for b in &mut file.unexplained {
+        let [low, high] = [go([b[0], b[1]]), go([b[2], b[3]])];
+        *b = [low[0], low[1], high[0], high[1]];
+    }
     for [tip, back] in &mut file.arrows {
         let off = [back[0] - tip[0], back[1] - tip[1]];
         *tip = go(*tip);

@@ -17,6 +17,7 @@ use super::flat_plan::flat_plan;
 use super::follows::{COUNT, EITHER, MIDDLE, WHICH};
 use super::given::{Sizes, Turn, sizes_of};
 use super::hatched::HATCH;
+use super::hole_edges::Paper;
 use super::lack::with_lack;
 use super::levels::levels;
 use super::look_hidden::{ASSUMED, bare};
@@ -25,7 +26,7 @@ use super::lost::no_shared_width;
 use super::mouths::restored;
 use super::not_to_scale::by_sizes_alone;
 use super::noted_turns::strange;
-use super::over::{hidden_in_face, passed_over};
+use super::over::{hidden_in_face, passed_over, unread_marks};
 use super::page::{P, Role, bounds, views_of};
 use super::places::NO_SIZE;
 use super::prism::prism;
@@ -218,12 +219,13 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
             let thick = all.thick.as_ref();
             let on_page = (views.as_mut_slice(), groups);
             let known = (sizes.as_slice(), side_found.holes.as_slice(), &all.angles);
+            let paper = Paper::of(d);
             let made = match file.levels {
                 Some(nth) => {
-                    let made = levels(nth, on_page.0, known, first, hatched, &edges);
+                    let made = levels(nth, on_page.0, known, first, hatched, &edges, paper);
                     made.map(|draft| (draft, None))
                 }
-                None => prism(on_page, known, first, hatched, &edges, thick),
+                None => prism(on_page, known, first, hatched, &edges, thick, paper),
             };
             let made = made.map_err(|why| with_lack(hint(why), file, turn, &views, &all, None))?;
             restored(&mut views, &drawn, &edges.rims);
@@ -260,7 +262,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let arrows: Vec<[P; 2]> = file.arrows.iter().map(|a| a.map(|p| turn.at(p))).collect();
     let inside = passed_over(groups, &known, &views, &threads, cut, (&arrows, side))?;
     over.extend(inside.told);
-    assumed.extend(inside.by_color);
+    assumed.extend([inside.by_color, unread_marks(file, turn, &views)].concat());
     if file.plate.is_some() {
         over.extend(views.iter().filter_map(|v| hidden_in_face(v, &threads)));
     }

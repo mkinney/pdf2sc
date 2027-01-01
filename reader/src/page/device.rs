@@ -97,10 +97,7 @@ impl<'a> Device<'a> for Page {
                 em: wide * 1000.0,
                 by_shape,
             };
-            // Too small or too large to be read, or at no place at all.
-            if !(wide > 0.0 && letter.height > 0.5 && letter.height < 500.0)
-                || ![x, y, letter.width].iter().all(|n| n.is_finite())
-            {
+            if !letter.is_readable() {
                 self.unseen += 1;
                 continue;
             }

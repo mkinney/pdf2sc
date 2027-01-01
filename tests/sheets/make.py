@@ -18,7 +18,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import aged  # noqa: E402
 import wording  # noqa: E402
-from asides import balloons, beside, free, watermark  # noqa: E402
+from asides import balloons, beside, free, pressed, watermark  # noqa: E402
 from byhand import crossed  # noqa: E402
 from cuts import LETTERS, Broken, Cut, Detail, broken, plane, small_size, trace  # noqa: E402
 from drawn import View  # noqa: E402
@@ -161,6 +161,8 @@ def attempt(part, look, words, paper, scale, name):
         zoom.draw()
     if not beside(s, part, look["asides"], taken, (MARGIN + 8, MARGIN + 8, s.width - MARGIN - 8, s.height - MARGIN - 8), words, luck):
         return None
+    if look["pressed"]:
+        pressed(s, views[names[0]].box(), luck)
     s.labels = {"format": FORMAT, "made": name, "page": {"width": s.width, "height": s.height, "unit": "point", "from": "top left"},
                 "unit": part.unit, "projection": look["angle"], "scale": scale, "points_per_unit": round(k, 6), **s.labels}
     return s

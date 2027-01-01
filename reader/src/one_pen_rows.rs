@@ -4,9 +4,10 @@
 //! And the arc that goes on from a round corner to the arrow of its radius: it ends at nothing there.
 //! Provenance: original code; plane geometry, and the usual forms of hidden lines and middle lines.
 
-use crate::one_pen::{AT, Is, Line, Lines, SAME_WAY, cross, dot, is_on, minus, off, way_of};
+use crate::one_pen::{AT, Line, SAME_WAY, cross, dot, minus, off, way_of};
 use crate::one_pen_heads::Head;
 use crate::shapes::{Arc, Point, distance};
+use crate::size_lines::{Is, Lines, is_on};
 use std::f64::consts::TAU;
 
 /// So many strokes at least: two pieces can be an edge with something in front of it.
@@ -60,7 +61,7 @@ impl Lines {
         !(0..self.all.len()).any(comes) && !self.is_at_round(end)
     }
 
-    /// Takes the strokes of each row.
+    /// Takes the strokes of each row. They are of no size, so their color says nothing about that of the sizes (line_colors.rs).
     pub(crate) fn rows(&mut self) {
         let long = |line: Line| distance(line[0], line[1]);
         let mut left: Vec<usize> = (0..self.all.len())
@@ -86,7 +87,7 @@ impl Lines {
             }
         }
         for i in (0..found.len()).filter(|i| found[*i]) {
-            self.take(i);
+            self.take(i, Is::Doubtful);
         }
     }
 
@@ -115,8 +116,17 @@ impl Lines {
         rows.flatten().map(|stroke| stroke.line).collect()
     }
 
+    /// Takes the arcs that go on from a round corner to the arrow of its radius.
+    pub(crate) fn arcs_to_arrows(&mut self, heads: &[Head]) {
+        let all = 0..self.rounds.len();
+        let found: Vec<usize> = all.filter(|i| self.leads_on(*i, heads)).collect();
+        for i in found {
+            self.round_is[i] = Is::OfASize;
+        }
+    }
+
     /// Whether round `i` goes on from another arc of the same round to the tip of an arrow, and ends at nothing behind it.
-    pub(crate) fn leads_on(&self, i: usize, heads: &[Head]) -> bool {
+    fn leads_on(&self, i: usize, heads: &[Head]) -> bool {
         let arcs = &self.rounds;
         let arc = &arcs[i];
         let ends = |a: &Arc| [a.from, a.from + a.sweep].map(|turn| on_round(a, turn));

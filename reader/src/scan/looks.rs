@@ -346,7 +346,7 @@ fn a_picture_with_a_thin_line_along_an_edge_has_it_as_an_arc() {
         specked: false,
     };
     let seen = super::letters::lettered(&pic, inked, 255, &mut Default::default()).unwrap();
-    let trace = super::traced(&pic, seen, 255, (&pic, 1.0), 1.0).unwrap();
+    let trace = super::traced(&pic, seen, 255, (&pic, 1.0), false, 1.0).unwrap();
     let is_thin = |b: &&Bow| b.weight.is_none_or(|w| w < 3.0) && (b.sweep - 0.3).abs() < 0.02;
     assert_eq!(trace.bows.iter().filter(is_thin).count(), 1);
 }

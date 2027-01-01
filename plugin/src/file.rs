@@ -3,6 +3,7 @@
 
 pub use crate::fields::{New, given};
 use crate::fields::{maybe, nothing};
+pub use crate::file_unit::{Unit, UnitFrom};
 pub use crate::file_views::{Along, LinesUp, Projection, View, ViewKind};
 use crate::unusable::Unusable;
 use crate::whole_sheet::Assumed;
@@ -22,40 +23,6 @@ pub enum Kind {
     Radius,
     Angle,
     Note,
-}
-
-#[derive(Deserialize, Serialize, Clone, Copy, PartialEq, Eq, Debug)]
-#[serde(rename_all = "lowercase")]
-pub enum Unit {
-    Mm,
-    Inch,
-    Degree,
-}
-
-impl Unit {
-    /// The unit as SolidCraft's expressions write it.
-    pub fn sign(self) -> &'static str {
-        match self {
-            Unit::Mm => "mm",
-            Unit::Inch => "in",
-            Unit::Degree => "deg",
-        }
-    }
-
-    /// How many mm or degrees one of it is: SolidCraft replies in these.
-    pub fn factor(self) -> f64 {
-        if self == Unit::Inch { 25.4 } else { 1.0 }
-    }
-}
-
-/// Who said the unit of the drawing.
-#[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
-#[serde(rename_all = "snake_case")]
-pub enum UnitFrom {
-    Person,
-    Drawing,
-    LastTime,
-    Default,
 }
 
 #[derive(Deserialize, Serialize, Clone, Copy, PartialEq, Debug)]
@@ -120,6 +87,12 @@ pub struct File {
     /// All whole lines are equally wide on the sheet, and the importer has made some thinner for their color alone. Never in a file.
     #[serde(skip)]
     pub by_color: bool,
+    /// The boxes of marks on such a sheet, a picture, that nobody could read: no line and no size says what they are. Never in a file.
+    #[serde(skip)]
+    pub unexplained: Vec<[f64; 4]>,
+    /// The lines in the pen of the edges that belong to a size by their form (size_lines.rs). Never in a file.
+    #[serde(skip)]
+    pub size_lines: crate::size_lines::SizeLines,
     /// What the sheet says about how many parts it shows (build/together.rs). Never in a file.
     #[serde(skip)]
     pub how_many: crate::build::together::Signs,

@@ -6,6 +6,7 @@
 use crate::choice::Choice;
 use pdf2sc_plugin::file::{self, New};
 use pdf2sc_plugin::short;
+use pdf2sc_plugin::size_lines::SizeLines;
 use pdf2sc_reader::sizes::{For, Holes, Question, Rule, Sizes, State, Title};
 use pdf2sc_reader::{LineKind, Page};
 use serde_json::{Value, json};
@@ -40,6 +41,66 @@ pub fn lines(page: &Page, holes: Option<&Holes>) -> Value {
 pub fn all_lines(page: &Page) -> New<Vec<file::LineKind>> {
     serde_json::from_value(written(&page.line_kinds(None)))
         .map_or_else(|_| New::default(), New::says)
+}
+
+/// What the colors of the sheet and the form of its lines say, for the builder.
+pub fn colors_and_forms(file: &mut file::File, page: &Page, sizes: &Sizes) {
+    file.by_color = page.by_color;
+    file.unexplained = unexplained(page, sizes);
+    file.size_lines = size_lines(page);
+}
+
+/// Those that belong to a size by their form, as the file has its lines.
+fn size_lines(page: &Page) -> SizeLines {
+    let its = page.of_sizes();
+    let line = |(i, sure): &(usize, bool)| {
+        let [a, b] = page.lines[*i].0;
+        ([a[0], a[1], b[0], b[1]], *sure)
+    };
+    let arc = |(i, sure): &(usize, bool)| {
+        let c = &page.arcs[*i].0;
+        ([c.centre[0], c.centre[1], c.radius, c.from, c.sweep], *sure)
+    };
+    SizeLines {
+        lines: its.lines.iter().map(line).collect(),
+        arcs: its.arcs.iter().map(arc).collect(),
+        ends: its
+            .ends
+            .iter()
+            .map(|(_, [a, b])| [a[0], a[1], b[0], b[1]])
+            .collect(),
+    }
+}
+
+/// A small square is read as a letter by its form, as is a hole. A word has more signs.
+const SIGNS: usize = 3;
+
+/// What stands on a picture and says nothing: the ink that is in nothing that was read, and texts of a few signs that are in no size.
+fn unexplained(page: &Page, sizes: &Sizes) -> Vec<[f64; 4]> {
+    // Nobody builds from the colors of a picture without them, and a sheet in one color says it of each line (one_width.rs).
+    if !(page.by_color || page.without_colors || page.alone_in_color) {
+        return Vec::new();
+    }
+    let mut out = page.unexplained.clone();
+    if page.scanned {
+        let few = sizes
+            .left
+            .iter()
+            .filter(|l| l.text.chars().count() <= SIGNS);
+        out.extend(few.map(|l| {
+            let of = |k: usize, pick: fn(f64, f64) -> f64, from: f64| {
+                l.corners.iter().map(|p| p[k]).fold(from, pick)
+            };
+            let (low, high) = (f64::INFINITY, f64::NEG_INFINITY);
+            [
+                of(0, f64::min, low),
+                of(1, f64::min, low),
+                of(0, f64::max, high),
+                of(1, f64::max, high),
+            ]
+        }));
+    }
+    out
 }
 
 /// Only when it holds without a question.

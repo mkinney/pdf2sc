@@ -9,7 +9,7 @@ python3 -I tests/sheets/make.py block marks --seed 7       # the same part in an
 python3 -I tests/sheets/make.py --full 14 --left-out 3     # one sheet as full as a real one: 14 ribs, 3 holes without a place
 ```
 
-To try one skill of the reader and not a whole part, there are [charts](../charts/README.md).
+To try one skill of the reader and not a whole part, there are [charts](../charts/README.md). The sheets whose sizes go to the edge of a hole have [a page of their own](edges.md).
 
 It needs Python and nothing else. The same part, style and seed give the same bytes. The sheets are not kept in the repository: whoever needs one makes it. Only two full ones are, in [../full](../full), for the test that counts how much work the importer has with them ([#288](https://github.com/mkinney/pdf2sc/issues/288)).
 
@@ -79,17 +79,17 @@ A trouble that keeps the reader of pictures from finding the lines of real pictu
 | `wide-heads` | a clean picture of the screen, 150 or 200 dots per inch: the arrow heads are filled, short, and as wide as 80 to 90 degrees |
 | `watermark` | a clean picture of the screen, 130 to 200 dots per inch: the black drawing lies over large, pale words in wide strokes, from corner to corner |
 | `worn-heads` | a clean picture of the screen, 130 to 200 dots per inch: each second arrow head is worn to a lump that has grown together with the line at its tip |
+| `coloured-sizes` | a picture of the screen in colors ([#361](https://github.com/mkinney/pdf2sc/issues/361)): thin black edges and sizes in one color, all lines of one width. The frame is wider |
+| `coloured-edges` | the same the other way round: the edges have a color, the sizes are black |
+| `one-colour` | the sheet of `coloured-sizes` with edges and sizes in one color: only the form of the lines tells them apart |
+| `red-stamp` | thin black edges, blue sizes, and a red stamp that lies over the edges of a view |
 | `zero-edge-seen` | a clean picture of the screen of a sheet as in `zero-edge`. The `0` is not read there, because a hole looks like one: see [zero_edge_seen.rs](../../reader/tests/zero_edge_seen.rs) |
 
 How many lines of a picture are found as one piece, by their kind: `cargo run --release -p pdf2sc-reader --features picture --example lines` ([#565](https://github.com/mkinney/pdf2sc/issues/565)). It paints 20 sheets at 150 dots per inch in four looks; `-- --full` takes 110 sheets in four resolutions and eight looks, and `-- --least 65` fails when fewer of 100 dashed lines are whole.
 
 Whether edges in a row, such as the lands between slots or the parting line of a collar, come out as a dashed line: `--example edges`, with the rest as above, in three looks at 150 dots per inch, and with `-- --full` in seven looks and four resolutions. `-- --write FILE` writes down the wrong pictures of one version, and `-- --against FILE` fails when another version has a wrong one that is not among them. A version that is older than this program needs a copy of `reader/examples/edges`, of `parts.rs` and `lower.rs` in `reader/tests/common`, and of the lines for it in `reader/Cargo.toml`.
 
-On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`.
-
-Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there.
-
-Widths of lines, arrows, letters, gaps and the title block differ from seed to seed in every style, also in `tidy`.
+On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`. Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there. Widths of lines, arrows, letters, gaps and the title block differ from seed to seed in every style, also in `tidy`.
 
 ## Sheets on which not each shape is a view
 
@@ -365,6 +365,7 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [script.py](script.py) | writing by hand: a few shapes for each sign as strokes, drawn anew each time |
 | [ruler.py](ruler.py) | lines, circles, dashes and arrows as a ruling pen, a compass and a hand leave them |
 | [wording.py](wording.py), [byhand.py](byhand.py) | how an old sheet says a size and what its title block says; where the words stand, and a size that is crossed out |
+| [aslant.py](aslant.py) | one more trouble of pictures, which no part of the styles has: a plate that stands aslant, with its numbers along its sides, where `60` from the other side is a clean `09`. Its test and those of the pictures in color are in [colored_pictures.rs](../../reader/tests/colored_pictures.rs), each as a PNG and as a JPEG |
 | [aged.py](aged.py), [wear.py](wear.py) | an old scan: what happens to the ink, the paper and the picture; folds, stains, a torn corner, a stamp over a size |
 | [asides.py](asides.py) | what is no view: logos, stamps, symbols, pictures, aslant notes |
 | [test_old.py](test_old.py) | checks the sheets by hand and the old scans: no two signs alike, all words in their boxes, each size still to be read, the lost one gone |

@@ -17,6 +17,7 @@ mod tests;
 
 use super::angles::Angles;
 use super::chamfers::Chamfers;
+use super::hole_edges::Paper;
 use super::lost::no_shared_middle;
 use super::page::View;
 use super::prism::Prism;
@@ -109,6 +110,7 @@ pub fn levels(
     first: bool,
     hatched: Option<usize>,
     chamfers: &Chamfers,
+    paper: Paper,
 ) -> Res<Draft> {
     roles(views, first)?;
     let views = &*views;
@@ -135,7 +137,7 @@ pub fn levels(
         loops,
         follows,
         bent,
-    } = ready(views, sizes, side, chamfers)?;
+    } = ready(views, sizes, side, chamfers, paper)?;
     no_shared_middle(&solver, side)?;
     let part = Prism {
         solver,

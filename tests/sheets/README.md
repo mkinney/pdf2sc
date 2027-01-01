@@ -164,17 +164,6 @@ python3 -I tests/sheets/plates.py side-slope-odd --seed 2  # side-slope-odd-2.pd
 
 An even seed is in mm, an odd one in inch, and two of four seeds have no hidden lines. No sheet forbids to scale it. The forms that end with `-tall` are as high as they are deep, so that the view from the front is as large as the one from above. The importer tries a flat plate only when the views make no part, so each block is there four times: with all its sizes, without one (`-unsaid`), with one that contradicts the others (`-odd`), and with a letter for one (`-letter`). The truth has the volume of the wrong part too, as `flat_plate_mm3`. [test_plates.py](../../plugin/importer/ci/test_plates.py) opens four of each with SolidCraft, those with a trouble once more with a typed thickness. It is red when a block comes as a flat plate, also as one with a mark, and when a real plate does not come.
 
-## Bent lines from a zero edge whose slant begins at the part
-
-[slant_first.py](slant_first.py) makes a plate with three holes whose sizes are counted from one zero edge, and draws the lines of one or more numbers bent ([#533](https://github.com/mkinney/pdf2sc/issues/533)). It writes the PDF and the truth of the part:
-
-```sh
-python3 -I tests/sheets/slant_first.py --list          # the forms, and what has to come out
-python3 -I tests/sheets/slant_first.py fan --seed 2    # fan-2.pdf and its truth, in target/sheets
-```
-
-The eight seeds of a form are mm and inch, the numbers left of the view and below it, and a bend to each side. In the forms with `fan` a line ends level with the next hole. In the two with `says` the number is that of the bend and not that of the hole: they have to ask. In the two with `cut` no line bends, and straight lines touch the ends of cut corners. [test_slant_first.py](../../plugin/importer/ci/test_slant_first.py) opens all of them with SolidCraft.
-
 ## Sheets with a tapped hole from the side
 
 [tapped.py](tapped.py) makes a turned part and a block, in mm and in inches, with one tapped hole that a view shows from the side ([#371](https://github.com/mkinney/pdf2sc/issues/371)). `python3 -I tests/sheets/tapped.py --list` names the 64 forms. Each has the same three files.
@@ -402,7 +391,7 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [heights.py](heights.py), [areas.py](areas.py), [slants.py](slants.py), [levels.py](levels.py), [test_levels.py](test_levels.py) | parts whose places have different heights, or one slanted edge, how they look from a side, their sheets, and their test |
 | [tapped.py](tapped.py), [test_tapped.py](test_tapped.py) | the sheets with a tapped hole from the side, and their test |
 | [worded.py](worded.py), [test_worded.py](test_worded.py) | the sheets with a thread in other words, and their test |
-| [slant_first.py](slant_first.py), [test_slant_first.py](test_slant_first.py) | the sheets with bent lines from a zero edge, and their test |
+| [slant_first.py](slant_first.py), [test_slant_first.py](test_slant_first.py) | the sheets with [bent lines from a zero edge](slant-first.md), and their test |
 | [settled.py](settled.py), [test_settled.py](test_settled.py) | the sheets whose note settles how deep a thread goes, and their test |
 | [crowded.py](crowded.py), [test_crowded.py](test_crowded.py) | the sheets with far more lines than their part has, and their test |
 | [notes.py](notes.py), [unsigned.py](unsigned.py), [test_notes.py](test_notes.py) | the sheets whose note is easily misread, and their test |

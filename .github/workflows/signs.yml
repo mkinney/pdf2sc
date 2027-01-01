@@ -1,19 +1,11 @@
-# All made-up tests of signs, texts and fonts (#301, #311), side by side, each on the reader that reader.yml built once. With each pull
-# request that touches code: every set in full, and one of four of the 78,753 cases of single signs, always the same ones. On main: all of
-# them, and new seeds for the scanner fuzz. tests/README.md has the table of the sets. A red line names the case, what was read, what is
-# right and the command that runs it alone.
+# All made-up tests of signs, texts and fonts (#301, #311), side by side, each on the reader that reader.yml built once. On each merge: every
+# set in full, and one of four of the 78,753 cases of single signs, always the same ones. All of them, and new seeds for the scanner fuzz, run
+# once a day (made-up-sheets.yml, #458). What each job runs stands in tests/groups.json, and tests/README.md has the table of the sets. A red
+# line names the case, what was read, what is right and the command that runs it alone.
 name: Signs, texts and fonts
 on:
   workflow_call:
-    inputs:
-      all:
-        description: "true on main: all cases of single signs, and new seeds. false: what a pull request runs"
-        type: boolean
-        default: false
 permissions: {contents: read}
-env:
-  PAGE: target/web-page
-  SIZES: target/release/examples/sizes
 jobs:
   signs:
     runs-on: ubuntu-latest
@@ -29,24 +21,14 @@ jobs:
         with: {path: target/sign-fonts, key: "sign-fonts-${{ hashFiles('tests/signs/fonts.py') }}"}
       - name: Fetch the fonts that are missing, and check the sum of each. A download that fails is red here
         run: python3 tests/signs/fonts.py --fetch
-      - name: The checks of the test tools themselves, without a reader
-        run: |
-          python3 tests/signs/test_red.py
-          python3 tests/signs/test_finish.py
-          python3 tests/signs/test_every.py
-          python3 tests/signs/test_fuzz.py
-          python3 tests/signs/test_text.py
-      - name: Each sign, the small set, 1451 cases, held case by case
-        run: python3 tests/signs/run.py "$PAGE" "$SIZES"
-      - name: The surface sign, its text and its look-alikes, 327 tiny sheets
-        run: python3 tests/signs/finish.py "$PAGE" "$SIZES"
-      - name: All signs, one tiny sheet at a time, 7040 tests
-        run: python3 tests/signs/every_sign.py "$PAGE" "$SIZES" --all
-      - name: The page and the example program say the same, 459 sheets through both
-        run: python3 tests/signs/same.py "$PAGE" "$SIZES"
+      - name: The test tools themselves, each sign, and the page and the example program say the same
+        run: python3 scripts/groups.py merge signs "$RUNNER_TEMP/groups"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "times-signs", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}
   large:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -57,8 +39,11 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: {path: target/sign-fonts, key: "sign-fonts-${{ hashFiles('tests/signs/fonts.py') }}"}
       - run: python3 tests/signs/fonts.py --fetch
-      - name: Each sign in each hand, font, size and trouble. On main all 78,753 cases, else one of four, 19,554, always the same ones
-        run: python3 tests/signs/run.py "$PAGE" "$SIZES" ${{ inputs.all && '--large' || '--share' }} --jobs 4
+      - name: Each sign in each hand, font, size and trouble, one of four of 78,753 cases, always the same ones
+        run: python3 scripts/groups.py merge large "$RUNNER_TEMP/groups"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "times-large", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}
   damage:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -72,10 +57,11 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: {path: target/sign-fonts, key: "sign-fonts-${{ hashFiles('tests/signs/fonts.py') }}"}
       - run: python3 tests/signs/fonts.py --fetch
-      - name: Scanner fuzz of signs and numbers, the fixed seeds, 600 and what main found
-        run: python3 tests/signs/fuzz.py "$PAGE"
-      - name: Scanner fuzz of whole dimension texts, the fixed seeds, two of each kind
-        run: python3 tests/signs/text_fuzz.py "$PAGE"
+      - name: Scanner fuzz of signs, numbers and whole texts, the fixed seeds
+        run: python3 scripts/groups.py merge damage "$RUNNER_TEMP/groups"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "times-damage", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}
   texts:
     strategy:
       fail-fast: false
@@ -95,7 +81,10 @@ jobs:
         with: {path: target/sign-fonts, key: "sign-fonts-${{ hashFiles('tests/signs/fonts.py') }}"}
       - run: python3 tests/signs/fonts.py --fetch
       - name: Each of 184 dimension texts in each of 21 fonts with scanner damage, 3864 cases in four parts
-        run: python3 tests/signs/text_fuzz.py "$PAGE" --all --part ${{ matrix.part }}/4 --jobs 4
+        run: python3 scripts/groups.py merge texts-${{ matrix.part }} "$RUNNER_TEMP/groups"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "times-texts-${{ matrix.part }}", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}
   # What the reader finds in small drawings that try one skill each: typefaces, ways to write a size, tolerances, units.
   # Three jobs share the 1170 charts by the form of their letters: the two forms that are pictures take the most time.
   charts:
@@ -103,9 +92,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: "texts and strokes", only: "A/text,A/no table,A/strokes,A/shapes,B"}
-          - {name: "clean pictures", only: "A/clean"}
-          - {name: "rough scans", only: "A/rough"}
+          - {name: "texts and strokes", job: charts-texts}
+          - {name: "clean pictures", job: charts-clean}
+          - {name: "rough scans", job: charts-rough}
     name: charts, ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -116,7 +105,11 @@ jobs:
         with: {name: reader, path: "${{ runner.temp }}"}
       - run: tar -xzf "$RUNNER_TEMP/reader.tar.gz"
       - name: Charts that try one skill of the reader each, all typefaces and all sheets, against the list of what is not right yet (#266)
-        run: python3 -I tests/charts/run.py --all --only "${{ matrix.only }}" --table "$RUNNER_TEMP/charts.md"
+        env: {TABLE: "${{ runner.temp }}/charts.md"}
+        run: python3 scripts/groups.py merge ${{ matrix.job }} "$RUNNER_TEMP/groups"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "times-${{ matrix.job }}", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}
       - name: Keep the tables
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -127,57 +120,15 @@ jobs:
           retention-days: 14
   ways:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: {name: reader, path: "${{ runner.temp }}"}
       - run: tar -xzf "$RUNNER_TEMP/reader.tar.gz"
-      - name: Each box and each row of the charts as a test of its own (#301)
-        run: python3 -I tests/charts/run_cases.py
-      - name: Each way to write a tolerance, in all looks (#301)
-        run: python3 -I tests/charts/tolerances/run.py --all --probe target/charts-probe/release/tolerance-probe
-      - name: Inch or mm, when the sheet does not say it, all sheets (#301)
-        run: python3 tests/charts/units/run.py --probe target/unit-probe/debug/pdf2sc-unit-probe
-      - name: Of inch and mm at one size, which one counts
-        run: python3 tests/charts/units/both/score.py --probe target/unit-probe/debug/pdf2sc-unit-probe --sizes "$SIZES"
-      - name: A note at a hole with mm and inches at each size is read as well as the same note in one unit (#418)
-        run: python3 -I tests/sheets/score_dual.py "$SIZES" --seeds 3 --strict
-  # Only on main: a pull request has no random choice, the same commit gives the same answer. The seeds come from the commit, so this run
-  # can be made again too. A find is no fault of the commit that it ran on: the job stays green and says what to add to found.txt.
-  new-seeds:
-    if: inputs.all
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: {name: reader, path: "${{ runner.temp }}"}
-      - run: tar -xzf "$RUNNER_TEMP/reader.tar.gz"
-      - name: The open fonts, each at a fixed commit, kept between runs
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with: {path: target/sign-fonts, key: "sign-fonts-${{ hashFiles('tests/signs/fonts.py') }}"}
-      - run: python3 tests/signs/fonts.py --fetch
-      - name: 1000 new seeds for signs and numbers, 300 for whole texts
-        run: |
-          START=$(( 1000000 + 0x${GITHUB_SHA:0:7} ))
-          python3 tests/signs/fuzz.py "$PAGE" --new 1000 --start "$START" > "$RUNNER_TEMP/found-signs.txt"
-          python3 tests/signs/text_fuzz.py "$PAGE" --new 300 --start "$START" --jobs 4 > "$RUNNER_TEMP/found-texts.txt"
-          cat "$RUNNER_TEMP/found-signs.txt" "$RUNNER_TEMP/found-texts.txt"
-      - name: What was found, in short
-        run: |
-          {
-            echo "### New seeds from $(( 1000000 + 0x${GITHUB_SHA:0:7} )): $(cat "$RUNNER_TEMP"/found-*.txt | grep -c '^FOUND') finds, wrong without a mark"
-            echo 'A find becomes a fixed case by the two lines that it names. The first of them:'
-            echo '```'
-            cat "$RUNNER_TEMP"/found-*.txt | grep -A 4 '^FOUND' | head -60
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Each box of the charts, each way to write a tolerance, and inch or mm (#301, #418)
+        run: python3 scripts/groups.py merge ways "$RUNNER_TEMP/groups"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: found-by-new-seeds
-          path: ${{ runner.temp }}/found-*.txt
-          if-no-files-found: error
-          retention-days: 30
+        if: always()
+        with: {name: "times-ways", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}

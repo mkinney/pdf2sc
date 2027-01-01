@@ -12,6 +12,7 @@ ends with 1 when a sheet comes out otherwise. Original code, no packages.
 import argparse
 import concurrent.futures
 import json
+import os
 import pathlib
 import re
 import sys
@@ -23,9 +24,10 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "tests/sheets"), str(ROOT / "plugin/importer/ci")]
 from judge import state  # noqa: E402
 from standard_parts import CASES  # noqa: E402
+from told import told  # noqa: E402
 
 KNOWN = HERE / "known.json"
-WORKERS = 4
+WORKERS = int(os.environ.get("WORKERS", "4"))
 QUIET = "The part is built, but nobody has checked it yet. Next: "
 
 
@@ -46,7 +48,7 @@ def meant(truth, words):
     return next((f"a size has \"{one}\"" for one in truth.get("never", ()) if one in words), "")
 
 
-def told(truth, name, line):
+def headed(truth, name, line):
     """What is wrong with the name of the design and the first line of the report, or nothing (docs/decisions/358-quiet-report.md)."""
     marked, because = name.startswith("CHECK:"), truth.get("because", "")
     if marked == line.startswith(QUIET):
@@ -69,7 +71,7 @@ def judged(host, path):
         return now, next((r for r in rows if r.startswith("No part: ")), "no part")
     # What the program only repeats from the drawing is not understood, and a mark about something else does not help.
     own = re.sub(r'on the drawing "[^"]*"|from part-.*?pdf', "", " / ".join([*rows, *(p["comment"] for p in sizes)]))
-    lost = "; ".join(filter(None, (meant(truth, own), told(truth, reply["name"], reply["loss_report"]["summary"]))))
+    lost = "; ".join(filter(None, (meant(truth, own), headed(truth, reply["name"], reply["loss_report"]["summary"]))))
     if lost and now in ("right", "marked"):
         now = "wrong"
     bodies = [(round(b.get("volume_mm3") or 0, 1), [round(q - p, 2) for p, q in zip(b["bbox"]["min"], b["bbox"]["max"])]) for b in measured["bodies"]]
@@ -108,6 +110,7 @@ def main():
         KNOWN.write_text(json.dumps({n: known[n] for n in CASES if n in known}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         return 0
     red = [f"{n}: was {was}, is {now}" for n, (now, _) in got.items() if now != (was := known.get(n, {}).get("is", "right"))]
+    told(len(got), [(line.split(": ")[0], f"python3 -I tests/charts/whole/run.py target/pdf2sc-open {line.split(': ')[0]}", line.endswith(" is wrong")) for line in red])
     print("\n".join(red) or "each sheet comes out as known.json says")
     return 1 if red else 0
 

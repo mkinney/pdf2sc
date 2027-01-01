@@ -5,7 +5,6 @@ Original code."""
 import json
 import pathlib
 import re
-import runpy
 import subprocess
 import sys
 import tempfile
@@ -16,7 +15,6 @@ import notices  # noqa: E402
 import release  # noqa: E402
 
 WORKFLOWS = pathlib.Path(__file__).resolve().parents[2] / ".github/workflows"
-IMPORTER = pathlib.Path(__file__).resolve().parents[1] / "importer/ci"
 GATE = json.dumps({"protection_rules": [{"type": "required_reviewers", "reviewers": [{"type": "User"}]}]})
 
 
@@ -162,28 +160,13 @@ def test_workflows(_):
     # A newer push stops the older run of the same pull request, and no other run (#328).
     assert "'ci-pull-{0}', github.event.pull_request.number) || format('ci-run-{0}', github.run_id) }}\n" in before
     assert before.count("cancel-in-progress:") == 1 and "\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n" in before
+    # A full run of all groups of tests, green on the same commit, comes before anything else (#458); scripts/test_tell.py tries the step.
+    assert "made-up-sheets.yml/runs?head_sha=$GITHUB_SHA&event=workflow_dispatch&status=success" in jobs["check"]
     assert "--draft" in jobs["draft"] and "--verify-tag" in jobs["draft"]
     assert not re.search(r"secrets\.|gh release (edit|delete|upload)|git (tag|push)", text)
-    for file in ("plugin-release.yml", "ci.yml", "changes.yml", "made-up-sheets.yml", "open.yml", "page-tests.yml", "reader.yml", "rust.yml", "signs.yml"):
+    for file in ("plugin-release.yml", "ci.yml", "changes.yml", "made-up-sheets.yml", "open.yml", "page-tests.yml", "reader.yml", "rust.yml", "signs.yml", "tell.yml"):
         for used in re.findall(r"uses: (\S+)", (WORKFLOWS / file).read_text(encoding="utf-8")):
             assert used.startswith("./") or re.search(r"@[0-9a-f]{40}$", used), (file, used)
-
-
-def test_open_parts(_):
-    """Each test of the importer is in a part, each part has a job, and none of these jobs can be skipped by a condition (#328)."""
-    parts = runpy.run_path(str(IMPORTER / "ci_jobs.py"))["PARTS"]
-    of_a_day = [name for name in parts if name.startswith("day-")]
-    for file, names in (("ci.yml", [name for name in parts if name not in of_a_day]), ("made-up-sheets.yml", of_a_day)):
-        text = (WORKFLOWS / file).read_text(encoding="utf-8")
-        assert "    uses: ./.github/workflows/open.yml\n" in text, file
-        asked = re.search(r"parts: '(\[.*?\])'", text)[1]
-        assert json.loads(asked) == names, (file, asked, names)
-    in_a_pull_request = " ".join(words for name, tests in parts.items() if name not in of_a_day for _, words in tests)
-    lost = [test.name for test in IMPORTER.glob("test_*.py") if f"/{test.name} " not in in_a_pull_request]
-    assert not lost, f"in no part of ci_jobs.py that a pull request runs: {lost}"
-    jobs = (WORKFLOWS / "open.yml").read_text(encoding="utf-8").split("\njobs:\n")[1]
-    assert not re.search(r"^\s+(- )?(if|continue-on-error):", jobs, flags=re.M), "a skipped job would count as passed"
-    assert jobs.count("    runs-on:") == jobs.count("    timeout-minutes:") == 2
 
 
 if __name__ == "__main__":

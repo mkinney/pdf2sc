@@ -35,16 +35,20 @@ import slants  # noqa: E402
 from run import one  # noqa: E402  (tests/hunt/run.py)
 from asked import STOP  # noqa: E402  (plugin/importer/ci)
 from test_import import Importer  # noqa: E402
+from told import told  # noqa: E402
 
 WORKERS = int(os.environ.get("WORKERS", "4"))
 # At 5:1 this bar is as short on the paper as it is wide, and views that are squares can be those of a plate.
 ASKED = ("square-12mm-5to1-lean", "square-0.48in-5to1-lean")
+# These others were wrong with a mark before #350.
+ONCE = ("trapezoid-0.2mm-2to1-lean", "trapezoid-0.008in-2to1-lean", "chamfer-0.2mm-2to1-lean", "chamfer-0.2mm-5to1-lean", "chamfer-0.4mm-2to1-lean",
+        "chamfer-0.008in-2to1-lean", "chamfer-0.008in-5to1-lean", "chamfer-0.016in-2to1-lean", "chamfer-0.08in-1to2-lean")
 STATES = ("right", "marked", "question", "wrong, marked", "wrong", "error")
 
 
 def small():
-    """Each shape at 1:1 and 1:2, mm and inch, with the widths at which a side falls below one point."""
-    return [n for n in make.names() if n.split("-")[2] in ("1to1", "1to2") and float(n.split("-")[1][:-2]) in (0.4, 0.6, 1, 2, 0.016, 0.024, 0.04)]
+    """Each shape at 1:1 and 1:2, mm and inch, with the widths at which a side falls below one point, and the others that were wrong once."""
+    return [n for n in make.names() if n in ONCE or n.split("-")[2] in ("1to1", "1to2") and float(n.split("-")[1][:-2]) in (0.4, 0.6, 1, 2, 0.016, 0.024, 0.04)]
 
 
 def written(folder, name):
@@ -136,6 +140,8 @@ def main():
     print(table(found))
     if said.out:
         said.out.write_text(json.dumps({n: [now, *lines] for n, (now, lines, _) in found.items()}, indent=1), encoding="utf-8")
+    again = f"python3 -I tests/bars/run.py target/pdf2sc-open <empty folder>{' --stop' * said.stop} --only "
+    told(len(found), [(name, again + name, found[name][0] == "wrong") for name in red])
     if red:
         sys.exit(f"\n{len(red)} bars are wrong without a mark, or square and not plainly right")
 

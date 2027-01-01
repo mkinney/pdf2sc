@@ -94,5 +94,6 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [115-free-sheets.md](115-free-sheets.md) | Free drawings with their 3D models: a list, and which licences count |
 | [115-old-us-sheets.md](115-old-us-sheets.md) | Ten old US sheets, as scans and drawn new, are in the tests |
 | [266-made-up-sheets.md](266-made-up-sheets.md) | Made-up sheets with their truth and their labels |
+| [458-merge-and-daily.md](458-merge-and-daily.md) | Which tests run on each merge, which once a day, and who tells a red run |
 | [415-kernel-for-tests.md](415-kernel-for-tests.md) | The LGPL geometry kernel below build123d, for tests only |
 | [417-old-books.md](417-old-books.md) | Proposed: plates from textbooks that were printed before 1931 |

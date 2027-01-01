@@ -17,6 +17,7 @@ sys.path[:0] = [str(HERE), str(ROOT / "tests/sheets")]
 from test_styles import ready  # noqa: E402  (first: it takes make.py of tests/sheets)
 from judge import is_the_part  # noqa: E402
 from test_import import HOLES, LIST, MARK, MEASURE  # noqa: E402
+from told import told  # noqa: E402
 
 SEVEN = ROOT / "tests/plain/seven"
 CHECK = "CHECK: "  # plugin/src/sketches.rs
@@ -57,6 +58,8 @@ def main():
     package, scratch = sys.argv[1], pathlib.Path(sys.argv[2]).resolve()
     cli = sys.argv[3] if len(sys.argv) > 3 else "solidcraft-cli"
     wrong = seven(ready(cli, package, scratch / "host"))
+    told(len(json.loads((SEVEN / "truth.json").read_text(encoding="utf-8"))),
+         [(line.split(": ")[0], f"python3 {HERE.relative_to(ROOT)}/test_plain.py target/pdf2sc-open <empty folder>", ": wrong, and" in line) for line in wrong])
     if wrong:
         sys.exit("Not as it should be:\n" + "\n".join(f"- {line}" for line in wrong))
 

@@ -14,12 +14,17 @@ pub type Line = ([[f64; 2]; 2], String);
 
 /// The lines in the free part of the sheet when this stands there.
 pub fn lines(content: &str, look: &str) -> Vec<Line> {
+    lines_at(content, look, 150.0).unwrap()
+}
+
+/// The same with so many pixels to the inch. `None`: the picture was refused.
+pub fn lines_at(content: &str, look: &str, dpi: f64) -> Option<Vec<Line>> {
     let mut sheet = made("plain").sheet();
     sheet.content += content;
-    let clean = painted(sheet.bytes(), 150.0);
-    let picture = worn(&clean, look, 150.0, 7);
-    let page = Shot::open(&picture.png()).and_then(|s| s.read()).unwrap();
-    let times = 72.0 / 150.0 * picture.w as f64 / page.width;
+    let clean = painted(sheet.bytes(), dpi);
+    let picture = worn(&clean, look, dpi, 7);
+    let page = Shot::open(&picture.png()).and_then(|s| s.read()).ok()?;
+    let times = 72.0 / dpi * picture.w as f64 / page.width;
     let high = page.height * times;
     let all = page.lines.iter().map(|(ends, pen)| {
         let mut ends = ends.map(|[x, y]| [x * times, high - y * times]);
@@ -27,8 +32,8 @@ pub fn lines(content: &str, look: &str) -> Vec<Line> {
         let dash = pen.as_ref().map_or("none", |p| p.dash);
         (ends, dash.to_string())
     });
-    all.filter(|(ends, _)| ends.iter().all(|p| p[1] < FREE && p[1] > 5.0))
-        .collect()
+    let is_low = |(ends, _): &Line| ends.iter().all(|p| p[1] < FREE && p[1] > 5.0);
+    Some(all.filter(is_low).collect())
 }
 
 /// Strokes along one line from `at`: how long each is, and how wide the gap behind it.

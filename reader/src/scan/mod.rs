@@ -15,11 +15,11 @@ mod dots;
 mod ends;
 mod fit;
 mod floors;
+mod free;
 mod grey;
 mod head;
 mod heavy;
 mod heights;
-mod held;
 mod is_text;
 mod joined;
 mod leader;
@@ -310,10 +310,10 @@ fn traced(
     // What the thinning makes of a wide head looks like a sign before the number.
     let of_head = |s: &lines::Stroke| arrows.iter().any(|a| a.has_barb([s.a, s.b]));
     found.strokes.retain(|s| !of_head(s));
-    let pens = pens::Pens::of(&found).told_by(&arrows, &found.strokes);
-    let held = held::Held::of(&found.strokes, &found.bows, cap, Some(&sight));
-    let mut lines = pens::drawn(&found, &held, &pens, cap);
-    axes::centered(&mut lines, &found.bows, &pens, cap);
+    let pens = pens::Pens::of(&found);
+    let is_free = |line: [crate::shapes::Point; 2]| free::is_free(&sight, line);
+    let mut lines = pens::drawn(&found, &is_free, &pens, cap);
+    axes::centered(&mut lines, &found.bows, &is_free, cap);
     walls::walls(&mut lines, cap);
     let mut tips = marks::slashed(&mut lines, &mut found.bows, &mut arrows, &said, ink, cap);
     tips.extend(arrows.iter().map(|a| a.tip));

@@ -44,6 +44,20 @@ impl Stroke {
         distance(self.a, self.b)
     }
 
+    /// The place half way between its ends.
+    pub fn half(&self) -> Point {
+        [0, 1].map(|k| (self.a[k] + self.b[k]) / 2.0)
+    }
+
+    /// Its ends, the one that is nearer to this place last.
+    pub fn towards(&self, p: Point) -> [Point; 2] {
+        if distance(self.a, p) < distance(self.b, p) {
+            [self.b, self.a]
+        } else {
+            [self.a, self.b]
+        }
+    }
+
     /// The middle of all its pixels.
     pub fn middle(&self) -> Point {
         self.sums.line().0
@@ -291,9 +305,7 @@ impl Sight<'_> {
         squared(&mut strokes, &mut bows, self);
         let is_line = |s: &Stroke| s.long() > 0.2 * cap;
         let short = strokes.iter().filter(|s| !is_line(s));
-        let dots = short
-            .map(|s| [0, 1].map(|k| (s.a[k] + s.b[k]) / 2.0))
-            .collect();
+        let dots = short.map(Stroke::half).collect();
         strokes.retain(is_line);
         for s in &mut strokes {
             s.weight = self.weigh_line(s.a, s.b).or(s.weight);

@@ -2,10 +2,8 @@
 //! Provenance: original code; to part a heap of weights where both halves are most alike is common practice.
 
 use super::fit::{cross, dot, minus};
-use super::head::Arrow;
-use super::held::Held;
 use super::lines::{ALIKE, Found, Stroke};
-use super::rhythm::{DASH, Pieces, Row};
+use super::rhythm::{DASH, IsFree, Pieces, Row};
 use super::tidy::{level, off};
 use crate::shapes::{Point, distance};
 
@@ -15,8 +13,6 @@ pub struct Pens {
     limit: f64,
     thin: f64,
     heavy: f64,
-    /// The heavy one draws nothing but the outline.
-    outline: bool,
 }
 
 /// A line with its pen.
@@ -47,7 +43,6 @@ impl Pens {
             limit: f64::MAX,
             thin: mean.exp(),
             heavy: mean.exp(),
-            outline: false,
         };
         let mut best: Option<(f64, Self)> = None;
         for k in 1..all.len() {
@@ -58,7 +53,6 @@ impl Pens {
                     limit: ((a.1 + b.1) / 2.0).exp(),
                     thin: a.1.exp(),
                     heavy: b.1.exp(),
-                    outline: true,
                 };
                 best = Some((apart, own));
             }
@@ -66,48 +60,8 @@ impl Pens {
         best.map_or(one, |b| b.1).apart().unwrap_or(one)
     }
 
-    #[cfg(test)]
-    pub const fn with(thin: f64, heavy: f64) -> Self {
-        Self {
-            limit: if heavy > thin {
-                (thin + heavy) / 2.0
-            } else {
-                f64::MAX
-            },
-            thin,
-            heavy,
-            outline: heavy > thin,
-        }
-    }
-
-    /// The thin lines can be those of the frame and the tables alone, and all of the drawing is from the heavy pen. The lines of the sizes
-    /// tell: where they are heavy too, a heavy line is not always outline. With no such line, or with some of each, it stays outline.
-    pub fn told_by(mut self, arrows: &[Arrow], strokes: &[Stroke]) -> Self {
-        let has_arrow = |s: &&Stroke| {
-            arrows.iter().any(|a| {
-                let ends = [s.a, s.b].map(|p| minus(a.tip, p));
-                let [near, far] = ends.map(|v| dot(v, a.way));
-                let aside = ends.map(|v| cross(a.way, v).abs());
-                near.abs().min(far.abs()) < 0.5 * a.long
-                    && near.max(far) > 1.5 * a.long
-                    && aside[0].max(aside[1]) < 0.3 * a.wide
-            })
-        };
-        let weights = strokes.iter().filter(has_arrow).filter_map(|s| s.weight);
-        let (heavy, thin): (Vec<f64>, Vec<f64>) = weights.partition(|w| *w > self.limit);
-        if heavy.len() >= SIZES && heavy.len() > MOSTLY * thin.len() {
-            self.outline = false;
-        }
-        self
-    }
-
     fn apart(self) -> Option<Self> {
         (self.heavy > ALIKE * self.thin).then_some(self)
-    }
-
-    /// Is this the heavy one of two pens? It draws the outline, and no dashes.
-    pub fn is_outline(&self, width: f64) -> bool {
-        self.outline && width >= self.heavy
     }
 
     /// The width of its pen. `None` as weight: it was too short to say, and is taken as thin.
@@ -120,26 +74,15 @@ impl Pens {
     }
 }
 
-/// So many lines of sizes have to be heavy, and so many times as many as thin ones, before the whole drawing is from one pen.
-const SIZES: usize = 2;
-const MOSTLY: usize = 4;
-
 /// Heights of a capital: gaps up to here need no rhythm, only to be even.
 const GAP: f64 = 0.9;
-/// Gaps that are all smaller than this part of the shortest piece are holes that are worn into a plain line.
+/// Gaps that are all smaller than this part of the shortest piece are holes that are worn into a plain line, when their ends are free.
 const HOLE: f64 = 0.1;
 /// Heights of a capital: and no such hole is wider than this. A dash has wider gaps (rhythm.rs).
 const WORN: f64 = 0.45;
 
-/// Pieces in one row with small gaps between them, in their order. Where another line begins at a gap, the row ends.
-fn row_of(all: &Pieces, first: usize, pens: &Pens) -> Vec<usize> {
-    let Pieces {
-        strokes,
-        free,
-        held,
-        cap,
-        ..
-    } = *all;
+/// Pieces in one row with small gaps between them, in their order.
+fn row_of(strokes: &[Stroke], first: usize, free: &[bool], pens: &Pens, cap: f64) -> Vec<usize> {
     let s = &strokes[first];
     let (way, width) = (s.way(), pens.width(s.weight));
     let on = |p: Point| dot(minus(p, s.a), way);
@@ -163,11 +106,7 @@ fn row_of(all: &Pieces, first: usize, pens: &Pens) -> Vec<usize> {
     };
     let fits = |a: usize, b: usize| {
         let gap = span(b)[0] - span(a)[1];
-        let at = |k: usize, u: f64| {
-            let Stroke { a, b, .. } = strokes[k];
-            (k, if on(a) == u { a } else { b })
-        };
-        gap > 0.05 * cap && gap < GAP * cap && held.is_open(at(a, span(a)[1]), at(b, span(b)[0]))
+        gap > 0.05 * cap && gap < GAP * cap
     };
     let (mut from, mut to) = (at, at);
     while from > 0 && fits(all[from - 1], all[from]) {
@@ -180,21 +119,27 @@ fn row_of(all: &Pieces, first: usize, pens: &Pens) -> Vec<usize> {
 }
 
 /// Long and short pieces in turn are a middle line.
-fn is_chain(longs: &[f64]) -> bool {
+fn kind(longs: &[f64]) -> &'static str {
     let most = longs.iter().copied().fold(0.0, f64::max);
     let short = longs.iter().filter(|l| **l < 0.5 * most).count();
     let inner = &longs[1..longs.len() - 1];
     let inner_short = inner.iter().filter(|l| **l < 0.5 * most).count();
-    short > 0 && inner_short > 0 && short < longs.len()
+    if short > 0 && inner_short > 0 && short < longs.len() {
+        "chain"
+    } else {
+        "dash"
+    }
 }
 
-/// Three pieces with even and small gaps between them are drawn by a pen with dashes.
+/// Three pieces with even and small gaps between them are drawn by a pen with dashes, whatever their ends lie at.
 fn even_row(all: &Pieces, i: usize, pens: &Pens) -> Option<Row> {
-    let Pieces { strokes, cap, .. } = *all;
+    let Pieces {
+        strokes, free, cap, ..
+    } = *all;
     if strokes[i].long() >= DASH * cap {
         return None;
     }
-    let pieces = row_of(all, i, pens);
+    let pieces = row_of(strokes, i, free, pens, cap);
     let gaps = pieces.windows(2).map(|p| {
         let [a, b] = [&strokes[p[0]], &strokes[p[1]]];
         let ends = [off([b.a, b.b], a.a), off([b.a, b.b], a.b)];
@@ -206,98 +151,134 @@ fn even_row(all: &Pieces, i: usize, pens: &Pens) -> Option<Row> {
     }
     let longs: Vec<f64> = pieces.iter().map(|k| strokes[*k].long()).collect();
     let shortest = longs.iter().copied().fold(f64::MAX, f64::min);
-    let dash = match is_chain(&longs) {
-        _ if high < (HOLE * shortest).min(WORN * cap) => "none",
-        _ if pens.is_outline(pens.width(strokes[i].weight)) => return None,
-        true => "chain",
-        false => "dash",
+    let is_open = |p: &[usize]| {
+        let [a, b] = [&strokes[p[0]], &strokes[p[1]]];
+        [a.towards(b.half()), b.towards(a.half())]
+            .into_iter()
+            .all(all.is_free)
     };
+    let is_worn = high < (HOLE * shortest).min(WORN * cap) && pieces.windows(2).all(is_open);
     Some(Row {
         pieces,
         beyond: Vec::new(),
-        dash,
+        dash: if is_worn { "none" } else { kind(&longs) },
     })
 }
 
-/// The dashed line that a stroke belongs to: by its rhythm, or by its small gaps, whichever is longer.
-fn dashed(all: &Pieces, i: usize, pens: &Pens) -> Option<Row> {
-    let strokes = all.strokes;
-    let width = pens.width(strokes[i].weight);
-    let same = |o: &Stroke| o.weight.is_none() || pens.width(o.weight) == width;
-    let long = |row: &Row| row.pieces.iter().map(|k| strokes[*k].long()).sum::<f64>();
-    let by_rhythm = || all.row(i, &same);
-    let by_rhythm = (!pens.is_outline(width)).then(by_rhythm).flatten();
-    let both = [even_row(all, i, pens), by_rhythm];
-    let both = both.into_iter().flatten();
-    both.max_by(|a, b| long(a).total_cmp(&long(b)))
+/// The line that a row of strokes makes. `s`: the one that it was found by.
+fn line_of(strokes: &[Stroke], s: &Stroke, row: &Row, pens: &Pens) -> Drawn {
+    let pieces = &row.pieces;
+    let ends = pieces.iter().flat_map(|k| [strokes[*k].a, strokes[*k].b]);
+    let ends: Vec<Point> = ends.chain(row.beyond.iter().copied()).collect();
+    let far = |p: &Point| ends.iter().map(|q| distance(*p, *q)).fold(0.0, f64::max);
+    let a = ends.iter().max_by(|p, q| far(p).total_cmp(&far(q)));
+    let a = *a.unwrap_or(&s.a);
+    let b = ends
+        .iter()
+        .max_by(|p, q| distance(**p, a).total_cmp(&distance(**q, a)));
+    let mut ends = [a, *b.unwrap_or(&s.b)];
+    // Where most of the dashes are level, or the one that the others were found by, the line is: a short one can lie a pixel beside the others or aslant.
+    let sum = |all: &[usize], v: &dyn Fn(&Stroke) -> f64| -> f64 {
+        all.iter().map(|k| v(&strokes[*k])).sum()
+    };
+    for along in 0..2 {
+        let mut flat = pieces.clone();
+        flat.retain(|k| level(&strokes[*k]) == Some(along));
+        let long = sum(&flat, &|s| s.long());
+        if long > 0.7 * sum(pieces, &|s| s.long()) || level(s) == Some(along) {
+            let mean = sum(&flat, &|s| s.a[1 - along] * s.long()) / long;
+            ends.iter_mut().for_each(|p| p[1 - along] = mean);
+        }
+    }
+    Drawn {
+        ends,
+        width: pens.width(s.weight),
+        dash: row.dash,
+    }
 }
 
-/// All straight lines with their pens. `held`: what their ends lie at.
-pub fn drawn(found: &Found, held: &Held, pens: &Pens, cap: f64) -> Vec<Drawn> {
+/// All straight lines with their pens. First come the rows with small gaps. Then the rhythm joins more, across gaps between free ends
+/// alone, and takes such a row only as a whole: it adds to them and takes none apart.
+pub fn drawn(found: &Found, is_free: IsFree, pens: &Pens, cap: f64) -> Vec<Drawn> {
     let strokes = &found.strokes[..];
-    let mut free = vec![true; strokes.len()];
-    let mut out = Vec::new();
     // Where a dash touches an edge it can lie a little aslant: the others say where the line runs, so they come first.
-    let (first, aslant): (Vec<usize>, Vec<usize>) =
+    let (mut order, aslant): (Vec<usize>, Vec<usize>) =
         (0..strokes.len()).partition(|i| level(&strokes[*i]).is_some());
-    for i in first.into_iter().chain(aslant) {
-        if !free[i] {
-            continue;
-        }
-        let s = &strokes[i];
+    order.extend(aslant);
+    let mut free = vec![true; strokes.len()];
+    // Each row with the stroke that it was found by, and the number of the row that each stroke is in.
+    let mut rows: Vec<(usize, Row)> = Vec::new();
+    let mut row_at = vec![0; strokes.len()];
+    let look = |free: &[bool], row_at: &[usize], i: usize, by_rhythm: bool| {
         let all = Pieces {
             strokes,
             dots: &found.dots,
-            free: &free,
-            held,
+            free,
+            row_at,
+            is_free,
             cap,
         };
-        let Some(Row {
-            pieces: row,
-            beyond,
-            dash,
-        }) = dashed(&all, i, pens)
-        else {
-            free[i] = false;
-            out.push(Drawn {
-                ends: [s.a, s.b],
-                width: pens.width(s.weight),
-                dash: "none",
-            });
+        let width = pens.width(strokes[i].weight);
+        let same = |o: &Stroke| o.weight.is_none() || pens.width(o.weight) == width;
+        if by_rhythm {
+            all.row(i, &same)
+        } else {
+            even_row(&all, i, pens)
+        }
+    };
+    for i in order.iter().copied() {
+        if !free[i] {
+            continue;
+        }
+        let row = look(&free, &row_at, i, false).unwrap_or(Row {
+            pieces: vec![i],
+            beyond: Vec::new(),
+            dash: "none",
+        });
+        for k in &row.pieces {
+            (free[*k], row_at[*k]) = (false, rows.len());
+        }
+        rows.push((i, row));
+    }
+    free.fill(true);
+    for i in order {
+        if !free[i] {
+            continue;
+        }
+        let Some(row) = look(&free, &row_at, i, true) else {
             continue;
         };
-        let ends = row.iter().flat_map(|k| [strokes[*k].a, strokes[*k].b]);
-        let ends: Vec<Point> = ends.chain(beyond).collect();
-        let far = |p: &Point| ends.iter().map(|q| distance(*p, *q)).fold(0.0, f64::max);
-        let a = ends.iter().max_by(|p, q| far(p).total_cmp(&far(q)));
-        let a = *a.unwrap_or(&s.a);
-        let b = ends
-            .iter()
-            .max_by(|p, q| distance(**p, a).total_cmp(&distance(**q, a)));
-        let mut ends = [a, *b.unwrap_or(&s.b)];
-        // Where most of the dashes are level, or the one that the others were found by, the line is: a short one can lie a pixel beside the others or aslant.
-        let sum = |all: &[usize], v: &dyn Fn(&Stroke) -> f64| -> f64 {
-            all.iter().map(|k| v(&strokes[*k])).sum()
-        };
-        for along in 0..2 {
-            let mut flat = row.clone();
-            flat.retain(|k| level(&strokes[*k]) == Some(along));
-            let long = sum(&flat, &|s| s.long());
-            if long > 0.7 * sum(&row, &|s| s.long()) || level(s) == Some(along) {
-                let mean = sum(&flat, &|s| s.a[1 - along] * s.long()) / long;
-                ends.iter_mut().for_each(|p| p[1 - along] = mean);
-            }
+        let has = |k: &usize| row.pieces.contains(k);
+        let is_whole = |k: &usize| rows[row_at[*k]].1.pieces.iter().all(has);
+        let at = row_at[i];
+        let has_more = !row.beyond.is_empty() || row.pieces.len() > rows[at].1.pieces.len();
+        if !row.pieces.iter().all(is_whole) || !has_more {
+            continue;
         }
-        out.push(Drawn {
-            ends,
-            width: pens.width(s.weight),
-            dash,
-        });
-        for k in row {
-            free[k] = false;
+        // One that is level says best where the line runs.
+        let mut found_by = row.pieces.iter().map(|k| rows[row_at[*k]].0);
+        let found_by = found_by.find(|k| level(&strokes[*k]).is_some());
+        for k in &row.pieces {
+            rows[row_at[*k]].1.pieces.clear();
+            (free[*k], row_at[*k]) = (false, at);
         }
+        rows[at] = (found_by.unwrap_or(i), row);
     }
-    out
+    rows.retain(|(_, row)| !row.pieces.is_empty());
+    let line = |(i, row): &(usize, Row)| {
+        let s = &strokes[*i];
+        let alone = Drawn {
+            ends: [s.a, s.b],
+            width: pens.width(s.weight),
+            dash: "none",
+        };
+        if row.pieces.len() > 1 || !row.beyond.is_empty() {
+            line_of(strokes, s, row, pens)
+        } else {
+            alone
+        }
+    };
+    rows.iter().map(line).collect()
 }
 
 #[cfg(test)]
@@ -305,39 +286,43 @@ mod tests {
     use super::*;
     use crate::scan::fit::Sums;
 
-    /// The thin lines of a frame do not make the heavy pen that draws all the rest an outline.
+    const ONE: Pens = Pens {
+        limit: f64::MAX,
+        thin: 2.0,
+        heavy: 2.0,
+    };
+
+    /// Gaps as of a dashed line, wider than those that need no rhythm.
     #[test]
-    fn the_lines_of_the_sizes_tell_whether_the_heavy_pen_is_the_outline() {
-        let size = |y: f64, weight: f64| Stroke {
-            a: [0.0, y],
-            b: [200.0, y],
-            weight: Some(weight),
-            sums: Sums::default(),
+    fn a_wide_gap_is_joined_only_between_free_ends() {
+        let mut strokes: Vec<Stroke> = (0..5)
+            .map(|k| Stroke {
+                a: [60.0 * f64::from(k), 50.0],
+                b: [60.0 * f64::from(k) + 32.0, 50.0],
+                weight: None,
+                sums: Sums::default(),
+            })
+            .collect();
+        let mut all = Found {
+            strokes: strokes.clone(),
+            bows: Vec::new(),
+            dots: Vec::new(),
+            left: 0,
+            margin: false,
         };
-        let arrow = |y: f64| Arrow {
-            tip: [200.0, y],
-            way: [1.0, 0.0],
-            long: 20.0,
-            wide: 7.0,
-            line: 1.0,
-            stop: true,
-            fit: 1.0,
-            s: 0.0,
-            weighed: false,
-        };
-        let told = |weights: &[f64]| {
-            let at = |k: usize| 100.0 * k as f64;
-            let all = weights.iter().enumerate();
-            let strokes: Vec<Stroke> = all.map(|(k, w)| size(at(k), *w)).collect();
-            let arrows: Vec<Arrow> = (0..weights.len()).map(|k| arrow(at(k))).collect();
-            Pens::with(2.0, 6.0)
-                .told_by(&arrows, &strokes)
-                .is_outline(6.0)
-        };
-        assert!(!told(&[6.0, 6.0]), "one pen for the drawing");
-        assert!(told(&[2.0, 2.0]), "two pens");
-        assert!(told(&[6.0, 2.0, 6.0]), "some of each");
-        assert!(told(&[6.0]) && told(&[]), "too few to say");
+        let count = |is_free: IsFree| drawn(&all, is_free, &ONE, 24.0).len();
+        assert_eq!(count(&|_| true), 1);
+        assert_eq!(count(&|_| false), 5);
+        // One side of the last gap ends at something: the first four are one line.
+        assert_eq!(count(&|l| l[1][0] != 240.0), 2);
+        // Nobody asks for the ends of the whole line.
+        assert_eq!(count(&|l| ![0.0, 272.0].contains(&l[1][0])), 1);
+        // A dash that is cut to a dot behind the last one is asked for too.
+        strokes.truncate(2);
+        (all.strokes, all.dots) = (strokes, vec![[121.0, 50.0]]);
+        let count = |is_free: IsFree| drawn(&all, is_free, &ONE, 24.0).len();
+        assert_eq!(count(&|_| true), 1);
+        assert_eq!(count(&|l| l[1][0] != 92.0), 2);
     }
 
     /// Where the first and the last dash touch an edge they are a pixel aslant.
@@ -355,7 +340,6 @@ mod tests {
             dash(37.0, 7.0, 0.0),
             dash(55.0, 11.0, 1.2),
         ];
-        let pens = Pens::with(2.0, 2.0);
         let all = Found {
             strokes,
             bows: Vec::new(),
@@ -363,7 +347,7 @@ mod tests {
             left: 0,
             margin: false,
         };
-        let [line] = drawn(&all, &Held::of(&all.strokes, &[], 24.0, None), &pens, 24.0)[..] else {
+        let [line] = drawn(&all, &|_| false, &ONE, 24.0)[..] else {
             panic!("more than one line");
         };
         assert_eq!(

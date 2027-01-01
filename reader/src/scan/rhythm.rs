@@ -3,7 +3,6 @@
 //! Provenance: original code.
 
 use super::fit::{cross, dot, minus};
-use super::held::Held;
 use super::lines::Stroke;
 use crate::shapes::{Point, distance};
 
@@ -36,13 +35,17 @@ pub struct Row {
     pub dash: &'static str,
 }
 
+/// Is the second end of this line free (free.rs)?
+pub type IsFree<'a> = &'a dyn Fn([Point; 2]) -> bool;
+
 /// What a dashed line can be made of. `free`: which strokes are in no other line yet.
 pub struct Pieces<'a> {
     pub strokes: &'a [Stroke],
     pub dots: &'a [Point],
     pub free: &'a [bool],
-    /// What the ends of the strokes lie at.
-    pub held: &'a Held,
+    /// The row with small gaps that each stroke is in (pens.rs).
+    pub row_at: &'a [usize],
+    pub is_free: IsFree<'a>,
     pub cap: f64,
 }
 
@@ -185,10 +188,11 @@ impl Pieces<'_> {
             return None;
         }
         let (mut from, mut to) = (at, at);
-        // Where another line begins, this one ends: no pen goes on behind the gap (held.rs).
+        // A pen was lifted only between free ends, or where a row with small gaps goes on.
         let is_gap = |k: usize| {
             let [a, b] = [&row[k], &row[k + 1]];
-            self.held.is_open((a.k, a.ends[1]), (b.k, b.ends[0]))
+            let is_one = self.row_at[a.k] == self.row_at[b.k];
+            is_one || (self.is_free)(a.ends) && (self.is_free)([b.ends[1], b.ends[0]])
         };
         while from > 0
             && is_gap(from - 1)
@@ -235,7 +239,11 @@ impl Pieces<'_> {
         let first = median(dots.iter().filter_map(|d| Some(d.first()?.0)));
         let ends = [row[0].ends[0], row[row.len() - 1].ends[1]];
         let (mut beyond, mut cut) = (Vec::new(), 0);
-        for [a, b] in [[ends[0], ends[1]], [ends[1], ends[0]]] {
+        let last = [[row[0].ends[1], ends[0]], row[row.len() - 1].ends];
+        for ([a, b], dash) in [[ends[0], ends[1]], [ends[1], ends[0]]]
+            .into_iter()
+            .zip(last)
+        {
             let whole = distance(a, b).max(1e-9);
             let room = usual + UNEVEN[0] * self.cap + SHORT * long;
             let end = [0, 1].map(|k| a[k] + (a[k] - b[k]) / whole * room);
@@ -243,7 +251,7 @@ impl Pieces<'_> {
                 // As far from the last dash as the other dots are from theirs, or where the next dash has to begin.
                 let is_dot = chain && (along - first).abs() < UNEVEN[0] * self.cap;
                 let is_cut = along > usual - UNEVEN[0] * self.cap;
-                if (is_dot || is_cut) && own(&(along, p, k)) {
+                if (is_dot || is_cut) && own(&(along, p, k)) && (self.is_free)(dash) {
                     cut += usize::from(is_cut);
                     beyond.push(p);
                     pieces.extend(k);

@@ -9,11 +9,6 @@ chinese: 面 √ in OldStandard
 finish: 面 √ in Arimo
 finish: 其余 √ in OldStandard
 finish: 其余 √ in Questrial
-point: 0.8 in RoutedGothic
-point: ±0.3 in RoutedGothic
-point: Ø20.0 in RoutedGothic
-point: 0.8 in PathwayGothicOne
-point: Ø20.0 in PathwayGothicOne
 through-all: M5-6H 完全贯穿 in Arimo
 through-all: Ø8 完全贯穿 in OldStandard
 through-all: 4-Ø5.5 完全贯穿 in Questrial
@@ -30,10 +25,5 @@ zero: 100 in CourierPrime
 through: Ø8 贯穿 in Arimo
 through: 4-Ø5.5 贯穿 in OldStandard
 through: M5-6H 贯穿 in Questrial
-dash: 0-30 in RoutedGothic
-dash: >30-120 in RoutedGothic
-dash: 0-30 in PathwayGothicOne
-dash: M5-6H 完全贯穿 in Arimo
 colon: 其余: in Arimo
 colon: 面: in OldStandard
-colon: A:B in CourierPrime

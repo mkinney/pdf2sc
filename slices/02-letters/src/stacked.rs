@@ -13,14 +13,14 @@ const CAPITAL: f64 = 0.8;
 
 /// The numbers that have the form of a fraction with another one and are none, by a small mark at one of the two.
 #[derive(Default)]
-pub(crate) struct Parted {
+pub(crate) struct Halves {
     /// The way in which each stands, its digits, and the marks that belong to it.
     numbers: Vec<(Frame, [Vec<usize>; 2])>,
     /// The number of each digit.
     of: BTreeMap<usize, usize>,
 }
 
-impl Parted {
+impl Halves {
     pub fn of(places: &[Fraction]) -> Self {
         let mut out = Self::default();
         for f in places {
@@ -107,13 +107,13 @@ impl Row {
     }
 
     /// Notes the numbers of this row that are no part of a fraction by a small mark that stands at them.
-    pub(crate) fn with_parted(&mut self, parted: &Parted) {
+    pub(crate) fn with_halves(&mut self, halves: &Halves) {
         let pieces = self.pieces();
-        let own = pieces.iter().filter_map(|p| parted.of.get(p));
+        let own = pieces.iter().filter_map(|p| halves.of.get(p));
         let own: BTreeSet<&usize> = own.collect();
-        let own = own.into_iter().filter_map(|i| parted.numbers.get(*i));
+        let own = own.into_iter().filter_map(|i| halves.numbers.get(*i));
         let own = own.filter(|(_, [_, mark])| !mark.is_empty());
-        self.parted = own.map(|(_, number)| number.clone()).collect();
+        self.halves = own.map(|(_, number)| number.clone()).collect();
     }
 
     /// A small mark can belong to a number of a fraction, or a number has lost the mark or a digit that stands at it: `,15` is
@@ -124,7 +124,7 @@ impl Row {
         let lost = |[digits, mark]: &[Vec<usize>; 2]| {
             digits.iter().any(has) && !digits.iter().chain(mark).all(has)
         };
-        self.fractions.iter().any(|f| f.marked) || self.parted.iter().any(lost)
+        self.fractions.iter().any(|f| f.marked) || self.halves.iter().any(lost)
     }
 
     /// Which of its signs are of a fraction.

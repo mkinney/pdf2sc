@@ -32,7 +32,7 @@ A gap at a decimal point is no such doubt: `1.` with room behind it and then `6`
 | way | right | right, marked | wrong, marked | WRONG | nothing | cannot tell |
 |---|---|---|---|---|---|---|
 | whole number | 8 | 4 | 0 | 0 | 0 | 0 |
-| with a point | 8 | 0 | 4 | 0 | 0 | 0 |
+| with a point | 8 | 2 | 2 | 0 | 0 | 0 |
 | diameter | 9 | 2 | 1 | 0 | 0 | 0 |
 | radius | 8 | 2 | 2 | 0 | 0 | 0 |
 | chamfer | 9 | 1 | 2 | 0 | 0 | 0 |
@@ -41,7 +41,7 @@ A gap at a decimal point is no such doubt: `1.` with room behind it and then `6`
 | count | 9 | 3 | 0 | 0 | 0 | 0 |
 | depth | 8 | 3 | 1 | 0 | 0 | 0 |
 | hole note of two rows | 0 | 1 | 11 | 0 | 0 | 0 |
-| plus and minus | 4 | 3 | 5 | 0 | 0 | 0 |
+| plus and minus | 6 | 3 | 3 | 0 | 0 | 0 |
 | two limits | 0 | 2 | 12 | 0 | 0 | 0 |
 | a lower limit of 0 beside the size | 0 | 6 | 4 | 2 | 0 | 0 |
 | fit | 6 | 3 | 3 | 0 | 0 | 0 |
@@ -56,10 +56,12 @@ A gap at a decimal point is no such doubt: `1.` with room behind it and then `6`
 | note in Chinese | 0 | 0 | 12 | 0 | 0 | 0 |
 | two letters of a section | 10 | 1 | 1 | 0 | 0 | 0 |
 | a wide gap behind the point | 1 | 0 | 4 | 7 | 0 | 0 |
-| sizes of DraftForge | 45 | 4 | 1 | 0 | 0 | 0 |
-| all | 139 | 42 | 132 | 39 | 0 | 0 |
+| sizes of DraftForge | 45 | 5 | 0 | 0 | 0 | 0 |
+| all | 141 | 45 | 127 | 39 | 0 | 0 |
 
 ## Private drawings, counts only
+
+Counted before the repair of [#515](https://github.com/mkinney/pdf2sc/issues/515), and not again after it.
 
 2,495 sheets, none refused, 52,148 values. Of these 50,360 have an answer: 12,231 different ones, each judged once and counted as often as it comes.
 

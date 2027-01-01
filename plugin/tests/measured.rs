@@ -7,6 +7,7 @@ mod common;
 use common::sheet::{Drawing, across, box_of, down, round};
 use pdf2sc_plugin::assume::{Taken, assume};
 use pdf2sc_plugin::build::Stop;
+use pdf2sc_plugin::build::look_odd::Yes;
 use pdf2sc_plugin::build::plan::{Which, plan_with};
 use pdf2sc_plugin::comment::mark;
 use pdf2sc_plugin::file::{File, Kind, read};
@@ -305,6 +306,27 @@ fn a_dimension_line_there_whose_number_was_not_read_is_a_question() {
     let beside = [[X + 340.0, 130.0], [X + 370.0, 130.0]];
     file.unread = Some(vec![[[X + 30.0, Y], [X + 30.0, Y + 120.0]], beside]);
     assert_eq!(assume(&mut file, true).unwrap().len(), 1);
+}
+
+/// Who says "Build it, and mark each guess" gets it measured, with a mark that says so. A yes to one odd line is none to this (#469).
+#[test]
+fn a_dimension_line_without_its_number_is_measured_only_with_the_general_yes() {
+    let with = |despite: Option<Yes>, past_unread: bool| {
+        let mut file = seen(&one_missing().file());
+        file.unread = Some(vec![[[X, 130.0], [X + 90.0, 130.0]]]);
+        (file.despite, file.past_unread) = (despite, past_unread);
+        file
+    };
+    let all = assume(&mut with(Some(Yes::Any), true), true).unwrap();
+    let whole = &all[0].whole;
+    assert!(
+        whole.contains("look for it on the drawing, it counts"),
+        "{whole}"
+    );
+    let one_line = Yes::To(([X, Y], [X, Y + 120.0]));
+    for despite in [None, Some(one_line)] {
+        says(with(despite, false), "could not be read");
+    }
 }
 
 #[test]

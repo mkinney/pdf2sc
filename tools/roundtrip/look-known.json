@@ -14,14 +14,12 @@
   "plain/dot": {"is": "no part", "issue": 558, "why": "a dot that is drawn with curves is not seen as the end of a line"},
   "plain/circle": {"is": "no part", "issue": 559, "why": "no rule makes an open circle the end of a line"},
   "plain/no-ends": {"is": "no part", "issue": 560, "why": "a line with nothing at its ends is read in a picture only"},
-  "plain/uneven": {"is": "no part", "issue": 561, "why": "+ and - that differ stand as words of their own"},
   "plain/outlines": {"is": "no part", "issue": 492, "why": "letters that are drawn as outlines are not read"}
  },
  "looks": {
   "dot": {"issue": 558, "why": "a dot that is drawn with curves is not seen as the end of a line"},
   "circle": {"issue": 559, "why": "no rule makes an open circle the end of a line"},
   "no-ends": {"issue": 560, "why": "a line with nothing at its ends is read in a picture only"},
-  "uneven": {"issue": 561, "why": "+ and - that differ stand as words of their own"},
   "slash": {"issue": 562, "why": "a short size with its number beside the line is not joined"},
   "open": {"issue": 562, "why": "a short size with its number beside the line is not joined"},
   "exact": {"issue": 563, "why": "a short size in a box is not read"},

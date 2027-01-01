@@ -11,6 +11,7 @@
     "date": "A date in a table of changes, such as 2026-01-10. The page takes its year for a length without a line. The library knows a date by its form and takes no size from it (#311).",
     "alone": "`ANGLES ±0.5°` with no other word about tolerances. The page says nothing about it. The library takes it for all angles, with a mark: it is never sure of it (#311).",
     "word": "One word alone names the unit: MM, INCH. The page believes it, or does not see it. The library takes it only when the numbers, the tolerances and the lines do not speak for the other unit (#311).",
+    "stated": "The title block names one unit, and its scale fits the lines only in the other one. The page believes the words. The library takes no unit from them and asks (#421).",
     "small": "A bar that is thinner on the paper than 0.8 points. The page finds no line for such a size, or the space between two sizes, and so no scale. The library ties it to its line, and is not sure of it: each small number fits so short a line (#78).",
     "crowded": "A crowded sheet on which the page offers a number as fitting at a wrong line: digits of its neighbour are read with it, it fits the round of another number, or two wrong lines agree on a scale. The library asks (#78).",
     "weak": "The sheet says no scale, at most five sizes and no more than three quarters of them agree on one, and each of these numbers stands near another line as well. Numbers at wrong lines can do that together, and nothing on the sheet is against it. The page offers them as fitting, the library asks (#78)."
@@ -223,6 +224,22 @@
       {"size":"length 101,6 mm at 297,369","what":"fits true, not false","why":"mixed"},
       {"size":"length 101,6 mm at 297,369","what":"tolerance 0.003937008 -0.003937008, not 0.1 -0.1","why":"mixed"},
       {"size":"length 101,6 mm at 297,369","what":"does not say DoesNotFit","why":"mixed"}
+    ],
+    "unit/stated-inch-mm-lines-half.pdf": [
+      {"size":"the sheet","what":"unit null, not inch","why":"stated"},
+      {"size":"the sheet","what":"scale unit, not differ","why":"stated"}
+    ],
+    "unit/stated-inch-mm-lines.pdf": [
+      {"size":"the sheet","what":"unit null, not inch","why":"stated"},
+      {"size":"the sheet","what":"scale unit, not differ","why":"stated"}
+    ],
+    "unit/stated-mm-inch-lines-half.pdf": [
+      {"size":"the sheet","what":"unit null, not mm","why":"stated"},
+      {"size":"the sheet","what":"scale unit, not differ","why":"stated"}
+    ],
+    "unit/stated-mm-inch-lines.pdf": [
+      {"size":"the sheet","what":"unit null, not mm","why":"stated"},
+      {"size":"the sheet","what":"scale unit, not differ","why":"stated"}
     ],
     "unit/word-inch-numbers-mm.pdf": [
       {"size":"the sheet","what":"unit null, not inch","why":"word"}

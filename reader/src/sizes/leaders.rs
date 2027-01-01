@@ -124,15 +124,39 @@ fn touched(ground: &Ground, arrow: &Arrow, circles: &[Circle]) -> Option<usize> 
 /// The lines from an arrow to its words: the one behind it, and the one that goes on over its tip, as from the middle of a
 /// round over the arrow to the number.
 pub fn leaders_of(ground: &Ground, ends: &Near<usize>, arrow: &Arrow) -> Vec<Vec<Point>> {
+    let behind = leader_of(ground, ends, arrow, false);
+    let over = over_tip(ground, ends, arrow);
+    behind.into_iter().chain(over).collect()
+}
+
+/// The line that goes on over the tip of an arrow.
+pub fn over_tip(ground: &Ground, ends: &Near<usize>, arrow: &Arrow) -> Option<Vec<Point>> {
     let over = Arrow {
         way: back(arrow.way),
         long: 0.0,
         ..*arrow
     };
-    [(arrow, false), (&over, true)]
-        .into_iter()
-        .filter_map(|(a, over)| leader_of(ground, ends, a, over))
-        .collect()
+    leader_of(ground, ends, &over, true)
+}
+
+/// The cosine of the angle by which the line of a round may bend where it leaves the round: 30 degrees. An edge that begins at the
+/// end of an arc runs along the arc there, and is far from this.
+const BENT: f64 = 0.866;
+
+/// The line inside a round aims at the middle of a level text, and the piece outside runs from the rim to the side of that text,
+/// so they meet at the tip with a small bend (#583). Only when one line goes on there.
+fn bent_at_rim(
+    ground: &Ground,
+    ends: &Near<usize>,
+    tip: Point,
+    way: Point,
+) -> Option<(usize, Point)> {
+    let here = ends.within(around(tip, 0.6)).into_iter();
+    let mut on = here
+        .map(|l| (l, far_end(ground.lines[l].ends, tip)))
+        .filter(|(_, p)| distance(*p, tip) > 1.0 && dot(way, unit(minus(*p, tip))) > BENT);
+    let only = on.next()?;
+    on.next().is_none().then_some(only)
 }
 
 /// Points from the tip to the free end, at most five.
@@ -145,7 +169,11 @@ fn leader_of(ground: &Ground, ends: &Near<usize>, a: &Arrow, over: bool) -> Opti
     let mut gone = HashSet::new();
     match far {
         Some([_, v]) => path.push(along(a.tip, way, v)),
-        None if over => return None,
+        None if over => {
+            let (line, end) = bent_at_rim(ground, ends, a.tip, way)?;
+            gone.insert(line);
+            path.push(end);
+        }
         None => {
             // An arrow that does not lie exactly on its line.
             let here = ends.within(around(a.tip, 1.0)).into_iter();

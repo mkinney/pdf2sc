@@ -50,10 +50,11 @@ fn read(page: &Page, sizes: &Sizes) -> Value {
         By::Sizes => "sizes",
     });
     let both = |b: &Both| json!({"mm": b.mm, "inch": b.inch, "apart": b.apart});
+    let stated = assumed::stated(sizes).map(|w| w.unit.to_string());
     let units: Vec<String> = sizes.units.iter().map(ToString::to_string).collect();
     let marks = &sizes.marks;
     json!({
-        "state": "read", "reader": READER, "turn": -sizes.way, "unit": sizes.unit.map(|u| u.to_string()), "units": units, "by": by,
+        "state": "read", "reader": READER, "turn": -sizes.way, "unit": sizes.unit.map(|u| u.to_string()), "units": units, "by": by, "stated": stated,
         "marks": {"mm": marks.mm, "inch": marks.inch, "none": marks.none}, "both": sizes.both.as_ref().map(both),
         "foreign": sizes.foreign, "scale": sheet::scale(sizes), "general": sheet::general(&sizes.general),
         "covered": page.pictured > sheet::PICTURE, "drawn": drawn, "picture": is_picture || drawn,

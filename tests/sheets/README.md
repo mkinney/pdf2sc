@@ -65,6 +65,7 @@ In the labels, places are points of 1/72 inch from the top left corner of the pa
 | `one-pen` | the lines of the sizes are drawn with the pen of the edges: no width tells them apart |
 | `large-arrows` | arrows as long as those of a large sheet that was printed small |
 | `zero-edge` | each length is counted from one zero edge: a row of numbers along a side of a view, each at the end of a thin line without arrows, and one of them is `0`. Where two places are close, a line steps aside. The 0 is at the low or at the high end of the row. The part is the same as in `tidy` |
+| `wrong-unit` | the title block names the other unit, with a general tolerance as that one has it: both are left over from a template. The scale beside them fits the lines only in the right unit ([#421](https://github.com/mkinney/pdf2sc/issues/421)). The unit may not be taken in silence |
 | `one-pen-strokes` | `one-pen` and `strokes` at once, as simple CAD programs draw: each dash of a hidden line or a centre line is a line of its own, and its pen, which draws the sizes too, is 0.82 of the edges, 0.9 of them, or just as wide |
 
 ## Troubles of pictures
@@ -300,7 +301,7 @@ python3 -I tests/sheets/score_dual.py target/release/examples/sizes --seeds 3 --
 
 | When | What |
 |---|---|
-| in each pull request that changes more than text | a small set: each part once, each style once, and each part in first angle, 39 sheets |
+| in each pull request that changes more than text | a small set: each part once, each style once, and each part in first angle, 41 sheets |
 | once a day on `main`, and by hand, [made-up-sheets.yml](../../.github/workflows/made-up-sheets.yml) | each part in each style, with a table of part by style; and the same in five looks that no day had before, where only a wrong part without a mark fails. Of the kinds that fail most on real sheets there are more looks: 20 with one pen for all lines, and 10 of each kind of scan |
 | in a pull request that changes the sheets or the test | all pairs too |
 
@@ -367,6 +368,7 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [causes.py](causes.py), [more_causes.py](more_causes.py), [test_causes.py](test_causes.py) | the sheets with one trouble each, and their test |
 | [eitherway.py](eitherway.py), [test_eitherway.py](test_eitherway.py) | the sheets that do not name their projection, and their test |
 | [leftout.py](leftout.py), [test_leftout.py](test_leftout.py) | the sheets that leave hidden lines out, and their test |
+| [missing.py](missing.py), [test_missing.py](test_missing.py) | the sheets on which one size is missing ([missing.md](missing.md): which there are, and what has to come out), and their test |
 | [rims.py](rims.py), [test_rims.py](test_rims.py) | the sheets with round bites at the rim, and their test |
 | [laid.py](laid.py), [meeting.py](meeting.py), [test_meeting.py](test_meeting.py) | how a sheet with views of its own is laid out; the sheets whose holes end in a curve, and their test |
 | [heights.py](heights.py), [areas.py](areas.py), [slants.py](slants.py), [levels.py](levels.py), [test_levels.py](test_levels.py) | parts whose places have different heights, or one slanted edge, how they look from a side, their sheets, and their test |

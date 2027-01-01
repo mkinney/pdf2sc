@@ -194,6 +194,26 @@ fn stretched(by: f64) -> Drawing {
     d
 }
 
+/// No size in the views from the side says their scale along the hole, so it is that of a view in line with them (#469).
+#[test]
+fn a_drill_that_is_measured_says_from_which_view_its_scale_is() {
+    let mut d = stretched(1.0);
+    // Without the depth of the drill and that of the block, no size runs along the hole.
+    d.sizes.drain(3..5);
+    let taken = |other_scale: bool| {
+        let mut file = read(d.file().to_string().as_bytes()).expect("a file");
+        (file.unread, file.other_scale) = (Some(Vec::new()), other_scale);
+        assume(&mut file, true)
+    };
+    assert!(taken(false).is_err(), "no size says the scale");
+    let all = taken(true).map_err(|why| why.about).expect("a part");
+    let drill = all.iter().find(|t| t.ask.starts_with("does the drill go"));
+    let whole = &drill.expect("its depth is measured").whole;
+    assert!(whole.contains("and 20 mm was taken."), "{whole}");
+    let says = "No size of its own view says the scale this way: that of the front view was taken";
+    assert!(whole.contains(says), "{whole}");
+}
+
 #[test]
 fn the_point_of_a_drill_is_a_question_in_a_view_that_is_stretched_one_way() {
     let taken = |by: f64| {

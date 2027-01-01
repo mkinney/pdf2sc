@@ -5,7 +5,7 @@ import { write } from "./check.js";
 import { isTouched, takeOver } from "./flat-by-hand.js";
 import { drawFlat, SIGNS } from "./flat-draw.js";
 import { fileOf, nameFor, spanOf } from "./flat-file.js";
-import { inUnit, setUnit } from "./filled-in.js";
+import { inUnit, unitByPerson } from "./filled-in.js";
 import { nextOf } from "./flat-next.js";
 import { saidOf } from "./flat-said.js";
 import { agree, answer, begin, forget, inOneLine, leaveOut, setCount, setWords, settle } from "./flat-state.js";
@@ -387,9 +387,8 @@ export function startFlat(byHand) {
   };
   $("flat-thick").onkeydown = (e) => { if (e.key === "Enter") allRight(); };
   for (const radio of document.querySelectorAll('[name="flat-unit"]')) radio.onchange = () => {
-    const kept = [...new Set([setUnit(app.work, radio.value), toUnit(radio.value)])].join("");
+    const kept = [...new Set([unitByPerson(app.work, radio.value), toUnit(radio.value)])].join("");
     if (kept) say(kept.trim());
-    app.work.drawing.unit_from = "person";
     remember(radio.value);
     it.touched = true;
     const text = waiting();

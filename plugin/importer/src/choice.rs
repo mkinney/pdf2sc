@@ -44,8 +44,10 @@ fn against(plain: &Sizes, signs: &UnitSigns, unit: Unit) -> Option<Against> {
     }
     let (yes, no) = (word(unit), word(other(unit)));
     let signs = signs.strong(other(unit));
-    let is_word = plain.word.as_ref().is_some_and(|w| w.unit != unit);
-    let says = if plain.unit.is_some() && plain.both.is_none() {
+    let word_against = plain.word.as_ref().filter(|w| w.unit != unit);
+    let is_word = word_against.is_some();
+    let is_stated = word_against.is_some_and(|w| w.is_stated);
+    let says = if is_stated || (plain.unit.is_some() && plain.both.is_none()) {
         format!("the drawing says {no}")
     } else if is_word {
         format!("one word on the sheet says {no}")

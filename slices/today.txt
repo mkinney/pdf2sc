@@ -18,29 +18,31 @@
 3 reader/tests: balloons.rs callouts.rs contradictions.rs dates.rs fractions.rs frame_inside.rs inspected.rs inspection.rs sheet_signs.rs texts.rs unclear_signs.rs zones.rs
 
 4 reader/src/sizes: agree.rs asides.rs bores.rs budget.rs called_basic.rs captions.rs dates.rs depth.rs facts.rs frames.rs gather.rs general.rs hole_cells.rs hole_table.rs left_out.rs limited.rs limits.rs lost.rs meaning.rs measure.rs no_sizes.rs not_clear.rs not_read.rs notation.rs note.rs note_places.rs note_units.rs odd.rs one_side.rs order.rs other_words.rs pitches.rs reading.rs second.rs size_table.rs sound.rs speaks.rs statement.rs steps.rs sums.rs synonyms.rs threads.rs times.rs tried.rs tubes.rs turned.rs twice.rs two_lines.rs understood.rs unit_lean.rs unit_signs.rs unit_word.rs unowned.rs unsaid.rs untoleranced.rs value.rs whole.rs word_behind.rs words.rs works.rs
-4 reader/tests: asides.rs counts.rs for_some_sizes.rs limited.rs limited_orders.rs limits.rs no_sizes.rs ruled_rows.rs size_table.rs through.rs two_named.rs two_units.rs unit_signs.rs
+4 reader/tests: asides.rs counts.rs for_some_sizes.rs limited.rs limited_orders.rs limits.rs no_sizes.rs ruled_rows.rs size_table.rs through.rs true_minus.rs two_named.rs two_units.rs unit_signs.rs
 
 5 plugin/src/build: axes.rs beside.rs beyond.rs bridges.rs broken.rs by_kind.rs closed.rs cut.rs dashes.rs detail.rs divided.rs drawn_turns.rs enlarged.rs faces.rs frame.rs gaps.rs hatched.rs heads.rs heaps.rs in_line.rs in_pieces.rs left_lines.rs letters.rs meets.rs of_a_size.rs one_width.rs outer.rs ovals.rs page.rs pictures.rs readings.rs round_edges.rs settled.rs sides.rs signs.rs strokes.rs title_block.rs together.rs too_full.rs twice.rs views.rs witnesses.rs zigzag.rs zigzag_index.rs
 5 reader/src: on_picture.rs
 5 reader/src/sizes: in_pictures.rs projection.rs symbol.rs symbol_alone.rs symbol_pic.rs
-5 reader/src: by_color.rs closed_views.rs linework.rs net_of_lines.rs one_pen.rs one_pen_heads.rs views_alone.rs
+5 reader/src: by_color.rs closed_views.rs linework.rs net_of_lines.rs one_pen.rs one_pen_heads.rs one_pen_rows.rs views_alone.rs
 5 reader/tests: by_color.rs one_pen.rs symbol_hidden.rs symbol_pictures.rs
 5 plugin/importer/src: as_drawn.rs one_or_several.rs one_pen.rs several.rs
 
 6 reader/src/sizes: angles.rs arrows.rs bare.rs ends.rs half_heads.rs leaders.rs levels.rs none.rs pairs.rs stepped.rs strip.rs zero_lines.rs
 6 reader/src/scan: bare.rs marks.rs
-6 reader/tests: ends.rs places.rs rounds.rs
+6 reader/tests: bent_at_rim.rs ends.rs places.rs rounds.rs
 
 7 plugin/src/build: apart.rs over_round.rs places.rs
-7 reader/src/sizes: assign.rs beside.rs finish.rs hole_rows.rs join.rs likelier.rs places.rs rings.rs swapped.rs twin.rs zero_edge.rs zero_meant.rs zero_rows.rs
+7 reader/src/sizes: assign.rs beside.rs finish.rs hole_rows.rs join.rs likelier.rs parted.rs places.rs rings.rs swapped.rs twin.rs zero_edge.rs zero_meant.rs zero_rows.rs
 7 reader/tests: crowded.rs ties.rs zero_edge.rs zero_edge_meant.rs zero_edge_not.rs zero_edge_seen.rs zero_edge_two.rs
 7 reader/src/sizes/round_or_flat: body.rs facts.rs lines.rs mod.rs rows.rs words.rs
 7 reader/tests: round_or_flat.rs
 
 8 plugin/importer/src: choice.rs mixed.rs not_to_scale.rs unit.rs
-8 plugin/src/build: not_to_scale.rs rounding.rs sane.rs scale.rs straight.rs sure_scale.rs true_scale.rs which_end.rs which_side.rs
+8 plugin/src/build: not_to_scale.rs other_scale.rs rounding.rs sane.rs scale.rs straight.rs sure_scale.rs true_scale.rs which_end.rs which_side.rs
 8 reader/src/sizes: amounts.rs convert.rs dual.rs dual_text.rs kinds.rs main_unit.rs named.rs said.rs scale.rs tries.rs unit.rs unit_rule.rs unit_scale.rs words_of.rs
 8 reader/tests: said.rs
+8 reader/src/sizes: stated.rs
+8 reader/tests: unit_by_scale.rs
 
 9 plugin/src/build: bent.rs corners.rs diameters.rs drill_points.rs ends.rs flat.rs flat_plan.rs from_lines.rs net.rs no_flat_side.rs one_plate.rs plate_side.rs prism.rs steps.rs turned.rs turned_reading.rs
 
@@ -48,7 +50,7 @@
 10 slices/10-features/src: build.rs doubt.rs draft.rs drawn.rs explain.rs feature.rs frame.rs lib.rs nodes.rs note.rs rest.rs roles.rs shapes.rs sizes.rs sort.rs tokens.rs walls.rs words.rs
 10 slices/10-features/tests: note_forms.rs sheets.rs words.rs
 
-10b plugin/importer/src: answers.rs no_sign.rs thick.rs thick_note.rs
+10b plugin/importer/src: also_said.rs answers.rs brief.rs no_sign.rs thick.rs thick_note.rs
 10b plugin/src/build: all_through.rs deep.rs floors.rs open_windows.rs speaks.rs thread_depth.rs unseen.rs walls.rs
 10b plugin/src/build/levels: body.rs edge.rs fit.rs grid.rs join.rs mod.rs shape.rs slant.rs slice.rs squares.rs
 10b slices/10b-depth/src: doubt.rs lib.rs material.rs witness.rs

@@ -4,7 +4,7 @@
 
 use super::Unit;
 use super::doubt::{Doubt, Word};
-use super::letters::upper;
+use super::letters::{tidy, upper};
 use super::one_side::{ONE, one_side};
 use super::pattern::{Found, patterns};
 use super::reading::{Either, Reading, Sort};
@@ -271,7 +271,9 @@ fn read_tolerance(
     let alone = one.as_deref().filter(|_| !stacked);
     let side = alone.and_then(|one| one_side(number, read.value, one, inch));
     let mut limits = match &r.limits {
-        Some([a, b]) => format!("{a} {b}").replace("+ ", "+").replace("- ", "-"),
+        Some([a, b]) => tidy(&format!("{a} {b}"))
+            .replace("+ ", "+")
+            .replace("- ", "-"),
         None => written(&m.named("tolerance").unwrap_or_default()),
     };
     if (alone.is_some() && side.is_none())

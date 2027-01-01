@@ -33,9 +33,9 @@
   },
   "plain-one-pen": {
    "number": -1,
-   "is": "no part",
+   "is": "marked",
    "issue": "#582",
-   "why": "one width for all lines, and the line of the diameter runs through the hole"
+   "why": "one width for all lines: the lines of the sizes, the middle lines and the dashes are told from the edges, and a part from them is always one to check"
   },
   "plain-stroke": {
    "number": -1,

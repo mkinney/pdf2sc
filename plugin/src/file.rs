@@ -3,7 +3,7 @@
 
 pub use crate::fields::{New, given};
 use crate::fields::{maybe, nothing};
-pub use crate::file_views::{Along, LinesUp, View, ViewKind};
+pub use crate::file_views::{Along, LinesUp, Projection, View, ViewKind};
 use crate::unusable::Unusable;
 use crate::whole_sheet::Assumed;
 use crate::with_picture::{WITH_PICTURE, has_picture, too_large};
@@ -85,12 +85,19 @@ pub struct File {
     /// The person has said to build the part all the same, though one line does not fit the others (look_odd.rs). Never in a file.
     #[serde(skip)]
     pub despite: Option<crate::build::look_odd::Yes>,
+    /// A view that says no scale may be measured by the scale of another one that lines up with it (build/lack.rs). Never in a file.
+    #[serde(skip)]
+    pub other_scale: bool,
     /// What else stands on the sheet and is in no size, as the importer or the page has read it. Never in a file.
     #[serde(skip)]
     pub texts: Vec<String>,
     /// The ends of dimension lines whose number nobody could read. None: the sheet is not there, as with a saved file.
     #[serde(skip)]
     pub unread: Option<Vec<[[f64; 2]; 2]>>,
+    /// The person wants each guess marked, so what such a line is for may be measured (build/lack.rs). A yes to one odd line is not that,
+    /// and never where a table has the numbers of sizes that the sheet names by letters. Never in a file.
+    #[serde(skip)]
+    pub past_unread: bool,
     /// The tip of each arrow on the sheet, and a place one point before it, out of the arrow (build/inside.rs). Never in a file.
     #[serde(skip)]
     pub arrows: Vec<[[f64; 2]; 2]>,
@@ -168,14 +175,6 @@ impl Drawing {
     pub fn is_picture(&self) -> bool {
         self.page.unit == PageUnit::Px
     }
-}
-
-/// Where the view from above stands: above the front view, or below it.
-#[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
-#[serde(rename_all = "lowercase")]
-pub enum Projection {
-    Third,
-    First,
 }
 
 #[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]

@@ -16,6 +16,7 @@ mod numbered;
 mod on_picture;
 mod one_pen;
 mod one_pen_heads;
+mod one_pen_rows;
 mod opaque;
 mod own_letters;
 mod packed;

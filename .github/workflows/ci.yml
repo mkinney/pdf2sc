@@ -39,6 +39,8 @@ jobs:
       # HEAD^1 is main without the pull request; after a merge, it is main as it was before.
       - name: No slice uses more of a later slice than slices/ahead.txt says (#328)
         run: python3 scripts/ahead.py HEAD^1
+      - name: A change has its own file in plugin/changes/, and no new row in CHANGELOG.md (#600)
+        run: python3 -I plugin/ci/release.py rows HEAD^1
       # The list of free drawings with a model (#115). The run over the drawings themselves needs their sources: no part of CI.
       - run: python3 tools/roundtrip/test_free_sheets.py && python3 tools/roundtrip/test_step_judge.py
       # The judge of the count on DraftForge (#115). The count itself downloads the set: no part of CI.

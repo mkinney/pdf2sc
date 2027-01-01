@@ -20,6 +20,7 @@ const SOFTEST: f64 = 0.955;
 /// Points: where an edge is wider than this, a gap of 0.6 points is as shallow as a line that goes on is uneven.
 const TOO_SOFT: f64 = 1.35;
 
+#[derive(Clone)]
 pub struct Light {
     pub(super) pic: Grey,
     pub(super) paper: u8,

@@ -54,9 +54,9 @@ impl Painted {
     }
 
     /// `None` when no PNG could be made of it.
-    pub fn packed(self) -> Option<Picture> {
+    pub fn packed(&self) -> Option<Picture> {
         let pixels = self.pixels();
-        let png = self.0.into_png().ok()?;
+        let png = self.0.clone().into_png().ok()?;
         Some(Picture { png, pixels })
     }
 }

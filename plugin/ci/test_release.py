@@ -91,6 +91,63 @@ def test_version(folder):
     refused("needs one part", release.changes, "## 1.2.3 - 2026-12-31\n\n", "1.2.3")
 
 
+def test_gather(folder):
+    """The rows that wait go under the new version, after those that the changelog has; the files go, and the notes have them all."""
+    root, package = made_up(folder)
+    log, old = root / "CHANGELOG.md", "\n## 1.0.0 - 2026-01-01\n\nOld.\n"
+    log.write_text(f"# Changes\n\nAbout.\n\n## The next version - {release.OPEN}\n\n- One.\n{old}")
+    (root / "changes").mkdir()
+    (root / "changes/20-b.md").write_text("- Three.\n")
+    (root / "changes/10-a.md").write_text("- Two.\n")
+    refused("raise the version there first", release.collect, "1.2.4", "2026-12-31", root)
+    for day in ("soon", "31.12.2026", "20261231", "2026-13-01"):
+        refused("is no date", release.collect, "1.2.3", day, root)
+    assert release.collect("1.2.3", "2026-12-31", root) == 2
+    assert log.read_text() == f"# Changes\n\nAbout.\n\n## 1.2.3 - 2026-12-31\n\n- One.\n- Two.\n- Three.\n{old}"
+    assert not list((root / "changes").glob("*"))
+    release.pack(package, folder / "out", root)
+    assert (folder / "out/NOTES.md").read_text().startswith("- One.\n- Two.\n- Three.\n\n## Install")
+    # One that came in after that: the tag is refused, and the same command takes it too, with the new date.
+    (root / "changes/30-c.md").write_text("- Four.\n")
+    refused("still has 30-c.md", release.version_of, "v1.2.3", [], root)
+    assert release.collect("1.2.3", "2027-01-01", root) == 1 and release.version_of("v1.2.3", [], root) == "1.2.3"
+    assert "## 1.2.3 - 2027-01-01\n\n- One.\n- Two.\n- Three.\n- Four.\n\n## 1.0.0" in log.read_text()
+    # The next version finds no part of its own, and the one after a forgotten version finds two.
+    (root / "Cargo.toml").write_text('[package]\nversion = "1.3.0"\n')
+    refused("needs one part", release.collect, "1.3.0", "2027-02-01", root)
+    (root / "changes/40-d.md").write_text("- Five.\n")
+    assert release.collect("1.3.0", "2027-02-01", root) == 1
+    assert log.read_text().startswith("# Changes\n\nAbout.\n\n## 1.3.0 - 2027-02-01\n\n- Five.\n\n## 1.2.3 - 2027-01-01\n")
+    log.write_text(log.read_text().replace("## 1.3.0", f"## The next version - {release.OPEN}\n\n- x\n\n## 1.3.0"))
+    refused("is the version in Cargo.toml raised", release.collect, "1.3.0", "2027-02-01", root)
+
+
+def test_rows(folder):
+    """A new row in the changelog is red and says where it goes. One that is worded anew, one that moves out and a release are not."""
+    root, _ = made_up(folder)
+    log, start = root / "CHANGELOG.md", f"# Changes\n\nAbout.\n\n## The next version - {release.OPEN}\n\n- One.\n- Two.\n\n## 1.0.0 - 2026-01-01\n\n- Old.\n"
+    log.write_text(start)
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    for words in (["init", "-q"], ["add", "."], ["commit", "-q", "-m", "x"]):
+        subprocess.run([*git, *words], cwd=root, check=True)
+    for text in (start, start.replace("- Two.", "- Two, and why."), start.replace("- Two.\n", ""), start.replace("About.", "About.\n\nMore."),
+                 start.replace("- Old.", "- Old.\n- Forgotten."), start.replace(f"The next version - {release.OPEN}", "1.2.3 - 2026-12-31").replace("- Two.", "- Two.\n- Three.")):
+        log.write_text(text)
+        release.no_new_row("HEAD", root)
+    for text in (start.replace("- One.", "- New.\n- One."), start.replace("- Two.", "- Two.\n- New."), start.replace("## 1.0.0", f"## 1.2.3 - {release.OPEN}\n\n- New.\n\n## 1.0.0")):
+        log.write_text(text)
+        refused("plugin/changes/<issue>-<slug>.md, and take it out of CHANGELOG.md: - New.", release.no_new_row, "HEAD", root)
+    log.write_text(start)
+    (root / "changes").mkdir()
+    for name, text, words in (("slot.md", "- x\n", "<issue>-<slug>.md"), ("7-Slot.md", "- x\n", "<issue>-<slug>.md"), ("7-slot.txt", "- x\n", "<issue>-<slug>.md"),
+                              ("7-slot.md", "x\n", "begins with '- '"), ("7-slot.md", "\n", "begins with '- '")):
+        (root / "changes" / name).write_text(text)
+        refused(words, release.no_new_row, "HEAD", root)
+        (root / "changes" / name).unlink()
+    (root / "changes/7-slot.md").write_text("- Builds a slot.\n")
+    release.no_new_row("HEAD", root)
+
+
 def test_gate(_):
     release.gate(GATE)
     for reply in ("", '{"message": "Not Found"}', '{"protection_rules": []}', "[]",

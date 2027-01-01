@@ -101,15 +101,17 @@ pub fn kept(alone: Vec<Alone>, usual: Option<f64>) -> (Vec<Found>, Vec<Area>) {
 }
 
 /// One or two signs that are much higher or much lower than the letters of the page: a leader with its shelf looks like
-/// a 7, two specks like a point and a 1. They are handed on, and marked.
-pub fn unlike(texts: &mut [Found], caps: &[f64], usual: Option<f64>) {
+/// a 7, two specks like a point and a 1. They are handed on, and marked. `before`: how high the letters are that were read before
+/// (`Page::usual`). What is left beside them can be scraps, and by those a number is too high.
+pub fn unlike(texts: &mut [Found], caps: &[f64], usual: Option<f64>, before: Option<f64>) {
     let Some(usual) = usual else {
         return;
     };
+    let most = UNLIKE[1] * before.map_or(usual, |b| b.max(usual));
     for (text, cap) in texts.iter_mut().zip(caps).filter(|(t, _)| !t.named) {
         let signs = text.claim.value().letters.chars();
         let few = signs.filter(|c| !c.is_whitespace()).count() <= 2;
-        let fits = (UNLIKE[0] * usual..=UNLIKE[1] * usual).contains(cap);
+        let fits = (UNLIKE[0] * usual..=most).contains(cap);
         let bare = What::Doubt(Doubt::Bare);
         let marked = text.claim.doubts().iter().any(|d| d.what == bare);
         if few && !fits && *cap > 0.0 && !marked {
@@ -185,6 +187,19 @@ mod tests {
     }
 
     #[test]
+    fn a_number_among_scraps_is_judged_by_the_letters_that_were_read_before() {
+        let marked = |cap: f64, before: Option<f64>| {
+            let mut texts = [found("70", [10.0, 10.0, 30.0, 10.0 + cap])];
+            unlike(&mut texts, &[cap], Some(4.0), before);
+            !texts[0].claim.doubts().is_empty()
+        };
+        assert!(marked(13.0, None) && !marked(13.0, Some(6.0)));
+        assert!(marked(16.0, Some(6.0)) && marked(2.0, Some(6.0)));
+        // They make no number too high that fits what is left.
+        assert!(!marked(9.0, Some(2.0)));
+    }
+
+    #[test]
     fn what_is_left_of_a_sign_is_handed_on_and_a_scrap_of_a_line_is_not() {
         let shape = |sides: [f64; 4], crossed: bool| {
             let mut one = bar(sides);
@@ -230,7 +245,7 @@ mod tests {
             found("25", [100.0, 10.0, 112.0, 20.0]),
             found("OVERALL", [100.0, 40.0, 300.0, 87.0]),
         ];
-        unlike(&mut texts, &[47.0, 10.0, 47.0], Some(10.0));
+        unlike(&mut texts, &[47.0, 10.0, 47.0], Some(10.0), None);
         let marks: Vec<usize> = texts.iter().map(|t| t.claim.doubts().len()).collect();
         assert_eq!(
             marks,

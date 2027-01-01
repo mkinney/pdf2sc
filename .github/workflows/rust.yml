@@ -28,7 +28,7 @@ jobs:
           cargo clippy --locked --package pdf2sc-reader-page --lib --target wasm32-unknown-unknown -- -D warnings
   importer:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -36,10 +36,14 @@ jobs:
         run: |
           rustup toolchain install 1.99.1 --profile minimal
           rustup default 1.99.1
-      - run: cargo test --locked --package pdf2sc-importer --all-features
+      - name: The tests of the importer, its programs side by side
+        run: python3 scripts/groups.py merge rust-importer "$RUNNER_TEMP/groups"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "times-rust-importer", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}
   others:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -47,4 +51,8 @@ jobs:
         run: |
           rustup toolchain install 1.99.1 --profile minimal
           rustup default 1.99.1
-      - run: cargo test --locked --workspace --exclude pdf2sc-importer --all-features
+      - name: The tests of all other packages, their programs side by side
+        run: python3 scripts/groups.py merge rust-others "$RUNNER_TEMP/groups"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "times-rust-others", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}

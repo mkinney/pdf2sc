@@ -13,7 +13,7 @@ sh plugin/importer/package.sh target/pdf2sc-open
 python3 -I tests/bars/run.py target/pdf2sc-open <empty folder>
 ```
 
-`run.py` opens each bar with the importer in SolidCraft without a window and compares volume and box with school arithmetic. It is red when a bar is wrong and no row guesses or asks anything, and when a square bar is not right or gets a needless question. `--small` runs some of them, as each pull request does; all run once a day. `--stop` runs them with the choice "Stop and tell me".
+`run.py` opens each bar with the importer in SolidCraft without a window and compares volume and box with school arithmetic. It is red when a bar is wrong and no row guesses or asks anything, and when a square bar is not right or gets a needless question. `--small` runs some of them, as each pull request does; all run once a day, and in a pull request that changes this folder. `--stop` runs them with the choice "Stop and tell me".
 
 | | right | marked | question | wrong, marked | wrong |
 |---|---|---|---|---|---|

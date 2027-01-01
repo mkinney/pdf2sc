@@ -39,13 +39,18 @@ fn with_own_units(first: &Sizes, own: Sizes) -> Option<Sizes> {
     })
 }
 
-/// `chosen`: the unit that a person chose. `known`: the texts of the page that something else has read.
+/// `chosen`: the unit that a person chose. `is_guess`: no person did, and the only word that names a unit does not count. `known`: the texts of the page that something else has read.
 pub fn read_page(
     page: &Page,
     chosen: Option<Unit>,
+    is_guess: bool,
     known: &HashSet<usize>,
 ) -> Result<Sizes, Refusal> {
-    let mut first = read_as(page, chosen, Try::default(), known)?;
+    let begin = Try {
+        unit: None,
+        is_deaf: is_guess,
+    };
+    let mut first = read_as(page, chosen, begin, known)?;
     let word = first.word.clone().filter(|_| chosen.is_none());
     let is_deaf = word.is_some();
     if let Some(word) = &word {

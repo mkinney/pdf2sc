@@ -5,9 +5,8 @@
 use super::grey::Piece;
 use std::collections::{HashMap, HashSet};
 
-/// Pixels: letters below the first one cannot be read, and larger ones than the second are none.
-const LEAST: usize = 7;
-const MOST: usize = 390;
+/// Squares of a capital's height: a decimal point is at least so large. Finer ink is dust.
+const POINT: f64 = 0.006;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Role {
@@ -42,34 +41,23 @@ pub struct Words {
     pub taken: HashSet<u16>,
 }
 
-/// The height of the capital letters and digits, in pixels: the most common one among the pieces that can be letters.
-pub fn letter_height(list: &[Piece]) -> Option<f64> {
-    let mut seen = [0_usize; MOST + 10];
-    for p in list {
-        let (w, h) = (p.wide(), p.high());
-        let (long, short) = (w.max(h), w.min(h));
-        let share = p.n as f64 / (w * h) as f64;
-        let slim = (short as f64) < 0.12 * long as f64 || short as f64 > 0.95 * long as f64;
-        if (LEAST..MOST).contains(&long) && !slim && (0.08..=0.8).contains(&share) {
-            seen[long] += 1;
-        }
+/// Through the middle of a bar, from end to end.
+pub fn middle_line(p: &Piece, up: bool) -> [[f64; 2]; 2] {
+    let middle = |a: usize, b: usize| (a + b) as f64 / 2.0;
+    if up {
+        let x = middle(p.x0, p.x1);
+        [[x, p.y0 as f64], [x, p.y1 as f64]]
+    } else {
+        let y = middle(p.y0, p.y1);
+        [[p.x0 as f64, y], [p.x1 as f64, y]]
     }
-    let count = |v: usize| {
-        let r = ((v as f64 * 0.06).round() as usize).max(1);
-        seen[v - r..=(v + r).min(MOST)].iter().sum::<usize>()
-    };
-    // Of two that are as common the smaller one.
-    let best = (LEAST..MOST).rev().max_by_key(|v| count(*v))?;
-    // The middle of those that are as common: more letters are a little lower than higher.
-    let last = (best..MOST).take_while(|v| count(*v) == count(best)).last();
-    let middle = (best + last.unwrap_or(best)) / 2;
-    (count(best) >= 3).then_some(middle as f64)
 }
 
 fn role_of(p: &Piece, cap: f64) -> Option<Role> {
     let (w, h) = (p.wide() as f64, p.high() as f64);
     let (long, short) = (w.max(h), w.min(h));
-    if p.n < 4 {
+    // The point of small letters has only a pixel or two.
+    if (p.n as f64) < POINT * cap * cap {
         return None;
     }
     if long > 1.75 * cap {
@@ -294,7 +282,8 @@ impl Words {
     }
 }
 
-pub fn words_of(list: &[Piece], cap: f64) -> Words {
+/// `next`: the next smaller height of letters. Rows of such letters are left for it.
+pub fn words_of(list: &[Piece], cap: f64, next: Option<f64>) -> Words {
     let all: Vec<Item> = list
         .iter()
         .filter_map(|p| role_of(p, cap).map(|role| Item { p: *p, role }))
@@ -348,6 +337,16 @@ pub fn words_of(list: &[Piece], cap: f64) -> Words {
         let only_strokes = real.iter().all(|i| i.role == Role::Stroke);
         if real.is_empty() || (only_strokes && free.len() > real.len()) {
             continue;
+        }
+        if let Some(next) = next {
+            let mut high: Vec<f64> = real.iter().map(|i| across(i)).collect();
+            high.sort_by(f64::total_cmp);
+            let is_low = high[high.len() / 2] < (0.85 * cap).max((next * cap).sqrt());
+            let small = free.iter().filter(|i| i.role == Role::Small);
+            let small = small.filter(|i| across(i) > 0.7 * next).count();
+            if is_low || small > real.len() {
+                continue;
+            }
         }
         if real.iter().any(|i| across(i) > 0.5 * cap) {
             out.take(&free, up == 1);

@@ -51,6 +51,9 @@ pub struct Page {
     pub named: Vec<Named>,
     /// How high a capital is, where the one who asks knows it: a sign alone cannot tell.
     pub cap: Option<f64>,
+    /// How high the capitals are that were read before and painted over. It says which ink of a picture is too long for a
+    /// sign, and which number is too high: what is left there can be lower than the letters of the page.
+    pub usual: Option<f64>,
 }
 
 /// Why a page is not read at all.

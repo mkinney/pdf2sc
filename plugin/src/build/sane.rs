@@ -7,7 +7,7 @@ use super::Given;
 use super::given::Turn;
 use super::not_to_scale;
 use super::page::{P, View, bounds, circle, dist, near, views_of};
-use super::true_scale::{LIMIT, against, all};
+use super::true_scale::{against, all, limit};
 use super::unplaced::is_round;
 use super::views::Chosen;
 use crate::assume::is_measured;
@@ -103,7 +103,7 @@ fn seen(file: &File, turn: &Turn, views: &[View], i: usize) -> Option<Seen> {
         found.map(|c| c.points).next()
     });
     let (points, off) = match (ways, given.points.as_slice()) {
-        (Some(points), _) => (points, LIMIT),
+        (Some(points), _) => (points, limit(&file.drawing)),
         (None, &[p, q]) => (dist(p, q), MARKED + SHARE * dist(p, q)),
         (None, points) => {
             let r = circle(points)?.1;

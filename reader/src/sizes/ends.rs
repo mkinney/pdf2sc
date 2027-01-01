@@ -143,3 +143,15 @@ pub fn dots(ground: &Ground, ends: &Near<usize>) -> Vec<Arrow> {
     }
     out
 }
+
+/// Where a line ends without any arrow: only a picture says so (pictured.rs), and the size has a doubt for it.
+pub fn without(ground: &Ground) -> Vec<Arrow> {
+    let both = ground.bare.iter().flat_map(|[a, b]| [[*a, *b], [*b, *a]]);
+    both.map(|[tip, other]| Arrow {
+        tip,
+        way: unit(minus(tip, other)),
+        long: LEAST,
+        slash: true,
+    })
+    .collect()
+}

@@ -61,23 +61,30 @@ impl Tone {
     }
 }
 
-/// Takes the rows of the picture, and makes it smaller by a whole number.
+/// Takes the rows of the picture, and makes it just so much smaller that it can be worked on: a large sheet at 300 dpi is not halved.
 struct Rows {
-    by: usize,
+    /// How many pixels of the file go into one, along a side.
+    by: f64,
     wide: usize,
     out: Grey,
-    sums: Vec<u32>,
-    held: usize,
+    /// The row that is being filled, and the next one.
+    sums: [Vec<f32>; 2],
+    seen: usize,
+}
+
+/// Which pixel of the small picture this one goes into, and how much of it does: the rest goes into the next one.
+fn share(n: usize, by: f64) -> (usize, f32) {
+    let from = n as f64 / by;
+    let into = from.floor();
+    let part = ((into + 1.0 - from) * by).min(1.0);
+    (into as usize, part as f32)
 }
 
 impl Rows {
     fn new(w: usize, h: usize) -> Self {
-        let by = (1..)
-            .find(|k| (w / k) * (h / k) <= WORKED)
-            .unwrap_or(1)
-            .min(w)
-            .min(h);
-        let (small, high) = (w / by, h / by);
+        let by = ((w * h) as f64 / WORKED as f64).sqrt();
+        let by = by.min(w.min(h) as f64).max(1.0);
+        let [small, high] = [w, h].map(|n| ((n as f64 / by) as usize).max(1));
         Self {
             by,
             wide: w,
@@ -86,26 +93,35 @@ impl Rows {
                 h: high,
                 g: Vec::with_capacity(small * high),
             },
-            sums: vec![0; small],
-            held: 0,
+            sums: [vec![0.0; small], vec![0.0; small]],
+            seen: 0,
         }
     }
 
     fn row(&mut self, pixel: impl Fn(usize) -> u8) {
-        if self.by == 1 {
+        if self.by == 1.0 {
             self.out.g.extend((0..self.wide).map(pixel));
             return;
         }
-        for (i, sum) in self.sums.iter_mut().enumerate() {
-            let here = i * self.by..(i + 1) * self.by;
-            *sum += here.map(|x| u32::from(pixel(x))).sum::<u32>();
+        let (_, down) = share(self.seen, self.by);
+        self.seen += 1;
+        let [here, next] = &mut self.sums;
+        for x in 0..self.wide {
+            let (i, part) = share(x, self.by);
+            let v = f32::from(pixel(x));
+            for (i, part) in [(i, part), (i + 1, 1.0 - part)] {
+                if let (Some(here), Some(next)) = (here.get_mut(i), next.get_mut(i)) {
+                    *here += v * part * down;
+                    *next += v * part * (1.0 - down);
+                }
+            }
         }
-        self.held += 1;
-        if self.held == self.by {
-            let n = (self.by * self.by) as u32;
-            self.out.g.extend(self.sums.iter().map(|s| (s / n) as u8));
-            self.sums.fill(0);
-            self.held = 0;
+        // The next row of the file begins in another one.
+        if share(self.seen, self.by).0 > self.out.g.len() / self.out.w {
+            let n = (self.by * self.by) as f32;
+            self.out.g.extend(here.iter().map(|s| (s / n + 0.5) as u8));
+            here.fill(0.0);
+            self.sums.swap(0, 1);
         }
     }
 
@@ -221,4 +237,25 @@ pub fn open(bytes: &[u8], format: Format) -> Result<(Grey, bool), Refusal> {
         return Ok((open(Tone::Dark)?, true));
     }
     Ok((first, false))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_large_picture_is_made_no_smaller_than_needed_and_keeps_its_grey() {
+        // An A3 sheet at 300 dpi, white with a black half.
+        let (w, h) = (4961, 3508);
+        let mut rows = Rows::new(w, h);
+        for _ in 0..h {
+            rows.row(|x| if x < w / 2 { 0 } else { 200 });
+        }
+        let got = rows.finish();
+        assert!(got.w * got.h <= WORKED && got.w * got.h > WORKED * 99 / 100);
+        let (first, last) = (&got.g[..got.w], &got.g[got.w * (got.h - 1)..]);
+        assert_eq!(first, last);
+        assert!(first[..got.w / 2 - 2].iter().all(|v| *v == 0));
+        assert!(first[got.w / 2 + 2..].iter().all(|v| *v == 200));
+    }
 }

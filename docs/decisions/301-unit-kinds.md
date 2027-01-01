@@ -29,6 +29,7 @@ Hobby machinists mix units: a 1/2" plate with mm holes, an inch part with a seat
 - **A size that was converted keeps its text**, and what stands behind it says both: "1/2" was taken in inch: that is 12.7 mm". A design has one unit here, so the number in it is the converted one.
 - **It is said once.** One row for the sheet: "This drawing mixes inch and mm: 4 sizes were taken in inch". Behind it are their names, depths too, and apart from them those that only the line proves and those that are only written as fractions. The other sizes have no mark because of it.
 - **The choice of a person counts for the sizes without a sign.** A size with its own sign keeps it, and the row says so. When the person chose against what the sheet says, the numbers stay as they are written, as before.
+- **A guess is no choice of a person.** When the only word that names a unit does not fit the rest of the sheet, and the importer takes the other unit, a size with its own sign keeps it: `20 mm` under METRIC over `7/8` and `1 1/8` is 20 mm.
 - **The plugin takes a text in another unit only when the number is that text, converted.** `1/2"` with 12.7 mm is right. `1/2"` with 0.5 mm is refused, as before. A depth that names the other unit is built in it, also `3/8" DEEP`, and keeps its text; the look at the finished part compares it with the views as before.
 - **The kind is a fact that is handed on:** `Sizes::kinds` has the kind, each text that speaks for a unit (`Witness`, with `speaks_for`), and each size that was taken in the other one with its proof.
 

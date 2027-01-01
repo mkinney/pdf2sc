@@ -15,6 +15,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / "tests/sheets")]
 from causes import CAUSES, write  # noqa: E402
 from test_styles import WORKERS, one, ready  # noqa: E402
+from told import told  # noqa: E402
 
 SEEDS = 4
 # Of the 4 sheets of a cause, so many at least become the right part.
@@ -48,6 +49,8 @@ def main(package, scratch, cli="solidcraft-cli"):
         if got != least:
             wrong.append(f"{cause}: {got} of {SEEDS} sheets are the right part, and the list says {least}")
     print(f"\n{len(results)} sheets in {time.monotonic() - start:.0f} s", flush=True)
+    told(len(results), [(f"{cause} {seed}", f"python3 -I tests/sheets/causes.py {cause} --seed {seed}", now == "wrong")
+                        for (cause, seed), (now, _) in results.items() if any(line.startswith(f"{cause} {seed}: ") for line in wrong)])
     sys.exit("\n".join(["", *wrong, "", "To make a sheet again: python3 -I tests/sheets/causes.py <cause> --seed <seed>"]) if wrong else 0)
 
 

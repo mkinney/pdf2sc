@@ -38,6 +38,8 @@ pub struct Doubtful {
     pub at: Point,
     pub sign: char,
     pub other: Option<char>,
+    /// It does not stand in the text: there is room for it, and it can be lost.
+    pub lost: bool,
     /// Only the second reader saw the number that it is in (second.rs).
     pub second: bool,
 }
@@ -67,6 +69,8 @@ pub struct Trace {
     pub arrows: Vec<Arrow>,
     /// Small filled rounds on the lines: a dimension line can end in one.
     pub dots: Vec<Dot>,
+    /// The ends of dimension lines that have no arrows.
+    pub bare: Vec<[Point; 2]>,
     pub said: Vec<Said>,
     /// Those outside of the frame of a crowded sheet.
     pub outside: Vec<Said>,
@@ -75,6 +79,8 @@ pub struct Trace {
     pub shaded: Vec<[usize; 4]>,
     /// So many short pieces of lines were left out, as the sheet has too many.
     pub left: usize,
+    /// The boxes of what is as large as letters, and that nobody read.
+    pub unread: Vec<[f64; 4]>,
 }
 
 /// Measures the typical line-fit residual (in working pixels) and signed sheet tilt (in radians) from traced strokes before levelling.
@@ -210,6 +216,7 @@ impl Trace {
         page.texts.extend(self.said.iter().map(text));
         page.outside = self.outside.iter().map(text).collect();
         page.scanned = true;
+        page.bare = self.bare.iter().map(|ends| ends.map(to)).collect();
         page.opaque.add(self.shaded.iter().map(|b| {
             let [x0, y0, x1, y1] = b.map(|v| v as f64);
             let (a, b) = (to([x0 - 0.5, y0 - 0.5]), to([x1 + 0.5, y1 + 0.5]));
@@ -219,6 +226,11 @@ impl Trace {
         page.lines_left = self.left;
         let weighed = self.arrows.iter().filter(|a| a.weighed);
         page.faint_heads = weighed.map(|a| to(a.tip)).collect();
+        let boxes = self.unread.iter().map(|[x0, y0, x1, y1]| {
+            let (a, b) = (to([x0 - 0.5, y0 - 0.5]), to([x1 - 0.5, y1 - 0.5]));
+            [a[0], a[1], b[0], b[1]]
+        });
+        page.unread = boxes.collect();
         let pixel = self.enlarged * q;
         page.quality = Some(Quality {
             pixel,

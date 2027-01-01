@@ -3,6 +3,7 @@
 //! Provenance: original code; how pieces above each other and gaps are taken follows `web/page/scan-letters.js`, of this repository.
 
 use super::is_text::{is_text, sure_for};
+use super::meant::{inches, meant, trim};
 use super::net::{NONE, Net, SIGNS};
 use super::sheet::Doubtful;
 use super::signs::{Frame, Sheet, Span, Way};
@@ -33,13 +34,13 @@ pub struct Reader {
 
 /// One sign of a row.
 #[derive(Clone, Debug)]
-struct Sign {
-    c: char,
-    sure: f32,
+pub(super) struct Sign {
+    pub c: char,
+    pub sure: f32,
     /// What else it can be.
     other: Option<char>,
-    span: Span,
-    ids: Vec<u16>,
+    pub span: Span,
+    pub ids: Vec<u16>,
 }
 
 /// What a row says, and where.
@@ -65,9 +66,19 @@ impl Said {
         let sign = if first { all.next() } else { all.last() };
         // Before the point of .500 a 1 can be lost, and behind that of 2.
         let is_of_number = |c: &char| c.is_ascii_digit() || ".,".contains(*c);
-        let Some(sign) = sign.filter(is_of_number) else {
-            return;
-        };
+        if let Some(sign) = sign.filter(is_of_number) {
+            self.unsure_at(first, sign);
+        }
+    }
+
+    /// The text ends with a point, and a digit behind it is lost.
+    pub fn doubt_end(&mut self) {
+        if let Some(sign) = self.text.chars().last() {
+            self.unsure_at(false, sign);
+        }
+    }
+
+    fn unsure_at(&mut self, first: bool, sign: char) {
         let u = 0.2 * self.cap;
         let u = if first { u } else { self.long - u };
         let [a, b] = self.way.map(|n| n as f64);
@@ -76,13 +87,10 @@ impl Said {
             at: [self.at[0] + a * u - b * v, self.at[1] + b * u + a * v],
             sign,
             other: None,
+            lost: false,
             second: false,
         });
     }
-}
-
-fn is_mark(c: char) -> bool {
-    ".,±Ø°+-/x×".contains(c)
 }
 
 fn median(mut all: Vec<usize>) -> Option<usize> {
@@ -91,17 +99,17 @@ fn median(mut all: Vec<usize>) -> Option<usize> {
 }
 
 /// The row as it is read, while its signs are looked at.
-struct Row<'a> {
-    sheet: &'a Sheet<'a>,
+pub(super) struct Row<'a> {
+    pub sheet: &'a Sheet<'a>,
     frame: Frame,
     /// Where the letters end and where they stand.
-    line: [f64; 2],
-    cap: f64,
+    pub line: [f64; 2],
+    pub cap: f64,
 }
 
 impl Row<'_> {
     /// A place on the row in the picture.
-    fn place(&self, u: f64, v: f64) -> [f64; 2] {
+    pub fn place(&self, u: f64, v: f64) -> [f64; 2] {
         let [a, b] = self.frame.way.map(|n| n as f64);
         let (x, y) = (self.frame.x as f64, self.frame.y as f64);
         [x + a * u - b * v, y + b * u + a * v]
@@ -262,73 +270,6 @@ impl Reader {
     }
 }
 
-/// What no sign explains, at the ends of a row and apart from it, is no part of it: an arrow or the end of a line.
-fn trim(signs: &mut Vec<Sign>, cap: f64) {
-    let gap = |a: &Sign, b: &Sign| b.span.u0 as f64 - a.span.u1 as f64;
-    let is_none = |s: &Sign| s.c == NONE || s.sure < LEAST;
-    while let [a, b, ..] = signs.as_slice()
-        && is_none(a)
-        && gap(a, b) > 0.2 * cap
-    {
-        signs.remove(0);
-    }
-    while let [.., a, b] = signs.as_slice()
-        && is_none(b)
-        && gap(a, b) > 0.2 * cap
-    {
-        signs.pop();
-    }
-}
-
-/// Two strokes beside each other are one inch sign.
-fn inches(signs: &mut Vec<Sign>, cap: f64) {
-    let mut k = 0;
-    while k + 1 < signs.len() {
-        let near = (signs[k + 1].span.u0 as f64 - signs[k].span.u1 as f64) < 0.35 * cap;
-        if near && signs[k].c == '\'' && signs[k + 1].c == '\'' {
-            let second = signs.remove(k + 1);
-            let first = &mut signs[k];
-            first.c = '"';
-            first.sure = first.sure.min(second.sure);
-            first.span = first.span.and(&second.span);
-            first.ids.extend(second.ids);
-        }
-        k += 1;
-    }
-}
-
-/// An O beside digits is a 0, and a stroke beside them a 1; beside letters they are letters.
-fn meant(signs: &mut [Sign]) {
-    // Once from the left and once from the right: in 100 the last 0 stands beside a 0 that stands beside a 1.
-    for turn in 0..2 * signs.len() {
-        let k = if turn < signs.len() {
-            turn
-        } else {
-            2 * signs.len() - 1 - turn
-        };
-        let near = |n: Option<usize>| n.and_then(|n| signs.get(n)).map(|s| s.c);
-        let sides = [near(k.checked_sub(1)), near(Some(k + 1))];
-        let digit = |c: &char| c.is_ascii_digit() || is_mark(*c) && *c != 'x';
-        let letter = |c: &char| c.is_alphabetic() && !matches!(c, 'x' | 'X' | 'Ø' | 'R' | 'M');
-        let numbers = sides.iter().flatten().filter(|c| digit(c)).count();
-        let letters = sides.iter().flatten().filter(|c| letter(c)).count();
-        let c = signs[k].c;
-        signs[k].c = match c {
-            '0' | 'O' | 'o' if numbers > 0 && letters == 0 => '0',
-            '0' if letters > 0 && numbers == 0 => 'O',
-            '1' | '|' | 'I' if numbers > 0 && letters == 0 => {
-                // One plain stroke can be the end of a line as well.
-                if c != '1' {
-                    signs[k].sure = signs[k].sure.min(SURE - 0.01);
-                }
-                '1'
-            }
-            '|' if letters > 0 => 'I',
-            c => c,
-        };
-    }
-}
-
 fn said(signs: &[Sign], row: &Row) -> Option<Said> {
     let all: Vec<(char, f32)> = signs.iter().map(|s| (s.c, s.sure)).collect();
     let sideways = row.frame.way[0] == 0;
@@ -362,17 +303,22 @@ fn said(signs: &[Sign], row: &Row) -> Option<Said> {
                 text.push(' ');
                 ends.push((s.span.u0 - start) as f64);
             }
+            if digits && row.has_room(b, s) {
+                unsure.push(row.lost_point(b, s));
+            }
         }
         let c = if s.sure < LEAST { NONE } else { s.c };
         text.push(c);
         ends.push((s.span.u1 + 1 - start) as f64);
-        if s.sure < sure && c != NONE {
+        let can_be_speck = row.sheet.specked && ".,:".contains(c);
+        if (s.sure < sure || can_be_speck) && c != NONE {
             let u = s.span.u0 as f64 + s.span.wide() as f64 / 2.0;
             let v = (row.line[0] + row.line[1]) / 2.0;
             unsure.push(Doubtful {
                 at: row.place(u, v),
                 sign: c,
                 other: s.other,
+                lost: false,
                 second: false,
             });
         }

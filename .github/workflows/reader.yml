@@ -1,6 +1,6 @@
 # Builds the reader once for the jobs that only ask it (#311): the example programs `read` and `sizes`, the page with the same reader as
 # WebAssembly, and the two probes of tests/charts. They go on as one archive, so that a program keeps its right to run. The jobs that get
-# it need no Rust. Used by ci.yml and charts.yml.
+# it need no Rust. Used by ci.yml.
 name: Reader
 on:
   workflow_call:

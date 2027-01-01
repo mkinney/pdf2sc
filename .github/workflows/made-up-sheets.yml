@@ -1,13 +1,128 @@
-# The untidy made-up sheets (#266), more of them than a pull request has time for: each part in each style, and then the same
-# in looks that no day had before. Red: a sheet does not do what tests/sheets/known.json says, or a part is wrong and nothing
-# says so. What runs stands in plugin/importer/ci/ci_jobs.py, in two jobs (open.yml) because one came to its limit of 45 minutes.
-# By hand, also for a branch: Actions > Made-up sheets > Run workflow.
+# All groups of tests at their full size, with new made-up sheets each day (#266, #458), in jobs side by side. scripts/daily.py runs them;
+# docs/decisions/458-merge-and-daily.md says what runs where, and tests/groups.json has the list.
+# Once a day on main, also when nothing changed there since the last green run: the new sheets are the point. tell.yml tells a red one.
+# By hand, also for a branch: Actions > Made-up sheets > Run workflow. A release needs such a run, green on its commit: choose its tag there.
+# With a pull request: only the groups that it changes something of, and that are not on each merge at their full size.
 name: Made-up sheets
 on:
-  schedule: [{cron: "17 3 * * *"}]
+  schedule: [{cron: "47 4 * * *"}] # not at the start of an hour, when GitHub is busy and can drop a run
   workflow_dispatch:
+    inputs:
+      seed:
+        description: "the number of the new sheets, to make a run again; empty: the days since 1970"
+        type: string
+        default: ""
+  pull_request:
+    paths: # python3 scripts/daily_plan.py paths
+      - ".github/workflows/made-up-sheets.yml"
+      - "plugin/importer/ci/test_crowded.py"
+      - "plugin/importer/ci/test_levels.py"
+      - "plugin/importer/ci/test_plates.py"
+      - "plugin/importer/ci/test_styles.py"
+      - "plugin/importer/src/one_pen.rs"
+      - "plugin/src/build/levels/**"
+      - "plugin/src/build/no_flat_side.rs"
+      - "plugin/src/plate.rs"
+      - "reader/src/one_pen*.rs"
+      - "reader/src/sizes/symbol*.rs"
+      - "reader/tests/symbol_hidden.rs"
+      - "scripts/daily.py"
+      - "scripts/daily_plan.py"
+      - "scripts/groups.py"
+      - "tests/bars/**"
+      - "tests/groups.json"
+      - "tests/sheets/aged.py"
+      - "tests/sheets/areas.py"
+      - "tests/sheets/crowded.py"
+      - "tests/sheets/heights.py"
+      - "tests/sheets/known.json"
+      - "tests/sheets/levels.py"
+      - "tests/sheets/make.py"
+      - "tests/sheets/more_parts.py"
+      - "tests/sheets/plates.py"
+      - "tests/sheets/raster.py"
+      - "tests/sheets/slants.py"
+      - "tests/sheets/styles.py"
+      - "tests/sheets/wear.py"
+      - "tests/signs/*.py"
+      - "tests/signs/fuzz.py"
+      - "tests/signs/known-large.json"
+      - "tests/signs/text_fuzz.py"
+      - "tests/sure/**"
 permissions: {contents: read}
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('sheets-pull-{0}', github.event.pull_request.number) || format('sheets-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  sheets:
-    uses: ./.github/workflows/open.yml
-    with: {parts: '["day-1", "day-2"]', limit: 45}
+  plan:
+    # The timer counts only on main of this repository, and not in a fork.
+    if: github.event_name != 'schedule' || (github.repository == 'mkinney/pdf2sc' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+      seed: ${{ steps.plan.outputs.seed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false, fetch-depth: 2} # HEAD^1 is main without the pull request
+      - id: plan
+        env:
+          SEED: ${{ inputs.seed }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          seed=${SEED:-$(( $(date +%s) / 86400 ))}
+          if ! printf '%s' "$seed" | grep -qxE '[0-9]{1,6}'; then
+            echo "::error::the seed is a number of at most six digits"
+            exit 1
+          fi
+          if [ "$EVENT" = pull_request ]; then set -- --changed HEAD^1; else set --; fi
+          python3 scripts/daily_plan.py plan "$@" | tee -a "$GITHUB_OUTPUT"
+          echo "seed=$seed" | tee -a "$GITHUB_OUTPUT"
+  groups:
+    needs: plan
+    if: needs.plan.outputs.jobs != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    name: ${{ matrix.job.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      # It ends by itself before the job comes to its limit, and its result then says what was cut off.
+      - name: The groups of this job, at their full size
+        env:
+          ONLY: ${{ matrix.job.only }}
+          SEED: ${{ needs.plan.outputs.seed }}
+        run: python3 scripts/daily.py "$RUNNER_TEMP/daily" --cores 4 --seed "$SEED" --only "$ONLY" --minutes 40
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: part-${{ matrix.job.name }}
+          path: ${{ runner.temp }}/daily/result.json
+          if-no-files-found: ignore
+          retention-days: 30
+  # Green only when each group has a green result: one without a result was cut off.
+  report:
+    needs: [plan, groups]
+    if: ${{ always() && needs.plan.result != 'skipped' && needs.plan.outputs.jobs != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {pattern: "part-*", path: parts}
+      - name: One result of all jobs, and the slowest ten
+        env:
+          JOBS: ${{ needs.plan.outputs.jobs }}
+          SEED: ${{ needs.plan.outputs.seed }}
+        run: mkdir -p parts && python3 scripts/daily_plan.py gather "$JOBS" parts "$SEED"
+      - name: What is red or was cut off, as the text of an issue. It is only printed here (tell.yml sends it for main)
+        if: always()
+        run: python3 scripts/daily_issue.py parts/result.json --dry
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: result, path: parts/result.json, if-no-files-found: error, retention-days: 90}

@@ -312,12 +312,13 @@ In CI [score_tongues.py](score_tongues.py) is red when a note is wrong without a
 
 | When | What |
 |---|---|
-| in each pull request that changes more than text | a small set: each part once and each style once, about 23 sheets |
-| once a day, [made-up-sheets.yml](../../.github/workflows/made-up-sheets.yml) | each part in each style, with a table of part by style; and the same in five looks that no day had before, where only a wrong part without a mark fails |
+| in each pull request that changes more than text | a small set: each part once, each style once, and each part in first angle, 39 sheets |
+| once a day on `main`, and by hand, [made-up-sheets.yml](../../.github/workflows/made-up-sheets.yml) | each part in each style, with a table of part by style; and the same in five looks that no day had before, where only a wrong part without a mark fails. Of the kinds that fail most on real sheets there are more looks: 20 with one pen for all lines, and 10 of each kind of scan |
+| in a pull request that changes the sheets or the test | all pairs too |
 
-Each test of the importer in SolidCraft has a line in [ci_jobs.py](../../plugin/importer/ci/ci_jobs.py): it says which job runs it, and prints how long each one took.
+[tests/groups.json](../groups.json) has each group of tests, the job that runs it, its time and what it runs once a day ([why](../../docs/decisions/458-merge-and-daily.md)). Of plates, levels and crowded sheets a merge runs those in [sharp.json](../../plugin/importer/ci/sharp.json) (`--small`): each that was wrong once, one of each form, and one in first angle. When you repair a fault, put its sheet there and into [the list](../../docs/decisions/458-merge-and-daily.md#wrong-once); `plugin/importer/ci/test_sharp.py` checks both.
 
-After a change of the reader or the builder, start the daily run for your branch too (Actions > Made-up sheets > Run workflow), or on your computer:
+After a change of the reader or the builder, start the daily run for your branch too (Actions > Made-up sheets > Run workflow), or on your computer, all of it (`python3 scripts/daily.py <folder>`) or these sheets alone:
 
 ```sh
 sh plugin/importer/package.sh target/pdf2sc-open

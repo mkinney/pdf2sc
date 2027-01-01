@@ -61,11 +61,12 @@ impl Sheet {
     }
 }
 
-/// The 2 of 1.250 stands over the first 1 of 1.125 in the same row: 2.125, on a sheet that takes each 1 of a size for a line. What is
-/// left of it is 2. and 25, or 2.25 where a plain 1 stands closer. None of it is a size without a
-/// doubt at that place.
+/// The 2 of 1.250 stands over the first 1 of 1.125 in the same row: 2.125, on a sheet whose title block has letters half as high as
+/// the sizes. By those each 1 of a size is as long as a line, and 2. and 25 were left of it, or 2.25 where a plain 1 stands closer.
+/// Each height of letters is read by itself, so the 1 is there now; no other size comes without a doubt. What is marked where a 1 is
+/// lost all the same is tested in scan/beside.rs.
 #[test]
-fn a_one_that_is_lost_behind_the_point_leaves_a_doubt() {
+fn a_one_behind_the_point_is_read_on_a_sheet_with_small_letters() {
     for close in [false, true] {
         let mut sheet = Sheet::of("shaft-watermark-2.png");
         sheet.copy([683, 722, 701, 750], 895);
@@ -81,11 +82,8 @@ fn a_one_that_is_lost_behind_the_point_leaves_a_doubt() {
             let own = size.doubts.iter().filter(|d| **d != Doubt::Picture);
             assert!(own.count() > 0, "{size:?}");
         }
-        // The other marks of these come from their neighbours. This one is at the sign beside the gap.
-        let part = if close { "2.25" } else { "2." };
-        let size = sizes.iter().find(|s| s.text == part).expect(part);
-        let is_sign = |d: &Doubt| matches!(d, Doubt::Sign('.' | '2', None));
-        assert!(size.doubts.iter().any(is_sign), "{size:?}");
+        let size = sizes.iter().find(|s| s.text == "2.125");
+        assert_eq!(size.and_then(|s| s.value), Some(2.125), "{close}");
     }
 }
 

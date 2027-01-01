@@ -3,6 +3,7 @@
 
 use super::geometry::{Area, around, box_of};
 use super::near::{Near, Work};
+use crate::pen::TakenOut;
 use crate::shapes::{Point, distance};
 use crate::{Page, Text};
 use std::cell::Cell;
@@ -64,6 +65,8 @@ pub struct Ground {
     pub lines: Vec<Line>,
     pub arcs: Vec<Round>,
     pub fills: Vec<Vec<Point>>,
+    /// The ends of dimension lines without arrows.
+    pub bare: Vec<[Point; 2]>,
     /// What nobody looks into.
     pub opaque: Vec<Area>,
     /// It was read from a picture: a short line is up to two degrees aslant.
@@ -134,17 +137,22 @@ impl Ground {
     /// The same whatever the order in which a program wrote its lines and texts, and from whichever end a line was drawn. What
     /// lies more than the page's own size outside of it is left out.
     pub fn new(page: &Page) -> Self {
-        Self::without(page, &HashSet::new())
+        Self::of(page, &HashSet::new(), &TakenOut::default())
     }
 
-    /// The same without these texts of the page.
+    /// The same without these texts of the page, and with the circles that were taken out of it.
     pub fn without(page: &Page, known: &HashSet<usize>) -> Self {
+        Self::of(page, known, &page.taken_out)
+    }
+
+    fn of(page: &Page, known: &HashSet<usize>, more: &TakenOut) -> Self {
         let (width, height) = (page.width, page.height);
         let far = width.max(height);
         let area = [-far, -far, width + far, height + far];
         let mut lines: Vec<Line> = page
             .lines
             .iter()
+            .chain(&more.lines)
             .filter_map(|(ends, pen)| {
                 let whole = on(area, ends[0]) && on(area, ends[1]);
                 let [a, b] = if whole { *ends } else { clipped(*ends, area)? };
@@ -166,6 +174,7 @@ impl Ground {
         let mut arcs: Vec<Round> = page
             .arcs
             .iter()
+            .chain(&more.arcs)
             .filter(|(a, _)| {
                 let ([x, y], r) = (a.centre, a.radius);
                 r < 100.0 * far
@@ -220,6 +229,7 @@ impl Ground {
             lines,
             arcs,
             fills,
+            bare: page.bare.clone(),
             opaque: page.opaque.0.clone(),
             pictured: page.scanned,
             texts,

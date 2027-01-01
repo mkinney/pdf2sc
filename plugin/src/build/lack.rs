@@ -13,7 +13,7 @@ use super::page::{Arc, P, View, circle, dist, near};
 use super::places::Solver;
 use super::sides::{page_at, place_on, runs};
 use super::sure_scale::{Scale, can_be_stretched, scale_with, stated};
-use super::true_scale::{against, mm_per_point};
+use super::true_scale::{against, limit, mm_per_point};
 use super::unplaced::own;
 use super::{Given, Stop};
 use crate::assume::AS_DRAWN;
@@ -281,17 +281,19 @@ impl Sheet<'_> {
 
     /// The scale of a view. In the view of a turned part from its side the diameters run from edge to edge, up and down only.
     pub fn scale(&self, view: usize) -> Scale {
-        self.by_sizes(view, |v, sizes| scale_with(v, sizes, stated(self.file)))
+        self.by_sizes(view, |v, sizes, limit| {
+            scale_with(v, sizes, stated(self.file), limit)
+        })
     }
 
     /// Asks the sizes that can say the scale of this view.
-    fn by_sizes<T>(&self, view: usize, ask: impl FnOnce(&View, &[&Given]) -> T) -> T {
+    fn by_sizes<T>(&self, view: usize, ask: impl FnOnce(&View, &[&Given], f64) -> T) -> T {
         let side = self.side.filter(|side| *side == view);
         let across = side.map_or_else(Vec::new, |at| {
             from_edge_to_edge(self.views, at, &self.sizes)
         });
         let sizes: Vec<&Given> = self.sizes.iter().copied().chain(&across).collect();
-        ask(&self.views[view], &sizes)
+        ask(&self.views[view], &sizes, limit(&self.file.drawing))
     }
 
     /// The axis of this place in each view that shows it: depth runs up and down in one view, and from left to right in another.

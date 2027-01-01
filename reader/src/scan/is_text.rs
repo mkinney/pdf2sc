@@ -24,7 +24,11 @@ pub fn is_text(signs: &[(char, f32)], sideways: bool) -> bool {
     // The center cross of a small hole is a stroke between two dashes. A letter there is the old mark of a datum.
     let letter = signs.iter().any(|s| s.0.is_alphabetic());
     let cross = matches!(signs, [('-', _), _, .., ('-', _)]) && !letter;
-    !(cross || stray || known == 0 || 2 * read.count() <= signs.len() || ring || hatched)
+    // Dashes at an edge that they cross can look like a letter among others that are none.
+    let unread = |s: &(char, f32)| s.0 == NONE || s.1 < LEAST;
+    let crossed = |s: &(char, f32)| s.0 == '-' || unread(s) || s.1 < SURE;
+    let scraps = signs.iter().any(unread) && known == 1 && !digit && signs.iter().all(crossed);
+    !(cross || scraps || stray || known == 0 || 2 * read.count() <= signs.len() || ring || hatched)
 }
 
 /// How sure a sign of a row of so many has to be, or it gets a doubt. One sign alone on its side can be an arrow or the end of a
@@ -51,6 +55,15 @@ mod tests {
         assert!(!is_text(&sure("-1-"), true));
         assert!(is_text(&sure("-A-"), false));
         assert!(is_text(&sure("3-4"), false));
+    }
+
+    #[test]
+    fn dashes_that_cross_an_edge_are_no_word() {
+        let row = |sign, sure| [('-', 0.99), ('-', 0.38), (sign, sure)];
+        assert!(!is_text(&row('H', 0.8), false));
+        // A letter that is sure, and a digit that is not: they stay.
+        assert!(is_text(&row('H', 0.999), false));
+        assert!(is_text(&row('4', 0.8), false));
     }
 
     /// It is not dropped in silence: the size is there, with a doubt.

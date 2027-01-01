@@ -10,6 +10,7 @@ mod right;
 mod sheets;
 mod whole;
 
+use crate::ask::Question;
 use crate::compare::are_alike;
 use crate::part::{Built, Why};
 use crate::sizes::Read;
@@ -21,14 +22,21 @@ use sheets::Sheet;
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+type Doubts = BTreeMap<usize, Vec<Question>>;
+
 const THREADS: usize = 4;
 const MISSING: &str = "one missing";
 
 fn built(file: &Value, thick: Option<f64>) -> Result<Built, Why> {
+    doubted(file, thick, Doubts::new())
+}
+
+/// `doubts`: what the reader asks about its sizes.
+fn doubted(file: &Value, thick: Option<f64>, doubts: Doubts) -> Result<Built, Why> {
     let file = pdf2sc_plugin::file::read(file.to_string().as_bytes());
     let read = Read {
         file: file.map_err(|_| Why::new("the file is refused"))?,
-        doubts: Default::default(),
+        doubts,
         unused: Vec::new(),
         unit: None,
         about: Vec::new(),

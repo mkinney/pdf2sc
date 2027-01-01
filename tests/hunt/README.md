@@ -4,8 +4,8 @@
 
 ```sh
 sh plugin/importer/package.sh target/pdf2sc-open
-python3 -I tests/hunt/run.py target/pdf2sc-open <empty folder> [solidcraft-cli]                  # all sheets
-python3 -I tests/hunt/run.py target/pdf2sc-open <empty folder> [solidcraft-cli] --small          # the faults that were found, with each pull request
+python3 -I tests/hunt/run.py target/pdf2sc-open <empty folder> [solidcraft-cli]                  # all sheets, with each pull request
+python3 -I tests/hunt/run.py target/pdf2sc-open <empty folder> [solidcraft-cli] --small          # the faults that were found
 python3 -I tests/hunt/run.py target/pdf2sc-open <empty folder> [solidcraft-cli] --only bar @c    # one sheet or a batch, with all that the report says
 python3 -I tests/hunt/run.py target/pdf2sc-open <empty folder> [solidcraft-cli] --write          # writes known.json new
 ```

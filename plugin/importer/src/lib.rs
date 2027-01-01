@@ -160,6 +160,8 @@ mod texts;
 mod thick;
 mod thick_note;
 mod thoughts;
+#[cfg(test)]
+mod tongues_tests;
 mod tried;
 #[cfg(test)]
 mod tried_tests;

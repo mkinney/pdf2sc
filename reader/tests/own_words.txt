@@ -1,0 +1,22 @@
+# The rules that had words of other languages before there was one table for them (#495), and how many. A file and its count.
+# No count grows and no file comes: a new word goes into reader/src/sizes/languages.txt.
+plugin/src/build/not_to_scale.rs 2
+plugin/src/build/speaks.rs 2
+plugin/src/build/thread_words.rs 1
+plugin/src/build/true_scale.rs 3
+reader/src/sizes/assembly.rs 4
+reader/src/sizes/captions.rs 1
+reader/src/sizes/hole_cells.rs 6
+reader/src/sizes/idle.rs 2
+reader/src/sizes/limited.rs 2
+reader/src/sizes/note_units.rs 2
+reader/src/sizes/parts.rs 1
+reader/src/sizes/phrases.rs 3
+reader/src/sizes/pitches.rs 2
+reader/src/sizes/said.rs 3
+reader/src/sizes/speaks.rs 5
+reader/src/sizes/statement.rs 2
+reader/src/sizes/title.rs 1
+reader/src/sizes/tubes.rs 1
+reader/src/sizes/understood.rs 2
+reader/src/sizes/unit.rs 3

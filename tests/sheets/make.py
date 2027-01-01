@@ -50,12 +50,12 @@ def placed(views, reach, space, angle):
     side = next((n for n in views if n in ("left", "right")), None)
     if side:
         at[side] = front[2] + space - reach[side][0], 0.0
-    if "above" in views:
-        way = 1 if angle == "third" else -1
-        y = front[3] + space - reach["above"][1] if way > 0 else front[1] - space - reach["above"][3]
-        while side and not apart(moved(reach["above"], 0, y), moved(reach[side], *at[side]), space / 2):
+    for name in [n for n in ("above", "below") if n in views]:
+        way = 1 if (angle == "third") == (name == "above") else -1
+        y = front[3] + space - reach[name][1] if way > 0 else front[1] - space - reach[name][3]
+        while side and not apart(moved(reach[name], 0, y), moved(reach[side], *at[side]), space / 2):
             y += way * 4
-        at["above"] = 0.0, y
+        at[name] = 0.0, y
     return at
 
 

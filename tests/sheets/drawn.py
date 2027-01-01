@@ -65,7 +65,7 @@ class View(Handwork):
 
     def draw(self):
         s, look = self.s.measure(), self.look
-        seen_from = {"front": "the front", "above": "above"}.get(self.name, f"the {self.name}")
+        seen_from = {"front": "the front", "above": "above", "below": "below"}.get(self.name, f"the {self.name}")
         s.labels["views"].append({**self.label(), "seen_from": seen_from, "box": s.box_down(self.box())})
         if look["filled"]:
             self.paint(look["filled"])

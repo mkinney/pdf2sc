@@ -295,6 +295,17 @@ python3 -I tests/sheets/score_dual.py target/release/examples/sizes --seeds 3 --
 
 [score_dual.py](score_dual.py) compares what the reader says at the hole with what a person reads there. In CI it is red when a note is wrong without a mark, or does worse than the same note in one unit.
 
+## Sheets whose note is in another language
+
+[tongues.py](tongues.py) makes the same block with its note in English, in Chinese and in German ([#495](https://github.com/mkinney/pdf2sc/issues/495)): `Ø6.6 THRU ALL`, `Ø6.6 完全贯穿` and `Ø6,60 DURCH`, a depth, `4-Ø6.6 贯穿`, a counterbore, a countersink, and two holes with a counterbore in each face, each noted at the view of its own face. One seed gives one look in all three. Three notes are not sure in any language, and the reader has to ask: a word that is not in the table, not through, and through to the pocket. No one who speaks Chinese or German from home has looked at the words yet.
+
+```sh
+python3 -I tests/sheets/tongues.py --list                                                    # the forms, and what has to come out
+python3 -I tests/sheets/score_tongues.py target/release/examples/sizes --seeds 3 --list      # what the reader makes of the notes
+```
+
+In CI [score_tongues.py](score_tongues.py) is red when a note is wrong without a mark, or does worse than the same note in English. Six of the sheets are [kept](../README.md) for [a test of the importer](../../plugin/importer/src/tongues_tests.rs): the part is the same in each language. The words are in [languages.txt](../../reader/src/sizes/languages.txt), the Chinese signs in [a font of their own](fonts/README.md).
+
 ## What the importer makes of them
 
 [test_styles.py](../../plugin/importer/ci/test_styles.py) opens the sheets with SolidCraft and judges what comes.
@@ -375,5 +386,6 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [crowded.py](crowded.py), [test_crowded.py](test_crowded.py) | the sheets with far more lines than their part has, and their test |
 | [notes.py](notes.py), [unsigned.py](unsigned.py), [test_notes.py](test_notes.py) | the sheets whose note is easily misread, and their test |
 | [dual.py](dual.py), [score_dual.py](score_dual.py), [test_dual.py](test_dual.py) | the sheets whose note has mm and inches, what the reader makes of them, and their test |
+| [tongues.py](tongues.py), [score_tongues.py](score_tongues.py), [test_tongues.py](test_tongues.py), [cut_font.py](cut_font.py) | the sheets whose note is in another language, what the reader makes of them, their test, and how their font is cut |
 
 What was decided, and why: [266-made-up-sheets.md](../../docs/decisions/266-made-up-sheets.md).

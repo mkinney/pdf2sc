@@ -242,7 +242,7 @@ pub fn whole(file: &File) -> Option<(File, String)> {
             let cells = out.in_cells.iter_mut().flatten();
             let signs = out.signs.iter_mut().flatten().chain(cells);
             (signs.chain(out.arrows.iter_mut().flatten())).for_each(|p| far(&mut p[k]));
-            let lost = out.unusable.iter_mut().flat_map(|u| &mut u.points);
+            let lost = out.unusable.iter_mut().flat_map(|u| u.places());
             lost.for_each(|p| far(&mut p[k]));
             match k {
                 0 => out.drawing.page.width += by,

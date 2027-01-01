@@ -58,6 +58,8 @@
    "daily": {"run": "python3 plugin/importer/ci/test_crowded.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 72, "minutes": 2.0}},
   {"name": "laid", "about": "One kind of line drawn, simplified or left out, each sheet in third and in first angle (#373 to #375)", "needs": ["open"], "job": "open-3",
    "merge": {"run": "python3 plugin/importer/ci/test_laid.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 220, "minutes": 1.63, "most": 3}},
+  {"name": "unused", "about": "A number that found no use, on a sheet where one size stands at one of several equal rounds (#537)", "needs": ["open"], "job": "open-3",
+   "merge": {"run": "python3 -I tests/unused/run.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 21, "minutes": 0.13, "most": 1}},
   {"name": "looks", "about": "Each part in each style in five looks that no day had before, where no part may be wrong without a mark (#266)", "needs": ["open"],
    "paths": ["tests/sheets/make.py", "tests/sheets/styles.py", "tests/sheets/more_parts.py", "tests/sheets/known.json", "plugin/importer/ci/test_styles.py"],
    "daily": {"run": "python3 plugin/importer/ci/test_styles.py \"$PACKAGE\" \"$SCRATCH\" --more $((SEED * 5 + PART)) 1", "sheets": 361, "minutes": 2.4, "times": 5}},

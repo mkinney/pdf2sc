@@ -27,8 +27,23 @@ Each of these makes it a question again:
 - **Another width of line:** one of the equal rounds is drawn in another width than the others. It [can be only a mark](201-drawn-holes.md). For the same reason a round without a size that is drawn in another width than the edges is never measured.
 - **A count at the size:** `1X Ø6` is not for all of them. The reader says that it read a count, also when that is 1.
 - **A dimension line whose number could not be read,** when it can be about what is missing. The drawing gives a size there, and only the program does not know it. One to the middle of the view stops the first assumption, and one across one of the equal rounds the second. One that runs along the view stops all measuring that way, because the place can follow from it. This holds for each view that shows the same axis of the part: depth runs up and down in the view from above, and from left to right in the view from the right.
-- **A size that was seen and could not be used,** in the same way. One at another place is not about it. One without a line can be about anything of its kind, but a number that is surely larger than the whole view is no place and no round in it. An angle never is.
+- **A size that was seen and could not be used,** in the same way. One at another place is not about it. One without a line can be about anything of its kind, but a number that is surely larger than the whole view is no place and no round in it. An angle never is. What a number without a line and without a sign says about equal rounds stands [below](#a-number-without-a-line-beside-equal-rounds).
 - **A file of sizes without its drawing.** It does not say what else stands on the sheet, so nothing is assumed from it.
+
+### A number without a line beside equal rounds
+
+*Proposed for [#537](https://github.com/mkinney/pdf2sc/issues/537), not decided.* A plain number such as `53` whose line was not found is often a length of the outline, or a number of the frame. It stops the guess for equal rounds only when it can be the size of one of them ([about.rs](../../plugin/src/build/about.rs)):
+
+- **by its sign:** it is a diameter or a radius, wherever it stands;
+- **by its place:** its text is no farther from one of these rounds than two heights of its letters;
+- **by the lines:** it is within a quarter of the diameter or of the radius that they are drawn with. This is wide, because a hole that is drawn as large as its neighbours and is not shows it only by its number;
+- **in doubt:** nobody knows its value, its place or the scale of the view. The place is not known either after one view was set in line or an enlarged detail was put back, because nobody knows to which view such a number belongs.
+
+Else the guess is made with its mark, and the number has its row in the report: "its line was not found. Compare it". The same holds for a round without a size that is measured after a yes. For the place of a hole and for a length nothing changes: there such a number can always be the one that is missing.
+
+**What can go wrong:** the number is the size of one of the rounds, stands far from it, and is off by more than a quarter from how that is drawn. Then the part is wrong, and has its mark "is it for all 4 equal rounds?".
+
+The sheets are in [tests/unused/run.py](../../tests/unused/run.py).
 
 ## One note about a chamfer
 

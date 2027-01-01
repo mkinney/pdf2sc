@@ -220,7 +220,8 @@ reader/src/sizes/unit_signs.rs reader/src/sizes/scale.rs 1
 reader/src/sizes/unit_signs.rs reader/src/sizes/unit_scale.rs 2
 reader/src/sizes/unit_word.rs reader/src/sizes/main_unit.rs 1  # mm for inch and inch for mm
 reader/src/sizes/unit_word.rs reader/src/sizes/scale.rs 1  # whether the lines agree with the unit is a witness against a word (#340)
-reader/src/sizes/unit_word.rs reader/src/sizes/unit.rs 2  # the one list of words that name a unit
+reader/src/sizes/unit_word.rs reader/src/sizes/unit.rs 1  # the one list of words that name a unit
+reader/src/sizes/unit_word.rs reader/src/sizes/unit_rule.rs 2  # which of these words count, said once for the whole sheet (#46)
 reader/src/sizes/unsaid.rs reader/src/sizes/join.rs 1
 reader/src/sizes/unsaid.rs reader/src/sizes/kinds.rs 1
 reader/src/sizes/zero_edge.rs reader/src/sizes/scale.rs 1  # whether a number fits its length is one rule for all sizes, and finish.rs takes it from there too

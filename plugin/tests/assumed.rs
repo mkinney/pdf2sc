@@ -173,6 +173,7 @@ fn with_unusable(d: &Drawing, kind: Kind, value: Option<f64>, points: &[[f64; 2]
         text: "7.O".into(),
         value,
         points: points.to_vec(),
+        corners: None,
     });
     file
 }
@@ -208,6 +209,54 @@ fn a_size_that_could_not_be_used_speaks_against_what_it_can_be_about() {
     // Nothing in a view of 80 x 40 is 500 mm from its edge.
     is_taken(with_unusable(&one(), Kind::Length, Some(500.0), &[]));
     is_taken(with_unusable(&pair(), Kind::Length, Some(500.0), &[]));
+}
+
+/// A number that found no use stops the guess only when it can be the size of one of these rounds (#537).
+#[test]
+fn a_number_without_a_line_speaks_against_rounds_that_it_can_be_the_size_of() {
+    // A text of 12 x 8 points whose line begins here, level or upright on the page.
+    let level = |x: f64, y: f64| Some([[x, y], [x + 12.0, y], [x + 12.0, y - 8.0], [x, y - 8.0]]);
+    let upright = |x: f64, y: f64| Some([[x, y], [x, y - 12.0], [x - 8.0, y - 12.0], [x - 8.0, y]]);
+    // Above the view, and 4 points beside the second hole.
+    let (far, near) = (level(X, Y - 60.0), level(X + 193.0, Y + 64.0));
+    let length = Kind::Length;
+    // The holes are drawn 6 mm wide.
+    for (kind, value, corners, stops) in [
+        (length, Some(53.0), far, false),
+        (length, Some(1.0), far, false),
+        (length, Some(53.0), level(X + 114.0, Y + 64.0), false),
+        (length, Some(53.0), upright(X + 120.0, Y + 64.0), false),
+        // It stands at one of them.
+        (length, Some(53.0), near, true),
+        (length, Some(8.0), near, true),
+        (length, Some(8.0), upright(X + 180.0, Y + 49.0), true),
+        // It is about as large as they are drawn, across or from the middle.
+        (length, Some(6.5), far, true),
+        (length, Some(3.0), far, true),
+        // It has the sign of a round.
+        (Kind::Diameter, Some(9.0), far, true),
+        (Kind::Radius, Some(9.0), far, true),
+        // Nobody knows which number it is, or where it stands.
+        (length, None, far, true),
+        (length, Some(53.0), None, true),
+        (length, Some(53.0), Some([[X, Y - 60.0]; 4]), true),
+    ] {
+        let mut file = with_unusable(&pair(), kind, value, &[]);
+        file.unusable[0].corners = corners;
+        let why = assume(&mut file, true).err().map(|stop| stop.about);
+        let case = format!("{kind:?} {value:?} {corners:?}: {why:?}");
+        assert_eq!(why.is_some(), stops, "{case}");
+        let said = "can be about this, and it could not be used";
+        assert!(why.is_none_or(|w| w.contains(said)), "{case}");
+    }
+}
+
+/// The same number still says where a hole can be.
+#[test]
+fn a_number_without_a_line_far_from_a_hole_can_be_its_place() {
+    let mut file = with_unusable(&one(), Kind::Length, Some(38.0), &[]);
+    file.unusable[0].corners = Some([[X, 90.0], [X + 12.0, 90.0], [X + 12.0, 82.0], [X, 82.0]]);
+    says(file, "the size \"7.O\" can be about this");
 }
 
 #[test]

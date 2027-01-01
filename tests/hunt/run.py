@@ -36,7 +36,7 @@ FILES = {"@1": "cases1", "@2": "cases2", "@3": "cases3", "@4": "cases4", "@5": "
 BATCHES = {batch: importlib.import_module(name).CASES for batch, name in FILES.items()}
 CASES = {name: draw for batch in BATCHES.values() for name, draw in batch.items()}
 # Each of them was a wrong part without a mark when it was found, and what stands beside it and has to stay as it is.
-SMALL = ("bar", "metric-only", "metric-stamp", "metric-note", "inch-form", "inch-plain", "inch-plating-mm", "inch-film-mm", "mm-torque", "mm-pipe", "revised",
+SMALL = ("bar", "metric-only", "metric-stamp", "metric-note", "inch-form", "inch-plain", "inch-plating-mm", "inch-film-mm", "inch-tolerance-film", "inch-amount-film", "inch-torque-screw", "inch-broken-units-in", "inch-broken-decimal-inch", "inch-short-tolerance-film", "mm-torque", "mm-pipe", "mm-plating-pipe", "revised",
          "revised-in-the-block", "struck-only", "struck-x", "struck-note", "struck-row", "two-sheets", "two-sheets-hidden", "two-sheets-hidden-said",
          "one-of-two", "bent-with-a-hole", "fold-line", "fold-up", "roll-rad")
 STATES = {(True, True): "marked", (True, False): "right", (False, True): "wrong, marked", (False, False): "wrong"}

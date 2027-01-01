@@ -11,6 +11,11 @@ use crate::unusable::Unusable;
 pub const SAME: f64 = 0.5;
 /// Points: how far a mark or the end of a line may be from the round that it is about, as in unplaced.rs.
 const MARKED: f64 = 1.0;
+/// By what share a round can be drawn larger or smaller than a number without a line says, when that is its size. Wide: where rounds
+/// of two sizes are drawn alike, the sheet does not show it, and only the number does.
+const LIKE: f64 = 0.25;
+/// Heights of its letters: how far a number without a line may be from the round that it stands at.
+const BESIDE: f64 = 2.0;
 
 /// What a size that is not known has to be about, to speak against what is taken.
 pub enum About {
@@ -61,17 +66,39 @@ pub fn is_about(l: &[P; 2], about: &About, v: &View) -> bool {
     }
 }
 
-/// The same for a size that was seen. One without a line can stand for any place or round of its kind; a number without the sign
-/// of a diameter for both. An angle says neither.
-pub fn can_be_about(u: &Unusable, about: &About, v: &View) -> bool {
+/// The same for a size that was seen. One without a line can stand for any place or round of its kind. A number without a sign can
+/// be the size of a round too, but not of each one (`can_be_round`). An angle says neither. `by`: how many mm a point of this view is.
+pub fn can_be_about(u: &Unusable, about: &About, v: &View, by: Option<f64>) -> bool {
     match (u.points.as_slice(), about) {
         _ if u.kind == Kind::Angle => false,
         ([], About::Middle | About::Along(..)) => u.kind == Kind::Length,
-        ([], About::Rounds(_)) => true,
+        ([], About::Rounds(radius)) => u.kind != Kind::Length || can_be_round(u, *radius, v, by),
         (&[p, q], _) => is_about(&[p, q], about, v),
         (points, About::Rounds(radius)) => at_round(circle(points), v, *radius),
         _ => false,
     }
+}
+
+/// Whether a number without a sign and without a line can be the size of one of the rounds with this radius (#537): it is about as
+/// large as they are drawn, or it stands at one of them. Also when nobody knows its value, its place or the scale.
+fn can_be_round(u: &Unusable, radius: f64, v: &View, by: Option<f64>) -> bool {
+    let (Some(mm), Some(by), Some(text)) = (u.value, by, &u.corners) else {
+        return true;
+    };
+    let high = dist(text[0], text[3]);
+    let fits = |drawn: f64| near(mm, drawn * by, LIKE * drawn * by);
+    let stands_at = |c: P| from_box(c, text) - radius < BESIDE * high;
+    high < SAME || fits(radius) || fits(2.0 * radius) || rounds(v, radius).any(stands_at)
+}
+
+/// How far a place is from a box, whichever way that is turned. In it: 0.
+fn from_box(p: P, [a, b, _, d]: &[P; 4]) -> f64 {
+    let beyond = |to: &P| {
+        let long = dist(*a, *to).max(SAME);
+        let along = ((p[0] - a[0]) * (to[0] - a[0]) + (p[1] - a[1]) * (to[1] - a[1])) / long;
+        (-along).max(along - long).max(0.0)
+    };
+    beyond(b).hypot(beyond(d))
 }
 
 /// Whether the circle through the marks of a size is one of the rounds with this radius.

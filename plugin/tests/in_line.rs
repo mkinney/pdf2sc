@@ -150,9 +150,12 @@ fn a_size_that_cannot_be_used_goes_with_its_view() {
             text: "1Z".into(),
             value: None,
             points,
+            corners: Some([[0.0; 2]; 4]),
         });
     }
     assert_eq!(set_in_line(&mut file).len(), 1);
+    // Where its text stands says nothing any more: nobody knows if it belongs to the view that moved.
+    assert!(file.unusable.iter().all(|u| u.corners.is_none()));
     let after: Vec<_> = file.unusable.into_iter().map(|u| u.points).collect();
     let right = [bore(210.0), to_the_middle(210.0), at_the_side, Vec::new()];
     assert_eq!(after, right);

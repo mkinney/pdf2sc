@@ -2,9 +2,12 @@
 //! sheet was read. The rules themselves: plugin/tests/broken.rs and enlarged.rs. The sheets are made up. Original code.
 
 use crate::answers_tests::common::sheet::{Drawing, across, box_of, down, round};
+use crate::as_drawn::GAP;
+use crate::one_or_several;
 use crate::part::Built;
 use crate::points::ROW;
 use crate::saved;
+use crate::tests::read_from;
 use crate::tried::{Answers, tried};
 use serde_json::json;
 use std::f64::consts::{PI, TAU};
@@ -88,4 +91,60 @@ fn the_part_is_right_and_a_row_says_how_the_sheet_was_read() {
         assert_eq!(rows, [is]);
         assert!(is.chars().count() <= ROW);
     }
+}
+
+/// What a file of the web page says about its sheet, and whether that is a guess, which the name of the part then says (#360).
+fn said(d: &Drawing) -> (Vec<String>, bool) {
+    let (read, _) = saved::read(d.file().to_string().as_bytes(), &json!({})).expect("a file");
+    let rows = read.about.iter().map(|a| a.row[0].clone()).collect();
+    (rows, read.guesses.of_the_sheet)
+}
+
+/// The upper and lower edge of the front view stop for 1 mm, as where a number stood on them.
+#[test]
+fn a_closed_gap_is_a_guess_in_a_file_of_the_web_page_too() {
+    let mut d = bar(400.0, 480.0);
+    for y in [100.0, 220.0] {
+        d.solid.extend([[100.0, y, 250.0, y], [253.0, y, 400.0, y]]);
+    }
+    d.solid.extend([100.0, 400.0].map(|x| [x, 100.0, x, 220.0]));
+    d.sizes.push(across(10.0, 480.0, 510.0, 300.0));
+    assert_eq!(said(&d), (vec![GAP.to_string()], true));
+}
+
+/// Two plates of one height beside each other, each with its own sizes and its own hole.
+#[test]
+fn views_that_may_be_of_two_parts_are_a_guess_there_too() {
+    let mut d = bar(400.0, 480.0);
+    d.solid.extend(box_of(100.0, 100.0, 400.0, 220.0));
+    d.sizes.push(across(10.0, 480.0, 510.0, 300.0));
+    assert_eq!(said(&d), (vec![], false), "one part");
+    let mut two = Drawing::new();
+    for (x, wide, hole) in [
+        (100.0, 240.0, [160.0, 142.0]),
+        (460.0, 180.0, [560.0, 175.0]),
+    ] {
+        two.solid.extend(box_of(x, 100.0, x + wide, 220.0));
+        two.arcs.push([hole[0], hole[1], 15.0, 0.0, TAU]);
+        two.sizes.extend([
+            down(40.0, 100.0, 220.0, x - 40.0),
+            across(wide / 3.0, x, x + wide, 300.0),
+            round("diameter", 10.0, hole, 15.0, [0.3, 2.4, 4.5]).words("THRU"),
+        ]);
+    }
+    let (rows, is_guess) = said(&two);
+    assert!(is_guess && rows == [one_or_several::ROW], "{rows:?}");
+}
+
+/// The same on a drawing that is opened in SolidCraft: two plates of one height, each with that height (tests/one-or-several).
+#[test]
+fn two_plates_on_a_drawing_are_a_guess() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/one-or-several/14b-two-plates-same-width.pdf"
+    );
+    let read = read_from(std::fs::read(path).expect("the drawing"));
+    let its = read.about.iter().find(|a| a.row[0] == one_or_several::ROW);
+    assert!(its.is_some_and(|a| a.is_assumed), "the row is missing");
+    assert!(read.guesses.of_the_sheet, "the name says CHECK");
 }

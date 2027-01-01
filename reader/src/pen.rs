@@ -18,7 +18,7 @@ pub struct Pen {
 }
 
 /// The circles that `without_numbers` took out of a page. They are no edges, but who reads its sizes once more has to find them again.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(crate) struct TakenOut {
     pub lines: Vec<([Point; 2], Option<Pen>)>,
     pub arcs: Vec<(Arc, Pen)>,

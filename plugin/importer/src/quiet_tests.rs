@@ -265,7 +265,7 @@ fn the_first_line_says_why_the_name_says_check() {
     assert!(line.contains(is), "{line}");
     // What was assumed about the whole sheet is said in the words of its row.
     let mut read = crate::unit_tests::read_in("forms-fractions", None).expect("read");
-    crate::one_pen::mark(&mut read, 3);
+    crate::one_pen::mark(&mut read, 3, false);
     let made = crate::tried::tried(read, crate::tried::Answers::default(), &[]).1;
     let made = made.expect("tried");
     let mut report = crate::report::Report::of_a_file();

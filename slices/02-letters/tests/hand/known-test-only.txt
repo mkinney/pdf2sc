@@ -1,9 +1,5 @@
 # What is read wrong without a mark today, test only books (#477). The aim is an empty list. tests/hand.rs is red when one is new,
 # and when one went. The level, the drawing, the place, what stands there, => what was read.
 near newyork-web-pulley at 639 840 689 876: No => NO
-sign newyork-web-pulley at 565 204 595 233: p => P
-sign newyork-web-pulley at 983 920 1006 952: y => Y
 sign rasmusen-stuffing-box at 1787 1276 1807 1316: 2 => Z
-sign rasmusen-stuffing-box at 2010 80 2038 106: p => P
-sign wallis-slot-block at 742 30 764 57: p => P
 touch rasmusen-stuffing-box at 2431 673 2479 691: 7/8 => i

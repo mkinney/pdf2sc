@@ -47,6 +47,9 @@ struct Asked {
     /// The four corners of each of them.
     #[serde(default)]
     boxes: Vec<Vec<[f64; 2]>>,
+    /// Those that are marks by their place, such as a number in a circle, by their numbers from 0.
+    #[serde(default)]
+    of_the_sheet: BTreeSet<usize>,
     /// The ends of the dimension lines without a number. None when the page has not read the drawing itself.
     #[serde(default)]
     unread: Option<Vec<[[f64; 2]; 2]>>,
@@ -91,6 +94,7 @@ impl Asked {
     /// What the page has read on the drawing and what is in no file.
     fn seen(&self, file: &mut File) {
         file.texts.clone_from(&self.texts);
+        file.of_the_sheet.clone_from(&self.of_the_sheet);
         file.unread.clone_from(&self.unread);
         file.counted.clone_from(&self.counted);
         file.plate = self.plate;

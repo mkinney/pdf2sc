@@ -37,6 +37,11 @@ pub struct Taken {
     pub named: usize,
     pub pictures: usize,
     pub heads: usize,
+    /// What is no letter: lines that are longer than one, and the heads of arrows. The catalogue does not use them; the values
+    /// (`examples/values`, #525) do.
+    pub lines: Vec<Mark>,
+    /// Every stroke that is no longer than a letter, before those that touch are joined.
+    pub strokes: Vec<Mark>,
     too_much: bool,
     paths: usize,
     clips: Vec<Rect>,
@@ -169,7 +174,8 @@ pub fn to_side(p: Point, a: Point, b: Point) -> f64 {
 }
 
 /// Strokes that touch are one mark. Their paths are on the page already, unless one path in units of a font is the whole mark.
-fn joined(strokes: Vec<Mark>) -> Vec<Mark> {
+/// The second list is what is too large for a letter when it is joined.
+fn joined(strokes: Vec<Mark>) -> (Vec<Mark>, Vec<Mark>) {
     let lines: Vec<Vec<Vec<Point>>> = strokes
         .iter()
         .map(|m| corners(&m.on_page(), 0.05))
@@ -219,8 +225,8 @@ fn joined(strokes: Vec<Mark>) -> Vec<Mark> {
             }
         }
     }
-    out.retain(|m| fits(m.on_page().bounding_box()));
-    out
+    out.into_iter()
+        .partition(|m| fits(m.on_page().bounding_box()))
 }
 
 impl<'a> Device<'a> for Taken {
@@ -255,6 +261,7 @@ impl<'a> Device<'a> for Taken {
                 }
                 if is_head(&one) {
                     self.heads += 1;
+                    self.lines.push(mark(one, true));
                 } else {
                     self.marks.push(mark(one, true));
                 }
@@ -264,12 +271,10 @@ impl<'a> Device<'a> for Taken {
                 let b = (props.transform * p.clone()).bounding_box();
                 b.width().max(b.height()) <= LARGEST
             };
-            self.marks.extend(
-                pieces(path)
-                    .into_iter()
-                    .filter(small)
-                    .map(|p| mark(p, false)),
-            );
+            let (short, long): (Vec<BezPath>, Vec<BezPath>) =
+                pieces(path).into_iter().partition(small);
+            self.marks.extend(short.into_iter().map(|p| mark(p, false)));
+            self.lines.extend(long.into_iter().map(|p| mark(p, false)));
         }
     }
 
@@ -326,8 +331,11 @@ pub fn take(file: &str) -> Result<Taken, String> {
     }
     let (fills, strokes) = std::mem::take(&mut out.marks)
         .into_iter()
-        .partition(|m| m.filled);
+        .partition::<Vec<Mark>, _>(|m| m.filled);
     out.marks = fills;
-    out.marks.extend(joined(strokes));
+    out.strokes = Vec::clone(&strokes);
+    let (small, large) = joined(strokes);
+    out.marks.extend(small);
+    out.lines.extend(large);
     Ok(out)
 }

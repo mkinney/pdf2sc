@@ -1,10 +1,10 @@
 # Other sizes, threads and counts with words or signs that the reader does not know. As with the holes, the number is used only at a line, and then with a mark.
 
 == A diameter in other words
-why: DIAM, DIAMETER, O.D., I.D., PCD and D= say as much as DIA.
+why: DIAM, DIAMETER, O.D., I.D. and D= say as much as DIA.
 repair: measure.rs: SIGN and BEHIND take them, letters.rs (upper) could make them one word.
 marked | inch | 1 1/2 PCD ¦ 13/64 PCD ¦ MINOR DIA .334
-marked | mm | ID 150 ¦ 12.5 PCD ¦ 31.75 PCD ¦ 100 PCD ¦ PCD 62 ¦ 5 x Ø8 // below PCD 62
+marked | mm | ID 150
 asked | inch | D =1.250 ¦ d =.0625 ¦ D=3.500 ¦ d=1.250 ¦ D = .375 ¦ d = 2.1875 ¦ D= 1/2 ¦ d= 1 1/2 ¦ D =3.500 ¦ d =1.000 ¦ D=5/16 ¦ d=.0625 ¦ d = .5
 asked | inch | D= 1.000 ¦ D =1 1/2 ¦ d =.500 ¦ D=.500 ¦ D = .500
 asked | mm | D =40 ¦ d= 150 ¦ D= 12.5 ¦ d = 31.75 ¦ D = 40 ¦ d=12.5 ¦ D=0,5 ¦ d =0.8 ¦ D =0,5 ¦ d= 3.2 ¦ D= 63.5 ¦ d = 20 ¦ D = 3.2 ¦ D=20.0 ¦ d =25
@@ -47,10 +47,10 @@ asked | inch | ~ 3.500 ¦ ~ .375 ¦ ~ .0625
 asked | mm | ~ 25 ¦ ~ 0,5
 
 == The angle of a chamfer first
-why: 45° X .06 is as usual as .06 X 45°, and FASE is German for a chamfer.
-repair: words.rs: CHAMFER takes both orders and the word.
+why: 45° X .06 is as usual as .06 X 45°.
+repair: words.rs: CHAMFER takes both orders.
 marked | inch | 45° X.03 ¦ 45° x 1/32 ¦ 45° X .125 ¦ 45° x.06 ¦ 45° x .125 ¦ 45° x.125 ¦ 45° X0.015 ¦ 45° x .03 ¦ 45° X .06
-marked | mm | 45° x1.5 ¦ 45° X 0,5 ¦ 45° x 0.5 ¦ 45° X0.8 ¦ 45° x0.5 ¦ 45° X 1.5 ¦ 45° x 0.8 ¦ 45° X 2.5 ¦ FASE 1X45°
+marked | mm | 45° x1.5 ¦ 45° X 0,5 ¦ 45° x 0.5 ¦ 45° X0.8 ¦ 45° x0.5 ¦ 45° X 1.5 ¦ 45° x 0.8 ¦ 45° X 2.5
 asked | inch | 45°x1/16 ¦ 45°X1/16 ¦ 45°x 0.015 ¦ 45°X 1/32 ¦ 45°x.125 ¦ 45°x .06
 asked | mm | 45°x0.5 ¦ 45°X 0,5 ¦ 45°x 2.5 ¦ 45°X2.5 ¦ 45°x0,5 ¦ 45°X 0.5 ¦ 45°x 0.8 ¦ 45°X1.5 ¦ 45°X 2.5
 
@@ -79,10 +79,9 @@ repair: value.rs (degrees): takes a mixed fraction.
 asked | inch | 22 1/2°
 
 == Other words at a thread
-why: M6 THROUGH, M8 LEFT HAND, GEWINDE M6, 1/4"-20 UNC, NO. 10-32, NPT 1/4, N.C., G1/4 A.
+why: M6 THROUGH, M8 LEFT HAND, 1/4"-20 UNC, NO. 10-32, NPT 1/4, N.C., G1/4 A.
 repair: threads.rs: THREAD, SHORT and LEAD take them.
 marked | inch | 1/4"-20 UNC ¦ NO. 10-32 UNF ¦ NPT 1/4 ¦ 1/4-20 N.C.
-asked | mm | GEWINDE M6
 asked | inch | ISO METRIC THREAD M9
 marked | mm | G3/8 B ¦ G1/4 A
 

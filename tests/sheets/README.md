@@ -9,7 +9,7 @@ python3 -I tests/sheets/make.py block marks --seed 7       # the same part in an
 python3 -I tests/sheets/make.py --full 14 --left-out 3     # one sheet as full as a real one: 14 ribs, 3 holes without a place
 ```
 
-To try one skill of the reader and not a whole part, there are [charts](../charts/README.md).
+To try one skill of the reader and not a whole part, there are [charts](../charts/README.md). The sheets whose sizes go to the edge of a hole have [a page of their own](edges.md).
 
 It needs Python and nothing else. The same part, style and seed give the same bytes. The sheets are not kept in the repository: whoever needs one makes it. Only two full ones are, in [../full](../full), for the test that counts how much work the importer has with them ([#288](https://github.com/mkinney/pdf2sc/issues/288)).
 
@@ -50,7 +50,7 @@ In the labels, places are points of 1/72 inch from the top left corner of the pa
 | `broken` | a piece of a long view is left out, so some sizes are longer than their lines |
 | `filled` | the faces of the views have a light colour |
 | `count` | "4 PLCS", "4 PLACES" or "TYP" behind a size and not "4X" before it |
-| `missing` | one size is not on the sheet. **No part may come from this style and the next three without a question** |
+| `missing` | one size is not on the sheet. **No part may come from this style and the next three without a question.** One exception: a length of `clamp` that its middle lines give ([#383](https://github.com/mkinney/pdf2sc/issues/383)). There the right part may come, and a wrong one is a fault as everywhere |
 | `contradicting` | two sizes do not agree: a row does not add up to the whole, or one length has two numbers |
 | `table` | two sizes are the letters A and B, and a table has their numbers for three parts |
 | `assembly` | several parts put together, with numbers in circles and a list. It has three sheets of its own: `collars`, `pins`, `capped` |
@@ -65,6 +65,7 @@ In the labels, places are points of 1/72 inch from the top left corner of the pa
 | `one-pen` | the lines of the sizes are drawn with the pen of the edges: no width tells them apart |
 | `large-arrows` | arrows as long as those of a large sheet that was printed small |
 | `zero-edge` | each length is counted from one zero edge: a row of numbers along a side of a view, each at the end of a thin line without arrows, and one of them is `0`. Where two places are close, a line steps aside. The 0 is at the low or at the high end of the row. The part is the same as in `tidy` |
+| `wrong-unit` | the title block names the other unit, with a general tolerance as that one has it: both are left over from a template. The scale beside them fits the lines only in the right unit ([#421](https://github.com/mkinney/pdf2sc/issues/421)). The unit may not be taken in silence |
 | `one-pen-strokes` | `one-pen` and `strokes` at once, as simple CAD programs draw: each dash of a hidden line or a centre line is a line of its own, and its pen, which draws the sizes too, is 0.82 of the edges, 0.9 of them, or just as wide |
 | `no-ends` | dimension lines and leaders with nothing at their ends: no arrow, no slash and no dot. Only the number at the line and the extension lines that go a little past it say what it is |
 
@@ -79,13 +80,13 @@ A trouble that keeps the reader of pictures from finding the lines of real pictu
 | `wide-heads` | a clean picture of the screen, 150 or 200 dots per inch: the arrow heads are filled, short, and as wide as 80 to 90 degrees |
 | `watermark` | a clean picture of the screen, 130 to 200 dots per inch: the black drawing lies over large, pale words in wide strokes, from corner to corner |
 | `worn-heads` | a clean picture of the screen, 130 to 200 dots per inch: each second arrow head is worn to a lump that has grown together with the line at its tip |
+| `coloured-sizes` | a picture of the screen in colors ([#361](https://github.com/mkinney/pdf2sc/issues/361)): thin black edges and sizes in one color, all lines of one width. The frame is wider |
+| `coloured-edges` | the same the other way round: the edges have a color, the sizes are black |
+| `one-colour` | the sheet of `coloured-sizes` with edges and sizes in one color: only the form of the lines tells them apart |
+| `red-stamp` | thin black edges, blue sizes, and a red stamp that lies over the edges of a view |
 | `zero-edge-seen` | a clean picture of the screen of a sheet as in `zero-edge`. The `0` is not read there, because a hole looks like one: see [zero_edge_seen.rs](../../reader/tests/zero_edge_seen.rs) |
 
-On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`.
-
-Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there.
-
-Widths of lines, arrows, letters, gaps and the title block differ from seed to seed in every style, also in `tidy`.
+On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`. Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there. Widths of lines, arrows, letters, gaps and the title block differ from seed to seed in every style, also in `tidy`. [PAIRS.md](PAIRS.md) has the sheets that are made twice, with text and with drawn letters ([#492](https://github.com/mkinney/pdf2sc/issues/492)).
 
 ## Sheets on which not each shape is a view
 
@@ -295,6 +296,17 @@ python3 -I tests/sheets/score_dual.py target/release/examples/sizes --seeds 3 --
 
 [score_dual.py](score_dual.py) compares what the reader says at the hole with what a person reads there. In CI it is red when a note is wrong without a mark, or does worse than the same note in one unit.
 
+## Sheets whose note is in another language
+
+[tongues.py](tongues.py) makes the same block with its note in English, in Chinese and in German ([#495](https://github.com/mkinney/pdf2sc/issues/495)): `Ø6.6 THRU ALL`, `Ø6.6 完全贯穿` and `Ø6,60 DURCH`, a depth, `4-Ø6.6 贯穿`, a counterbore, a countersink, and four holes with a counterbore in each face, each noted at the view of its own face. One seed gives one look in all three. Three notes are not sure in any language, and the reader has to ask: a word that is not in the table, not through, and through to the pocket. No one who speaks Chinese or German from home has looked at the words yet.
+
+```sh
+python3 -I tests/sheets/tongues.py --list                                                    # the forms, and what has to come out
+python3 -I tests/sheets/score_tongues.py target/release/examples/sizes --seeds 3 --list      # what the reader makes of the notes
+```
+
+In CI [score_tongues.py](score_tongues.py) is red when a note is wrong without a mark, or does worse than the same note in English. [test_import.py](../../plugin/importer/ci/test_import.py) lets SolidCraft build seven of the notes in each language: one volume, and as many questions as in English. The three sheets with both faces are [kept](../README.md) for [a test without SolidCraft](../../plugin/importer/src/tongues_tests.rs). The words are in [languages.txt](../../reader/src/sizes/languages.txt), the Chinese signs in [a font of their own](fonts/README.md).
+
 ## What the importer makes of them
 
 [test_styles.py](../../plugin/importer/ci/test_styles.py) opens the sheets with SolidCraft and judges what comes.
@@ -361,21 +373,27 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [script.py](script.py) | writing by hand: a few shapes for each sign as strokes, drawn anew each time |
 | [ruler.py](ruler.py) | lines, circles, dashes and arrows as a ruling pen, a compass and a hand leave them |
 | [wording.py](wording.py), [byhand.py](byhand.py) | how an old sheet says a size and what its title block says; where the words stand, and a size that is crossed out |
+| [aslant.py](aslant.py) | one more trouble of pictures, which no part of the styles has: a plate that stands aslant, with its numbers along its sides, where `60` from the other side is a clean `09`. Its test and those of the pictures in color are in [colored_pictures.rs](../../reader/tests/colored_pictures.rs), each as a PNG and as a JPEG |
 | [aged.py](aged.py), [wear.py](wear.py) | an old scan: what happens to the ink, the paper and the picture; folds, stains, a torn corner, a stamp over a size |
 | [asides.py](asides.py) | what is no view: logos, stamps, symbols, pictures, aslant notes |
 | [test_old.py](test_old.py) | checks the sheets by hand and the old scans: no two signs alike, all words in their boxes, each size still to be read, the lost one gone |
 | [test_make.py](test_make.py), [test_judge.py](test_judge.py) | check the truth against arithmetic by hand, the labels against the sheet, and the judge with wrong and mirrored parts. `SEEDS=40 python3 tests/sheets/test_make.py` tries more looks than the 2 of a pull request; the daily run has 20 |
 | [causes.py](causes.py), [more_causes.py](more_causes.py), [test_causes.py](test_causes.py) | the sheets with one trouble each, and their test |
+| [middles.py](middles.py), [slips.py](slips.py), [chains.py](chains.py), [test_middles.py](test_middles.py), [test_slips.py](test_slips.py), [test_chains.py](test_chains.py) | the sheets with sizes to a middle line, those where one number is a little off its line, those with chain lines that no hole explains, and their tests: [middle-lines.md](middle-lines.md) |
 | [eitherway.py](eitherway.py), [test_eitherway.py](test_eitherway.py) | the sheets that do not name their projection, and their test |
 | [leftout.py](leftout.py), [test_leftout.py](test_leftout.py) | the sheets that leave hidden lines out, and their test |
+| [missing.py](missing.py), [test_missing.py](test_missing.py) | the sheets on which one size is missing ([missing.md](missing.md): which there are, and what has to come out), and their test |
 | [rims.py](rims.py), [test_rims.py](test_rims.py) | the sheets with round bites at the rim, and their test |
 | [laid.py](laid.py), [meeting.py](meeting.py), [test_meeting.py](test_meeting.py) | how a sheet with views of its own is laid out; the sheets whose holes end in a curve, and their test |
 | [heights.py](heights.py), [areas.py](areas.py), [slants.py](slants.py), [levels.py](levels.py), [test_levels.py](test_levels.py) | parts whose places have different heights, or one slanted edge, how they look from a side, their sheets, and their test |
 | [tapped.py](tapped.py), [test_tapped.py](test_tapped.py) | the sheets with a tapped hole from the side, and their test |
 | [worded.py](worded.py), [test_worded.py](test_worded.py) | the sheets with a thread in other words, and their test |
+| [counted.py](counted.py), [test_counted.py](test_counted.py) | the sheets whose note counts its holes once, [their forms](counted.md), and their test |
+| [slant_first.py](slant_first.py), [test_slant_first.py](test_slant_first.py) | the sheets with [bent lines from a zero edge](slant-first.md), and their test |
 | [settled.py](settled.py), [test_settled.py](test_settled.py) | the sheets whose note settles how deep a thread goes, and their test |
 | [crowded.py](crowded.py), [test_crowded.py](test_crowded.py) | the sheets with far more lines than their part has, and their test |
 | [notes.py](notes.py), [unsigned.py](unsigned.py), [test_notes.py](test_notes.py) | the sheets whose note is easily misread, and their test |
 | [dual.py](dual.py), [score_dual.py](score_dual.py), [test_dual.py](test_dual.py) | the sheets whose note has mm and inches, what the reader makes of them, and their test |
+| [tongues.py](tongues.py), [score_tongues.py](score_tongues.py), [test_tongues.py](test_tongues.py), [cut_font.py](cut_font.py) | the sheets whose note is in another language, what the reader makes of them, their test, and how their font is cut |
 
 What was decided, and why: [266-made-up-sheets.md](../../docs/decisions/266-made-up-sheets.md).

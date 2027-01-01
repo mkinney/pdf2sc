@@ -180,9 +180,11 @@ pub fn plain(views: &mut [View], rims: &[Rims], slanted: &[Slant]) {
         }
     }
     for r in rims {
-        let arcs = &mut views[r.view].arcs;
-        arcs.retain(|a| !r.is_wide(a));
-        numbered(arcs);
+        let v = &mut views[r.view];
+        let wide = v.arcs.iter().filter(|a| r.is_wide(a));
+        v.taken_out.extend(wide.copied());
+        v.arcs.retain(|a| !r.is_wide(a));
+        numbered(&mut v.arcs);
     }
 }
 

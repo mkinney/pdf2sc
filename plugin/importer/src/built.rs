@@ -1,5 +1,5 @@
-//! From a part that looks like its drawing to the design that SolidCraft has built once.
-//! Provenance: original code; moved out of lib.rs.
+//! The part of a drawing as SolidCraft builds it from its sizes, held against what was meant, before it goes into the design.
+//! Provenance: original code.
 
 use crate::compare::{Host, compare};
 use crate::design::{FIRST, More};

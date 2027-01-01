@@ -74,12 +74,7 @@ pub fn at_rounds(all: &mut Sizes, views: &[View], groups: &[Group], by: f64) {
     if all.threads.len() < 2 {
         return;
     }
-    let ctx = Ctx {
-        views,
-        loops: &[],
-        groups,
-        used: &all.used,
-    };
+    let ctx = Ctx::new(views, &[], groups, &all.used);
     for note in &mut all.threads {
         let (Thread::Hole(tap) | Thread::NoDrill(tap)) = &note.thread else {
             continue;

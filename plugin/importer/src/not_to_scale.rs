@@ -36,7 +36,7 @@ pub fn part(mut read: Read) -> Result<Built, Why> {
         }
     }
     let drawn = as_drawn(&read.file, &its).map(|mut file| {
-        file.despite = None;
+        (file.despite, file.past_unread) = (None, false);
         compared(
             Read {
                 file,

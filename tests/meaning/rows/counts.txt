@@ -9,7 +9,7 @@
 2×Ø6 | mm | count | dia 6 x2 | taken | the sign of its own
 2XØ6 | mm | count | dia 6 x2 | taken | without blanks
 2*Ø6 | mm | count | dia 6 x2 | asked | a star for the sign
-2-Ø6 | mm | count | dia 6 x2 | asked | as it is written in Asia
+2-Ø6 | mm | count | dia 6 x2 | taken | as it is written in Asia
 (2) Ø.250 | inch | count | dia 0.25 x2 | taken | wiki-abbr: a number in brackets says how many
 (2X) Ø.250 | inch | count | dia 0.25 x2 | taken | in brackets
 4X R.25 | inch | count | rad 0.25 x4 | taken | four of them

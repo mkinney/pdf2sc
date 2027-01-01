@@ -3,7 +3,8 @@
 //! from assume.rs, as a size with a mark.
 //! Provenance: original code, the same rules as tools/roundtrip/places.py of this repository.
 
-use super::apart::apart;
+mod axis;
+
 use super::lack::Open;
 use super::num::{Num, sizes_in};
 use super::over_round;
@@ -12,11 +13,15 @@ use super::sides::{place_on, runs};
 use super::slots::ends_at;
 use super::{Gap, Given, Res, Stop, measured, stop};
 use crate::file::Kind;
+use axis::{Axis, Step};
 use std::collections::BTreeSet;
 use std::f64::consts::{FRAC_PI_2, TAU};
 
 /// mm: two ways to one place may differ by this, from rounding on the sheet.
 pub const AGREE: f64 = 0.004;
+
+/// Points of the page: nearer places along an axis are one place.
+pub const ONE_PLACE: f64 = 0.5;
 
 pub const NO_SIZE: &str = "a place without a size";
 /// A circle or an arc of a view with its size.
@@ -28,87 +33,7 @@ pub struct Round {
     pub given: usize,
 }
 
-struct Step {
-    from: usize,
-    to: usize,
-    by: Num,
-}
-
-#[derive(Default)]
-struct Axis {
-    /// Places on the page, counted from the lowest end of the part.
-    marks: Vec<f64>,
-    steps: Vec<Step>,
-    at: Vec<Option<Num>>,
-}
-
-impl Axis {
-    fn mark(&mut self, value: f64) -> usize {
-        let known = self.marks.iter().position(|m| near(*m, value, 0.5));
-        known.unwrap_or_else(|| {
-            self.marks.push(value);
-            self.marks.len() - 1
-        })
-    }
-
-    /// The place of a mark. None also for a mark that came after the last `solve`, which `at` does not have yet.
-    fn place(&self, mark: usize) -> Option<&Num> {
-        self.at.get(mark)?.as_ref()
-    }
-
-    /// All marks that the steps join to this one.
-    fn joined(&self, start: usize) -> BTreeSet<usize> {
-        let mut all = BTreeSet::from([start]);
-        loop {
-            let before = all.len();
-            for s in &self.steps {
-                if all.contains(&s.from) || all.contains(&s.to) {
-                    all.extend([s.from, s.to]);
-                }
-            }
-            if all.len() == before {
-                return all;
-            }
-        }
-    }
-
-    /// Places are counted from the lowest one of those that belong together: those with the lowest end of the part, which
-    /// always needs a place, or else the most.
-    fn solve(&mut self) -> Res<()> {
-        self.at = vec![None; self.marks.len()];
-        let heaps = (0..self.marks.len()).map(|i| self.joined(i));
-        let ends = |heap: &BTreeSet<usize>| {
-            heap.len() > 1 && heap.iter().any(|m| near(self.marks[*m], 0.0, 0.5))
-        };
-        let Some(mine) = heaps.max_by_key(|heap| (ends(heap), heap.len())) else {
-            return Ok(());
-        };
-        let low = mine
-            .into_iter()
-            .min_by(|a, b| self.marks[*a].total_cmp(&self.marks[*b]));
-        self.at[low.unwrap_or(0)] = Some(Num::zero());
-        loop {
-            let mut grown = false;
-            for s in &self.steps {
-                match (&self.at[s.from], &self.at[s.to]) {
-                    (Some(a), None) => (self.at[s.to], grown) = (Some(a.add(&s.by)), true),
-                    (None, Some(b)) => (self.at[s.from], grown) = (Some(b.sub(&s.by)), true),
-                    (Some(a), Some(b)) => {
-                        let off = a.add(&s.by).sub(b);
-                        if off.value.abs() > AGREE {
-                            return Err(apart(&off));
-                        }
-                    }
-                    (None, None) => {}
-                }
-            }
-            if !grown {
-                return Ok(());
-            }
-        }
-    }
-}
-
+#[derive(Clone)]
 pub struct Solver<'a> {
     pub views: &'a [View],
     pub sizes: &'a [Given],
@@ -124,6 +49,8 @@ pub struct Solver<'a> {
     pub doubts: Vec<(usize, f64, Stop)>,
     /// What was taken for the slanted lengths (diagonal.rs), and for a round whose size is a length (over_round.rs).
     pub taken: Vec<String>,
+    /// The sizes by which the places go that follow from a middle line (middle_line.rs).
+    pub even: BTreeSet<usize>,
 }
 
 impl<'a> Solver<'a> {
@@ -137,6 +64,7 @@ impl<'a> Solver<'a> {
             used: BTreeSet::new(),
             doubts: Vec::new(),
             taken: Vec::new(),
+            even: BTreeSet::new(),
         };
         for s in sizes {
             let (Kind::Length, &[p, q]) = (s.kind, s.points.as_slice()) else {
@@ -153,6 +81,9 @@ impl<'a> Solver<'a> {
             let (_, b) = solver.on(view, k, q[k]);
             let by = s.num().times(if b > a { 1.0 } else { -1.0 });
             solver.step(axis, a, b, by);
+            if let Some(step) = solver.axes[axis].steps.last_mut() {
+                step.size = Some(s.size);
+            }
         }
         Ok(solver)
     }
@@ -161,7 +92,26 @@ impl<'a> Solver<'a> {
     pub fn step(&mut self, axis: usize, a: f64, b: f64, by: Num) {
         let axis = &mut self.axes[axis];
         let (from, to) = (axis.mark(a), axis.mark(b));
-        axis.steps.push(Step { from, to, by });
+        axis.steps.push(Step {
+            from,
+            to,
+            by,
+            size: None,
+        });
+    }
+
+    /// The first or the last end of this length stands at the edge of a hole: it goes on to the middle, which is `by` from there
+    /// (hole_edges.rs).
+    pub fn lead_on(&mut self, size: usize, last: bool, axis: usize, middle: f64, by: &Num) {
+        let axis = &mut self.axes[axis];
+        let middle = axis.mark(middle);
+        for s in axis.steps.iter_mut().filter(|s| s.size == Some(size)) {
+            if last {
+                (s.to, s.by) = (middle, s.by.add(by));
+            } else {
+                (s.from, s.by) = (middle, s.by.sub(by));
+            }
+        }
     }
 
     /// A place on the page along the paper's x (k = 0) or y (k = 1) of a view: (axis, how far along it).

@@ -9,6 +9,7 @@ use super::geometry::{
 use super::ground::{Ground, Shape};
 use super::half_heads::halves;
 use super::near::Near;
+use super::round_ends::more_dots;
 use crate::shapes::{Point, distance};
 use std::f64::consts::FRAC_1_SQRT_2;
 
@@ -325,6 +326,7 @@ pub fn arrows_of(ground: &Ground) -> Arrows {
     keep(beyond(ground, &ends, &tips), &mut tips);
     keep(slashes(ground, &ends), &mut tips);
     keep(dots(ground, &ends), &mut tips);
+    keep(more_dots(ground, &ends), &mut tips);
     keep(without(ground), &mut tips);
     Arrows { all, tips, ends }
 }

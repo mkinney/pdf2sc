@@ -2,7 +2,9 @@
 //! taken for it (#201).
 //! Provenance: original code; plane geometry. The rules are docs/decisions/201-assumed.md.
 
+use super::Given;
 use super::page::{Arc, P, View, circle, dist, near};
+use super::true_scale::mm_per_point;
 use super::unplaced::EQUAL;
 use crate::file::Kind;
 use crate::unusable::Unusable;
@@ -77,6 +79,14 @@ pub fn can_be_about(u: &Unusable, about: &About, v: &View, by: Option<f64>) -> b
         (points, About::Rounds(radius)) => at_round(circle(points), v, *radius),
         _ => false,
     }
+}
+
+/// Whether a size without a line has a number that is larger than the whole view: then it is neither a place nor a round in it.
+pub fn too_large(u: &Unusable, v: &View, sizes: &[&Given]) -> bool {
+    let whole = || mm_per_point(v, sizes).map(|by| by * dist([v.x0, v.y0], [v.x1, v.y1]));
+    u.points.is_empty()
+        && u.value
+            .is_some_and(|mm| whole().is_some_and(|all| mm > all))
 }
 
 /// Whether a number without a sign and without a line can be the size of one of the rounds with this radius (#537): it is about as

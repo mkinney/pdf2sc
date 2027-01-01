@@ -10,6 +10,7 @@ use crate::numbered::Numbered;
 use crate::opaque::Opaque;
 use crate::own_letters::OwnLetters;
 use crate::pen::Pen;
+use crate::shape::Shapes;
 use crate::shapes::{self, Arc, Found, Point, Run, distance};
 use crate::sight::{Rows, Sight, Text, is_clear};
 use hayro_interpret::DrawProps;
@@ -32,6 +33,10 @@ pub struct Page {
     pub arcs: Vec<(Arc, Pen)>,
     /// Only their color says which lines are thinner than the edges (by_color.rs).
     pub by_color: bool,
+    /// They were left out, because no part came of what they say (by_color.rs).
+    pub without_colors: bool,
+    /// A picture in color on which only the views kept the pen of the edges (views_alone.rs).
+    pub alone_in_color: bool,
     /// How many lines of the sizes were told from the edges by their arrows, because one pen draws both (one_pen.rs).
     pub one_pen: usize,
     pub fills: Vec<Vec<Point>>,
@@ -64,8 +69,8 @@ pub struct Page {
     pub scanned: bool,
     /// How sure the lines traced from a picture are. `None`: it is a page of a PDF.
     pub quality: Option<crate::scan::Quality>,
-    /// The grey of that picture.
-    pub light: Option<crate::scan::Light>,
+    /// The grey of that picture. The page is copied for a second look (by_color.rs), the picture is not.
+    pub light: Option<std::sync::Arc<crate::scan::Light>>,
     /// A picture with too many pieces of lines: so many short ones were left out.
     pub lines_left: usize,
     /// Such a picture had a watermark, or wide faces in one pale grey, which were taken out before it was read (scan/wash.rs).
@@ -74,6 +79,8 @@ pub struct Page {
     pub outside: Vec<Text>,
     /// The tips of arrow heads of a picture that only its grey shows: too slim, small or blurred for the ink alone.
     pub faint_heads: Vec<Point>,
+    /// The boxes of the ink of a picture in color that is no line, arrow or letter for the reader (scan/leftover.rs).
+    pub unexplained: Vec<[f64; 4]>,
     /// The boxes of what is as large as letters on a picture, and that nobody read.
     pub unread: Vec<[f64; 4]>,
     /// On a picture: the two ends of each dimension line that has a number and no arrows.
@@ -93,6 +100,10 @@ pub struct Page {
     /// Of each marked content: does it stand on a layer whose rule hayro may not know?
     layers: Vec<bool>,
     row: Option<(Run, Pen)>,
+    /// The small filled paths, each of which can be a letter that is drawn (shape.rs).
+    pub(crate) shapes: Shapes,
+    /// So many texts were read from such letters (drawn_sheet.rs).
+    pub drawn_letters: Option<usize>,
     /// Where the first letter of the last text that was filled stands, and how it is seen: its outline follows as a second text.
     filled: Option<(Affine, usize, Sight)>,
 }
@@ -127,7 +138,7 @@ impl Page {
             .extend(found.arcs.into_iter().map(|a| (a, pen.clone())));
     }
 
-    fn flush(&mut self) {
+    pub(crate) fn flush(&mut self) {
         if let Some((run, pen)) = self.row.take() {
             self.stroked(&run, &pen);
         }
@@ -156,12 +167,12 @@ impl Page {
         }
     }
 
-    fn clip(&self) -> Rect {
+    pub(crate) fn clip(&self) -> Rect {
         self.clips.last().copied().unwrap_or(Rect::ZERO)
     }
 
     /// Can a person see what is painted like this, wherever it is? What a soft mask leaves of it is not worked out.
-    fn sight(&self, props: &DrawProps<'_>) -> Sight {
+    pub(crate) fn sight(&self, props: &DrawProps<'_>) -> Sight {
         if is_clear(&props.paint) || self.groups.contains(&Sight::Hidden) {
             Sight::Hidden
         } else if props.soft_mask.is_some()

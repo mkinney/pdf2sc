@@ -71,6 +71,20 @@ def watermark(s, luck):
     s.ink(BLACK)
 
 
+def pressed(s, box, luck):
+    """A red stamp over a view: it lies over its edges and says nothing of the part."""
+    words, size, turn = luck.pick(STAMPS), luck.between(12, 15), luck.between(12, 24)
+    co, si = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    long, x, y = s.wide(words, size), 0.6 * box[0] + 0.4 * box[2], 0.8 * box[1] + 0.2 * box[3]
+    on = lambda u, v: (x + (u - long / 2) * co - v * si, y + (u - long / 2) * si + v * co)
+    s.ink((0.85, 0.1, 0.1))
+    corners = [on(-7, -8), on(long + 7, -8), on(long + 7, CAP * size + 8), on(-7, CAP * size + 8)]
+    s.path(corners, s.look["thick"], close=True)
+    s.put(*on(0, 0), words, size, turn)
+    s.ink(BLACK)
+    s.is_other("stamp", (min(p[0] for p in corners), min(p[1] for p in corners), max(p[0] for p in corners), max(p[1] for p in corners)), words, "pressed")
+
+
 def finish(s, part, x, y, luck):
     """The sign for a surface, with its value."""
     h, value = luck.between(12, 18), luck.pick(["1.6", "3.2"] if part.unit == "mm" else ["63", "125"])

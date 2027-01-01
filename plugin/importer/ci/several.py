@@ -1,6 +1,6 @@
 """Sheets of tests/assembly in the importer (#293): one sign of several parts gives the part with a question at each size, and a sheet with
 one part gives it without. Those that give no part are in samples.json. And the sheet as full as a
-real one (#288). Used by test_import.py. Original code."""
+real one (#288), and the block whose note is in three languages (#495). Used by test_import.py. Original code."""
 
 import json
 import math
@@ -52,3 +52,24 @@ def full_sheet(host, name):
     assert all(near(a, b) for a, b in zip(sorted(box), sorted((60, 90, 30 * ribs)))), (name, box)
     assert any(p["comment"].startswith(MARK) for p in without_unit(name, listed)), (name, reply["loss_report"])
     print(f"{name}: built with its volume and box, and it asks", flush=True)
+
+
+def in_three_languages(host, scratch):
+    """The block of tests/sheets/tongues.py with its note in English, in Chinese and in German: each has the volume and the box of its
+    truth, and as many questions as in English. Not the notes of which the English one gives no part either."""
+    made = scratch / "tongues"
+    made.mkdir()
+    for what in ("through", "through-hole", "four", "blind", "blind-behind", "bore-words", "both-faces"):
+        marks = []
+        for tongue in ("en", "zh", "de"):
+            name = f"{what}-{tongue}"
+            subprocess.run([sys.executable, "-I", str(ROOT / "tests/sheets/tongues.py"), name, "--out", str(made)], check=True, stdout=subprocess.DEVNULL)
+            path = made / f"tongue-{name}-0.pdf"
+            right = json.loads(path.with_suffix(".truth.json").read_text(encoding="utf-8"))
+            reply, (measured, listed) = host.open(path, MEASURE, LIST)
+            got, box = volume_and_box(name, measured)
+            assert near(got, right["volume_mm3"]), (name, got, right, reply["loss_report"])
+            assert all(near(a, b) for a, b in zip(sorted(box), (30, 45, 70))), (name, box)
+            marks.append(sum(p["comment"].startswith(MARK) for p in without_unit(name, listed)))
+        assert len(set(marks)) == 1, (what, marks)
+        print(f"the block with its note in three languages, {what}: one volume, {marks[0]} to check in each", flush=True)

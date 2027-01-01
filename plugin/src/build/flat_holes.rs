@@ -3,6 +3,7 @@
 //! Provenance: original code; plane geometry.
 
 use super::net::ONE;
+use super::num::Num;
 use super::page::{Arc, P, circle, dist};
 use super::walls::NO_DEPTH_AT_ALL;
 use super::{Given, Res, measured, stop};
@@ -18,14 +19,22 @@ pub struct Bore {
 }
 
 impl Bore {
-    /// In mm.
-    pub fn radius(&self) -> f64 {
-        let by = if self.given.kind == Kind::Radius {
+    fn half(&self) -> f64 {
+        if self.given.kind == Kind::Radius {
             1.0
         } else {
             0.5
-        };
-        self.given.value * by
+        }
+    }
+
+    /// In mm.
+    pub fn radius(&self) -> f64 {
+        self.given.value * self.half()
+    }
+
+    /// The same as a formula.
+    pub fn num(&self) -> Num {
+        self.given.num().times(self.half())
     }
 }
 

@@ -10,7 +10,7 @@ use super::geometry::{Area, box_of, holds, round};
 use super::ground::Ground;
 use super::hole_cells::GAP;
 use super::hole_table::{Holes, Off, Row, Table, number, table_of, whole};
-use super::leaders::{circle_at, circles_of, leaders_of};
+use super::leaders::{circles_at, circles_of, leaders_of};
 use super::letters::tidy;
 use super::tries::read_page;
 use super::{Kind, Size, Sizes, Unit};
@@ -65,10 +65,10 @@ fn is_pointed_at(page: &Page, holes: &Holes, own: &Text) -> bool {
     let [x, y] = own.at;
     let text = [x, y - own.height, x + own.width, y];
     arrows.all.iter().any(|a| {
-        let at = circle_at(&ground, a, &circles).map(|c| &circles[c]);
-        let is_mark = at.is_some_and(|c| {
-            distance(c.centre, holes.origin) < ON && (c.radius - holes.radius).abs() < ON
-        });
+        let at = circles_at(&ground, a, &circles).into_iter();
+        let mut at = at.map(|t| &circles[t.circle]);
+        let is_mark = at
+            .any(|c| distance(c.centre, holes.origin) < ON && (c.radius - holes.radius).abs() < ON);
         let from = || leaders_of(&ground, &arrows.ends, a).into_iter();
         let from_own = || {
             let mut ends = from().filter_map(|path| path.last().copied());

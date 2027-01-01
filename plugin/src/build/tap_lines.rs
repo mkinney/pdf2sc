@@ -227,10 +227,12 @@ fn in_view(view: usize, v: &View, tap: &Tap, by: f64) -> Vec<Shown> {
                         threaded: thread.ends[far],
                         end: drill.ends[far],
                         tip: None,
-                        through: face(drill.ends[far]),
+                        through: false,
                         half: [*half, wide],
                     };
-                    one.tip = tip(v, &one).filter(|_| !one.through);
+                    // A drill ends where its point begins, also when that is just at a shoulder of the part (#469).
+                    one.tip = tip(v, &one);
+                    one.through = one.tip.is_none() && face(drill.ends[far]);
                     let is_known = |o: &Shown| o.is_like(&one) && near(o.middle, middle, SAME);
                     if !out.iter().any(is_known) {
                         out.push(one);

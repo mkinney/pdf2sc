@@ -27,7 +27,7 @@ marked | inch | Ø0.332 THRU // below ⌴ Ø.438 ↧.25 ¦ Ø1/4 THRU // below �
 marked | inch | Ø1/4 THRU // below ⌴Ø0.750 ↧.25 ¦ Ø.201 THRU // below ⌴ Ø7/16 ↧.50 ¦ Ø.266 THRU // below ⌴Ø1.125 ↧1.00
 marked | inch | Ø.266 THRU // below ⌴Ø.438 ↧.25 ¦ ⌴ Ø.72 ↧ .30 // below R.04
 marked | inch | Ø.28 THRU // below ⌴ Ø.44 ↧.30 // below ⌴ Ø.70 ↧.10
-marked | mm | Ø4.5 THRU // below ⌴Ø18.0 ↧15 ¦ Ø8.4 THRU // below ⌴ Ø9.5 ↧15 ¦ Ø6.6 THRU // below ⌴Ø11 ↧6,5 ¦ Ø6.6 THRU // below ⌴ Ø20 ↧6
+marked | mm | Ø4.5 THRU // below ⌴Ø18.0 ↧15 ¦ Ø8.4 THRU // below ⌴ Ø9.5 ↧15 ¦ Ø6.6 THRU // below ⌴Ø11 ↧6,5 ¦ Ø6.6 THRU // below ⌴ Ø20 ↧6 ¦ 4X Ø6.6 THRU // below ⌴Ø11 ↧6.5
 marked | mm | Ø5.5 THRU // below ⌴Ø14,5 ↧15 ¦ Ø3.3 THRU // below ⌴ Ø11 ↧6,5 ¦ Ø5 ↧15 // below M6 ↧12 ¦ ⌴ Ø15 ↧ 7 // below ⌴ Ø20 ↧ 2.5
 marked | mm | Ø.35[9] THRU // below ⌴Ø.55[14] ↧.24[6]
 

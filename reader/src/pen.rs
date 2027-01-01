@@ -61,3 +61,12 @@ impl Pen {
         }
     }
 }
+
+/// The lines and arcs of a page that belong to its sizes, by their numbers on the page; and whether that is sure.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct OfSizes {
+    pub lines: Vec<(usize, bool)>,
+    pub arcs: Vec<(usize, bool)>,
+    /// The ends of edges that run on as the extension line of a size, each with the number of its line.
+    pub ends: Vec<(usize, [Point; 2])>,
+}

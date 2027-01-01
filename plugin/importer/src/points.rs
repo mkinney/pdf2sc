@@ -67,6 +67,11 @@ impl Points {
         });
     }
 
+    /// The points with this code go behind the others that are there.
+    pub fn last(&mut self, code: &str) {
+        self.0.sort_by_key(|p| p.code == code);
+    }
+
     /// These, and then the others.
     pub fn and(mut self, others: Points) -> Points {
         self.0.extend(others.0);

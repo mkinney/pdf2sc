@@ -1,0 +1,1 @@
+- A decimal point, a dash, a colon or the bar of a ± no longer comes off its number because the digits beside it are not all sure: `1.500` by hand does not become `1500` and a loose point. A number whose point may have gone elsewhere says "check this" (#515, #518, #519).

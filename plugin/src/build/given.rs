@@ -59,6 +59,14 @@ fn own(d: &Dimension, drawing: &Drawing, factor: f64) -> (Option<Own>, bool) {
     }
 }
 
+/// How much less and more a size may be that has its two limits, or that may be off one way only.
+fn limits(own: Option<&Own>) -> Option<[f64; 2]> {
+    match own {
+        Some(&Own::PlusMinus { plus, minus }) if plus == 0.0 || minus == 0.0 => Some([minus, plus]),
+        _ => None,
+    }
+}
+
 /// The one fit among the words beside a hole.
 pub fn fit_beside(words: &str) -> Option<String> {
     let mut all = pieces(words).filter_map(fit);
@@ -201,6 +209,8 @@ pub struct Sizes {
     pub noted: bool,
     /// The part is tried as a turned one with holes beside its axis (axis_holes.rs).
     pub beside_axis: bool,
+    /// No place follows from a middle line (heard.rs).
+    pub no_middle: bool,
 }
 
 impl Sizes {
@@ -310,17 +320,19 @@ pub fn sizes_of(file: &File, turn: &Turn, skip: &BTreeSet<usize>, flat: bool) ->
             }),
             centered: centered.filter(|_| !round || !flat && d.count <= 1.0),
             wider,
+            limits: limits(own.as_ref().filter(|_| !general)),
             own,
             general,
             measured: is_measured(d),
             one_reading: d.other_readings.is_empty(),
+            reference: matches!(role(d), Some(Role::Reference)),
             ..Given::new(size, d.kind)
         };
         let mut depths = depths(size);
         one.depth = depths.next();
         let two = depths.next().is_some();
         one.noted = out.noted && is_meant(&one);
-        if matches!(role(d), Some(Role::Reference)) {
+        if one.reference {
             out.aside.push((one, d.confirmed && d.value.is_some()));
             continue;
         }

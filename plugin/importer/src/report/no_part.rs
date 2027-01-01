@@ -2,6 +2,8 @@
 //! Provenance: original code; moved out of report.rs.
 
 use super::{From, Report, Said};
+use crate::brief::brief;
+use crate::doubts::FROM_DRAWN;
 use crate::kept::{self, Kept};
 use crate::one_or_several;
 use crate::part::Why;
@@ -12,6 +14,9 @@ use crate::thoughts::{behind_words, large, thoughts};
 use crate::unread::unread;
 use crate::words::{Next, plain};
 use pdf2sc_reader::sizes::Topic;
+
+/// Letters of a text of the sheet in its row.
+const TEXT: usize = 120;
 
 impl Report {
     /// The sheet is there, and no part: why, and what to do. `said`: when the sizes were read. `kept`: what is there instead.
@@ -45,6 +50,8 @@ impl Report {
             &format!("No part: {reason}."),
             &more.join(" "),
         );
+        // The first row says why there is no part.
+        self.points.last(FROM_DRAWN);
         self.aside(|topic| topic == Topic::Drawn);
         let (mut line, mut next) = (String::new(), next);
         if why.rule == several::SEVERAL {
@@ -96,10 +103,12 @@ impl Report {
             self.unused(said, None);
         }
         for text in &unread {
+            let text = brief(text, TEXT);
             let row = format!("The text \"{text}\": is it a size? It was not read as one");
             self.add(LEFT, "unread", &row, "The part may need it.");
         }
         for text in thick.iter().filter(|t| !unread.contains(t)) {
+            let text = brief(text, TEXT);
             let row = format!("The text \"{text}\": does it say how thick the part is?");
             self.add(LEFT, "unread", &row, "If it does, type that number.");
         }

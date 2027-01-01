@@ -1,0 +1,1 @@
+- Joins a Ø or R to its round also when its arrow comes from the side and does not point at the middle: the tip says which round is meant ([#501](https://github.com/mkinney/pdf2sc/issues/501)). When the tip touches two rounds, or a round and a straight edge, the number decides by the scale of the sheet, and when that does not tell, it is a question as before.

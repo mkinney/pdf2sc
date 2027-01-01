@@ -216,6 +216,7 @@ pub fn read(text: &str) -> Result<Case, String> {
                     count,
                     view,
                     place,
+                    from_nothing: false,
                     not_to_scale,
                     words: words_of_size.trim().to_string(),
                 });

@@ -3,6 +3,7 @@
 //! so the line is taken apart here, the second part as if it stood below the first.
 //! Provenance: original code; the rule is docs/decisions/301-plain-parts.md.
 
+use super::languages::translate;
 use super::letters::tidy;
 use super::measure::NUMBER;
 use super::pattern::patterns;
@@ -77,8 +78,10 @@ fn parts(text: &str) -> Option<[String; 2]> {
         .then(|| [hole.to_string(), bore.trim().to_string()])
 }
 
-/// Each such run as two. The new ones come last, so the numbers of the others stay.
+/// Each such run as two. The new ones come last, so the numbers of the others stay. Words of other languages come first, since
+/// they can name the counterbore.
 pub fn apart(runs: &mut Vec<Run>) {
+    translate(runs);
     for i in 0..runs.len() {
         let r = &runs[i];
         let is_plain = r.limits.is_none() && r.pair.is_none() && r.frame.is_none();

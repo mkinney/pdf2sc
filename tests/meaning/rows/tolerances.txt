@@ -37,6 +37,8 @@ R5 ±0.2 | mm | tolerance | rad 5 tol 0.2 -0.2 | taken | a radius
 Ø20 +0.021 0 | mm | tolerance | dia 20 tol 0.021 0 | taken | a diameter
 .500 // over +.005 // under -.000 | inch | tolerance | len 0.5 tol 0.005 0 | taken | two limits above each other behind the size
 20 // over +0.1 // under 0 | mm | tolerance | len 20 tol 0.1 0 | taken | two limits above each other behind the size
+12 // over +0.2 // under −0.1 | mm | tolerance | len 12 tol 0.2 -0.1 | taken | the same with the minus sign of mathematics, as CAD programs write it
+Ø12 // over −0.1 // under −0.3 | mm | tolerance | dia 12 tol -0.1 -0.3 | taken | both limits below the size
 
 # --- one limit alone
 1.21-.02 | inch | tolerance | len 1.21 tol 0 -0.02 | taken | decision 141: 0 is the other limit

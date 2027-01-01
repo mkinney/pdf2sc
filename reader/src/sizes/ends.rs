@@ -1,5 +1,5 @@
 //! Other ends of dimension lines than a filled arrow and a slash (#201): a head that is drawn as an outline, a V that opens away
-//! from the line, and a dot. Each counts only with its line, and with another line that goes through its tip.
+//! from the line, and a dot. Each counts only with its line, and with another line that goes through its tip. More dots: round_ends.rs.
 //! Provenance: original code; the forms are common practice on drawings.
 
 use super::arrows::{Arrow, far_end, line_of};
@@ -13,7 +13,7 @@ pub const LEAST: f64 = 1.0;
 const DOT: [f64; 2] = [0.8, 6.0];
 
 /// Does a line that is longer than the end go through its tip, across the dimension line?
-fn is_crossed(ground: &Ground, tip: Point, way: Point, long: f64) -> bool {
+pub(super) fn is_crossed(ground: &Ground, tip: Point, way: Point, long: f64) -> bool {
     let here = ground.lines_in(around(tip, 0.6)).into_iter();
     here.into_iter().any(|(_, [a, b])| {
         distance(a, b) > 1.5 * long
@@ -107,7 +107,7 @@ pub fn beyond(ground: &Ground, ends: &Near<usize>, known: &Near<usize>) -> Vec<A
 }
 
 /// The middle of a small filled round, and how wide it is.
-fn dot_of(fill: &[Point]) -> Option<(Point, f64)> {
+pub(super) fn dot_of(fill: &[Point]) -> Option<(Point, f64)> {
     let [x0, y0, x1, y1] = box_of(fill);
     let (wide, high) = (x1 - x0, y1 - y0);
     let centre = middle([x0, y0], [x1, y1]);

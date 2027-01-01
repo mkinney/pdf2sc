@@ -118,7 +118,11 @@ impl Page {
             }
         }
         let thin = if low < high { low } else { high / TWO_PENS };
-        self.outside_of_views(&heads, high, thin)
+        let taken = self.outside_of_views(&heads, high, thin);
+        let mut pens = self.lines.iter().filter_map(|(_, p)| p.as_ref());
+        let has = |p: &Pen| p.color.is_some();
+        self.alone_in_color = taken > 0 && (pens.any(has) || self.arcs.iter().any(|(_, p)| has(p)));
+        taken
     }
 
     /// Takes two pens for one: then the arrows and the outlines say what is of a size.

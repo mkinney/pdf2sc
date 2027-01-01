@@ -5,7 +5,7 @@ use crate::ask::Question;
 use crate::part::{Doubts, Why};
 use pdf2sc_plugin::kept::Kept;
 use pdf2sc_plugin::row::Row;
-use pdf2sc_plugin::{CHECK, short};
+use pdf2sc_plugin::{ASKED, CHECK, short};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -118,7 +118,7 @@ pub fn params(
                     whole: whole.clone(),
                 });
             }
-            format!("{CHECK}{} {mark}", short(&whole, 600))
+            format!("{CHECK}{} {mark}", short(&whole, ASKED))
         };
         out.all.push(json!({
             "name": call.args["name"], "expr": call.args["expression"], "unit": call.args["unit"], "comment": comment,

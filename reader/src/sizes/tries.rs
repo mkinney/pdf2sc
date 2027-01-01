@@ -95,6 +95,12 @@ fn read_in_a_way(
             ..without
         };
     }
+    let stated = match chosen {
+        None => super::stated::without_stated(page, &first, again, known)?,
+        Some(_) => None,
+    };
+    let is_deaf = is_deaf || stated.is_some();
+    let first = stated.unwrap_or(first);
     let tried = |unit: Unit| {
         let unit = Some(unit);
         let tried = Try {

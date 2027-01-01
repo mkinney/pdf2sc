@@ -8,7 +8,7 @@ use super::arrows::{Arrow, Arrows};
 use super::budget::aside;
 use super::geometry::{along, around, box_of, cross, dot, minus, to_segment, unit};
 use super::ground::{Ground, Ink};
-use super::leaders::{Circle, circle_at, circles_of, leaders_of};
+use super::leaders::{Circle, circles_at, circles_of, leaders_of};
 use super::pairs::pairs_of;
 use super::reading::{Reading, Sort};
 use super::run::Run;
@@ -376,7 +376,7 @@ fn found(ground: &Ground, runs: &[Run], arrows: &Arrows) -> Vec<[Point; 2]> {
         .map(|(r, said)| (*r, said.sort))
         .collect();
     let circles = circles_of(ground, &HashSet::new());
-    let is_led = |a: &Arrow| circle_at(ground, a, &circles).is_some();
+    let is_led = |a: &Arrow| !circles_at(ground, a, &circles).is_empty();
     if !rounds.is_empty() && !arrows.all.iter().any(is_led) {
         out.extend(at_rounds(ground, &circles, arrows, &rounds));
     }

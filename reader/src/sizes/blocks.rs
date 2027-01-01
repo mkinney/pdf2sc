@@ -17,6 +17,8 @@ use crate::shapes::Point;
 
 pub struct Parts {
     title: Vec<Area>,
+    /// Those with lines of their own. Where only the words look like a title block, a note beside them can be in `title` too.
+    lined: Vec<Area>,
     flats: Vec<Area>,
     pub tables: Vec<Area>,
     pub rim: Option<Area>,
@@ -37,6 +39,11 @@ impl Parts {
                     .any(|f| f[0] - 1.0 < at[0] && f[2] + 1.0 > at[0] && f[1] < at[1] + 1.0))
     }
 
+    /// In the title block for sure: its lines go around the place, and not only words of a title block stand near it (#383).
+    pub fn in_lined_title(&self, at: Point) -> bool {
+        self.in_title(at) && self.lined.iter().any(|b| holds(*b, at, 0.0))
+    }
+
     pub fn at_edge(&self, at: Point) -> bool {
         match self.rim {
             Some(rim) => !holds(rim, at, -0.2),
@@ -48,6 +55,30 @@ impl Parts {
 fn joined(list: &[Area]) -> Area {
     let ends = |b: &Area| [[b[0], b[1]], [b[2], b[3]]];
     box_of(&list.iter().flat_map(ends).collect::<Vec<_>>())
+}
+
+/// The rows of a title block that is as wide as the sheet's frame, where its long lines make no group: low on the sheet, between two
+/// lines from side to side, with a post between its cells and a word of a title block. Notes above them have no such posts.
+fn wide_rows(lines: &[[Point; 2]], rim: Area, titles: &[Point]) -> Vec<Area> {
+    let high = rim[3] - rim[1];
+    let boxes: Vec<Area> = lines.iter().map(|l| box_of(l)).collect();
+    let across = |b: &&Area| b[3] - b[1] < 0.4 && b[0] < rim[0] + 2.0 && b[2] > rim[2] - 2.0;
+    let mut levels: Vec<f64> = boxes.iter().filter(across).map(|b| b[1]).collect();
+    levels.push(rim[3]);
+    levels.sort_by(f64::total_cmp);
+    levels.dedup_by(|a, b| (*a - *b).abs() < 2.0);
+    let rows = levels.windows(2).map(|w| [rim[0], w[0], rim[2], w[1]]);
+    let is_row = |r: &Area| {
+        let is_post = |b: &Area| {
+            let inside = b[0] > rim[0] + 2.0 && b[2] < rim[2] - 2.0;
+            inside && b[2] - b[0] < 0.4 && b[1] < r[1] + 1.0 && b[3] > r[3] - 1.0
+        };
+        r[1] > rim[1] + 0.72 * high
+            && r[3] - r[1] < 0.1 * high
+            && boxes.iter().any(is_post)
+            && titles.iter().any(|p| holds(*r, *p, 0.0))
+    };
+    rows.filter(is_row).collect()
 }
 
 /// The tables among the groups that look like one. A group with circled numbers and the arrows of a dimension in it is a view:
@@ -131,6 +162,8 @@ pub fn parts(
             (a[i] - b[i]).abs() < 0.4 && (a[i] < within[i] + edge || a[i] > within[i + 2] - edge)
         })
     };
+    let titles: Vec<Point> = words.iter().filter(|x| x.2).map(|x| x.1).collect();
+    let rows = rim.map_or_else(Vec::new, |rim| wide_rows(&lines, rim, &titles));
     let bare = lines.iter().enumerate();
     let bare = bare.filter(|(i, l)| !rimmed(l) && !balloons.lines.contains(i));
     let bare: Vec<[Point; 2]> = bare.map(|(_, l)| *l).collect();
@@ -169,6 +202,7 @@ pub fn parts(
             }
         }
     }
+    let lined = [title.clone(), rows].concat();
     // A title block can be made of pieces that do not touch.
     let is_low = |b: &&Area| b[3] > all[1] + 0.72 * size[1];
     let low: Vec<Area> = title.iter().filter(is_low).copied().collect();
@@ -188,6 +222,7 @@ pub fn parts(
     }
     Parts {
         title,
+        lined,
         flats,
         tables,
         rim,

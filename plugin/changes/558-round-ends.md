@@ -1,0 +1,1 @@
+- Reads sizes whose lines end in a dot that the file draws with many curves ([#558](https://github.com/mkinney/pdf2sc/issues/558)), as SolidCraft draws them, also where the line from the size of a hole ends in a dot on the edge of that hole.

@@ -1,13 +1,17 @@
 //! A round that has only a size for reference, and the lengths for reference that a part needs.
 //! Provenance: original code.
 
+use super::follows::{COUNT, EITHER, MIDDLE, WHICH};
 use super::given::Sizes;
+use super::heard::HEARD;
 use super::num::sizes_in;
 use super::page::{P, circle, dist, near};
+use super::places::NO_SIZE;
 use super::plan::Plan;
 use super::unplaced::is_round;
-use super::{Given, Res, stop};
+use super::{Given, Res, Stop, stop};
 use crate::file::Kind;
+use std::cell::RefCell;
 use std::collections::BTreeSet;
 
 /// A round that has no other size than one for reference is made with that one. `turned`: diameters stand beside each other
@@ -40,6 +44,20 @@ pub fn only_for_reference(sizes: &mut Sizes, turned: bool) -> Res<Vec<String>> {
     Ok(told)
 }
 
+/// Why there is no part, and which size is for reference only: it is not used, but it may be what the person looks for.
+pub fn hint(why: Stop, aside: &[(Given, bool)]) -> Stop {
+    // A length is no help at a round.
+    let round = !why.rule.contains("place");
+    let is = |s: &&(Given, bool)| matches!(s.0.kind, Kind::Diameter | Kind::Radius) == round;
+    match aside.iter().find(is) {
+        Some((s, _)) if why.rule.contains("without a size") => Stop {
+            about: format!("{}; {} is only for reference", why.about, s.name()),
+            ..why
+        },
+        _ => why,
+    }
+}
+
 /// The part with the lengths for reference that no other size stands for.
 /// `made`: builds it from its sizes.
 pub fn by_reference(all: &Sizes, made: impl Fn(Sizes) -> Res<Plan>) -> Res<Plan> {
@@ -64,5 +82,68 @@ pub fn by_reference(all: &Sizes, made: impl Fn(Sizes) -> Res<Plan>) -> Res<Plan>
             "{name} is for reference only, and it is taken because no other size gives this place"
         )
     }));
+    Ok(plan)
+}
+
+/// `out`, and when a place has no size in it, once more with the lengths for reference.
+pub fn or_by_reference(
+    all: &Sizes,
+    out: Res<Plan>,
+    made: impl Fn(Sizes) -> Res<Plan>,
+) -> Res<Plan> {
+    match out {
+        // Without any size for reference it would be the same again, and a list of missing sizes asks many times.
+        Err(why) if all.aside.is_empty() => Err(why),
+        Err(why) if [NO_SIZE, COUNT, EITHER, MIDDLE, WHICH, HEARD].contains(&why.rule.as_str()) => {
+            // What stops the part with them says more, unless it is about the lengths again.
+            let again = ["place", "add up", "length"];
+            by_reference(all, made).map_err(|other| {
+                // A size for reference goes before one that is measured.
+                let same = again.iter().any(|words| other.rule.contains(words));
+                if same && other.rule != NO_SIZE {
+                    why
+                } else {
+                    other
+                }
+            })
+        }
+        out => out,
+    }
+}
+
+/// What a length for reference has that contradicts a middle line.
+pub const OFF_THE_LINE: &str = "does not fit a middle line that is drawn in the middle of its view";
+
+/// `made`, and it is kept which length for reference spoke against a middle line.
+pub fn noted(heard: &RefCell<Option<String>>, made: Res<Plan>) -> Res<Plan> {
+    made.inspect_err(|why| {
+        if why.rule == HEARD {
+            heard.borrow_mut().get_or_insert_with(|| why.about.clone());
+        }
+    })
+}
+
+/// `made`, and when there is no part because of such a length, once more as if the sheet had no middle line. The lengths for reference
+/// that the part goes by then have a mark, because the drawing contradicts itself.
+pub fn or_without(
+    all: Sizes,
+    heard: &RefCell<Option<String>>,
+    made: impl Fn(Sizes) -> Res<Plan>,
+) -> Res<Plan> {
+    let first = made(all.clone());
+    let Some(name) = first.as_ref().err().and_then(|_| heard.borrow().clone()) else {
+        return first;
+    };
+    let aside: BTreeSet<usize> = all.aside.iter().map(|s| s.0.size).collect();
+    let mut plan = made(Sizes {
+        no_middle: true,
+        ..all
+    })?;
+    let text =
+        format!("{name} is for reference only and {OFF_THE_LINE}: the part goes by the numbers");
+    let its = plan.sizes.iter().filter(|i| aside.contains(i));
+    let its = its.map(|i| (*i, text.clone()));
+    plan.rounded.extend(its);
+    plan.assumed.push(text);
     Ok(plan)
 }

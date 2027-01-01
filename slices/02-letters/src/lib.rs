@@ -34,6 +34,7 @@ pub mod rows;
 pub mod settle;
 pub mod sheet;
 pub mod signs;
+pub mod stroke;
 pub mod stubs;
 pub mod through;
 pub mod turn;

@@ -1,0 +1,212 @@
+# What a value alone gives today where it is not right (#525): its name, the verdict, what was read. test_values.py --write makes it.
+whole number: 105 in RoutedGothic	right, marked	105
+with a point: 0.05 in RoutedGothic	right, marked	0.05
+diameter: Ø120 in RoutedGothic	right, marked	Ø120
+angle: 60° in RoutedGothic	right, marked	60°
+thread: M12x1.25 in RoutedGothic	wrong, marked	Ml2x1.25
+depth: M5 ↧ 10 in RoutedGothic	wrong, marked	M5 ↧ lO
+hole note of two rows: 4xØ6.6 ⏎ ⌴ Ø11 ↧ 6.5 in RoutedGothic	wrong, marked	4xØ6.6 ¦ Ø11↧ 6.5
+hole note of two rows: Ø4.2 ↧ 13 ⏎ M5-6H ↧ 10 in RoutedGothic	wrong, marked	Ø4.2 ↧ 13 ¦ M5-6H ↧ lO
+plus and minus: 6.5±0.2 in RoutedGothic	right, marked	6.5±0.2
+plus and minus: 140±0.5 in RoutedGothic	right, marked	140±0.5
+two limits: 36 ¦ +0.1 ¦ -0.2 in RoutedGothic	right, marked	36 -0.2 ¦ +0.1
+two limits: Ø30 ¦ 0 ¦ -0.03 in RoutedGothic	wrong, marked	Ø30-0.03 ¦ o
+a lower limit of 0 beside the size: 4 ¦ 0 in RoutedGothic	wrong, marked	40
+a lower limit of 0 beside the size: 25 ¦ 0 in RoutedGothic	right, marked	25 0
+fit: Ø50h7 in RoutedGothic	wrong, marked	Ø5Oh7
+finish, machined: √3.2 in RoutedGothic	WRONG	3.2
+finish, machined: √12.5 in RoutedGothic	WRONG	12.5
+finish, not machined: ∀1.6 in RoutedGothic	WRONG	1.6
+finish, not machined: ∀50 in RoutedGothic	wrong, marked	50
+finish, any way: ✓1.6 in RoutedGothic	WRONG	1.6
+finish, any way: ✓25 in RoutedGothic	WRONG	25
+frame of a tolerance: [⏥][0.05] in RoutedGothic	wrong, marked	□ ¦ 0.05
+frame of a tolerance: [⌖][Ø0.2][A][B] in RoutedGothic	wrong, marked	Ø0.2 ¦ A ¦ B
+datum letter in its box: [A] in RoutedGothic	wrong, marked	A
+datum letter in its box: [D] in RoutedGothic	wrong, marked	D
+basic size in its box: [Ø60] in RoutedGothic	wrong, marked	□ ¦ Ø60
+basic size in its box: [8] in RoutedGothic	wrong, marked	8
+number in a ring: (1) in RoutedGothic	wrong, marked	I
+number in a ring: (2) in RoutedGothic	wrong, marked	2
+weld: ◺4 in RoutedGothic	wrong, marked	4�
+weld: ◺6 in RoutedGothic	wrong, marked	6 �
+note in Chinese: 4-Ø5 贯穿 in RoutedGothic	wrong, marked	4-Ø5 ¦ �a� ¦ '
+note in Chinese: 3-Ø4 完全贯穿 in RoutedGothic	wrong, marked	3-Ø4 ¦ - ¦ �n ¦ '
+a wide gap behind the point: 1․6 in RoutedGothic	wrong, marked	. ¦ 6
+a wide gap behind the point: ±1․2 in RoutedGothic	wrong, marked	± ¦ . ¦ 2
+whole number: 230 in PathwayGothicOne	right, marked	230
+with a point: 0.8 in PathwayGothicOne	right, marked	0.8
+diameter: Ø0.6 in PathwayGothicOne	right, marked	Ø0.6
+radius: R60 in PathwayGothicOne	wrong, marked	R6O
+angle: 7.5° in PathwayGothicOne	right, marked	7.5°
+angle: 15° in PathwayGothicOne	right, marked	15°
+thread: M10x1 in PathwayGothicOne	right, marked	M10X1
+count: 8xR3 in PathwayGothicOne	right, marked	8xR3
+hole note of two rows: Ø5.5 ⏎ ⌴ Ø10 ↧ 5 in PathwayGothicOne	wrong, marked	Ø5.5 ¦ Ø10 ↧ 5
+hole note of two rows: 3xØ3.4 ⏎ ⌴ Ø6.5 ↧ 3.5 in PathwayGothicOne	wrong, marked	3xØ3.4 ¦ Ø6.5↧ 3.5
+plus and minus: 24±0.1 in PathwayGothicOne	wrong, marked	24 0.1 ¦ ±
+plus and minus: 90±0.3 in PathwayGothicOne	wrong, marked	90 0.3 ¦ ±
+two limits: Ø22 ¦ -0.02 ¦ -0.04 in PathwayGothicOne	wrong, marked	Ø22�-0.04 ¦ 0.02
+two limits: 12.5 ¦ +0.2 ¦ 0 in PathwayGothicOne	wrong, marked	12.51 ¦ 0.2
+a lower limit of 0 beside the size: 2xØ4 ¦ 0 in PathwayGothicOne	WRONG	2xØ40
+a lower limit of 0 beside the size: Ø7.5 ¦ 0 in PathwayGothicOne	wrong, marked	Ø7.50
+fit: Ø20H7 in PathwayGothicOne	wrong, marked	Ø2OH7
+finish, machined: √0.8 in PathwayGothicOne	wrong, marked	0.8
+finish, machined: √0.4 in PathwayGothicOne	WRONG	0.4
+finish, not machined: ∀25 in PathwayGothicOne	WRONG	25
+finish, not machined: ∀6.3 in PathwayGothicOne	WRONG	6.3
+finish, any way: ✓3.2 in PathwayGothicOne	WRONG	3.2
+finish, any way: ✓12.5 in PathwayGothicOne	WRONG	12.5
+frame of a tolerance: [∥][0.1][B] in PathwayGothicOne	wrong, marked	11 ¦ 0.1 ¦ B
+frame of a tolerance: [⟂][0.05][C] in PathwayGothicOne	wrong, marked	0.05 ¦ C
+datum letter in its box: [B] in PathwayGothicOne	wrong, marked	B
+datum letter in its box: [E] in PathwayGothicOne	wrong, marked	E
+basic size in its box: [40] in PathwayGothicOne	wrong, marked	□ ¦ 40
+basic size in its box: [75] in PathwayGothicOne	wrong, marked	□ ¦ 75
+number in a ring: (5) in PathwayGothicOne	wrong, marked	5
+number in a ring: (A) in PathwayGothicOne	wrong, marked	A
+weld: ◺5 in PathwayGothicOne	wrong, marked	5 �
+weld: ◺8 in PathwayGothicOne	wrong, marked	8 �
+note in Chinese: Ø6 完全贯穿 in PathwayGothicOne	wrong, marked	Ø6 �z�n ¦ - ¦ '
+note in Chinese: 其余 √ in PathwayGothicOne	wrong, marked	�� ¦ ,�
+a wide gap behind the point: R1․5 in PathwayGothicOne	WRONG	R1. ¦ 5
+chamfer: C0.5 in Arimo	right, marked	C0.5
+thread: M20-6g in Arimo	right, marked	M20-6g
+hole note of two rows: 2xØ9 ⏎ ⌴ Ø15 ↧ 8.6 in Arimo	wrong, marked	2xØ9 ¦ Ø15 ↧ 8.6
+hole note of two rows: Ø7 ⏎ ⌴ Ø11 ↧ 7 in Arimo	wrong, marked	Ø7 ¦ Ø11 ↧ 7
+two limits: Ø14 ¦ +0.03 ¦ 0 in Arimo	wrong, marked	Ø140 ¦ +0.03
+two limits: 8 ¦ +0.05 ¦ -0.05 in Arimo	wrong, marked	8-0.05 ¦ +0.05
+two limits: 104 ¦ 0 ¦ 0 in Arimo	wrong, marked	1040 ¦ o
+a lower limit of 0 beside the size: Ø16 ¦ 0 in Arimo	WRONG	Ø160
+a lower limit of 0 beside the size: 60 ¦ 0 in Arimo	wrong, marked	600
+finish, machined: √1.6 in Arimo	WRONG	1.6
+finish, machined: √6.3 in Arimo	WRONG	6.3
+finish, not machined: ∀12.5 in Arimo	WRONG	12.5
+finish, not machined: ∀3.2 in Arimo	WRONG	3.2
+finish, any way: ✓6.3 in Arimo	WRONG	6.3
+finish, any way: ✓0.8 in Arimo	WRONG	0.8
+frame of a tolerance: [⟂][0.02][A] in Arimo	WRONG	0.02 ¦ A
+frame of a tolerance: [◎][Ø0.03][A] in Arimo	wrong, marked	O ¦ Ø0.03 ¦ A
+datum letter in its box: [C] in Arimo	wrong, marked	C
+datum letter in its box: [F] in Arimo	wrong, marked	F
+basic size in its box: [12.5] in Arimo	wrong, marked	□ ¦ 12.5
+basic size in its box: [30°] in Arimo	wrong, marked	□ ¦ 30°
+number in a ring: (3) in Arimo	wrong, marked	3
+number in a ring: (8) in Arimo	wrong, marked	8
+weld: ◺3 in Arimo	wrong, marked	3 �
+weld: ◺10 in Arimo	wrong, marked	10�
+note in Chinese: M4-6H 完全贯穿 in Arimo	wrong, marked	M4-6H �E�n ¦ - ¦ '
+note in Chinese: 2-M3 贯穿 in Arimo	wrong, marked	2-M3 ¦ �a� ¦ '
+a wide gap behind the point: 32․5 in Arimo	WRONG	32. ¦ 5
+a wide gap behind the point: Ø5․50 in Arimo	WRONG	Ø5. ¦ 50
+depth: M5 ↧ 10 in Questrial	right, marked	M5 ↧ 10
+hole note of two rows: 4xØ6.6 ⏎ ⌴ Ø11 ↧ 6.5 in Questrial	wrong, marked	4xØ6.6 ¦ Ø1 1 ↧ 6.5
+hole note of two rows: Ø4.2 ↧ 13 ⏎ M5-6H ↧ 10 in Questrial	right, marked	Ø4.2 ↧ 13 ¦ M5-6H ↧ 10
+two limits: 36 ¦ +0.1 ¦ -0.2 in Questrial	wrong, marked	36-0.2 ¦ +0.1
+two limits: Ø30 ¦ 0 ¦ -0.03 in Questrial	wrong, marked	Ø30-0.03 ¦ o
+a lower limit of 0 beside the size: 4 ¦ 0 in Questrial	right, marked	4 0
+a lower limit of 0 beside the size: 25 ¦ 0 in Questrial	wrong, marked	250
+fit: Ø50h7 in Questrial	right, marked	Ø50h7
+finish, machined: √3.2 in Questrial	WRONG	3.2
+finish, machined: √12.5 in Questrial	WRONG	12.5
+finish, not machined: ∀1.6 in Questrial	WRONG	1.6
+finish, not machined: ∀50 in Questrial	WRONG	50
+finish, any way: ✓1.6 in Questrial	WRONG	1.6
+finish, any way: ✓25 in Questrial	WRONG	25
+frame of a tolerance: [⏥][0.05] in Questrial	wrong, marked	□ ¦ 0.05
+frame of a tolerance: [⌖][Ø0.2][A][B] in Questrial	WRONG	Ø0.2 ¦ A ¦ B
+datum letter in its box: [A] in Questrial	wrong, marked	A
+datum letter in its box: [D] in Questrial	wrong, marked	D
+basic size in its box: [Ø60] in Questrial	wrong, marked	□ ¦ Ø60
+basic size in its box: [8] in Questrial	wrong, marked	8
+number in a ring: (1) in Questrial	wrong, marked	1
+number in a ring: (2) in Questrial	wrong, marked	2
+weld: ◺4 in Questrial	wrong, marked	4
+weld: ◺6 in Questrial	wrong, marked	6
+note in Chinese: 4-Ø5 贯穿 in Questrial	wrong, marked	4-Ø5 ¦ �a� ¦ '
+note in Chinese: 3-Ø4 完全贯穿 in Questrial	wrong, marked	3-Ø4 �E�n ¦ - ¦ '
+a wide gap behind the point: 1․6 in Questrial	WRONG	1. ¦ 6
+a wide gap behind the point: ±1․2 in Questrial	WRONG	± ¦ 1. ¦ 2
+radius: R60 in OldStandard	right, marked	R60
+thread: M10x1 in OldStandard	right, marked	M10x1
+count: 8xR3 in OldStandard	right, marked	8xR3
+hole note of two rows: Ø5.5 ⏎ ⌴ Ø10 ↧ 5 in OldStandard	wrong, marked	Ø5.5 ¦ Ø10 ↧ 5
+hole note of two rows: 3xØ3.4 ⏎ ⌴ Ø6.5 ↧ 3.5 in OldStandard	wrong, marked	3xØ3.4 ¦ Ø6.5 ↧ 3.5
+two limits: Ø22 ¦ -0.02 ¦ -0.04 in OldStandard	wrong, marked	Ø2210.04 ¦ 0.02
+two limits: 12.5 ¦ +0.2 ¦ 0 in OldStandard	right, marked	12.5 0 ¦ +0.2
+a lower limit of 0 beside the size: 2xØ4 ¦ 0 in OldStandard	right, marked	2xØ4 0
+a lower limit of 0 beside the size: Ø7.5 ¦ 0 in OldStandard	right, marked	Ø7.5 0
+fit: Ø20H7 in OldStandard	right, marked	Ø20H7
+finish, machined: √0.8 in OldStandard	WRONG	0.8
+finish, machined: √0.4 in OldStandard	WRONG	0.4
+finish, not machined: ∀25 in OldStandard	WRONG	25
+finish, not machined: ∀6.3 in OldStandard	WRONG	6.3
+finish, any way: ✓3.2 in OldStandard	WRONG	3.2
+finish, any way: ✓12.5 in OldStandard	WRONG	12.5
+frame of a tolerance: [∥][0.1][B] in OldStandard	wrong, marked	11 ¦ 0.1 ¦ B
+frame of a tolerance: [⟂][0.05][C] in OldStandard	wrong, marked	0.05 ¦ C
+datum letter in its box: [B] in OldStandard	wrong, marked	B
+datum letter in its box: [E] in OldStandard	wrong, marked	E
+basic size in its box: [40] in OldStandard	wrong, marked	□ ¦ 40
+basic size in its box: [75] in OldStandard	wrong, marked	□ ¦ 75
+number in a ring: (5) in OldStandard	wrong, marked	5
+number in a ring: (A) in OldStandard	wrong, marked	A
+weld: ◺5 in OldStandard	wrong, marked	5 �
+weld: ◺8 in OldStandard	wrong, marked	8 �
+note in Chinese: Ø6 完全贯穿 in OldStandard	wrong, marked	Ø6 �E�n ¦ - ¦ '
+note in Chinese: 其余 √ in OldStandard	wrong, marked	�� ¦ ,�
+a wide gap behind the point: 7․5 in OldStandard	WRONG	7. ¦ 5
+a wide gap behind the point: R1․5 in OldStandard	WRONG	R1. ¦ 5
+whole number: 46 in CourierPrime	right, marked	46
+whole number: 1250 in CourierPrime	right, marked	1250
+with a point: 3.5 in CourierPrime	wrong, marked	3 ¦ .5
+with a point: 107.5 in CourierPrime	wrong, marked	107. ¦ 5
+diameter: Ø32.4 in CourierPrime	wrong, marked	Ø32. ¦ 4
+radius: R12.5 in CourierPrime	wrong, marked	R12. ¦ 5
+radius: R8 in CourierPrime	right, marked	R8
+chamfer: C0.5 in CourierPrime	wrong, marked	c0. ¦ 5
+chamfer: 2.5x45° in CourierPrime	wrong, marked	2 ¦ .5x45°
+angle: 30° in CourierPrime	right, marked	30°
+thread: M8-6H in CourierPrime	wrong, marked	M8 ¦ - ¦ H9
+thread: M20-6g in CourierPrime	wrong, marked	M2o ¦ - ¦ 6g
+count: 3xM5 in CourierPrime	right, marked	3xM5
+depth: Ø6 ↧ 14 in CourierPrime	right, marked	Ø6 ↧ 14
+depth: M8-6H ↧ 16 in CourierPrime	right, marked	M8 ¦ - ¦ 6H↧ 16
+hole note of two rows: 2xØ9 ⏎ ⌴ Ø15 ↧ 8.6 in CourierPrime	wrong, marked	2xØ9 ¦ Ø15 ↧ 8. ¦ 6
+hole note of two rows: Ø7 ⏎ ⌴ Ø11 ↧ 7 in CourierPrime	wrong, marked	Ø7 ¦ Ø11 ↧ 7
+plus and minus: Ø18±0.05 in CourierPrime	wrong, marked	Ø18±0. ¦ 05
+plus and minus: 45°±1° in CourierPrime	right, marked	45 ¦ °±1°
+two limits: Ø14 ¦ +0.03 ¦ 0 in CourierPrime	wrong, marked	Ø14 0 ¦ +0. ¦ 03
+two limits: 8 ¦ +0.05 ¦ -0.05 in CourierPrime	wrong, marked	8 ¦ - ¦ +0. ¦ o ¦ .0s ¦ os
+two limits: 104 ¦ 0 ¦ 0 in CourierPrime	wrong, marked	104 0 ¦ o
+a lower limit of 0 beside the size: Ø16 ¦ 0 in CourierPrime	right, marked	Ø16 0
+a lower limit of 0 beside the size: 60 ¦ 0 in CourierPrime	right, marked	60 0
+fit: Ø12g6 in CourierPrime	right, marked	Ø12g6
+fit: Ø8H8 in CourierPrime	wrong, marked	8H8Ø
+finish, machined: √1.6 in CourierPrime	wrong, marked	1 ¦ .6
+finish, machined: √6.3 in CourierPrime	wrong, marked	6 ¦ .3
+finish, not machined: ∀12.5 in CourierPrime	wrong, marked	12. ¦ 5
+finish, not machined: ∀3.2 in CourierPrime	wrong, marked	3 ¦ .2
+finish, any way: ✓6.3 in CourierPrime	wrong, marked	6 ¦ .3
+finish, any way: ✓0.8 in CourierPrime	wrong, marked	0. ¦ 8
+frame of a tolerance: [⟂][0.02][A] in CourierPrime	wrong, marked	T ¦ o ¦ .02 ¦ A
+frame of a tolerance: [◎][Ø0.03][A] in CourierPrime	wrong, marked	° Ø0. A ¦ 03
+datum letter in its box: [C] in CourierPrime	wrong, marked	C
+datum letter in its box: [F] in CourierPrime	wrong, marked	F
+basic size in its box: [12.5] in CourierPrime	wrong, marked	12. ¦ 5
+basic size in its box: [30°] in CourierPrime	wrong, marked	□ ¦ 30°
+number in a ring: (3) in CourierPrime	wrong, marked	3
+number in a ring: (8) in CourierPrime	wrong, marked	8
+weld: ◺3 in CourierPrime	wrong, marked	3
+weld: ◺10 in CourierPrime	wrong, marked	10
+note in Chinese: M4-6H 完全贯穿 in CourierPrime	wrong, marked	M4 ¦ - ¦ 6H �z�n ¦ - ¦ '
+note in Chinese: 2-M3 贯穿 in CourierPrime	wrong, marked	2 ¦ - ¦ M3 �n ¦ '
+two letters of a section: A-A in CourierPrime	right, marked	A ¦ - ¦ A
+two letters of a section: D-D in CourierPrime	right, marked	D ¦ - ¦ D
+a wide gap behind the point: 32․5 in CourierPrime	wrong, marked	32. ¦ 5
+a wide gap behind the point: Ø5․50 in CourierPrime	wrong, marked	Ø5. ¦ 50
+DraftForge: M10x0.75 at 242.3,318.3 of locknut-1400071-d0	right, marked	M10x0.75
+DraftForge: 1.5 at 194.4,209.7 of pin-1600092-d0	right, marked	1.5
+DraftForge: 6.5 at 591.6,209.7 of pin-1600092-d0	right, marked	6.5
+DraftForge: Ø2.5 at 660.1,281.2 of pin-1600092-d0	right, marked	Ø2.5
+DraftForge: Ø6.5 at 191.0,281.2 of pin-1600092-d0	right, marked	Ø6.5

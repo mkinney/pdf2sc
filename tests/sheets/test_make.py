@@ -339,6 +339,11 @@ class Sheets(unittest.TestCase):
         sheet = make.sheet("bracket", "dots", 2)[0]
         rounds = [line for line in sheet.out if line.endswith(" h f") and line.count(" l") == 23]
         self.assertGreaterEqual(len(rounds), 2 * 9)
+        # Those in colours have one width for all lines; one colour is the same sheet once more; the stamp is on the sheet and names itself.
+        for name in ("coloured-sizes", "coloured-edges", "one-colour", "red-stamp"):
+            look = make.looks(name, make.Luck("bracket/x"))
+            self.assertEqual((look["thin"], look["colours"]), (look["thick"], True), name)
+        self.assertTrue(any(o["kind"] == "stamp" for o in make.sheet("bracket", "red-stamp", 1)[0].labels["others"]))
 
     def test_a_picture(self):
         """The screenshot and the scan show the same sheet, and the labels lead to the ink: at the words, and at the ends of each size."""

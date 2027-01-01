@@ -7,6 +7,7 @@ mod body;
 mod edge;
 mod fit;
 mod grid;
+mod hollow;
 mod join;
 mod shape;
 mod slant;
@@ -17,6 +18,7 @@ mod tests;
 
 use super::angles::Angles;
 use super::chamfers::Chamfers;
+use super::hole_edges::Paper;
 use super::lost::no_shared_middle;
 use super::page::View;
 use super::prism::Prism;
@@ -109,6 +111,7 @@ pub fn levels(
     first: bool,
     hatched: Option<usize>,
     chamfers: &Chamfers,
+    paper: Paper,
 ) -> Res<Draft> {
     roles(views, first)?;
     let views = &*views;
@@ -135,7 +138,7 @@ pub fn levels(
         loops,
         follows,
         bent,
-    } = ready(views, sizes, side, chamfers)?;
+    } = ready(views, sizes, side, chamfers, false, paper)?;
     no_shared_middle(&solver, side)?;
     let part = Prism {
         solver,
@@ -143,14 +146,15 @@ pub fn levels(
         hatched: None,
         thick: None,
     };
-    let body = Body {
-        net: &net,
-        part: &part,
-        rounds: &rounds,
-    };
     let (mut made, mut why) = (0, None);
     for i in 0..all.len() {
         let shapes = std::mem::replace(&mut all[i].shapes, Ok(Vec::new()));
+        let body = Body {
+            net: &net,
+            part: &part,
+            rounds: &rounds,
+            full: &all[i].full,
+        };
         let built = shapes.and_then(|shapes| simplest(&body, shapes, sizes));
         let (mut draft, script, named) = match built {
             Ok(_) if made < nth => {
@@ -166,6 +170,7 @@ pub fn levels(
         draft.assumed.extend(follows.0);
         draft.assumed.extend(bent);
         draft.not.extend(follows.1);
+        draft.even.clone_from(&part.solver.even);
         part.solver.all_reached()?;
         angles.agree_with(&part.solver, views, sizes, &mut draft)?;
         draft.tolerated = script.tolerated.into_iter().collect();

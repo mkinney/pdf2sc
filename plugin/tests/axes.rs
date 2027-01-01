@@ -4,13 +4,12 @@
 mod common;
 
 use common::sheet::{Drawing, across, box_of, down, round};
-use common::{asked, built, draw, set, size, told};
+use common::{asked, built, draw, loose, set, size, told};
 use serde_json::{Value, json};
 use std::f64::consts::TAU;
 
 const LEVEL: [f64; 4] = [80.0, 220.0, 520.0, 220.0];
 const UPRIGHT: [f64; 4] = [260.0, 80.0, 260.0, 360.0];
-const NO_ROUND: &str = "a middle line where no round is";
 
 /// A plate of 100 x 60, 4 points for a mm. Its axes cross at 40, 30, and its two holes are measured from there.
 fn plate() -> Drawing {
@@ -58,12 +57,13 @@ fn holes_are_measured_from_the_axes_of_their_view() {
 
 /// The level line runs through the middle of the view and has its reason. The other one has none when nothing is measured from it.
 #[test]
-fn a_line_that_nothing_is_measured_from_is_still_a_question() {
+fn a_line_that_nothing_is_measured_from_is_handed_on() {
     let mut d = plate();
     d.sizes[4] = across(15.0, 100.0, 160.0, 160.0);
     d.sizes[5] = across(85.0, 100.0, 440.0, 280.0);
     d.sizes.remove(2);
-    asked(&with(&d, 1.4, &HOLES), NO_ROUND);
+    assert_eq!(loose(&with(&d, 1.4, &HOLES)), 1);
+    assert_eq!(loose(&with(&plate(), 1.4, &HOLES)), 0);
     // A third line across the view: then it is not known which ones are the axes.
     let mut d = plate();
     d.chain.push([350.0, 80.0, 350.0, 360.0]);

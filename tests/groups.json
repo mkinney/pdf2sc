@@ -1,5 +1,5 @@
 {
- "about": "docs/decisions/458-merge-and-daily.md says what goes where. \"merge\": what runs on each merge, in the job of this name, and with \"daily\" missing also once a day. \"daily\": what runs once a day in its place, or only then; \"times\": so many runs with PART from 0. \"minutes\": measured on a runner of GitHub with 4 cores, for one run, the longest that was seen. \"sheets\": a run with fewer is red; \"least\": so many at least, where new seeds can leave out a few. \"most\": the budget on a merge. \"needs\": what has to be built. \"paths\": a pull request that changes one of them runs the daily form too. \"jobs\": the limit of each job in minutes, as in its workflow.",
+ "about": "docs/decisions/458-merge-and-daily.md says what goes where. \"merge\": what runs on each merge, in the job of this name, and with \"daily\" missing also once a day. \"daily\": what runs once a day in its place, or only then; \"times\": so many runs with PART from 0. \"minutes\": measured on a runner of GitHub with 4 cores, for one run, the longest that was seen. \"sheets\": a lower bound, and a run with fewer is red; it stays when sheets are added, for the run counts them and prints the number (#600); \"least\": so many at least, where new seeds can leave out a few. \"most\": the budget on a merge. \"needs\": what has to be built. \"paths\": a pull request that changes one of them runs the daily form too. \"jobs\": the limit of each job in minutes, as in its workflow.",
  "jobs": {"rules": 10, "open-1": 15, "open-2": 15, "open-3": 15, "signs": 10, "large": 10, "damage": 10, "texts-1": 15, "texts-2": 15, "texts-3": 15, "texts-4": 15, "charts-texts": 15, "charts-clean": 15, "charts-rough": 15, "ways": 10, "compare": 10, "rust-importer": 20, "rust-others": 20, "plugin": 20, "roundtrip": 20},
  "groups": [
   {"name": "cases", "about": "SolidCraft opens drawings with it, and says why it does not open others", "needs": ["open"], "job": "open-1",
@@ -14,8 +14,8 @@
    "merge": {"run": "python3 plugin/importer/ci/test_family.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 208, "minutes": 0.65, "most": 2}},
   {"name": "styles", "about": "Untidy made-up sheets against the list of what is not right yet: on a merge each part once, each style once and each part in first angle, each day each part in each style (#266)", "needs": ["open"], "job": "open-1",
    "paths": ["tests/sheets/make.py", "tests/sheets/styles.py", "tests/sheets/more_parts.py", "tests/sheets/known.json", "plugin/importer/ci/test_styles.py"],
-   "merge": {"run": "python3 plugin/importer/ci/test_styles.py \"$PACKAGE\" \"$SCRATCH\" --small", "sheets": 41, "minutes": 0.35, "most": 1},
-   "daily": {"run": "python3 plugin/importer/ci/test_styles.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 387, "minutes": 2.5}},
+   "merge": {"run": "python3 plugin/importer/ci/test_styles.py \"$PACKAGE\" \"$SCRATCH\" --small", "sheets": 40, "minutes": 0.35, "most": 1},
+   "daily": {"run": "python3 plugin/importer/ci/test_styles.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 374, "minutes": 2.5}},
   {"name": "whole", "about": "Whole parts, each with one thing that a drawing standard allows, against the list of what is not right yet (#301)", "needs": ["open"], "job": "open-1",
    "merge": {"run": "python3 -I tests/charts/whole/run.py \"$PACKAGE\"", "sheets": 24, "minutes": 0.1, "most": 1}},
   {"name": "hunt", "about": "Sheets that were made to get a wrong part (#301)", "needs": ["open"], "job": "open-1",
@@ -67,7 +67,7 @@
    "merge": {"run": "python3 -I tests/unused/run.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 21, "minutes": 0.13, "most": 1}},
   {"name": "looks", "about": "Each part in each style in five looks that no day had before, where no part may be wrong without a mark (#266)", "needs": ["open"],
    "paths": ["tests/sheets/make.py", "tests/sheets/styles.py", "tests/sheets/more_parts.py", "tests/sheets/known.json", "plugin/importer/ci/test_styles.py"],
-   "daily": {"run": "python3 plugin/importer/ci/test_styles.py \"$PACKAGE\" \"$SCRATCH\" --more $((SEED * 5 + PART)) 1", "sheets": 387, "minutes": 2.4, "times": 5}},
+   "daily": {"run": "python3 plugin/importer/ci/test_styles.py \"$PACKAGE\" \"$SCRATCH\" --more $((SEED * 5 + PART)) 1", "sheets": 374, "minutes": 2.4, "times": 5}},
   {"name": "looks-one-pen", "about": "More such looks with one pen for all lines (#312)", "needs": ["open"],
    "paths": ["reader/src/one_pen*.rs", "plugin/importer/src/one_pen.rs"],
    "daily": {"run": "python3 plugin/importer/ci/test_styles.py \"$PACKAGE\" \"$SCRATCH\" --more $((SEED * 20 + 500000)) 20 --styles one-pen", "sheets": 260, "minutes": 1.7}},

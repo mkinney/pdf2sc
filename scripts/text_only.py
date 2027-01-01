@@ -9,6 +9,7 @@ import re, subprocess, sys
 #   docs/old-us-sheets.md          web/tests/old-us.mjs takes its limits from the table
 #   tests/old-us-sheets/README.md  the same test compares its sum
 #   plugin/CHANGELOG.md            plugin/ci/release.py makes the notes of the release from it
+#   plugin/changes/*.md            the same, and the tests of release.py have to run
 TEXT = {
     "AGENTS.md", "CONTRIBUTING.md", "README.md", "tests/README.md", "tools/roundtrip/README.md",
     "docs/format.md", "docs/plugin.md", "docs/reading.md", "docs/results-details.md", "docs/results.md",

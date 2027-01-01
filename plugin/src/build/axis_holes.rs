@@ -6,7 +6,7 @@
 
 use super::angles::Angles;
 use super::apart::apart;
-use super::bolt_circle::{NOT_EVEN, rings};
+use super::bolt_circle::{COUNTS, NOT_EVEN, rings};
 use super::chamfers::Edge;
 use super::corners::Side;
 use super::floors::HOW_MANY;
@@ -24,21 +24,33 @@ use super::{Draft, Given, Res, Stop, stop};
 use crate::file::Kind;
 
 pub const OFF_THE_MIDDLE: &str = "a diameter off the middle of a turned part";
+/// A bitten rim of which a piece is missing (rims.rs).
+pub const GAP: &str = "a view without a closed outline";
 /// Points: a hole that is so near to the height of the axis is drawn at it.
 const EVEN: f64 = 0.2;
 /// Points: a size is marked so near to the middle of its hole.
 const MARK: f64 = 0.4;
 
-/// Whether this circle lies beside the middle of an end view, within its outside.
-fn is_beside(c: &Arc, middle: &Arc) -> bool {
+/// Whether this circle lies beside the middle of an end view, within its outside. `bitten`: or across it, as a bite does.
+fn is_beside(c: &Arc, middle: &Arc, bitten: bool) -> bool {
     let off = dist(c.centre, middle.centre);
-    off > 1.0 && c.whole() && off + c.radius < middle.radius - TOUCH
+    let far = if bitten {
+        off - c.radius
+    } else {
+        off + c.radius
+    };
+    off > 1.0 && c.whole() && far < middle.radius - TOUCH
 }
 
 /// The outside of a view that has nothing but whole circles.
 pub(super) fn outside(v: &View) -> Option<Arc> {
     let round = v.lines.is_empty() && v.arcs.iter().all(Arc::whole);
     widest(&v.arcs).filter(|_| round)
+}
+
+/// The rim that this round crosses: then it is a bite, and else a hole, also in a view that has bites.
+fn bitten_rim(v: &View, round: &Arc) -> Option<Arc> {
+    outside(v).filter(|o| dist(round.centre, o.centre) + round.radius > o.radius - TOUCH)
 }
 
 fn widest(arcs: &[Arc]) -> Option<Arc> {
@@ -49,7 +61,9 @@ fn widest(arcs: &[Arc]) -> Option<Arc> {
 /// The circles of the view of an end without the holes beside the axis.
 pub fn about_the_axis(arcs: &[Arc]) -> impl Iterator<Item = &Arc> {
     let outside = widest(arcs);
-    let beside = move |c: &Arc| outside.is_some_and(|o| is_beside(c, &o));
+    // A piece of a round about another middle is a bite at the rim (rims.rs).
+    let bite = |c: &Arc, o: &Arc| !c.whole() && dist(c.centre, o.centre) > 1.0;
+    let beside = move |c: &Arc| outside.is_some_and(|o| is_beside(c, &o, false) || bite(c, &o));
     arcs.iter().filter(move |c| !beside(c))
 }
 
@@ -61,10 +75,11 @@ pub(super) fn without(views: &[View]) -> (Vec<View>, Vec<(usize, Arc)>) {
         let Some(outside) = outside(v) else {
             continue;
         };
-        let its = v.arcs.iter().filter(|c| is_beside(c, &outside));
+        let beside = |c: &Arc| is_beside(c, &outside, v.bitten);
+        let its = v.arcs.iter().filter(|c| beside(c));
         holes.extend(its.map(|c| (n, *c)));
-        v.arcs.retain(|c| !is_beside(c, &outside));
-        v.dashed_arcs.retain(|c| !is_beside(c, &outside));
+        let rest = |all: &[Arc]| all.iter().filter(|c| !beside(c)).copied().collect();
+        (v.arcs, v.dashed_arcs) = (rest(&v.arcs), rest(&v.dashed_arcs));
     }
     (clean, holes)
 }
@@ -89,14 +104,15 @@ pub(super) fn is_at(hole: &Arc, centre: P, radius: f64) -> bool {
 }
 
 /// The part as it was built before, or when there is none the one with holes beside its axis. The question is the one of the first
-/// way, unless the other one knows what can be measured, or that a hole can go through one flange or through more.
+/// way, unless the other one knows what can be measured, or that nothing says how far a hole goes.
 pub fn either(sizes: &Sizes, made: impl Fn(Sizes) -> Res<Plan>) -> Res<Plan> {
     let first = match made(sizes.clone()) {
         Err(why) => why,
         plan => return plan,
     };
     let can = |s: &Stop| !matches!(s.lack.as_deref(), None | Some(Lack::Not(_)));
-    let known = |s: &Stop| can(s) || s.rule == HOW_MANY || s.rule == NOT_EVEN;
+    let rules = [HOW_MANY, NO_DEPTH_AT_ALL, NOT_EVEN, COUNTS, GAP];
+    let known = |s: &Stop| can(s) || rules.contains(&s.rule.as_str());
     // What is taken without asking anybody goes before a round, which needs a yes.
     let by_itself = can(&first) && !matches!(first.lack.as_deref(), Some(Lack::Round(..)));
     let mut beside = sizes.clone();
@@ -123,6 +139,8 @@ struct Holes {
     all: Vec<Hole>,
     /// The circle through their middles.
     circle: Option<Given>,
+    /// They are bites at the rim (rims.rs).
+    bites: bool,
 }
 
 impl Holes {
@@ -130,6 +148,16 @@ impl Holes {
     fn pieces(&self, along: &[([f64; 2], Vec<f64>)]) -> Vec<[f64; 2]> {
         let off = |h: &Hole| h.at[0].value.hypot(h.at[1].value);
         let off = self.all.first().map_or(0.0, off);
+        // The middle of a bite can lie beside the part: what counts is the place between its deepest one and the rim.
+        let rim = along
+            .iter()
+            .flat_map(|p| &p.1)
+            .fold(0.0, |a: f64, r| a.max(*r));
+        let off = if self.bites {
+            (off - self.given.value / 2.0 + rim) / 2.0
+        } else {
+            off
+        };
         let is_solid = |edges: &[f64]| edges.iter().filter(|r| **r > off).count() % 2 == 1;
         let solid = along.iter().filter(|(_, edges)| is_solid(edges));
         solid.map(|p| p.0).collect()
@@ -150,7 +178,8 @@ impl Holes {
     /// material and enters it again. `bare`: the sheet has no hidden line.
     fn how_far(&self, along: &[([f64; 2], Vec<f64>)], bare: bool) -> Res<Option<String>> {
         let pieces = self.pieces(along);
-        let shown = self.are_shown(&pieces);
+        // Each bitten flange has the edges of the bites from face to face, or there are no views of it without them.
+        let shown = self.bites || self.are_shown(&pieces);
         if !shown && pieces.windows(2).any(|p| !near(p[0][1], p[1][0], TOUCH)) {
             return Err(stop(HOW_MANY, &self.given.name()));
         }
@@ -197,12 +226,14 @@ fn offset(k: usize, hole: &Arc, axis: P, sizes: &mut Vec<Given>) -> Res<Num> {
 }
 
 /// Whether an edge that runs along the part, or aslant, lies as far from the axis as the hole does. An edge across it is cut.
-fn meets(side: &View, middle: f64, off: f64, radius: f64) -> bool {
+/// `rim`: how far the rim is that a bite has to cross.
+fn meets(side: &View, middle: f64, off: f64, radius: f64, rim: Option<f64>) -> bool {
     let is = |(a, b): &Line| {
         let far = [a, b].map(|p| (p[1] - middle).abs());
         let within =
             far[0].max(far[1]) > off - radius - TOUCH && far[0].min(far[1]) < off + radius + TOUCH;
-        !near(a[0], b[0], 0.05) && within
+        let is_rim = rim.is_some_and(|r| far.iter().all(|f| near(*f, r, TOUCH)));
+        !near(a[0], b[0], 0.05) && within && !is_rim
     };
     side.lines.iter().chain(&side.dashed).any(is)
 }
@@ -250,6 +281,8 @@ pub fn turned_with_holes(
     for ring in rings(views, &mut found, &mut rest)? {
         is_plain(&ring.given, false)?;
         assumed.extend(ring.told);
+        let is_bite = |(a, _): &(Arc, _)| bitten_rim(&views[ring.view], a).is_some();
+        let bites = ring.holes.iter().all(is_bite);
         let all = ring.holes.into_iter();
         holes.push(Holes {
             view: ring.view,
@@ -258,6 +291,7 @@ pub fn turned_with_holes(
                 .map(|(arc, place)| hole(ring.view, arc, place))
                 .collect(),
             circle: Some(ring.circle),
+            bites,
         });
     }
     for (view, arc) in found {
@@ -278,6 +312,7 @@ pub fn turned_with_holes(
             given: given.clone(),
             all: vec![hole(view, arc, place)],
             circle: None,
+            bites: false,
         });
     }
     let each = || holes.iter().flat_map(|g| g.all.iter().map(move |h| (g, h)));
@@ -290,21 +325,32 @@ pub fn turned_with_holes(
         let two = |(_, o): (&Holes, &Hole)| {
             dist(o.arc.centre, h.arc.centre) < o.arc.radius + h.arc.radius
         };
-        if meets(&clean[at], middle, off, h.arc.radius) || each().take(n).any(two) {
+        let rim = bitten_rim(&views[g.view], &h.arc);
+        if meets(&clean[at], middle, off, h.arc.radius, rim.map(|o| o.radius))
+            || each().take(n).any(two)
+        {
             return Err(stop(OFF_THE_MIDDLE, &g.given.name()));
         }
     }
     let mut script = Script::new(sizes);
     let mut told = Vec::new();
     for (n, g) in holes.iter().enumerate() {
-        let name = format!("hole {} beside the axis", n + 1);
+        let name = match g.bites {
+            true => format!("round bites {} at the rim", n + 1),
+            false => format!("hole {} beside the axis", n + 1),
+        };
         let round = |h: &Hole| Side::Circle(h.at.clone(), g.given.num().times(0.5));
         let rounds: Vec<Side> = g.all.iter().map(round).collect();
         let all = Cut::Through([Num::zero(), Num::zero()]);
         script.extrude(views[g.view].role, &rounds, &all, How::Cut, &name);
         told.push(match &g.circle {
             Some(circle) => format!(
-                "a hole {} through, {} times evenly on a circle of {} about the axis",
+                "a {} {} through, {} times evenly on a circle of {} about the axis",
+                if g.bites {
+                    "round bite at the rim"
+                } else {
+                    "hole"
+                },
                 g.given.name(),
                 rounds.len(),
                 circle.name()
@@ -319,16 +365,18 @@ pub fn turned_with_holes(
         });
     }
     let mut draft = turned(groups, &clean, at, &rest, known)?;
-    let bare = !is_cut && views.iter().all(|v| v.dashed.is_empty());
+    let none = |v: &View| v.dashed.is_empty() && !v.had_hidden;
+    let bare = !is_cut && views.iter().all(none);
     // What each size of a hole measures (#154).
     for (n, g) in (1..).zip(&holes) {
         if let Some(told) = g.how_far(&draft.along, bare)? {
             draft.takes(false, told);
         }
-        let role = format!("hole_{n}_diameter");
+        let what = if g.bites { "bite" } else { "hole" };
+        let role = format!("{what}_{n}_diameter");
         draft.roles.insert(g.given.size, role);
         if let Some(circle) = &g.circle {
-            let role = format!("hole_{n}_bolt_circle");
+            let role = format!("{what}_{n}_bolt_circle");
             draft.roles.insert(circle.size, role);
             continue;
         }

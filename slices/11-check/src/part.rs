@@ -1,7 +1,7 @@
 //! The part as the check gets it: bodies that are added or cut away, and each of their numbers as a formula of the sizes of
 //! the sheet. Two shapes are enough for what we build: an outline whose corners may be round, pushed along an axis (a block, a
 //! step, a slot, a pocket), and a round along an axis whose ends may differ (a pin, a hole, a cone). The part is what is in an
-//! added body and in no cut one. Numbers are in the unit of the sheet; x goes to the right, y away from the person, z up.
+//! added body, in each kept one and in no cut one. Numbers are in the unit of the sheet; x goes to the right, y away from the person, z up.
 //! Provenance: original code. That places are formulas of the sizes is docs/decisions/7-build.md.
 
 use crate::geo::P2;
@@ -70,10 +70,19 @@ pub enum Shape {
     },
 }
 
+/// What a body does to the part.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Does {
+    Add,
+    Cut,
+    /// All that is outside of it is taken away: a block that each view shows as an outline is what all of them have.
+    Keep,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Body {
     pub shape: Shape,
-    pub cut: bool,
+    pub does: Does,
 }
 
 #[derive(Clone, Debug, PartialEq, Default)]
@@ -132,7 +141,7 @@ impl Part {
                 };
                 Lump {
                     made,
-                    cut: body.cut,
+                    does: body.does,
                 }
             })
             .collect();
@@ -144,7 +153,7 @@ impl Part {
         let Some(b) = self.bodies.get(body) else {
             return "something".to_string();
         };
-        match (&b.shape, b.cut) {
+        match (&b.shape, b.does == Does::Cut) {
             (Shape::Round { wide, .. }, cut) => {
                 let (d, e) = (wide[0].at(sizes), wide[1].at(sizes));
                 let kind = if cut { "hole" } else { "round body" };
@@ -184,7 +193,7 @@ pub fn block(wide: f64, deep: f64, high: f64) -> Body {
             from: Num::fixed(0.0),
             to: Num::fixed(deep),
         },
-        cut: false,
+        does: Does::Add,
     }
 }
 
@@ -198,6 +207,6 @@ pub fn rod(axis: usize, at: P2, wide: [f64; 2], from: f64, to: f64, cut: bool) -
             from: Num::fixed(from),
             to: Num::fixed(to),
         },
-        cut,
+        does: if cut { Does::Cut } else { Does::Add },
     }
 }

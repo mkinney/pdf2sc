@@ -6,6 +6,10 @@ plugin/importer/src/answers.rs plugin/importer/src/ask.rs 1
 plugin/importer/src/answers.rs plugin/importer/src/measured.rs 1
 plugin/importer/src/answers.rs plugin/importer/src/one_plate.rs 2
 plugin/importer/src/answers.rs plugin/src/build/look_odd.rs 1
+plugin/importer/src/again.rs plugin/importer/src/model.rs 1  # the check of slice 11 is given the builder's plan (#319): it reads the plan's features and changes nothing. They go when the plan is a type of sheet/
+plugin/importer/src/again_loops.rs plugin/importer/src/model.rs 3  # the check of slice 11 is given the builder's plan (#319): it reads the plan's outlines and changes nothing. They go when the plan is a type of sheet/
+plugin/importer/src/again_num.rs plugin/importer/src/formula.rs 1  # the check of slice 11 is given the builder's plan (#319): it reads the plan's formulas and changes nothing. They go when the plan is a type of sheet/
+plugin/importer/src/again_part.rs plugin/importer/src/model.rs 3  # the check of slice 11 is given the builder's plan (#319): it reads the plan's features and changes nothing. They go when the plan is a type of sheet/
 plugin/importer/src/compare.rs plugin/importer/src/stands.rs 1
 plugin/importer/src/cutters.rs plugin/importer/src/model.rs 5
 plugin/importer/src/not_to_scale.rs plugin/importer/src/ask.rs 1

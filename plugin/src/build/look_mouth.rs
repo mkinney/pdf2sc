@@ -71,6 +71,7 @@ fn mouth(at: P, along: P, wall: &Line, hidden: &[Line]) -> f64 {
 /// The lines that a sheet may have beside the hidden ones of the part: each wall of a hole, drawn on through its mouth as far as
 /// the mouth goes.
 pub fn through_the_mouth(hidden: &Lines) -> Lines {
+    super::work::mouths();
     let mut lines = Vec::new();
     for wall in &hidden.lines {
         for (at, other) in [(wall.0, wall.1), (wall.1, wall.0)] {

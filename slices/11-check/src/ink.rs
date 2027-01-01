@@ -8,6 +8,7 @@
 use crate::flat::Path;
 use crate::geo::{P2, far};
 use crate::given::{Look, Place, Size, Stroke};
+use crate::undecided::Undecided;
 
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Ink {
@@ -18,12 +19,26 @@ pub struct Ink {
     pub thin: Vec<Path>,
     /// The longest gap between two dashes that are strokes of their own; 0 where a dashed line is one stroke.
     pub gap: f64,
+    /// As wide as the edges, and not proven to be one (undecided.rs). None of them is in the other lists.
+    pub undecided: Undecided,
+}
+
+impl Ink {
+    /// Takes what is not proven out of the edges.
+    pub fn set_aside(&mut self, its: Undecided) {
+        let is = |p: &Path| its.paths.contains(p);
+        let (open, thick) = self.thick.iter().copied().partition(is);
+        self.thick = thick;
+        self.undecided = Undecided { paths: open, ..its };
+    }
 }
 
 /// No tick of an arrow is longer, in points.
 const TICK: f64 = 12.0;
 /// Nor one that stands aslant across its thin line where a size has its arrow. Not elsewhere: hatching ends at edges like that.
 const LONG_TICK: f64 = 20.0;
+/// How near to another line the end of an edge is that joins it, in points.
+const JOINED: f64 = 0.05;
 
 fn inside(look: &Look, p: P2, grow: f64) -> bool {
     let a = look.area;
@@ -33,7 +48,7 @@ fn inside(look: &Look, p: P2, grow: f64) -> bool {
         && p[1] <= a.bottom + grow
 }
 
-fn in_view(look: &Look, path: &Path, grow: f64) -> bool {
+pub fn in_view(look: &Look, path: &Path, grow: f64) -> bool {
     inside(look, path.at(0.5), grow)
         && (path.is_round()
             || (inside(look, path.at(0.0), grow) && inside(look, path.at(1.0), grow)))
@@ -64,29 +79,65 @@ pub fn thick_width(strokes: &[Stroke], views: &[Look]) -> (f64, bool) {
 }
 
 /// Are the lines of the sizes drawn with the pen of the edges? The full strokes that lie on the dimension lines say it: then a
-/// line in a view can be one of a size, whatever is thinner elsewhere on the sheet, such as its frame.
+/// line in a view can be one of a size, whatever is thinner elsewhere on the sheet, such as its frame. Where no size has a dimension line
+/// that is drawn, as at a washer whose sizes are diameters, these say it: a dimension line that lies outside of its ends, as between
+/// arrows that point inwards, and the leaders, which end on a round and come from its side.
 pub fn one_pen(strokes: &[Stroke], sizes: &[Size], thick: f64, near: f64) -> bool {
-    let (mut wide, mut all) = (0.0, 0.0);
+    let mut its: Vec<&Stroke> = Vec::new();
+    let straight = || {
+        let full = strokes.iter().filter(|s| s.dash.is_empty());
+        full.filter_map(|s| match s.path {
+            Path::Line { a, b } => Some((s, a, b)),
+            Path::Arc { .. } => None,
+        })
+    };
     for size in sizes {
         let Place::Between { line: [a, b], .. } = size.place else {
             continue;
         };
         let line = Path::Line { a, b };
-        let on_it = strokes.iter().filter(|s| {
-            s.dash.is_empty()
-                && !s.path.is_round()
-                && [0.0, 0.5, 1.0]
-                    .iter()
-                    .all(|&t| line.off(s.path.at(t)) <= near)
-        });
-        for s in on_it {
-            all += s.path.long();
-            if s.width >= 0.8 * thick {
-                wide += s.path.long();
-            }
-        }
+        let on_it = |s: &Stroke| {
+            [0.0, 0.5, 1.0]
+                .iter()
+                .all(|&t| line.off(s.path.at(t)) <= near)
+        };
+        its.extend(straight().map(|s| s.0).filter(|s| on_it(s)));
     }
-    wide > 0.5 * all
+    if its.is_empty() {
+        let along = |a: P2, b: P2, c: P2, d: P2| {
+            let (u, v) = (way(a, b), way(c, d));
+            (u[0] * v[0] + u[1] * v[1]).abs()
+        };
+        // A diameter can be given by two ends across a round that is drawn there.
+        let drawn = |c: P2, r: f64| {
+            strokes.iter().any(|s| match s.path {
+                Path::Arc { c: its, r: own, .. } => far(its, c) <= near && (own - r).abs() <= near,
+                Path::Line { .. } => false,
+            })
+        };
+        let leads = |size: &Size, a: P2, b: P2| {
+            let on_round = |middle: P2, radius: f64| {
+                [a, b].iter().any(|p| {
+                    (far(*p, middle) - radius).abs() <= near && along(middle, *p, a, b) > 0.5
+                })
+            };
+            match size.place {
+                Place::Round { middle, radius } => on_round(middle, radius),
+                Place::Between { line: [c, d], .. } => {
+                    let (middle, radius) = (Path::Line { a: c, b: d }.at(0.5), far(c, d) / 2.0);
+                    let at_end = [(c, a), (c, b), (d, a), (d, b)];
+                    at_end.iter().any(|(e, p)| far(*e, *p) <= near) && along(c, d, a, b) > 0.9999
+                        || drawn(middle, radius) && on_round(middle, radius)
+                }
+                Place::Thick | Place::NoWord => false,
+            }
+        };
+        let led = straight().filter(|(_, a, b)| sizes.iter().any(|size| leads(size, *a, *b)));
+        its.extend(led.map(|s| s.0));
+    }
+    let long = |s: &&Stroke| s.path.long();
+    let wide = its.iter().filter(|s| s.width >= 0.8 * thick);
+    wide.map(long).sum::<f64>() > 0.5 * its.iter().map(long).sum::<f64>()
 }
 
 /// A dash: one stroke, or the strokes that follow each other without a gap (a dash on a round is drawn as short lines).
@@ -198,6 +249,7 @@ fn arrow_at(size: &Size, p: P2) -> bool {
     match size.place {
         Place::Between { line, .. } => line.iter().any(|e| far(*e, p) < 0.3),
         Place::Round { middle, radius } => (far(middle, p) - radius).abs() < 0.3,
+        Place::Thick | Place::NoWord => false,
     }
 }
 
@@ -226,8 +278,18 @@ pub fn ink(strokes: &[Stroke], sizes: &[Size], look: &Look, thick: f64) -> Ink {
                         || along.is_some_and(aslant) && sizes.iter().any(|s| arrow_at(s, *e)))
             })
     };
+    // A tick stands free. What joins thick lines at both of its ends is an edge, also where a leader points at its middle.
+    let joined = |path: &Path| {
+        let on = |p: P2| {
+            let full = |s: &&Stroke| s.dash.is_empty() && s.width >= 0.8 * thick;
+            let mut all = strokes.iter().filter(full);
+            all.any(|s| s.path != *path && s.path.off(p) < JOINED)
+        };
+        on(path.at(0.0)) && on(path.at(1.0))
+    };
     for s in strokes.iter().filter(|s| in_view(look, &s.path, 2.0)) {
-        if s.dash.is_empty() && s.width >= 0.8 * thick && !tick(&s.path) {
+        let is_thick = s.dash.is_empty() && s.width >= 0.8 * thick;
+        if is_thick && (!tick(&s.path) || joined(&s.path)) {
             out.thick.push(s.path);
             continue;
         }
@@ -310,5 +372,26 @@ mod tests {
         assert_eq!(ink.dashed.len(), 7, "{:?}", ink.dashed);
         assert!((ink.gap - 2.0).abs() < 1e-9);
         assert_eq!(ink.thin.len(), 2 + 18);
+    }
+
+    #[test]
+    fn a_short_edge_that_a_leader_points_at_is_no_tick() {
+        let look = Look {
+            area: Area::of([0.0, 0.0, 100.0, 50.0]),
+            frame: Frame::FRONT,
+            scale: 1.0,
+            cut: Cut::Plain,
+        };
+        // A chamfer of 3 at a corner, a leader to its middle; and a tick that stands free at the end of another thin line.
+        let strokes = [
+            stroke([0.0, 0.0], [97.0, 0.0], 1.0, &[]),
+            stroke([97.0, 0.0], [100.0, 3.0], 1.0, &[]),
+            stroke([100.0, 3.0], [100.0, 50.0], 1.0, &[]),
+            stroke([98.5, 1.5], [110.0, -10.0], 0.25, &[]),
+            stroke([20.0, 25.0], [60.0, 25.0], 0.25, &[]),
+            stroke([18.0, 27.0], [22.0, 23.0], 1.0, &[]),
+        ];
+        let ink = ink(&strokes, &[], &look, 1.0);
+        assert_eq!(ink.thick, [0, 1, 2].map(|i: usize| strokes[i].path));
     }
 }

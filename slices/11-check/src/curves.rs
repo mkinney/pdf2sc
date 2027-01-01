@@ -256,7 +256,17 @@ fn plane_meets(n: usize, h: f64, made: &Made, tiny: f64, push: &mut impl FnMut(C
         Made::Round { at, r, .. } => {
             let d = (h - at[which]).abs();
             if (r[0] - r[1]).abs() > tiny {
-                return d < r[0].max(r[1]) - tiny; // a cone, cut along its axis
+                if d > tiny {
+                    return d < r[0].max(r[1]) - tiny; // a cone, cut beside its axis
+                }
+                // Through its axis: two lines aslant.
+                for sign in [1.0, -1.0] {
+                    push(Curve::Line {
+                        a: lift(axis, beside(r[0], *at, sign), from),
+                        b: lift(axis, beside(r[1], *at, sign), to),
+                    });
+                }
+                return false;
             }
             if d < r[0] - tiny {
                 for sign in [1.0, -1.0] {

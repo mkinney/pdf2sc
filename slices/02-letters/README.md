@@ -103,6 +103,10 @@ Texts of the sheets whose letters are by hand (3,208; the 186 of them that the P
 
 **Real lettering by hand** is measured since [#477](https://github.com/mkinney/pdf2sc/issues/477), on 2,511 signs and 1,484 pairs, fractions, words, rows, numbers and sizes cut out of the public plates of 16 books, six of them for the test only. Of the signs 463 are right, 958 right with a mark, 640 wrong with a mark, **64 WRONG without a mark**, and for 386 nothing is read. Of 285 whole sizes 17 are right. [tests/hand/README.md](tests/hand/README.md) has the tables, and what they do not say.
 
+### Our own values in the patterns of real sheets
+
+Since [#529](https://github.com/mkinney/pdf2sc/issues/529) 374 patterns of real sheets are filled with values of our own and drawn in 27 fonts, in each size and quality, with what sheets do to a number, and turned. Of 1,461 values with one trouble each 666 are right, 279 right with a mark, 73 right in pieces, 364 wrong with a mark, **56 WRONG without a mark** at the part that is wrong, and for 23 nothing is read. [tests/own/README.md](tests/own/README.md) has what they show. They are tests: teaching takes other seeds.
+
 ### The signs of a size, one by one
 
 A number is worth more than a word. For each text that is a size, the judge counts its signs apart (texts that the PDF names are left out):
@@ -267,12 +271,13 @@ Tried with made-up sheets turned by one, two and three quarters and askew by 1.3
     cargo test -p pdf2sc-letters --test hand -- --nocapture                             real lettering by hand, cut out of old plates
     python3 -I slices/02-letters/tests/hand/cut.py [--check]                            makes those cut-outs again
     python3 -I slices/02-letters/tests/test_score.py                                    the judge judges itself
+    python3 -I slices/02-letters/tests/own/run.py [--new 3000] [--eye FOLDER]           our own values in the patterns of real sheets
 
 `examples/read_file` reads a real file (above). `examples/ask` reads a pack and prints one line of JSON for each page; `examples/trace` shows the pieces and rows of a page. The judges are Python and share no code with the reader. `tests/pairs.rs` holds the pairs that are easily taken for each other (the point and the comma, 1 and 7, 6 and 8, 0 and O and Ø, ± and +) on `tests/pairs.pack`.
 
 The form of a pack: `case <name> [words]`, `size <w> <h>`, `cap <points>`, `s <pen> x,y ...` a stroke, `f x,y ... ; x,y ...` a filled shape with its outlines, `p <w> <h> <offset> a b c d e f` a picture whose pixels are in `<pack>.bin`, `n <left> <top> <right> <bottom> <text>` a named text, `end`.
 
-The tests of the crate run in `ci.yml` with those of the workspace. The workflow `letters-slice.yml` runs the judges of the doors, the words with signs that look alike, the sheets and the damaged sheets. It is red when a sign or a text is wrong without a mark that [known.txt](tests/known.txt) does not name, and when one of that list went. It also checks that the cut-outs of `tests/hand` are what `cut.py` makes.
+The tests of the crate run in `ci.yml` with those of the workspace. The workflow `letters-slice.yml` runs the judges of the doors, the words with signs that look alike, the sheets, the damaged sheets and the fixed set of `tests/own`. It is red when a sign or a text is wrong without a mark that [known.txt](tests/known.txt) does not name, and when one of that list went; and when an answer of `tests/own` is not the one of its list. It also checks that the cut-outs of `tests/hand` are what `cut.py` makes.
 
 ## For the slice that follows, and what the first user left open
 

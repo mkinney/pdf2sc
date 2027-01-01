@@ -2,8 +2,9 @@
 //! crosses the skin of any body, and each piece between two cuts is asked in its middle: so no body needs to be convex.
 //! Provenance: original code; school geometry (a ray against a plane, a circle and a cone).
 
-use crate::geo::{P2, V3, across, flat};
+use crate::geo::{P2, V3, across, flat, within};
 use crate::outline::Outline;
+use crate::part::Does;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Made {
@@ -55,8 +56,7 @@ impl Made {
         match self {
             Made::Pushed { axis, outline, .. } => outline.inside(flat(*axis, p)),
             Made::Round { axis, at, r, .. } => {
-                let q = flat(*axis, p);
-                (q[0] - at[0]).hypot(q[1] - at[1]) < Self::radius(*r, from, to, along)
+                within(flat(*axis, p), *at, Self::radius(*r, from, to, along))
             }
         }
     }
@@ -120,7 +120,7 @@ impl Made {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lump {
     pub made: Made,
-    pub cut: bool,
+    pub does: Does,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -134,14 +134,14 @@ pub struct Solid {
 impl Solid {
     pub fn of(lumps: Vec<Lump>) -> Self {
         let (mut low, mut high) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
-        for lump in lumps.iter().filter(|l| !l.cut) {
+        for lump in lumps.iter().filter(|l| l.does == Does::Add) {
             let (a, b) = lump.made.reach();
             for k in 0..3 {
                 low[k] = low[k].min(a[k]);
                 high[k] = high[k].max(b[k]);
             }
         }
-        if lumps.iter().all(|l| l.cut) {
+        if lumps.iter().all(|l| l.does != Does::Add) {
             (low, high) = ([0.0; 3], [0.0; 3]);
         }
         Self { lumps, low, high }
@@ -155,37 +155,53 @@ impl Solid {
     }
 
     pub fn inside(&self, p: V3) -> bool {
-        let mut added = false;
-        for lump in &self.lumps {
-            if lump.made.inside(p) {
-                if lump.cut {
-                    return false;
-                }
-                added = true;
-            }
-        }
-        added
+        inside(self.lumps.iter(), p)
     }
 
     /// Is more than `least` of the part on the ray from `o` along `w`, in one piece?
     pub fn blocked(&self, o: V3, w: V3, least: f64, breaks: &mut Vec<f64>) -> bool {
-        breaks.clear();
-        for lump in &self.lumps {
-            lump.made.breaks(o, w, breaks);
-        }
-        breaks.retain(|t| t.is_finite() && *t > 0.0);
-        breaks.push(0.0);
-        breaks.sort_by(f64::total_cmp);
-        breaks.windows(2).any(|t| {
-            let m = (t[0] + t[1]) / 2.0;
-            t[1] - t[0] > least && self.inside([o[0] + m * w[0], o[1] + m * w[1], o[2] + m * w[2]])
-        })
+        blocked(self.lumps.iter(), o, w, least, breaks)
     }
+}
+
+/// Is the point in what these bodies make together?
+pub fn inside<'a>(lumps: impl Iterator<Item = &'a Lump>, p: V3) -> bool {
+    let mut added = false;
+    for lump in lumps {
+        match (lump.does, lump.made.inside(p)) {
+            (Does::Add, is) => added |= is,
+            (Does::Cut, true) | (Does::Keep, false) => return false,
+            _ => {}
+        }
+    }
+    added
+}
+
+/// Is more than `least` of what these bodies make on the ray from `o` along `w`, in one piece?
+pub fn blocked<'a>(
+    lumps: impl Iterator<Item = &'a Lump> + Clone,
+    o: V3,
+    w: V3,
+    least: f64,
+    breaks: &mut Vec<f64>,
+) -> bool {
+    breaks.clear();
+    for lump in lumps.clone() {
+        lump.made.breaks(o, w, breaks);
+    }
+    breaks.retain(|t| t.is_finite() && *t > 0.0);
+    breaks.push(0.0);
+    breaks.sort_by(f64::total_cmp);
+    breaks.windows(2).any(|t| {
+        let m = (t[0] + t[1]) / 2.0;
+        let p = [o[0] + m * w[0], o[1] + m * w[1], o[2] + m * w[2]];
+        t[1] - t[0] > least && inside(lumps.clone(), p)
+    })
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::part::{Part, block, rod};
+    use crate::part::{Does, Part, block, rod};
 
     #[test]
     fn a_hole_takes_its_room_out_of_a_block() {
@@ -208,6 +224,20 @@ mod tests {
             "a look through the hole is free"
         );
         assert!((s.span() - 30.0).abs() < 1e-12);
+    }
+
+    /// A block that is an L from the front and has a corner off from above.
+    #[test]
+    fn what_is_kept_is_what_both_have() {
+        let mut kept = block(20.0, 20.0, 10.0);
+        kept.does = Does::Keep;
+        let part = Part {
+            bodies: vec![block(30.0, 20.0, 10.0), kept],
+        };
+        let s = part.made(&[]);
+        assert!(s.inside([10.0, 10.0, 5.0]) && !s.inside([25.0, 10.0, 5.0]));
+        let mut b = Vec::new();
+        assert!(!s.blocked([25.0, -5.0, 5.0], [0.0, 1.0, 0.0], 1e-6, &mut b));
     }
 
     #[test]

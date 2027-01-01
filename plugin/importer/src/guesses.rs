@@ -54,6 +54,10 @@ pub struct Guesses {
     pub lacks: bool,
     /// The pages and sheets that were not read: their rows, each with what stands behind it (pages.rs).
     pub not_read: Vec<[String; 2]>,
+    /// Where the part and the sheet differ, or two sizes of it, by the check of slice 11: the row, and all of it (again_marks.rs).
+    pub differs: Vec<[String; 2]>,
+    /// What that check could not find on the sheet, and stands at no size.
+    pub unproved: Vec<[String; 2]>,
     /// It is made from tube, and the part is solid: the row, and what stands behind it (hollow.rs).
     pub tube: Option<[String; 2]>,
     /// Circles in its views were left out as numbers of an inspection: the row, and what stands behind it (circles.rs).
@@ -96,6 +100,8 @@ impl Guesses {
             // Which line, and in which view. Where it is there stands in the rows.
             let line = odd.split(". ").next().unwrap_or(odd);
             out.push(format!("Built although one line does not fit: {line}."));
+        } else if let Some([first, _]) = self.differs.first() {
+            out.push(format!("Built although the drawing differs: {first}."));
         }
         let more = [
             self.unit.clone(),
@@ -171,6 +177,10 @@ impl Guesses {
             let first = odd.split(". ").next().unwrap_or(odd);
             out.add(LEFT, "odd", "One line that does not fit the others", &more);
             out.add(LEFT, "odd", first, &more);
+        }
+        for [row, whole] in &self.differs {
+            let more = "The part is built by its sizes all the same. Look at this place first, and change the size that is wrong.";
+            out.add(LEFT, "odd", row, &format!("{whole} {more}"));
         }
         if let Some(sign) = &self.several {
             let more = format!(
@@ -251,6 +261,9 @@ impl Guesses {
             let more = "With two round parts on one sheet they can be the end of the other one, and then this part is wrong. Compare both views.";
             out.add(LOOK, "guess", row, more);
         }
+        for [row, whole] in &self.unproved {
+            out.add(LOOK, "guess", row, whole);
+        }
         out
     }
 
@@ -263,6 +276,8 @@ impl Guesses {
             && !self.lacks
             && self.not_read.is_empty()
             && self.tube.is_none()
+            && self.differs.is_empty()
+            && self.unproved.is_empty()
             && self.circles.is_none()
             && !built.can_be_edge
             && built.params.asked.is_empty()
@@ -295,6 +310,10 @@ impl Guesses {
             (
                 built.assumed.iter().any(is_assumed),
                 "what the drawing does not say was assumed",
+            ),
+            (
+                !self.unproved.is_empty(),
+                "not all of it could be held against the drawing",
             ),
         ];
         let mut all = all.iter().filter(|(is, _)| *is).map(|(_, why)| *why);

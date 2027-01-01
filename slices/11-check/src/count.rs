@@ -10,14 +10,16 @@ use crate::model::{Form, Model, minus, value};
 use crate::ties::Row;
 
 const SMALL: f64 = 1e-9;
+/// Two sums of numbers of a sheet are one number when they differ by less, in its unit: what is left of adding them up.
+const SAME: f64 = 1e-6;
 
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Counted {
     /// Unknowns that no size fixes.
     pub loose: Vec<usize>,
     /// (a size, the others that say the same thing in another way): they are its second witness. A size that only follows
-    /// from itself has none, and none has one whose last digit could be another as well.
-    pub twice: Vec<(usize, Vec<usize>)>,
+    /// from itself has none, and none has one whose last digit could be another as well. Last: whether they say just its number.
+    pub twice: Vec<(usize, Vec<usize>, bool)>,
     /// (sizes that do not agree, by how much).
     pub contradict: Vec<(Vec<usize>, f64)>,
     /// Groups of two sizes or more that say one thing in two ways, agreeing or not.
@@ -152,7 +154,7 @@ pub fn count(model: &Model, x: &[f64], rows: &[Row], steps: &[f64], span: f64) -
                     for &s in &with {
                         if off + SMALL < line.sizes[s].abs() * steps[s] / 2.0 {
                             let others = with.iter().copied().filter(|&o| o != s).collect();
-                            out.twice.push((s, others));
+                            out.twice.push((s, others, off < SAME));
                         }
                     }
                 }

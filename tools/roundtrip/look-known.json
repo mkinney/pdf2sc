@@ -1,0 +1,30 @@
+{
+ "about": "What the importer does not get right yet on SolidCraft's own drawings (#554), for test_looks.py. \"sheets\": the sheets of each merge that are not \"right\", and what they are today; one that is only marked needs no issue. \"looks\": the choices that lose most of their parts, with their issue; with \"wrong\": true a part by chance with this choice may be wrong without a mark, and the issue says so.",
+ "sheets": {
+  "000-flat-mm/slash": {"is": "no part", "issue": 562, "why": "a short size with its number beside the line is not joined"},
+  "001-block-mm/open": {"is": "no part", "issue": 562, "why": "a short size with its number beside the line is not joined"},
+  "002-turned-mm/usual": {"is": "marked", "why": "no line on the sheet is dashed, so it is assumed that nothing is hidden"},
+  "002-turned-mm/comma": {"is": "marked", "why": "as its usual sheet"},
+  "003-flat-inch/asme": {"is": "marked", "why": "the 3 of a border zone stands near a size"},
+  "004-block-inch/below": {"is": "marked", "why": "the height of some areas is a guess, and the second unit is taken for a word of its own"},
+  "004-block-inch/exact": {"is": "no part", "issue": 563, "why": "a short size in a box is not read"},
+  "005-turned-inch/first": {"is": "marked", "why": "no line on the sheet is dashed, so it is assumed that nothing is hidden"},
+  "005-turned-inch/closed": {"is": "marked", "why": "as its usual sheet"},
+  "005-turned-inch/paper": {"is": "marked", "why": "diameters stand close together, and two are measured from the lines"},
+  "plain/dot": {"is": "no part", "issue": 558, "why": "a dot that is drawn with curves is not seen as the end of a line"},
+  "plain/circle": {"is": "no part", "issue": 559, "why": "no rule makes an open circle the end of a line"},
+  "plain/no-ends": {"is": "no part", "issue": 560, "why": "a line with nothing at its ends is read in a picture only"},
+  "plain/uneven": {"is": "no part", "issue": 561, "why": "+ and - that differ stand as words of their own"},
+  "plain/outlines": {"is": "no part", "issue": 492, "why": "letters that are drawn as outlines are not read"}
+ },
+ "looks": {
+  "dot": {"issue": 558, "why": "a dot that is drawn with curves is not seen as the end of a line"},
+  "circle": {"issue": 559, "why": "no rule makes an open circle the end of a line"},
+  "no-ends": {"issue": 560, "why": "a line with nothing at its ends is read in a picture only"},
+  "uneven": {"issue": 561, "why": "+ and - that differ stand as words of their own"},
+  "slash": {"issue": 562, "why": "a short size with its number beside the line is not joined"},
+  "open": {"issue": 562, "why": "a short size with its number beside the line is not joined"},
+  "exact": {"issue": 563, "why": "a short size in a box is not read"},
+  "outlines": {"issue": 492, "why": "letters that are drawn as outlines are not read"}
+ }
+}

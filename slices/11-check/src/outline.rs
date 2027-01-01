@@ -3,7 +3,7 @@
 //! piece between that cut and the arc where the corner points outward, minus it where the corner points inward.
 //! Provenance: original code; school geometry.
 
-use crate::geo::{P2, far, on_arc, ray_circle};
+use crate::geo::{P2, far, on_arc, ray_circle, within};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Edge {
@@ -28,8 +28,22 @@ impl Edge {
                 [a[0].min(b[0]), a[1].min(b[1])],
                 [a[0].max(b[0]), a[1].max(b[1])],
             ),
-            // The whole circle: a little too large is the careful side for all who ask.
-            Edge::Arc { c, r, .. } => ([c[0] - r, c[1] - r], [c[0] + r, c[1] + r]),
+            // Its two ends, and where it is farthest out along an axis.
+            Edge::Arc { c, r, from, sweep } => {
+                let at = |a: f64| [c[0] + r * a.cos(), c[1] + r * a.sin()];
+                let quarters = (0..4).map(|n| f64::from(n) * crate::geo::FULL / 4.0);
+                let out = quarters.filter(|a| on_arc(*a, from, sweep, 1e-9)).map(at);
+                let all = out.chain([at(from), at(from + sweep)]);
+                all.fold(
+                    ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]),
+                    |(low, high), p| {
+                        (
+                            [low[0].min(p[0]), low[1].min(p[1])],
+                            [high[0].max(p[0]), high[1].max(p[1])],
+                        )
+                    },
+                )
+            }
         }
     }
 }
@@ -138,7 +152,8 @@ impl Outline {
 
     pub fn inside(&self, p: P2) -> bool {
         for bow in &self.bows {
-            if far(p, bow.c) < bow.r && side(bow.a, bow.b, p) * side(bow.a, bow.b, bow.corner) > 0.0
+            if within(p, bow.c, bow.r)
+                && side(bow.a, bow.b, p) * side(bow.a, bow.b, bow.corner) > 0.0
             {
                 return bow.adds;
             }
@@ -231,6 +246,19 @@ mod tests {
         assert!(o.inside([4.3, 4.3]), "the fill of the round");
         assert!(!o.inside([5.5, 5.5]));
         assert!(o.inside([2.0, 8.0]) && o.inside([8.0, 2.0]));
+    }
+
+    #[test]
+    fn the_box_of_an_arc_ends_where_the_arc_does() {
+        let quarter = Edge::Arc {
+            c: [1.0, 1.0],
+            r: 2.0,
+            from: 0.0,
+            sweep: crate::geo::FULL / 4.0,
+        };
+        let (low, high) = quarter.reach();
+        assert!((low[0] - 1.0).abs() < 1e-9 && (low[1] - 1.0).abs() < 1e-9);
+        assert!((high[0] - 3.0).abs() < 1e-9 && (high[1] - 3.0).abs() < 1e-9);
     }
 
     #[test]

@@ -44,7 +44,7 @@
 
 9 plugin/src/build: bent.rs corners.rs diameters.rs drill_points.rs ends.rs flat.rs flat_plan.rs from_lines.rs net.rs no_flat_side.rs one_plate.rs plate_side.rs prism.rs steps.rs turned.rs turned_reading.rs
 
-10 plugin/src/build: about.rs across.rs advice.rs alike.rs angles.rs aside.rs axis_holes.rs behind.rs bites.rs bolt_circle.rs chamfer_note.rs chamfers.rs counts.rs diagonal.rs drawn_holes.rs equal.rs equal_chamfers.rs explain.rs far_side.rs flat_holes.rs follows.rs harmless.rs lack.rs lengths.rs mouth_cuts.rs mouths.rs no_drill.rs no_round.rs noted_turns.rs own.rs ready.rs reference.rs round_sizes.rs side_drill.rs side_holes.rs side_walls.rs slots.rs tap_drill.rs tap_lines.rs tap_marks.rs tap_words.rs thread_groups.rs thread_note.rs thread_table.rs thread_words.rs threads.rs tolerances.rs unplaced.rs unused.rs windows.rs
+10 plugin/src/build: about.rs across.rs advice.rs alike.rs angles.rs aside.rs axis_holes.rs behind.rs bites.rs bolt_circle.rs chamfer_note.rs chamfers.rs counts.rs diagonal.rs drawn_holes.rs equal.rs equal_chamfers.rs explain.rs far_side.rs flat_holes.rs follows.rs harmless.rs lack.rs lengths.rs mouth_cuts.rs mouths.rs no_drill.rs no_round.rs noted_turns.rs own.rs ready.rs reference.rs rims.rs round_sizes.rs side_drill.rs side_holes.rs side_walls.rs slots.rs tap_drill.rs tap_lines.rs tap_marks.rs tap_words.rs thread_groups.rs thread_note.rs thread_table.rs thread_words.rs threads.rs tolerances.rs unplaced.rs unused.rs windows.rs
 10 slices/10-features/src: build.rs doubt.rs draft.rs drawn.rs explain.rs feature.rs frame.rs lib.rs nodes.rs note.rs rest.rs roles.rs shapes.rs sizes.rs sort.rs tokens.rs walls.rs words.rs
 10 slices/10-features/tests: note_forms.rs sheets.rs words.rs
 
@@ -54,10 +54,11 @@
 10b slices/10b-depth/src: doubt.rs lib.rs material.rs witness.rs
 10b slices/10b-depth/tests: depth.rs notes.rs settled.rs
 
-11 plugin/importer/src: compare.rs curves.rs cutters.rs edges.rs meet.rs path.rs shot.rs solid.rs surfaces.rs volume.rs
-11 plugin/src/build: apart_curves.rs fine_sides.rs hole_ends.rs in_rows.rs inside.rs look.rs look_ask.rs look_bend.rs look_curve.rs look_hidden.rs look_middle.rs look_mouth.rs look_odd.rs look_thread.rs lost.rs over.rs rounded.rs sheet.rs small_sides.rs
+11 plugin/importer/src: again.rs again_drawn.rs again_loops.rs again_num.rs again_part.rs again_sheet.rs again_strokes.rs compare.rs curves.rs cutters.rs edges.rs meet.rs path.rs shot.rs solid.rs surfaces.rs volume.rs
+11 plugin/src/build: apart_curves.rs fine_sides.rs hole_ends.rs in_rows.rs inside.rs look.rs look_ask.rs look_bend.rs look_curve.rs look_hidden.rs look_middle.rs look_mouth.rs look_odd.rs look_thread.rs looked.rs lost.rs over.rs rounded.rs sheet.rs small_sides.rs
 
-12 plugin/importer/src: ask.rs circles.rs design.rs doubts.rs features.rs formula.rs guesses.rs holes.rs hollow.rs kept.rs mark.rs measured.rs model.rs not_built.rs nothing.rs one_plate.rs pages.rs points.rs reasons.txt report.rs rows.rs sha256.rs stands.rs texts.rs thoughts.rs unread.rs without.rs words.rs
+12 plugin/importer/src: again_marks.rs ask.rs circles.rs design.rs doubts.rs features.rs formula.rs guesses.rs holes.rs hollow.rs kept.rs mark.rs measured.rs model.rs not_built.rs nothing.rs one_plate.rs pages.rs params.rs points.rs reasons.txt report.rs rows.rs sha256.rs stands.rs texts.rs thoughts.rs unread.rs without.rs words.rs
+12 plugin/src: sketches.rs
 
 road plugin/importer/src: all_outputs.rs component.rs either_way.rs levels.rs lib.rs one_size.rs opened.rs part.rs saved.rs sheet.rs sizes.rs some_views.rs tried.rs want.rs
 road plugin/src/build: given.rs known.rs mod.rs num.rs plan.rs plan_told.rs stopped.rs work.rs

@@ -3,7 +3,7 @@
 use pdf2sc_check::draw::{Drawn, Frame, cut_open, draw};
 use pdf2sc_check::flat::Path;
 use pdf2sc_check::geo::FULL;
-use pdf2sc_check::part::{Body, Corner, Num, Part, Shape, block, rod};
+use pdf2sc_check::part::{Body, Corner, Does, Num, Part, Shape, block, rod};
 
 fn view(bodies: Vec<Body>, frame: Frame) -> Drawn {
     draw(&Part { bodies }.made(&[]), &frame)
@@ -51,7 +51,7 @@ fn pushed(axis: usize, corners: &[(f64, f64, f64)], from: f64, to: f64, cut: boo
             from: Num::fixed(from),
             to: Num::fixed(to),
         },
-        cut,
+        does: if cut { Does::Cut } else { Does::Add },
     }
 }
 
@@ -214,6 +214,26 @@ fn a_section_shows_the_walls_of_a_hole_as_seen_lines() {
     assert_eq!(count(&d), (6, 0, 0, 0), "{:?}", d.pieces);
 }
 
+/// A seat for a screw, 2 wide around its mouth: cut through its axis, the mouth is two lines aslant. Beside the axis it is a curve.
+#[test]
+fn a_section_through_the_axis_of_a_cone_shows_two_lines_aslant() {
+    let solid = Part {
+        bodies: vec![
+            block(30.0, 20.0, 10.0),
+            rod(2, [10.0, 8.0], [6.0, 6.0], 0.0, 10.0, true),
+            rod(2, [10.0, 8.0], [6.0, 10.0], 8.0, 10.0, true),
+        ],
+    }
+    .made(&[]);
+    let at = |y: f64| draw(&cut_open(&solid, &Frame::FRONT, -y), &Frame::FRONT);
+    let d = at(8.0);
+    assert!(!d.cannot, "{:?}", d.pieces);
+    let slope = 2.0 * 2f64.sqrt();
+    let aslant = |l: &&f64| (**l - slope).abs() < 1e-3;
+    assert_eq!(lengths(&d, true).iter().filter(aslant).count(), 2);
+    assert!(at(7.0).cannot);
+}
+
 #[test]
 fn a_hole_across_a_round_bar_is_refused() {
     let d = view(
@@ -234,4 +254,28 @@ fn a_hole_across_a_round_bar_is_refused() {
         )
         .cannot
     );
+}
+
+/// SolidCraft's picture of a part leaves out an edge with a bend of less than 10 degrees, and the look of the builder goes by it.
+#[test]
+fn an_edge_with_a_slight_bend_may_be_left_out_and_any_other_is_drawn() {
+    for tenths in 5..300 {
+        let bend = f64::from(tenths) / 10.0;
+        if (bend - 10.0).abs() < 0.5 {
+            continue;
+        }
+        let low = 30.0 - 40.0 * bend.to_radians().tan();
+        let corners = [
+            (0.0, 0.0),
+            (100.0, 0.0),
+            (100.0, low),
+            (60.0, 30.0),
+            (0.0, 30.0),
+        ];
+        let body = pushed(1, &corners.map(|(a, b)| (a, b, 0.0)), 0.0, 50.0, false);
+        let above = view(vec![body], Frame::ABOVE);
+        let slight = usize::from(bend < 10.0);
+        assert_eq!(count(&above).0, 5 - slight, "{bend} degrees");
+        assert_eq!(above.slight.len(), slight, "{bend} degrees");
+    }
 }

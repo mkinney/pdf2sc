@@ -1,7 +1,8 @@
 //! The one line of a view that no other line supports (#201): which one it is, and which sizes lead there. With a clear yes of the person the part is built all the same, and these sizes say "?? check this:".
 //! Decision: docs/decisions/201-asked.md. Provenance: original code; plane geometry.
 
-use super::look::{built, unlike};
+use super::look::{built, looked};
+use super::looked::Looked;
 use super::page::{Line, dist, near};
 use super::sheet::{Marked, Sheet};
 use crate::measure::tidy;
@@ -86,9 +87,13 @@ fn sizes_at(sheet: &Sheet, k: usize, at: f64) -> Vec<usize> {
     out
 }
 
-/// The one straight line without which the whole drawing looks like the part. None when more than that is wrong. `unit`: how many
-/// mm one of the drawing is, and its sign.
-fn odd(sheet: &Sheet, shots: &[Value], (factor, sign): (f64, &str)) -> Option<Odd> {
+/// The one straight line without which the whole drawing looks like the part, and what that look has worked out. None when more than
+/// that is wrong. `unit`: how many mm one of the drawing is, and its sign.
+fn odd(
+    sheet: &Sheet,
+    shots: &[Value],
+    (factor, sign): (f64, &str),
+) -> Option<(Odd, Option<Looked>)> {
     let (scale, parts) = built(sheet, shots).ok()?;
     if sheet
         .views
@@ -103,9 +108,9 @@ fn odd(sheet: &Sheet, shots: &[Value], (factor, sign): (f64, &str)) -> Option<Od
         for (n, line) in sheet.views[i].seen.lines.iter().enumerate() {
             let mut all = sheet.clone();
             all.views[i].seen.lines.remove(n);
-            if unlike(&all, shots).is_err() {
+            let Ok(looked) = looked(&all, shots) else {
                 continue;
-            }
+            };
             let k = across(line).unwrap_or(0);
             let (view, at) = (&part.view, middle(line)[k]);
             let long = |points: f64| {
@@ -113,7 +118,7 @@ fn odd(sheet: &Sheet, shots: &[Value], (factor, sign): (f64, &str)) -> Option<Od
                 format!("{long} {sign}")
             };
             let (from, end) = [(view.x0, "left"), (view.y0, "upper")][k];
-            return Some(Odd {
+            let odd = Odd {
                 line: *line,
                 view: view.called(),
                 place: format!(
@@ -122,7 +127,8 @@ fn odd(sheet: &Sheet, shots: &[Value], (factor, sign): (f64, &str)) -> Option<Od
                     long((at - from).abs())
                 ),
                 sizes: sizes_at(sheet, k, at),
-            });
+            };
+            return Some((odd, looked));
         }
     }
     None
@@ -141,19 +147,23 @@ impl Yes {
     }
 }
 
-/// `unlike`, and when only one line is wrong, that line. With a yes to it the part is as good as one that looks like its drawing,
-/// and the line comes back for the marks.
+/// The line that a person said yes to, and what the look has worked out.
+pub type Agreed = (Option<Odd>, Option<Looked>);
+
+/// What `look.rs` has worked out, and when only one line is wrong, that line. With a yes to it the part is as good as one that looks
+/// like its drawing, and the line comes back for the marks.
 pub fn agree(
     sheet: &Sheet,
     shots: &[Value],
     unit: (f64, &str),
     yes: Option<Yes>,
-) -> Result<Option<Odd>, (String, Option<Odd>)> {
-    let Err(why) = unlike(sheet, shots) else {
-        return Ok(None);
+) -> Result<Agreed, (String, Option<Odd>)> {
+    let why = match looked(sheet, shots) {
+        Ok(looked) => return Ok((None, looked)),
+        Err(why) => why,
     };
     match odd(sheet, shots, unit) {
-        Some(odd) if yes.is_some_and(|yes| yes.means(&odd)) => Ok(Some(odd)),
-        odd => Err((why, odd)),
+        Some((odd, looked)) if yes.is_some_and(|yes| yes.means(&odd)) => Ok((Some(odd), looked)),
+        odd => Err((why, odd.map(|o| o.0))),
     }
 }

@@ -2,6 +2,7 @@
 //! it before anything is written, are those of the plugin and of the importer: their code is used here, not repeated.
 //! Provenance: original code; the file is that of SolidCraft v0.75.0 (design.rs, zip.rs).
 
+mod again;
 mod design;
 mod png;
 mod zip;
@@ -24,6 +25,9 @@ mod meet;
 mod model;
 #[path = "../../importer/src/not_to_scale.rs"]
 mod not_to_scale;
+#[allow(dead_code)] // the rows of the report are the importer's
+#[path = "../../importer/src/params.rs"]
+mod params;
 #[allow(dead_code)] // `refusal` is a way of the importer only
 #[path = "../../importer/src/part.rs"]
 mod part;
@@ -65,6 +69,16 @@ mod ask {
                 pictured: false,
             }
         }
+    }
+}
+
+/// As `again`: the page has no marks of the check.
+mod again_marks {
+    use crate::{again::Again, ask::Question};
+    use std::collections::BTreeMap;
+
+    pub fn marks(_: &Again, _: &mut BTreeMap<usize, Vec<Question>>) -> Vec<(usize, String)> {
+        Vec::new()
     }
 }
 

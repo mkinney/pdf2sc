@@ -1,11 +1,13 @@
 """Draws a plan (plan.py) as a sheet with solidcraft-cli and writes its PDF (#8): scale and paper by the size of the
 part, sizes in rows beside their view, callouts in a column. Returns every size that was set, with its text, its place
-and what it measures. The scales and the distances of the rows are choices of ours. Original code."""
+and what it measures. The scales and the distances of the rows are choices of ours. The look is the usual one, or another of
+sheet_look.py (#554). Original code."""
 
 from cad import CadError, Late, run
 from fixed import key, overlap, said
-from plan import digits
+from look_sets import command, replies
 from shape import LeftOut, VIEWS
+from sheet_look import NAMED, Look
 
 SCALES = [(20, 1), (10, 1), (5, 1), (2, 1), (1, 1), (1, 2), (1, 5), (1, 10), (1, 20), (1, 50), (1, 100), (1, 200), (1, 500)]
 PAPERS = [("iso-a3-part", 420, 297), ("iso-a2-part", 594, 420), ("iso-a1-part", 841, 594)]
@@ -20,24 +22,20 @@ SMALLEST = 1.2  # mm on paper: anything smaller cannot be read
 DENSITY = 2.7  # g/cm3: only so that the title block has a weight that belongs to the volume
 
 
-def text_of(size):
-    number = f"{size['value']:.{digits(size['value'])}f}"
-    sign = {"diameter": "Ø", "radius": "R"}.get(size["kind"], "")
-    times = f"{size['count']}× " if size["count"] > 1 else ""
-    depth = f" x {size['depth']:.{digits(size['depth'])}f} DEEP" if size["depth"] else ""
-    return f"{times}{sign}{number}{' ' + size['words'] if size['words'] else ''}{depth}"
+USUAL = Look().on(False)
+OTHER = {"above": "below", "below": "above", "left": "right", "right": "left"}
 
 
-def rows_of(sizes, scale):
+def rows_of(sizes, scale, look):
     """Puts dimension lines side by side into rows, the shortest next to the view."""
     rows = []
     for size in sorted(sizes, key=lambda s: s["reach"][1] - s["reach"][0]):
         low, high = (v * scale for v in size["reach"])
         size["short"] = high - low < TIGHT
         if size["short"]:
-            high += LETTER * len(text_of(size)) + 6
+            high += LETTER * len(look.text(size)) + 6
         else:
-            extra = max(0, LETTER * len(text_of(size)) + 4 - (high - low)) / 2
+            extra = max(0, LETTER * len(look.text(size)) + 4 - (high - low)) / 2
             low, high = low - extra, high + extra
         # The outer sizes stay outside: a row is used again only by one that lies beside all of its lines.
         row = next((i for i, taken in enumerate(rows) if all(high < a + 0.1 or low > b - 0.1 for a, b in taken)), None)
@@ -53,8 +51,8 @@ def rows_of(sizes, scale):
 class Layout:
     """Where the views and the rows of sizes stand on the paper at one scale."""
 
-    def __init__(self, plan, scale, paper):
-        self.plan, self.scale = plan, scale
+    def __init__(self, plan, scale, paper, look):
+        self.plan, self.scale, self.look = plan, scale, look
         self.box = {}
         margins = {}
         lows, highs = plan.shape.box
@@ -66,19 +64,19 @@ class Layout:
             upright = [s for s in plan.lengths if s["view"] == view and not s["across"]]
             sides = [s for s in plan.rounds if s["view"] == view and s["side"]]
             calls = [s for s in plan.rounds if s["view"] == view and not s["side"]]
-            n, m = rows_of(across, scale), rows_of(upright, scale)
+            n, m = rows_of(across, scale, look), rows_of(upright, scale, look)
             for s in sides:
                 s["row"] = 0
-            down = FIRST + ROW * n if n else 6
-            right = 14 + LETTER * max(len(text_of(s)) for s in calls) if calls else 6
+            down = FIRST + ROW * look.high * n if n else 6
+            right = 14 + LETTER * max(len(look.text(s)) for s in calls) if calls else 6
             right = max(right, 8 + 16 * len(sides)) if sides else right
-            margins[view] = {"left": FIRST + ROW * m if m else 6, "right": right, "down": 6 if view == "above" else down, "up": down if view == "above" else 10}
+            margins[view] = {"left": FIRST + ROW * look.high * m if m else 6, "right": right, "down": 6 if self.is_up(view) else down, "up": down if self.is_up(view) else 10}
             room = margins[view]
             for list_, ends, near, far in ((across, (u[0], u[1]), "left", "right"), (upright, (v[0], v[1]), "down", "up")):
                 for s in list_:  # the middle of a large arc can lie beside the part, and a short size has its number there
                     room[near] = max(room[near], ends[0] * scale - s["span"][0] + 2)
                     room[far] = max(room[far], s["span"][1] - ends[1] * scale + 2)
-            column = (CALL * len(calls) - (v[1] - v[0]) * scale) / 2
+            column = (CALL * look.high * len(calls) - (v[1] - v[0]) * scale) / 2
             room.update(up=max(room["up"], column), down=max(room["down"], column))
             if plan.cut and view == "left":
                 margins[view].update(up=MARK + 6, down=MARK + 6)
@@ -87,6 +85,8 @@ class Layout:
                 return
         size = lambda view: ((self.box[view][1] - self.box[view][0]) * scale, (self.box[view][3] - self.box[view][2]) * scale)
         columns, lines = [["left"], ["front", "above", "below"], ["right"]], [["below"], ["left", "front", "right"], ["above"]]
+        if look.first:
+            columns, lines = columns[::-1], lines[::-1]
         self.centre = {view: [0.0, 0.0] for view in plan.views}
         ends = []
         for k, (groups, near, far) in enumerate(((columns, "left", "right"), (lines, "down", "up"))):
@@ -106,6 +106,10 @@ class Layout:
         for c in self.centre.values():
             c[0] += EDGE[0] + max(0, (wide - ends[0]) / 2)
             c[1] += TITLE + max(0, (high - ends[1]) / 2)
+
+    def is_up(self, view):
+        """Do its sizes stand above it, away from the front view?"""
+        return view == ("below" if self.look.first else "above")
 
     def on_paper(self, view, u, v):
         a, b, c, d = self.box[view]
@@ -131,7 +135,7 @@ class Bad(Exception):
     """These sizes cannot stand on the sheet: (sizes, why)."""
 
 
-def arrange(plan):
+def arrange(plan, look):
     """The largest preferred scale on the smallest paper that shows the part well, or Bad."""
     if not plan.lengths + plan.rounds:
         raise LeftOut("no size that a view can carry")
@@ -143,9 +147,9 @@ def arrange(plan):
         raise Bad(far, "a middle far off the part")
     sizes = [s["value"] for s in plan.lengths + plan.rounds]
     fallback, crowded = None, None
-    for paper in PAPERS:
+    for paper in look.papers or PAPERS:
         for of, to in SCALES:
-            layout = Layout(plan, of / to, paper)
+            layout = Layout(plan, of / to, paper, look)
             crowded = layout if layout.crowded else crowded
             if layout.crowded or not layout.fits:
                 continue
@@ -167,32 +171,37 @@ def arrange(plan):
     raise Bad(sorted(full, key=lambda s: s["value"])[:max(1, len(full) // 5)], "too many sizes for one side of a view")
 
 
-def draw(plan, title, design, pdf):
+def draw(plan, title, design, pdf, look=USUAL):
     """Draws the sheet. A size that cannot stand on it leaves the part out; when gaps are allowed, only the size goes."""
     while True:
         try:
-            return draw_all(plan, title, design, pdf)
+            return draw_all(plan, title, design, pdf, look)
         except Bad as bad:
             sizes, why = bad.args
             plan.miss(why)
             plan.without(sizes)
 
 
-def draw_all(plan, title, design, pdf):
+def draw_all(plan, title, design, pdf, look):
     """Draws the sheet, saves it as `design` and `pdf`. Returns the sizes that were set and what the check found."""
-    layout = arrange(plan)
+    layout = arrange(plan, look)
     shape = plan.shape
     direction = lambda axis, sign: [sign * c for c in shape.frame[axis]]
-    look = lambda view: {"direction": direction(VIEWS[view][2][0], -VIEWS[view][2][1]), "up": direction(*VIEWS[view][1])}
+    camera = lambda view: {"direction": direction(VIEWS[view][2][0], -VIEWS[view][2][1]), "up": direction(*VIEWS[view][1])}
     style = "visible" if plan.spin else "visible_hidden"
     first = "left" if plan.cut else "front"
+    angle = "first" if look.first else "third"
+    cells = {"title": title, "identification_number": title, "mass": f"{shape.volume * DENSITY / 1e6:.4g} kg", "material": f"{DENSITY} g/cm³",
+             "general_tolerances": f"All sizes in {NAMED[look.unit]}. {angle.capitalize()}-angle projection."}
+    template = PAPERS[0][0] if look.papers else layout.paper[0]
     made = run([
-        ("drawing.create", {"name": "Drawing", "template": layout.paper[0], "units": "mm", "projection": "third", "reply": "short"}),
+        ("drawing.create", {"name": "Drawing", "template": template, "units": look.unit, "projection": angle, "reply": "short", **look.create}),
+        *([("drawing.set", look.drawing)] if look.drawing else []),
+        *([("drawing.sheet.set", {"sheet": "Sheet 1", "size": {"custom": {"sides_mm": list(layout.paper[1:])}}})] if look.papers else []),
         # The block of 180 x 61 mm that TITLE keeps free. A new drawing has a smaller one since SolidCraft 0.75.0, with fewer cells.
-        ("drawing.sheet.set", {"sheet": "Sheet 1", "title_block": "iso-7200"}),
-        ("drawing.sheet.set", {"sheet": "Sheet 1", "scale": layout.name, "title_block_overrides": {
-            "title": title, "identification_number": title, "mass": f"{shape.volume * DENSITY / 1e6:.4g} kg", "material": f"{DENSITY} g/cm³", "general_tolerances": "All sizes in mm. Third-angle projection."}}),
-        ("drawing.view.base", {"sheet": "Sheet 1", "view": look(first), "position_mm": layout.centre[first], "visual_style": style}),
+        ("drawing.sheet.set", {"sheet": "Sheet 1", "title_block": look.block or None}),
+        ("drawing.sheet.set", {"sheet": "Sheet 1", "scale": layout.name, **look.sheet, **({"title_block_overrides": cells} if look.block else {})}),
+        ("drawing.view.base", {"sheet": "Sheet 1", "view": camera(first), "position_mm": layout.centre[first], "visual_style": style}),
     ], start=shape.path, save=design)
     drawing, views = made[0]["id"], {first: made[-1]["view"]}
     steps, names = [("drawing.open", {"drawing": drawing})], [None]
@@ -206,9 +215,9 @@ def draw_all(plan, title, design, pdf):
     for view in plan.views:
         if view not in (first, "front"):
             if plan.cut:
-                steps.append(("drawing.view.base", {"sheet": "Sheet 1", "view": look(view), "position_mm": layout.centre[view], "visual_style": style}))
+                steps.append(("drawing.view.base", {"sheet": "Sheet 1", "view": camera(view), "position_mm": layout.centre[view], "visual_style": style}))
             else:
-                steps.append(("drawing.view.projected", {"parent": views["front"], "side": view, "place": {"aligned": layout.centre[view][0 if view in ("left", "right") else 1]}}))
+                steps.append(("drawing.view.projected", {"parent": views["front"], "side": OTHER[view] if look.first else view, "place": {"aligned": layout.centre[view][0 if view in ("left", "right") else 1]}}))
             names.append(view)
     made = run(steps, start=design, save=design)
     views.update({name: reply["view"] for name, reply in zip(names, made) if name})
@@ -216,24 +225,27 @@ def draw_all(plan, title, design, pdf):
     steps += [("drawing.auto_center_mark.set", {"view": v, "enabled": True}) for v in views.values()]
     ahead = len(steps)
     sizes = plan.lengths + plan.rounds
-    steps += [("drawing.dimension.add", {"view": views[s["view"]], **dimension(layout, s, sizes)}) for s in sizes]
+    # A set is one command for several sizes: it stands where the first of them does.
+    each = [s for s in sizes if s.get("set", {}).get("members", [s])[0] is s]
+    steps += [("drawing.dimension.add", {"view": views[s["view"]], **dimension(layout, s, sizes)}) for s in each]
     steps += [("drawing.check", {}), ("drawing.scene", {"sheet": "Sheet 1"}),
-              ("drawing.export", {"sheet": "Sheet 1", "format": "pdf", "path": str(pdf), "stamp": False})]
+              ("drawing.export", {"sheet": "Sheet 1", "format": "pdf", "path": str(pdf), "stamp": False, **look.export})]
     try:
         made = run(steps, start=design, save=design)
     except Late:
         raise
     except CadError as error:
-        if error.step is None or not 0 <= error.step - ahead < len(sizes):
+        if error.step is None or not 0 <= error.step - ahead < len(each):
             raise
-        refused = sizes[error.step - ahead]
+        refused = each[error.step - ahead]
         if refused.get("others"):  # some files hold one edge of a round as a free curve, and the next one as a circle
             refused["edge"] = refused["others"].pop(0)
-            return draw_all(plan, title, design, pdf)
+            return draw_all(plan, title, design, pdf, look)
         if plan.shape.gaps.strict:
             raise
-        raise Bad([sizes[error.step - ahead]], "a size that SolidCraft refuses") from error
-    out = [placed(s, reply, layout) for s, reply in zip(sizes, made[ahead:])]
+        raise Bad([refused], "a size that SolidCraft refuses") from error
+    said_by = {id(m): r for s, reply in zip(each, made[ahead:]) for m, r in (zip(s["set"]["members"], replies(s["set"], reply)) if "set" in s else [(s, reply)])}
+    out = [placed(s, said_by[id(s)], layout) for s in sizes]
     lost = [s for s, o in zip(sizes, out) if o is None]
     if lost:
         raise Bad(lost, "a size that did not come onto the sheet with its two arrows")
@@ -248,23 +260,27 @@ def dimension(layout, s, sizes):
     """What drawing.dimension.add takes for this size."""
     body, back = layout.plan.shape.body, layout.plan.shape.frame
     a, b, c, d = layout.box[s["view"]]
-    out = {"decimals": digits(s["value"])}
+    look = layout.look
+    out = look.more(s)
+    grip = lambda p: {"centre": {"body": body, "index": p["edge"]}} if p["kind"] == "centre" else {"point": [sum(back[k][i] * p["point"][k] for k in range(3)) for i in range(3)]}
+    if "set" in s:
+        out = {k: v for k, v in out.items() if k not in ("decimals", "role")}  # a set takes no box
+        return {**out, **command(layout, s["set"], grip, FIRST, ROW * look.high), **({} if look.fraction else {"decimals": max(look.decimals(m["value"]) for m in s["set"]["members"])})}
     if s["kind"] == "length":
-        up = s["view"] == "above" and s["across"]
+        up = layout.is_up(s["view"]) and s["across"]
         side = max if up else min
         chosen = [side((p for p in list_ if p["hidden"] == list_[0]["hidden"]), key=lambda p: p["other"]) for list_ in s["picks"]]
         if all(p["kind"] == "face" for p in chosen):
             out["kind"] = {"faces": {k: {"body": body, "index": p["face"]} for k, p in zip("ab", chosen)}}
         else:
-            grip = lambda p: {"centre": {"body": body, "index": p["edge"]}} if p["kind"] == "centre" else {"point": [sum(back[k][i] * p["point"][k] for k in range(3)) for i in range(3)]}
             out["kind"] = {"linear": {"a": grip(chosen[0]), "b": grip(chosen[1]), "direction": "horizontal" if s["across"] else "vertical"}}
-        away = FIRST + ROW * s["row"]
+        away = FIRST + ROW * look.high * s["row"]
         low, high = s["reach"]
         middle = [(low + high) / 2, (d if up else c)] if s["across"] else [a, (low + high) / 2]
         x, y = layout.on_paper(s["view"], *middle)
         x, y = (x, y + away if up else y - away) if s["across"] else (x - away, y)
         if s["short"]:
-            step = (high - low) * layout.scale / 2 + 4 + LETTER * len(text_of(s)) / 2
+            step = (high - low) * layout.scale / 2 + 4 + LETTER * len(look.text(s)) / 2
             x, y = (x + step, y) if s["across"] else (x, y + step)
         out["text_to_mm"] = [x, y]
         return out
@@ -280,8 +296,8 @@ def dimension(layout, s, sizes):
     k = [t is s for t in mine].index(True)
     x, _ = layout.on_paper(s["view"], b, d)
     middle = layout.on_paper(s["view"], b, (c + d) / 2)[1]
-    out["text_to_mm"] = [x + 12 + LETTER * len(text_of(s)) / 2, middle + CALL * (k - (len(mine) - 1) / 2)]
-    out["override_text"] = text_of({**s, "value": 0}).replace({"diameter": "Ø0", "radius": "R0"}[s["kind"]], "{value}")
+    out["text_to_mm"] = [x + 12 + LETTER * len(look.text(s)) / 2, middle + CALL * look.high * (k - (len(mine) - 1) / 2)]
+    out["override_text"] = look.typed(s)
     return out
 
 
@@ -293,7 +309,7 @@ def placed(s, reply, layout):
     boxes = drawn.get("text_boxes") or []
     # SolidCraft writes ⌀ since 0.73.0, before that Ø. The page reads both as Ø (web/page/read-words.js), and so it is here.
     out = {"view": s["view"], "kind": s["kind"], "count": s["count"], "words": s["words"],
-           "text": (reply.get("text") or "").replace("⌀", "Ø") or None, "says": reply.get("value"), "status": reply.get("status"), "hidden": s.get("hidden", False),
+           "text": layout.look.plain(reply.get("text")), "printed": reply.get("text"), "says": reply.get("value"), "status": reply.get("status"), "hidden": s.get("hidden", False), "extra": s.get("extra", False),
            "at": page([sum(p[i] for p in boxes[0]) / 4 for i in (0, 1)]) if boxes else None,
            "box": [page(p) for p in boxes[0]] if boxes else None, "round_key": key(s["round"]) if "round" in s else None,
            "tips": [page(a["tip"]) for a in drawn.get("arrows", [])]}
@@ -305,7 +321,7 @@ def placed(s, reply, layout):
             raise
         return None
     out["slip"] = max(abs(out["value"] - s["value"]), abs((out["depth"] or 0) - (s["depth"] or 0)))
-    if "spots" not in s and len(out["tips"]) != 2:
+    if "spots" not in s and "set" not in s and len(out["tips"]) != 2 and layout.look.sheet.get("terminator") != "none":
         return None
     wide, tall = (v * 72 / 25.4 for v in layout.paper[1:])
     if not all(0 <= x <= wide and 0 <= y <= tall for x, y in out["tips"] + (out["box"] or [])):

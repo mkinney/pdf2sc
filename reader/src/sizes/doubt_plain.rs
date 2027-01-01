@@ -95,7 +95,7 @@ impl Doubt {
                 "Some lines of this sheet fit their numbers in mm, and others in inches. Look in which unit this one is."
             }
             Self::DepthUnit => {
-                "This depth names no unit, and that of its hole is not sure. It was taken in the unit of the sheet. Look whether that is meant."
+                "It names no unit, and the other numbers of its note do not say for sure which one it has. It was taken in the unit of the sheet. Look whether that is meant."
             }
             Self::WhichCircle => {
                 "One arrow stands here for more than one size, and the circles do not show which of them has this one. Look which circle it is."

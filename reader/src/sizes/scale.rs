@@ -1,10 +1,13 @@
 //! The scale of a page: what the lengths of its lines say, and what the title block says.
 //! Provenance: port of `lengthsSay`, `off` and `weigh` in `web/page/read.js`, of this repository.
 
-use super::Unit;
 use super::assign::Done;
+use super::geometry::to_segment;
 use super::join::{Drawn, Item};
-use super::said::Said;
+use super::pairs::Pair;
+use super::said::{Said, scale_of};
+use super::{Size, Unit};
+use crate::shapes::{Point, distance};
 
 /// Of a length: a CAD program draws exactly.
 const TIGHT: f64 = 0.006;
@@ -85,6 +88,8 @@ pub enum State {
 /// sheet that was printed smaller has them all, and a large detail has many.
 const MOST: usize = 3;
 const FEW: usize = 5;
+/// Times the height of a number: so far from its middle another line can be the one that it belongs to.
+const NEAR: f64 = 2.5;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Scale {
@@ -109,15 +114,49 @@ pub struct Scale {
     pub not: Vec<String>,
 }
 
+/// Do so few sizes say the scale that numbers at wrong lines can have made it?
+fn is_of_few(fit: usize, of: usize) -> bool {
+    fit <= FEW && 4 * fit <= MOST * of
+}
+
+/// Is this a length without a doubt that fits its line, with no other line so near that its number can belong there?
+pub fn stands_clear(size: &Size, pairs: &[Pair]) -> bool {
+    let &[a, b] = size.points.as_slice() else {
+        return false;
+    };
+    let [c, d, e, _] = size.corners;
+    let near = NEAR * distance(c, d).min(distance(d, e));
+    let ends = |p: Point, q: Point| distance(p, a).max(distance(q, b)) < SLIP;
+    let mut others = pairs.iter().filter(|o| !ends(o.p, o.q) && !ends(o.q, o.p));
+    // In a chain a number can stand at the place beside its own. The empty space between two lines on one level is no such place.
+    let touches = |p: Point| distance(p, a).min(distance(p, b)) < SLIP;
+    let is_beside = |o: &Pair| (o.inside || o.alone) && (touches(o.p) || touches(o.q));
+    let is_near = |o: &Pair| to_segment(size.at, o.p, o.q) < near || is_beside(o);
+    size.sure() && !others.any(is_near)
+}
+
 impl Scale {
     /// What the title block says, when the lines say another scale, too few sizes fit that and it stands at none of the `views`.
     pub fn hardly(&self, views: &[Said]) -> Option<&str> {
-        let few = self.fit <= FEW && 4 * self.fit <= MOST * self.of;
-        let is_lone = self.state == State::Differ && few && !views.iter().any(|v| self.is_of(v));
+        let is_lone = self.state == State::Differ
+            && is_of_few(self.fit, self.of)
+            && !views.iter().any(|v| self.is_of(v));
         self.said.as_deref().filter(|_| is_lone)
     }
 
-    /// Do the lines say this scale of a view?
+    /// The same when no one scale of the sheet is said: then nothing is against it. What stands at one of the `views`, or is one of two in
+    /// the title block that do not agree, confirms it when it is the same; else nothing does. `fit`: how many sizes are as
+    /// long as they say, `of` how many there are. The scale itself was found with more slack, so it can have more of them. `clear`: how
+    /// many of them stand clear of each other line. Such a number is at its own line, and proves the scale alone.
+    pub fn is_weak(&self, (fit, of): (usize, usize), clear: usize, views: &[Said]) -> bool {
+        let unsure: Vec<Said> = self.unsure.iter().filter_map(|t| scale_of(t)).collect();
+        self.state == State::Lines
+            && is_of_few(fit, of)
+            && clear == 0
+            && !views.iter().chain(&unsure).any(|v| self.is_of(v))
+    }
+
+    /// Do the lines say this scale?
     fn is_of(&self, view: &Said) -> bool {
         let units = self.unit.map_or(vec![Unit::Mm, Unit::Inch], |u| vec![u]);
         let mut all = units.into_iter().map(|u| by_words(u, Some(view)));
@@ -167,5 +206,33 @@ pub fn weigh(
         fit: lines.map_or(0, |l| l.fit),
         of: lines.map_or(0, |l| l.of),
         not: lines.map_or_else(Vec::new, |l| l.not.clone()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Two of four sizes in mm say that the part is twice as large as its paper: 1:2.
+    fn of_two_lines(unsure: &[&str]) -> Scale {
+        let lines = Lines {
+            per_point: 25.4 / 72.0 * 2.0,
+            fit: 2,
+            of: 4,
+            not: Vec::new(),
+        };
+        let unsure = unsure.iter().map(|t| (*t).into()).collect();
+        weigh(None, unsure, Some(Unit::Mm), Some(&lines))
+    }
+
+    #[test]
+    fn a_scale_of_few_lines_is_weak_when_no_text_of_the_sheet_says_it() {
+        let view = |text: &str| scale_of(text).into_iter().collect::<Vec<Said>>();
+        let is_weak = |scale: Scale, views: &[Said]| scale.is_weak((2, 4), 0, views);
+        assert!(is_weak(of_two_lines(&[]), &[]));
+        // It stands at one view, or is one of two in the title block that do not agree.
+        assert!(!is_weak(of_two_lines(&[]), &view("SCALE 1:2")));
+        assert!(!is_weak(of_two_lines(&["1:1", "1:2"]), &[]));
+        assert!(is_weak(of_two_lines(&["1:1", "1:5"]), &view("SCALE 2:1")));
     }
 }

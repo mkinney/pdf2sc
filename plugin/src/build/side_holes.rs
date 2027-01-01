@@ -15,7 +15,7 @@ use super::side_walls::{
     side_pointed,
 };
 use super::sides::{roles, runs, toward};
-use super::thread_depth::UNCLEAR;
+use super::thread_note::UNCLEAR;
 use super::threads::{Thread, drill_told};
 use super::unplaced::{OFF, WHICH_ROUND, Wanted, fitting, open_rounds, own, tapped};
 use super::{Given, Res, stop};

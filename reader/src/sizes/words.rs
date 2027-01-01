@@ -9,6 +9,7 @@ use super::dates::is_date;
 use super::doubt::{Doubt, Word};
 use super::letters::{readable, strange, tidy, upper};
 use super::measure::{BEHIND, NUMBER, SIGN, UNIT, ZERO, limits_form, size};
+use super::note_units::in_one_unit;
 use super::pattern::{Found, patterns};
 use super::reading::{About, Reading, Sort};
 use super::run::Run;
@@ -300,7 +301,13 @@ fn parts(r: &Run, text: &str, unit: Option<Unit>, head: &str) -> Vec<Reading> {
 /// The readings of a run: one, or a hole and its depth; nothing when it is no size.
 pub fn read_run(r: &Run, unit: Option<Unit>) -> Vec<Reading> {
     let whole = r.after.as_ref().map(|a| format!("{} {a}", r.text));
-    let said = plain(&tidy(whole.as_ref().unwrap_or(&r.text)));
+    let whole = tidy(whole.as_ref().unwrap_or(&r.text));
+    if let Some((own, note)) = in_one_unit(r, &whole, unit) {
+        let mut reads = read_run(&own, unit);
+        note.tell(&mut reads);
+        return reads;
+    }
+    let said = plain(&whole);
     if is_date(&said) || work_of(&said).is_some() {
         return Vec::new();
     }

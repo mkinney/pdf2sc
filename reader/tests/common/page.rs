@@ -2,6 +2,7 @@
 //! Provenance: original code.
 #![allow(dead_code)]
 
+use pdf2sc_reader::scan::Doubtful;
 use pdf2sc_reader::shapes::{Arc, Point};
 use pdf2sc_reader::sizes::{Size, Sizes};
 use pdf2sc_reader::{Page, Pen, Text};
@@ -70,6 +71,7 @@ pub fn text_wide(page: &mut Page, s: &str, at: Point, width: f64, height: f64) {
         unsure: false,
         parts: Vec::new(),
         by_shape: Vec::new(),
+        unclear: Vec::new(),
     });
 }
 
@@ -104,4 +106,22 @@ pub fn one<'a>(all: &'a Sizes, label: &str) -> &'a Size {
         .unwrap_or_else(|| panic!("no {label}: {all:#?}"));
     assert!(found.next().is_none(), "{label} appears twice: {all:#?}");
     size
+}
+
+/// The first sign `sign` of the text `said` was not clear; `second`: only the second reader saw that text.
+pub fn unclear(page: &mut Page, said: &str, sign: char, other: char, second: bool) {
+    let text = page.texts.iter_mut().find(|t| t.text == said);
+    let text = text.expect("its text");
+    let all = text.text.chars().count() as f64;
+    let before = text.text.chars().take_while(|c| *c != sign).count() as f64;
+    let at = [
+        text.at[0] + text.width * (before + 0.5) / all,
+        text.at[1] - 0.35 * text.height,
+    ];
+    text.unclear.push(Doubtful {
+        at,
+        sign,
+        other: Some(other),
+        second,
+    });
 }

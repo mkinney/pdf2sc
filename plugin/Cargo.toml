@@ -31,6 +31,10 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wit-bindgen = { version = "0.64", optional = true }
 
+# As in the Cargo.toml above: without any optimization the tests with dense drawings take many times as long.
+[profile.dev]
+opt-level = 1
+
 [profile.release]
 opt-level = "s"
 lto = true

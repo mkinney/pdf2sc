@@ -37,6 +37,8 @@ pub struct Guesses {
     pub chamfers: usize,
     /// Sides that are drawn too small to be built were built straight: where they are.
     pub straight: Option<String>,
+    /// The lines of the file are not exact, and its thin views are taken as straight: which views, and how far the lines are off.
+    pub loose: Option<String>,
     /// The views fit a part with other heights too: which areas could be otherwise (levels.rs).
     pub heights: Option<String>,
     /// How many of the five steps were needed: the middle, the lines, another way to read a turned part, the plate, one odd line.
@@ -128,6 +130,8 @@ impl Guesses {
         let begins = out.is_empty();
         let small = "a small slanted side is not in the part: it is drawn too small to be built.";
         out.extend(self.straight.as_ref().map(|_| small.into()));
+        let loose = "the lines of this file are not exact, and a thin view is taken as straight.";
+        out.extend(self.loose.as_ref().map(|_| loose.into()));
         out.extend(more.into_iter().flatten());
         if let Some(first) = out.first_mut().filter(|_| begins) {
             *first = format!("Built, but {first}");
@@ -199,6 +203,13 @@ impl Guesses {
             let row = "Guess: a small slanted side was built straight";
             out.add(LOOK, "guess", row, &more);
         }
+        if let Some(its) = &self.loose {
+            let more = format!(
+                "The ends of its lines do not meet, or lines that should be level are not. A slant that small could be the file or the part: {its}. Compare these views with the drawing."
+            );
+            let row = "Guess: the sides of a thin view are straight";
+            out.add(LOOK, "guess", row, &more);
+        }
         let measured = many(self.measured, "size", "sizes");
         let middle = many(self.middle, "place", "places");
         let equal = many(self.equal, "size", "sizes");
@@ -256,6 +267,38 @@ impl Guesses {
             && !built.can_be_edge
             && built.params.asked.is_empty()
             && !built.assumed.iter().any(is_assumed)
+    }
+
+    /// Why the name says CHECK when nothing was guessed and no size is doubtful, for the first line. None: it does not, or `line` says it.
+    /// `sheet`: the row about what was assumed for the whole sheet.
+    pub fn why(&self, built: &Built, sheet: Option<&str>) -> Option<String> {
+        let is_assumed = |t: &String| assumed(t, &built.params).is_some();
+        let all = [
+            (self.lacks, "a text asks for a shape that it does not have"),
+            (
+                self.tube.is_some(),
+                "it is solid, and the drawing says tube",
+            ),
+            (
+                built.can_be_edge,
+                "a line inside of a view can be an edge that it lacks",
+            ),
+            (!self.not_read.is_empty(), "not every page was read"),
+            (
+                self.of_the_sheet,
+                sheet.unwrap_or("something about the whole sheet was assumed"),
+            ),
+            (
+                built.assumed.iter().any(is_assumed),
+                "what the drawing does not say was assumed",
+            ),
+        ];
+        let mut all = all.iter().filter(|(is, _)| *is).map(|(_, why)| *why);
+        let first = all.next()?;
+        Some(match all.count() {
+            0 => first.into(),
+            _ => format!("{first}, and more below"),
+        })
     }
 
     /// The name of the design: "CHECK: " and that of the drawing as soon as one thing of the part is not said by the drawing or not

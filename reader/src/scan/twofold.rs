@@ -174,6 +174,7 @@ impl Said {
             at: [self.at[0] + a * u - b * v, self.at[1] + b * u + a * v],
             sign,
             other: None,
+            second: false,
         });
     }
 }

@@ -52,7 +52,7 @@ impl Page {
         if self.pictured > PICTURE {
             return Some(NoSizes::Picture);
         }
-        if self.scanned.is_none() && self.texts.len() < FEW && letters_drawn(self) {
+        if !self.scanned && self.texts.len() < FEW && letters_drawn(self) {
             let Some(texts) = numbers_at_lines(self) else {
                 return Some(NoSizes::Drawn);
             };
@@ -77,7 +77,7 @@ impl Page {
         let all = self.texts.iter().map(|t| t.text.as_str());
         Some(NoSizes::NotUnderstood {
             texts: all.clone().filter(number).take(MOST).map(shown).collect(),
-            strange: self.scanned.is_none() && all.clone().any(strange),
+            strange: !self.scanned && all.clone().any(strange),
         })
     }
 }

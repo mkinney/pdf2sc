@@ -29,7 +29,7 @@ impl Map {
     }
 
     /// First `self`, then `next`.
-    pub fn then(&self, next: &Map) -> Map {
+    pub fn followed_by(&self, next: &Map) -> Map {
         let [a, b, c, d, e, f] = self.0;
         let [p, q] = next.of([e, f]);
         let [n, m, o, r, ..] = next.0;
@@ -189,7 +189,7 @@ mod tests {
         let p = back.of(turn.of([3.0, 4.0]));
         assert!((p[0] - 3.0).abs() < 1e-9 && (p[1] - 4.0).abs() < 1e-9);
         assert_eq!(
-            turn.then(&back).of([7.0, 8.0]).map(|n| n.round()),
+            turn.followed_by(&back).of([7.0, 8.0]).map(|n| n.round()),
             [7.0, 8.0]
         );
         assert_eq!(turn.scale(), 2.0);

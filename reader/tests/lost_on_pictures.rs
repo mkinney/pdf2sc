@@ -38,6 +38,18 @@ impl Sheet {
         }
     }
 
+    /// The same box once more, so many times as large, over what stands at `to`: black stays black, and paper lets all through.
+    fn larger(&mut self, [x0, y0, x1, y1]: [usize; 4], times: usize, to: [usize; 2]) {
+        let from = self.grey.clone();
+        for v in 0..(y1 - y0) * times {
+            for u in 0..(x1 - x0) * times {
+                let own = from[(y0 + v / times) * self.w + x0 + u / times];
+                let place = &mut self.grey[(to[1] + v) * self.w + to[0] + u];
+                *place = own.min(*place);
+            }
+        }
+    }
+
     fn read(&self) -> Page {
         let mut out = Vec::new();
         let mut encoder = png::Encoder::new(&mut out, self.w as u32, self.h as u32);
@@ -102,4 +114,17 @@ fn what_goes_with_a_watermark_is_said() {
     let row = said(&page).expect("it is said");
     assert!(row.text.contains("compare the drawing"), "{}", row.text);
     assert!(said(&Sheet::of("bracket-dots-2.png").read()).is_none());
+}
+
+/// A number across the edge of a watermark that only the second reader sees (scan/second.rs): it gets the picture without the watermark
+/// too. With it, .875 was read as 5.
+#[test]
+fn the_second_reader_sees_no_watermark() {
+    let mut sheet = Sheet::of("shaft-watermark-2.png");
+    let before = sheet.read();
+    sheet.larger([455, 722, 516, 753], 2, [930, 960]);
+    let page = sheet.read();
+    assert!(page.washed);
+    let count = |p: &Page| p.texts.iter().filter(|t| t.text == ".875").count();
+    assert_eq!(count(&page), count(&before) + 1);
 }

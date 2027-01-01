@@ -4,6 +4,7 @@ python3 -I tests/bars/run.py <package folder> <empty folder> [solidcraft-cli]   
 python3 -I tests/bars/run.py <package folder> <empty folder> [solidcraft-cli] --small              some of them, as in a pull request
 python3 -I tests/bars/run.py <package folder> <empty folder> [solidcraft-cli] --only <name> ...    these, with all that the report says
 python3 -I tests/bars/run.py <package folder> <empty folder> [solidcraft-cli] --floors 100         blocks by chance with a hidden floor (floors.py), so many seeds
+python3 -I tests/bars/run.py <package folder> <empty folder> [solidcraft-cli] --slants             bars with one side a little aslant, also in pieces (slants.py)
 --stop: with the choice "Stop and tell me", where nothing is guessed.
 --out <file>: each state as JSON, to compare two packages.
 
@@ -15,6 +16,7 @@ Original code.
 """
 
 import argparse
+import ast
 import collections
 import concurrent.futures
 import json
@@ -29,6 +31,7 @@ ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT / "tests/hunt"), str(HERE), str(ROOT / "plugin/importer/ci")]
 import make  # noqa: E402  (before floors.py, which makes tests/drawings the first folder)
 import floors  # noqa: E402
+import slants  # noqa: E402
 from run import one  # noqa: E402  (tests/hunt/run.py)
 from asked import STOP  # noqa: E402  (plugin/importer/ci)
 from test_import import Importer  # noqa: E402
@@ -45,7 +48,14 @@ def small():
 
 
 def written(folder, name):
-    return (floors if name.split("-")[0] in floors.KINDS else make).written(folder, name)
+    kind = name.split("-")[0]
+    return next((its for its in (floors, slants) if kind in its.KINDS), make).written(folder, name)
+
+
+def is_silent(lines, truth):
+    """Is it another part by so little that nobody could see it in this file (slants.py)?"""
+    built = next(ast.literal_eval(line.removeprefix("built: ")) for line in lines if line.startswith("built: "))
+    return len(built) == 1 and abs(built[0][0] / truth["volume_mm3"] - 1) <= slants.SILENT
 
 
 def run(package, scratch, cli, names, options):
@@ -74,10 +84,19 @@ def plain(lines):
     return not any(line.startswith(("[guess]", "[check]", "[unit]")) for line in lines)
 
 
+def is_needless(name, lines, truth):
+    """Is something said of a side of a straight bar? Only that a slant would not be seen may stand at a thin one whose ends are off."""
+    off = slants.FILES[name.split("-")[3]][1]
+    may = off > slants.SILENT * truth["wide"]
+    return "-0pt-" in name and any("small slanted side" in line or "sides of a thin view" in line and not may for line in lines)
+
+
 def is_red(stop, name, now, lines, truth):
     # A blind hole that comes out through is wrong with a mark as well: its floor is drawn (#201).
     if name.split("-")[0] in floors.KINDS:
         return now not in ("right", "marked", "question")
+    if name.split("-")[0] in slants.KINDS:
+        return now == "error" or is_needless(name, lines, truth) and not stop or now == "wrong" and not is_silent(lines, truth)
     if stop or not name.startswith("square"):
         return now in ("wrong", "error")
     free = name in ASKED or truth["wide"] < 1.2
@@ -104,10 +123,11 @@ def main():
     ask.add_argument("--only", nargs="+", default=[])
     ask.add_argument("--small", action="store_true")
     ask.add_argument("--floors", type=int, default=0)
+    ask.add_argument("--slants", action="store_true")
     ask.add_argument("--stop", action="store_true")
     ask.add_argument("--out", type=pathlib.Path)
     said = ask.parse_args()
-    names = said.only or floors.names(said.floors) or (small() if said.small else make.names())
+    names = said.only or floors.names(said.floors) or (slants.names() + slants.some_in_pieces() if said.slants else small() if said.small else make.names())
     found = run(said.package.resolve(), said.scratch.resolve(), said.cli, names, STOP if said.stop else {})
     red = [n for n, its in found.items() if is_red(said.stop, n, *its)]
     for name, (now, lines, _) in found.items():

@@ -46,6 +46,7 @@ mod further;
 mod gather;
 mod general;
 mod geometry;
+mod glued;
 mod grids;
 mod ground;
 mod guard;
@@ -72,16 +73,20 @@ mod main_unit;
 mod marks;
 mod meaning;
 mod measure;
+mod measured_at;
 mod named;
 mod near;
 mod no_sizes;
 mod none;
 mod notation;
 mod note;
+mod note_places;
+mod note_units;
 mod notes;
 mod odd;
 mod one_side;
 mod order;
+mod other_words;
 mod own;
 mod own_line;
 mod pairs;
@@ -104,6 +109,7 @@ mod said;
 mod scale;
 mod seams;
 mod second;
+mod sheet_signs;
 mod sign;
 mod sign_beside;
 mod size_table;
@@ -120,10 +126,12 @@ mod sums;
 mod swapped;
 mod symbol;
 mod symbol_alone;
+mod symbol_pic;
 mod synonyms;
 mod threads;
 mod times;
 mod title;
+mod title_values;
 mod tried;
 mod tries;
 mod tubes;
@@ -131,6 +139,7 @@ mod turned;
 mod twice;
 mod twin;
 mod two_lines;
+mod unclear;
 mod underline;
 mod understood;
 mod unit;
@@ -299,6 +308,12 @@ pub struct Left {
     pub used: bool,
 }
 
+impl Left {
+    pub fn middle(&self) -> Point {
+        [0, 1].map(|k| self.corners.iter().map(|p| p[k]).sum::<f64>() / 4.0)
+    }
+}
+
 /// One size of the sheet in both units, as it is written there.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Both {
@@ -355,6 +370,10 @@ pub struct Sizes {
     pub arrows: Vec<[Point; 2]>,
     /// Around each word or number that is drawn as lines or shapes on a sheet with texts. Nobody has read them.
     pub drawn: Vec<[f64; 4]>,
+    /// The corners of each drawn sign that belongs to the sheet or to a text for sure, and to no view (sheet_signs.rs).
+    pub signs: Vec<[Point; 4]>,
+    /// The middle of each sign of the projection.
+    pub projections: Vec<Point>,
     /// How many texts nobody sees, or that stand far outside of the page.
     pub unseen: usize,
     /// For who shows the page: the way in which most letters run, in degrees clockwise, the tolerance frames in words, and where the

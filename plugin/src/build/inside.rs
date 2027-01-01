@@ -4,17 +4,11 @@
 
 use super::hatched::HATCH;
 use super::page::{Arc, Line, P, TOUCH, View, dist, near};
+use super::signs::leaders;
 
-/// Points: how far from its tip the line of an arrow can begin, since the head is a shape of its own.
-const HEAD: f64 = 10.0;
-/// Points: two places that are one, in the lines of an arrow.
-const AT: f64 = 1.0;
-/// How many lines a leader has: the one at its arrow, and what goes on from there to the text.
-const PIECES: usize = 3;
 /// So many holes on one round line are a pattern, and the line is no edge.
 const HOLES: usize = 3;
-/// So many pairs of lines are looked at, and as many once more to follow the leaders. A view with more is no simple part, and its lines
-/// are asked about.
+/// So many pairs of lines are looked at. A view with more is no simple part, and its lines are asked about.
 const MOST: usize = 2_000_000;
 
 /// What is known about the sheet and one of its views.
@@ -27,52 +21,6 @@ pub struct Known<'a> {
     /// All whole lines and rounds in other widths than the edges, also those outside of the view.
     pub lines: &'a [Line],
     pub arcs: &'a [Arc],
-}
-
-/// The end of a line that is not this one.
-fn other_end((a, b): Line, end: P) -> P {
-    if dist(a, end) < dist(b, end) { b } else { a }
-}
-
-/// Whether this line runs into the back of an arrow, or through it to its tip. One that begins at the tip and goes on before it is
-/// an edge to which the arrow points.
-fn runs_into([tip, before]: [P; 2], (a, b): Line) -> bool {
-    let way = [before[0] - tip[0], before[1] - tip[1]];
-    let place = |p: P| {
-        let [x, y] = [p[0] - tip[0], p[1] - tip[1]];
-        (x * way[0] + y * way[1], (x * way[1] - y * way[0]).abs())
-    };
-    let [(s, off), (t, away)] = [place(a), place(b)];
-    let first = s.max(t);
-    // The head itself is known for about its length only: a long line may turn away from it a little.
-    let long = dist(a, b).max(1.0);
-    (-HEAD..AT).contains(&first) && s.min(t) < first - AT && off.max(away) < AT + 0.03 * long
-}
-
-/// The lines from the arrows to their texts. None when it takes too many steps.
-fn leaders(of: &Known) -> Option<Vec<Line>> {
-    let mut all = Vec::new();
-    // How often all lines can be gone through. Each line that is found costs one time at least, so the list stays short too.
-    let mut left = (MOST / of.lines.len().max(1)).checked_sub(of.arrows.len())?;
-    for arrow in of.arrows {
-        let runs = |l: &&Line| runs_into(*arrow, **l);
-        for first in of.lines.iter().filter(runs) {
-            let (mut line, mut end) = (*first, other_end(*first, arrow[0]));
-            all.push(line);
-            for _ in 1..PIECES {
-                left = left.checked_sub(1)?;
-                let on = |l: &&Line| **l != line && dist(l.0, end).min(dist(l.1, end)) < TOUCH;
-                let mut next = of.lines.iter().filter(on);
-                // Where several lines meet, nothing says which one is its own.
-                let (Some(one), None) = (next.next(), next.next()) else {
-                    break;
-                };
-                (line, end) = (*one, other_end(*one, end));
-                all.push(line);
-            }
-        }
-    }
-    Some(all)
 }
 
 /// Whether this line goes over the middle of a round, which no edge does: it would end at the hole. Or along the axis of a turned part.
@@ -122,17 +70,17 @@ fn is_pattern(of: &Known, c: &Arc) -> bool {
     holes.filter(on).count() >= HOLES
 }
 
-/// Whether one of these can be an edge: nothing says that it is another kind of line.
-pub fn can_be_edge(of: &Known, lines: &[Line], arcs: &[Arc]) -> bool {
-    let all = lines.len() + arcs.len() + of.arrows.len();
-    if all.saturating_mul(of.lines.len() + of.arcs.len()) > MOST {
-        return true;
+/// How many of these can be an edge: nothing says that they are another kind of line.
+pub fn can_be_edges(of: &Known, lines: &[Line], arcs: &[Arc]) -> usize {
+    let all = lines.len() + arcs.len();
+    if (all + of.arrows.len()).saturating_mul(of.lines.len() + of.arcs.len()) > MOST {
+        return all;
     }
-    let Some(leaders) = leaders(of) else {
-        return true;
+    let Some(leaders) = leaders(of.arrows, of.lines) else {
+        return all;
     };
-    let is_known = |l: &Line| leaders.contains(l) || is_middle(of, *l) || is_hatching(of, *l);
-    !lines.iter().all(is_known) || !arcs.iter().all(|c| is_pattern(of, c))
+    let is_open = |l: &&Line| !(leaders.contains(l) || is_middle(of, **l) || is_hatching(of, **l));
+    lines.iter().filter(is_open).count() + arcs.iter().filter(|c| !is_pattern(of, c)).count()
 }
 
 #[cfg(test)]
@@ -162,7 +110,7 @@ mod tests {
             lines,
             arcs: &[],
         };
-        lines.iter().any(|l| can_be_edge(&of, &[*l], &[]))
+        lines.iter().any(|l| can_be_edges(&of, &[*l], &[]) > 0)
     }
 
     const LEVEL: Line = ([20.0, 30.0], [120.0, 30.0]);
@@ -237,7 +185,7 @@ mod tests {
                 lines: &[],
                 arcs: &[],
             };
-            can_be_edge(&of, &[], &[round([100.0, 50.0], 30.0)])
+            can_be_edges(&of, &[], &[round([100.0, 50.0], 30.0)]) > 0
         };
         assert!(!asks(&holes));
         assert!(asks(&holes[..2]));
@@ -256,7 +204,7 @@ mod tests {
             arcs: &[],
         };
         let begin = std::time::Instant::now();
-        assert!(can_be_edge(&of, &many, &[]));
+        assert_eq!(can_be_edges(&of, &many, &[]), many.len());
         assert!(begin.elapsed().as_secs() < 5);
     }
 
@@ -275,7 +223,7 @@ mod tests {
                 lines,
                 arcs: &[],
             };
-            can_be_edge(&of, &lines[..1], &[])
+            can_be_edges(&of, &lines[..1], &[]) > 0
         };
         assert!(asks(&many));
         assert!(!asks(&many[..1]), "one leader is known as before");

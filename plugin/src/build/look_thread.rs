@@ -4,10 +4,10 @@
 //! Provenance: original code; plane geometry.
 
 use super::Given;
-use super::given::Note;
 use super::page::{Arc, Line, P, View, dist, near};
 use super::sheet::{Lines, Marked, Sheet, Shown};
 use super::sides::{place_on, runs, toward};
+use super::thread_note::Note;
 use super::threads::Tap;
 use super::unplaced::{OFF, ROUNDED, equal, own};
 use crate::file::Kind;

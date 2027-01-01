@@ -6,7 +6,7 @@ use super::beyond::inside;
 use super::frame::place;
 use super::heaps::heaps;
 use super::look_thread::Threaded;
-use super::over::{drawn_for, goes_on, leads_to_thread};
+use super::over::{across_round, drawn_for, goes_on, leads_to_thread};
 use super::page::{Arc, Group, Line, P, View, dist};
 use super::{Given, page};
 
@@ -16,11 +16,26 @@ const MEET: f64 = 1.0;
 const MANY: usize = 600;
 
 /// The lines that are explained by nothing. `sizes`: also those for reference.
-fn unexplained(loose: &Group, sizes: &[Given], views: &[View], threads: &[Threaded]) -> Group {
+fn unexplained(
+    loose: &Group,
+    sizes: &[Given],
+    views: &[View],
+    threads: &[Threaded],
+    larger: f64,
+) -> Group {
+    // How long an extension line goes on is known on the paper, and not on a sheet that is looked at larger.
+    let paper = |p: P| p.map(|n| n / larger);
+    let on_paper: Vec<Given> = (sizes.iter())
+        .map(|s| Given {
+            points: s.points.iter().map(|p| paper(*p)).collect(),
+            ..s.clone()
+        })
+        .collect();
     let through = |l: Line| views.iter().any(|v| inside(l, v) > 0.0);
+    let of_a_size = |l: Line| (on_paper.iter()).any(|s| drawn_for(s, l) || across_round(s, l));
     let known = |l: &Line| {
         through(*l)
-            || sizes.iter().any(|s| drawn_for(s, *l))
+            || of_a_size((paper(l.0), paper(l.1)))
             || threads.iter().any(|t| leads_to_thread(t, *l))
     };
     let (known, mut lines): (Vec<Line>, Vec<Line>) =
@@ -57,9 +72,9 @@ pub fn beside_the_views(
     sizes: &[Given],
     views: &[View],
     threads: &[Threaded],
-    sheet: page::Bounds,
+    (sheet, larger): (page::Bounds, f64),
 ) -> Option<String> {
-    let left = unexplained(loose, sizes, views, threads);
+    let left = unexplained(loose, sizes, views, threads, larger);
     let many = left.lines.len() + left.arcs.len();
     let lines = match many {
         0 => return None,

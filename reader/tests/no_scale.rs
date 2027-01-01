@@ -12,7 +12,7 @@ use pdf2sc_reader::sizes::{Doubt, Size};
 fn sizes(content: &str, picture: bool) -> Vec<Size> {
     let mut page = with(content).read().unwrap();
     if picture {
-        page.scanned = Some(Vec::new());
+        page.scanned = true;
     }
     page.sizes().unwrap().sizes
 }

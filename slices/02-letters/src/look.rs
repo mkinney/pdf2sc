@@ -58,7 +58,7 @@ impl Ink<'_> {
         if !span.is_something() {
             return None;
         }
-        let map = frame.map().then(&window(&span, lines));
+        let map = frame.map().followed_by(&window(&span, lines));
         Some(input(&self.picture(&map), beside(&span, lines)))
     }
 }

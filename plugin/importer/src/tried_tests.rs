@@ -10,7 +10,7 @@ use crate::part::{ODD, Why};
 use crate::report::Report;
 use crate::sizes::Read;
 use crate::tests::StandIn;
-use crate::tried::{AT_FIRST, Answers, Doubt, STOP, Tried, tried, two};
+use crate::tried::{AT_FIRST, Answers, Doubt, STOP, Tried, one_text, tried, two};
 use serde_json::{Value, json};
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 
@@ -319,4 +319,15 @@ fn each_row_is_whole_and_about_the_drawing() {
             }
         }
     }
+}
+
+/// When only a whole view is thin, no side of the first look is there to be named, and the text begins with the next one.
+#[test]
+fn where_the_small_sides_are_is_one_text_without_empty_places() {
+    let gone = ["Ø2".to_string()];
+    let text = |its, more, gone| one_text(its, more, gone).unwrap_or_default();
+    assert_eq!(one_text("", "", &[]), None);
+    assert_eq!(text("", "b; c", &[]), "b; c");
+    assert_eq!(text("a", "", &[]), "a");
+    assert_eq!(text("a", "a; b", &gone), "a; b; not used there: \"Ø2\"");
 }

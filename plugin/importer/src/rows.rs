@@ -3,10 +3,8 @@
 
 use crate::part::Params;
 use crate::points::ROW;
-use crate::thoughts::large;
 use pdf2sc_plugin::build::alike::ONE_MIDDLE;
 use pdf2sc_plugin::build::all_through::HAS_FLOOR;
-use pdf2sc_plugin::build::left_lines::{TURNS, of_the_sheet};
 use pdf2sc_plugin::build::not_to_scale::{ALONE, NOT_COMPARED};
 use pdf2sc_plugin::build::over::BY_COLOR;
 use pdf2sc_plugin::build::over_round::OVER_ROUND;
@@ -82,15 +80,31 @@ pub fn of_topic(aside: &Aside) -> Vec<String> {
     }
     let row = |[text, why]: &[String; 2]| match aside.topic {
         Topic::Angles => format!("Check \"{text}\": it was taken for all angles"),
+        // The reader gives no reason for one kind only (asides.rs).
         Topic::General if why.is_empty() => {
-            format!("General tolerance for angles \"{text}\": it is not clear")
+            let row =
+                format!("The tolerance \"{text}\" for angles is at none: add it where you need it");
+            let short = "A tolerance for angles is at none of them: add it where you need it";
+            let fits = row.chars().count() <= ROW;
+            if fits { row } else { short.into() }
         }
+        // Why it is at none stands behind the row (report.rs).
         Topic::General => {
-            let why = why.replace("says more than one thing", "has several");
-            format!("General tolerance \"{text}\": {why}")
+            let row = format!("The tolerance \"{text}\" is at no size: add it where you need it");
+            let short = "A tolerance of the sheet is at no size: add it where you need it";
+            let fits = row.chars().count() <= ROW;
+            if fits { row } else { short.into() }
         }
         Topic::Tolerances => format!("The tolerance \"{text}\": which size is it for?"),
-        Topic::NoNumber => format!("A size may be missing: a line of {text} has no number"),
+        Topic::NoNumber => {
+            let row = format!("A size may be missing: a line of {text} has no number");
+            let more = format!("{row}. Look there");
+            if more.chars().count() <= ROW {
+                more
+            } else {
+                row
+            }
+        }
         Topic::Drawn if text == "1" => {
             "Not read: letters drawn as lines, in 1 place. Look at the sheet".into()
         }
@@ -134,78 +148,6 @@ pub fn and_drawn(line: String, rows: &[Value], room: usize) -> String {
     let with = long.map(|told| line.replacen(next, &format!("{told} were not read.{next}"), 1));
     let fits = with.into_iter().find(|l| l.chars().count() <= room);
     fits.unwrap_or(line)
-}
-
-/// What the other views show and a flat plate does not have: a row for each view, and one for their sizes.
-fn other_views(text: &str) -> Option<Vec<String>> {
-    let (what, all) = text.split_once(": ")?;
-    if !what.ends_with("because it was made as one flat plate") {
-        return None;
-    }
-    let row = |one: &str| match one.strip_prefix("the sizes ") {
-        Some(sizes) if !sizes.contains(", ") => {
-            format!("The size {sizes}, which is not at the plate")
-        }
-        Some(sizes) => {
-            let row = format!("The sizes {sizes}, which are not at the plate");
-            let short = format!(
-                "{} sizes that are not at the plate",
-                sizes.split(", ").count()
-            );
-            if row.chars().count() <= ROW {
-                row
-            } else {
-                short
-            }
-        }
-        None => large(one),
-    };
-    Some(all.split("; ").map(row).collect())
-}
-
-/// What the builder did not use, a row for each thing. None for the frame of the sheet and small marks: they are never a part of the
-/// shape.
-pub fn left(text: &str) -> Vec<String> {
-    if of_the_sheet(text) {
-        return Vec::new();
-    }
-    other_views(text).unwrap_or_else(|| vec![one_left(text)])
-}
-
-fn one_left(text: &str) -> String {
-    let (before, _) = text.split_once(" (").unwrap_or((text, ""));
-    let many = |text: &str| !text.starts_with("1 ");
-    if let Some((lines, _)) = before.split_once(" in other kinds of lines beside the views") {
-        let ask = if many(lines) {
-            "are they edges"
-        } else {
-            "is it an edge"
-        };
-        return format!("{lines} beside the views: {ask} of the part?");
-    }
-    // The second one is that of a sheet with one width for everything.
-    let words = [
-        ", in another width than its edges",
-        ", apart from its closed outlines",
-    ];
-    if let Some((lines, _)) = words.iter().find_map(|w| before.split_once(w)) {
-        let ask = if many(lines) {
-            "are they edges"
-        } else {
-            "is it an edge"
-        };
-        return format!("{lines}: {ask} of the part?");
-    }
-    // Without a note about such a thread they can be a shape of the part.
-    if let Some(lines) = before.strip_suffix(TURNS).filter(|_| before != text) {
-        return format!("{lines}like turns of a thread: are they edges of the part?");
-    }
-    if let Some((shapes, _)) = before.split_once(", in line with no view") {
-        let shapes = shapes.split(" in ").next().unwrap_or(shapes);
-        let ask = if many(shapes) { "is one" } else { "is it" };
-        return format!("{shapes} beside the views: {ask} a view of the part?");
-    }
-    large(text)
 }
 
 /// A size that is drawn in another one (scale.rs), without the second half when both have no room. Under Details it is whole.
@@ -275,6 +217,17 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_general_tolerance_for_angles_says_so_in_its_row() {
+        let row = |why: &str| {
+            let each = vec![["\u{b1}1\u{b0}".to_string(), why.to_string()]];
+            let (topic, text) = (Topic::General, String::new());
+            of_topic(&Aside { topic, text, each })
+        };
+        assert!(row("")[0].contains("for angles"), "{:?}", row(""));
+        assert!(!row("it is not clear which sizes it is for")[0].contains("angles"));
+    }
+
+    #[test]
     fn a_size_that_is_drawn_in_another_one_fits_into_a_row() {
         let one = "\u{d8}5 mm is drawn 5.4 mm wide";
         let whole = format!("{one}, and its number counts");
@@ -282,51 +235,5 @@ mod tests {
         let many = format!("one of the rounds of {one}");
         let whole = format!("{many}, and its number counts");
         assert_eq!(drawn_otherwise(&whole), many);
-    }
-
-    /// The text is that of the builder (one_plate.rs).
-    #[test]
-    fn each_view_that_a_plate_does_not_have_is_a_row() {
-        let what = "what the other views show, because it was made as one flat plate";
-        let view = "view 3 at the right, about 10 mm wide and about 60 mm high";
-        let rows = left(&format!("{what}: {view}; the sizes 4 mm"));
-        let is = [
-            "View 3 at the right, about 10 mm wide and about 60 mm high",
-            "The size 4 mm, which is not at the plate",
-        ];
-        assert_eq!(rows, is);
-        let many = ["12.25 mm"; 9].join(", ");
-        let rows = left(&format!("{what}: the sizes {many}"));
-        assert_eq!(rows, ["9 sizes that are not at the plate"]);
-    }
-
-    /// The texts are those that the builder makes (over.rs, beside.rs, frame.rs).
-    #[test]
-    fn lines_that_can_be_edges_are_asked_about() {
-        let says = |text: &str| left(text).join(" ");
-        let if_so = "if they are edges of a view, this is not the whole part)";
-        let beside = format!(
-            "7 lines in other kinds of lines beside the views that close nothing and belong to no size ({if_so}"
-        );
-        assert_eq!(
-            says(&beside),
-            "7 lines beside the views: are they edges of the part?"
-        );
-        let inside = "1 line inside of the front view, in another width than its edges (if it is an edge, this is not the whole part)";
-        assert_eq!(
-            says(inside),
-            "1 line inside of the front view: is it an edge of the part?"
-        );
-        let one_width = "2 lines inside of the front view, apart from its closed outlines (if they are edges, this is not the whole part)";
-        assert_eq!(
-            says(one_width),
-            "2 lines inside of the front view: are they edges of the part?"
-        );
-        let shape = "1 closed shape in another kind of line, in line with no view, such as the frame of the sheet (if one is a view of the part, this is not the whole part)";
-        assert_eq!(
-            says(shape),
-            "1 closed shape beside the views: is it a view of the part?"
-        );
-        assert_eq!(says("the note \"2 X 45°\""), "The note \"2 X 45°\"");
     }
 }

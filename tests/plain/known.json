@@ -15,7 +15,6 @@
   "tapped-4": {"is": "asked", "says": "No part: it does not say if it is first or third angle projection."},
   "cbore-4": {"is": "asked", "says": "No part: no view shows what one of its sides looks like."},
   "bracket-5": {"is": "asked", "says": "No part: a word beside a hole is not understood."},
-  "cbore-5": {"is": "asked", "says": "No part: a word beside a hole is not understood."},
   "plate-6": {"is": "asked", "says": "No part: how thick it is was not found."},
   "four-holes-6": {"is": "asked", "says": "No part: the size of one circle was not found."},
   "spacer-6": {"is": "asked", "says": "No part: two diameters are too alike to tell them apart."},
@@ -27,7 +26,6 @@
   "bar-8": {"is": "asked", "says": "No part: one size was not found on the drawing."},
   "four-holes-9": {"is": "asked", "says": "No part: how thick it is was not found."},
   "bracket-10": {"is": "asked", "says": "No part: it does not say if it is first or third angle projection."},
-  "cbore-10": {"is": "asked", "says": "No part: it is not clear which hole one depth is for."},
   "spacer-11": {"is": "asked", "says": "No part: its signs for mm and for inches do not agree."},
   "bar-11": {"is": "asked", "says": "No part: one size was not found on the drawing."},
   "tapped-11": {"is": "asked", "says": "No part: it is not clear which holes have one thread."},
@@ -35,8 +33,6 @@
   "disc-12": {"is": "asked", "says": "No part: how thick it is was not found."},
   "tapped-12": {"is": "asked", "says": "No part: a round was not found where its size is marked."},
   "plate-14": {"is": "asked", "says": "No part: its sizes make another shape than the drawing shows."},
-  "tapped-14": {"is": "asked", "says": "No part: a word beside a hole is not understood."},
   "plate-15": {"is": "asked", "says": "No part: how thick it is was not found."},
-  "tapped-15": {"is": "asked", "says": "No part: how thick it is was not found."},
-  "cbore-15": {"is": "asked", "says": "No part: a word beside a hole is not understood."}
+  "tapped-15": {"is": "asked", "says": "No part: how thick it is was not found."}
 }

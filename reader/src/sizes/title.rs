@@ -1,24 +1,24 @@
 //! The title block: name, number, revision and material of the part. Only what stands at a label of its own is taken; what has no
-//! label, or two answers, is offered and never chosen.
+//! label, or two answers, is offered and never chosen (title_values.rs).
 //! Provenance: port of `web/page/read-title.js`, of this repository; the usual fields: GTRI Machine Services, Drafting Standards
 //! (2011), section 2.3, page 2.
 
 use super::areas::{Sheet, Why};
 use super::geometry::{Area, box_of};
 use super::ground::Ground;
-use super::letters::{strange, tidy};
+use super::letters::tidy;
 use super::pattern::{Found, Pattern, patterns};
-use super::rows::{Changes, DATE, is_month};
+use super::rows::Changes;
 use super::run::Run;
-use super::said::scale_of;
 use super::speaks::{shows_a_blank, speaks_of_shape};
 use super::statement::statement;
+use super::title_values::{Found as How, LONG, MATERIALS, NAMES, NUMBERS, REVISIONS, Values, fits};
+use super::unclear::{has_clear_numbers, is_of_second};
 use crate::shapes::Point;
 
 const NO: &str = r"(?:(?:NO|NR|NUMBER|NUMMER)\b\.?|#)";
-/// Texts of a title block that are looked at, and letters of a value.
+/// Texts of a title block that are looked at.
 const MOST: usize = 600;
-const LONG: usize = 200;
 
 patterns! {
     DRAWING = any_case(r"^(?:(?:DRAWING|DWG|DRG)\.?[ -]?{NO}|ZEICHNUNGS?[- ]?{NO})");
@@ -30,14 +30,6 @@ patterns! {
     OTHER = any_case(r"^(?:DWG|DRAWING|SCALE|SHEET|DRAWN|CHECKED|CHK|APPROVED|APPR|APPD|ENG\b|MFG|Q\.?A\b|DATE|FINISH|SIZE|TOL|GENERAL TOL|UNLESS|WEIGHT|PROJECTION|THIRD ANGLE|FIRST ANGLE|DESIGNED|DIM|ALL DIM|QTY|QUANTITY|COMPANY|SCHOOL|CAGE|NEXT ASS|USED ON|APPLICATION|DO NOT SCALE|INTERPRET|HEAT TREAT|TREATMENT|COMMENTS|SIGNATURE|PROPRIETARY|REMOVE|BREAK|DEBUR|MA(?:SS|ß)STAB|BLATT|DATUM|GEZ|GEPR|BEARB|NORM\b|GEWICHT|OBERFL|FORMAT|ALLGEMEINTOL|FREIMA|MA(?:SS|ß)E)");
     /// A second field in the same text.
     MORE = any_case(r"\b(?:REV|SCALE|DWG|DATE|SHEET|FINISH|SIZE|MATERIAL|TITLE)\b");
-    A_NAME = any_case(r"[A-ZÄÖÜ]{{2}}");
-    A_NUMBER = new(r"\d");
-    A_REVISION = any_case(r"^(?:[A-Z]{{1,2}}|\d{{1,3}}|[A-Z]\d{{1,2}}|\d\.\d)$");
-    A_MATERIAL = any_case(r"[A-Z\d]{{2}}");
-    /// SEE NOTE 1, AS NOTED, TBD: no value, it stands somewhere else or nowhere yet.
-    POINTER = any_case(r"^(?:(?:SEE|SIEHE|REFER TO)(?= |$)|(?:AS )?(?:NOTED|SPECIFIED)\b|(?:AS )?PER (?:NOTES?|LIST|BOM|TABLE)\b|NOTES? ?\d*$|TB[ADC]$|TO BE (?:ADVISED|ANNOUNCED|CONFIRMED|DECIDED|DEFINED|DETERMINED)\b)");
-    /// The field is filled in, and says that there is no value.
-    EMPTY = any_case(r"^\(?(?:NONE|N/?A|N\.A\.|NIL|NOT APPLICABLE|KEINE?R?|ENTFÄLLT|OHNE)\)?\.?$");
     NOTE = any_case(r"(?:NOTES?|HINWEIS|ANMERKUNG)(?: NO\.?)? ?(\d{{1,2}})$");
     A_NOTE = new(r"^(\d{{1,2}})[.)] ?(\S.*)$");
     NOTE_NUMBER = new(r"^\d{{1,2}}[.)] ");
@@ -68,11 +60,6 @@ pub struct Title {
     /// The texts of the block that the values were taken from, by their number on the page.
     pub(super) from: Vec<usize>,
 }
-
-const NAMES: usize = 0;
-const NUMBERS: usize = 1;
-const REVISIONS: usize = 2;
-const MATERIALS: usize = 3;
 
 struct Label {
     field: usize,
@@ -110,26 +97,13 @@ pub fn is_label(text: &str) -> bool {
     label_of(text).is_some() || OTHER.is(text)
 }
 
-fn fits(field: usize, t: &str) -> bool {
-    let own = match field {
-        NAMES => A_NAME.is(t),
-        NUMBERS => A_NUMBER.is(t) && t.chars().count() <= 40 && scale_of(t).is_none(),
-        REVISIONS => A_REVISION.is(t),
-        _ => A_MATERIAL.is(t),
-    };
-    own && t.chars().count() <= LONG
-        && !EMPTY.is(t)
-        && !t.contains('±')
-        && !DATE.is(t)
-        && !is_month(t)
-        && !strange(t)
-}
-
 struct Text<'a> {
     r: &'a Run,
     id: usize,
     text: String,
     at: Point,
+    /// Only the second reader of a picture saw it: it takes no place from a text that both could see.
+    is_second: bool,
 }
 
 impl Text<'_> {
@@ -191,17 +165,23 @@ fn around(one: usize, block: &[Text], grid: &Grid) -> Vec<(usize, bool)> {
     let rest = |i: &usize| *i != one;
     let all = || (0..block.len()).filter(rest);
     let Some(cell) = grid.cell_at(label.at) else {
-        let row = all().filter(|i| {
-            let v = &block[*i];
-            v.is_level(label)
-                && v.r.x0 > label.r.x1 - 1.0
-                && v.r.x0 - label.r.x1 < 10.0 * label.r.size
-        });
-        let next = row.min_by(|a, b| block[*a].r.x0.total_cmp(&block[*b].r.x0));
-        let next = next.filter(|i| !is_label(&block[*i].text));
-        return next
+        let next = |is_second: bool| {
+            let row = all().filter(|i| {
+                let v = &block[*i];
+                v.is_second == is_second
+                    && v.is_level(label)
+                    && v.r.x0 > label.r.x1 - 1.0
+                    && v.r.x0 - label.r.x1 < 10.0 * label.r.size
+            });
+            row.min_by(|a, b| block[*a].r.x0.total_cmp(&block[*b].r.x0))
+        };
+        // One that only the second reader saw is offered beside the other one, when it stands before it.
+        let first = next(false);
+        let second = next(true).filter(|s| first.is_none_or(|f| block[*s].r.x0 < block[f].r.x0));
+        let both = first.into_iter().chain(second);
+        return both
+            .filter(|i| !is_label(&block[*i].text))
             .map(|i| (i, COLON_AT_END.is(&label.text)))
-            .into_iter()
             .collect();
     };
     let own: Vec<usize> = all().filter(|i| is_inside(block[*i].at, cell)).collect();
@@ -213,7 +193,13 @@ fn around(one: usize, block: &[Text], grid: &Grid) -> Vec<(usize, bool)> {
     let next = grid.cell_at([cell[2] + 1.0, label.at[1]]);
     let inside = |i: &usize| next.is_some_and(|c| is_inside(block[*i].at, c));
     let right: Vec<usize> = (0..block.len()).filter(inside).collect();
-    let [o] = right[..] else { return Vec::new() };
+    let (second, first): (Vec<usize>, Vec<usize>) =
+        right.into_iter().partition(|i| block[*i].is_second);
+    let (o, second) = match (&first[..], &second[..]) {
+        ([o], more) => (*o, more),
+        ([], [o]) => (*o, &[][..]),
+        _ => return Vec::new(),
+    };
     let value = &block[o];
     if is_label(&value.text) || !value.is_level(label) {
         return Vec::new();
@@ -227,57 +213,15 @@ fn around(one: usize, block: &[Text], grid: &Grid) -> Vec<(usize, bool)> {
                 .iter()
                 .any(|v| same(v, value) && v.is_level(l) && !is_label(&v.text))
     });
-    vec![(o, rows)]
+    // What only the second reader saw in this cell is offered with it.
+    let is_one = second.is_empty();
+    let more = second.iter().filter(|i| !is_label(&block[**i].text));
+    let more = more.map(|i| (*i, false));
+    [(o, rows && is_one)].into_iter().chain(more).collect()
 }
 
-/// Of each field what was found, and whether it is sure.
-#[derive(Default)]
-struct Values {
-    found: [Vec<(String, bool)>; 4],
-    says: [Option<String>; 4],
-    /// Each text of the block that gave a value, with its field.
-    of: Vec<(usize, usize, String)>,
-}
-
-impl Values {
-    fn add(&mut self, field: usize, text: &str, is_sure: bool) {
-        if POINTER.is(text) {
-            let short = || text.chars().take(60).collect();
-            self.says[field].get_or_insert_with(short);
-        } else if fits(field, text) {
-            self.found[field].push((text.into(), is_sure));
-        }
-    }
-
-    fn field(&mut self, field: usize, more: Vec<String>) -> Field {
-        let found = std::mem::take(&mut self.found[field]);
-        let mut sure: Vec<&String> = Vec::new();
-        for (text, _) in found.iter().filter(|f| f.1) {
-            if !sure.contains(&text) {
-                sure.push(text);
-            }
-        }
-        if let [one] = sure[..] {
-            return Field {
-                text: Some(one.clone()),
-                ..Field::default()
-            };
-        }
-        let mut others: Vec<String> = Vec::new();
-        for text in found.into_iter().map(|f| f.0).chain(more) {
-            if others.len() < 5 && !others.contains(&text) {
-                others.push(text);
-            }
-        }
-        Field {
-            text: None,
-            others,
-            says: self.says[field].take(),
-        }
-    }
-}
-
-pub fn title_of(runs: &[Run], sheet: &Sheet, ground: &Ground) -> Title {
+/// `is_picture`: the page is a picture that was read.
+pub fn title_of(runs: &[Run], sheet: &Sheet, ground: &Ground, is_picture: bool) -> Title {
     let is = |i: &usize, why| sheet.others[*i] == Some(why);
     let ids = (0..runs.len()).filter(|i| is(i, Why::Title)).take(MOST);
     let block: Vec<Text> = ids
@@ -286,6 +230,7 @@ pub fn title_of(runs: &[Run], sheet: &Sheet, ground: &Ground) -> Title {
             id,
             text: tidy(&runs[id].text),
             at: sheet.up(runs[id].middle()),
+            is_second: is_of_second(&runs[id], ground),
         })
         .collect();
     let lines = ground.lines.iter().filter(|_| !block.is_empty());
@@ -303,28 +248,39 @@ pub fn title_of(runs: &[Run], sheet: &Sheet, ground: &Ground) -> Title {
         upright: long(1),
     };
     let changes = Changes::of(runs);
+    // A value of a picture with a number that was not clear is offered, and not taken.
+    let how = |i: usize, is_sure: bool| How {
+        is_sure,
+        is_clear: has_clear_numbers(&runs[i], runs, ground),
+    };
     let (mut values, mut taken) = (Values::default(), Vec::new());
+    // Each text of the block that gave a value, with its field.
+    let mut of: Vec<(usize, usize, String)> = Vec::new();
     for (i, one) in block.iter().enumerate() {
         let Some(label) = label_of(&one.text).filter(|_| !changes.has(runs, one.id)) else {
             continue;
         };
         if let Some((text, is_sure)) = behind(&label) {
-            values.add(label.field, &text, is_sure && label.is_sure);
-            values.of.push((one.id, label.field, text));
+            let how = how(one.id, is_sure && label.is_sure);
+            values.add(label.field, &text, how, is_picture);
+            of.push((one.id, label.field, text));
             continue;
         }
         for (o, is_sure) in around(i, &block, &grid) {
             if !changes.has(runs, block[o].id) {
-                values.add(label.field, &block[o].text, is_sure && label.is_sure);
+                let how = how(block[o].id, is_sure && label.is_sure);
+                values.add(label.field, &block[o].text, how, is_picture);
                 let text = block[o].text.clone();
-                values.of.push((block[o].id, label.field, text));
+                of.push((block[o].id, label.field, text));
                 taken.push(o);
             }
         }
     }
     let short = |i: &usize| runs[*i].text.chars().count() <= LONG;
     // In a note only with a colon: MATERIAL: S235.
-    for i in (0..runs.len()).filter(|i| is(i, Why::Note) && short(i)) {
+    // On a picture also one with a sign that was not read.
+    let is_note = |i: &usize| is(i, Why::Note) || (is_picture && is(i, Why::Strange));
+    for i in (0..runs.len()).filter(|i| is_note(i) && short(i)) {
         let text = NOTE_NUMBER.without(&tidy(&runs[i].text));
         let label = label_of(&text).filter(|l| l.is_sure);
         let value = label.and_then(|l| {
@@ -332,7 +288,7 @@ pub fn title_of(runs: &[Run], sheet: &Sheet, ground: &Ground) -> Title {
             Some((l.field, value))
         });
         if let Some((field, value)) = value.filter(|_| !changes.has(runs, i)) {
-            values.add(field, &value, !MORE.is(&value));
+            values.add(field, &value, how(i, !MORE.is(&value)), is_picture);
         }
     }
     // The note that SEE NOTE 1 names is offered: it can say more than this one thing.
@@ -348,7 +304,7 @@ pub fn title_of(runs: &[Run], sheet: &Sheet, ground: &Ground) -> Title {
             let note = A_NOTE.find(&tidy(&runs[i].text));
             let text = note.as_ref().and_then(|m| m.group(2)).unwrap_or_default();
             if number(note) == Some(n) && label_of(&text).is_none() {
-                values.add(field, &text, false);
+                values.add(field, &text, how(i, false), is_picture);
             }
         }
     }
@@ -387,6 +343,6 @@ pub fn title_of(runs: &[Run], sheet: &Sheet, ground: &Ground) -> Title {
         // A value can also be a whole sentence: STEEL, 12 THICK. That one is still told.
         fields[*field].text.as_ref() == Some(text) && !says_more(text)
     };
-    out.from = values.of.iter().filter(is_taken).map(|o| o.0).collect();
+    out.from = of.iter().filter(is_taken).map(|o| o.0).collect();
     out
 }

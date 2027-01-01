@@ -2,8 +2,8 @@
 //! a worm or a spring has the same form. A note has no leader in the file, so it belongs to turns that are as wide as its thread.
 //! Provenance: original code; the widths are those of threads.rs.
 
-use super::given::Note;
 use super::page::Group;
+use super::thread_note::Note;
 use super::threads::Thread;
 
 /// How far a drawing may be off, as a share. The root of a thread outside also lies a little deeper than the core of one inside, and its

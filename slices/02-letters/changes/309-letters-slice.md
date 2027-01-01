@@ -1,1 +1,1 @@
-- Letters, digits and signs that the file does not name are read by one reader for strokes, filled shapes and pictures; what it is not sure of is marked. Not connected yet (#309).
+- Letters, digits and signs that the file does not name are read by one reader for strokes, filled shapes and pictures; what it is not sure of is marked. On scans and pictures it reads the numbers that were not read before, and each of them says "check this" (#309).

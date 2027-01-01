@@ -243,7 +243,7 @@ def lines_inside(s):
 # The plate with one thing more that no size has: its change, and the code and words of the report that have to say it.
 NOT_USED = [
     (lambda s: s.text(480, 300, "BREAK ALL EDGES 1 X 45\u00b0"), "notes", "BREAK ALL EDGES 1 X 45\u00b0"),
-    (lambda s: s.text(40, 80, "GENERAL TOLERANCE \u00b10.1", 8), "general", "the sheet has several"),
+    (lambda s: s.text(40, 80, "GENERAL TOLERANCE \u00b10.1", 8), "general", "the sheet says more than one thing"),
     (in_the_block("\u00b10.2", "\u00b10.1 EXCEPT HOLES"), "general", "no value was found for it"),
     (in_the_block("\u00b10.2", "SEE NOTE 3"), "general", "no value was found for it"),
     (lambda s: s.text(480, 520, "\u00b10.05"), "tolerances", "\u00b10.05"),

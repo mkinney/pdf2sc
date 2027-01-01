@@ -60,6 +60,10 @@ pub fn square(text: &str) -> (String, Vec<String>) {
     (SQUARE.without(text), inside)
 }
 
+pub fn said(other: &str) -> String {
+    format!("Beside it stands the same size in another unit: {other}.")
+}
+
 /// Do both units say the same tolerance, where the second one stands in the brackets with its own? Each number is rounded by
 /// itself, and never by a third.
 fn same_limits(own: Tolerance, other: Tolerance, times: f64, slip: f64) -> bool {
@@ -108,12 +112,64 @@ pub fn second(read: &mut Reading, inside: &[String], unit: Option<Unit>) {
         });
         return;
     };
-    read.told.push(format!(
-        "Beside it stands the same size in another unit: {told}."
-    ));
+    read.told.push(said(&told));
     let own = *read.unit.get_or_insert(same);
     if unit.is_some_and(|u| u != own) {
         read.doubt(Doubt::OtherUnit(own));
+    }
+}
+
+/// What two numbers say that stand for one size.
+pub struct Same {
+    /// The unit of the first one.
+    pub first: Unit,
+    pub agrees: bool,
+    /// In mm.
+    pub apart: f64,
+}
+
+/// Is one of the two the other one, rounded, or cut off at a decimal? Nobody cuts off a whole millimeter: 6 [.272] are two sizes.
+fn is_rounded(two: &Two) -> bool {
+    let is = |written: Written, whole: f64| {
+        let off = written.value - whole;
+        off.abs() <= written.last / 2.0 + 1e-9
+            || (written.last < 1.0 && off < 0.0 && -off < written.last)
+    };
+    is(two.mm, 25.4 * two.inch.value) || is(two.inch, two.mm.value / 25.4)
+}
+
+/// In which unit is the first one of two numbers, and are they the same size? By the names of their units, else by the sum, also with
+/// a slip in one of them. None: they are no pair.
+pub fn same(a: &str, b: &str, [first, second]: [Option<Unit>; 2]) -> Option<Same> {
+    let (a, b) = (Written::of(a)?, Written::of(b)?);
+    let ways = [Unit::Inch, Unit::Mm].into_iter().filter(|own| {
+        first.is_none_or(|unit| unit == *own) && second.is_none_or(|unit| unit != *own)
+    });
+    let all = ways.filter_map(|own| {
+        let two = Two::new(a, own, b);
+        let agrees = (two.agrees(Unit::Mm) || two.agrees(Unit::Inch)) && is_rounded(&two);
+        let (apart, part) = (two.apart(), two.apart() / two.mm.value);
+        let same = Same {
+            first: own,
+            agrees,
+            apart,
+        };
+        (agrees || two.is_near()).then_some((!agrees, part, same))
+    });
+    let best = all.min_by(|x, y| x.0.cmp(&y.0).then(x.1.total_cmp(&y.1)));
+    best.map(|b| b.2)
+}
+
+impl Same {
+    /// Do the limits of both say the same? `is_first`: `mine` stands at the first number.
+    pub fn same_limits(&self, mine: &str, its: &str, is_first: bool) -> bool {
+        let last = Written::of(its).map_or(1.0, |w| w.last);
+        let (times, slip) = match is_first == (self.first == Unit::Inch) {
+            true => (25.4, last),
+            false => (1.0 / 25.4, 1.1 * last),
+        };
+        let both = tolerance(mine, None).zip(tolerance(its, None));
+        both.is_some_and(|(mine, its)| same_limits(mine, its, times, slip))
     }
 }
 

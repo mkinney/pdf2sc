@@ -161,7 +161,7 @@ fn a_missing_answer_is_named_with_what_to_do() {
         assert!(rows[0].starts_with("No part: "), "{rows:#?}");
         assert_eq!(design["canvases"][0]["visible"], true);
         assert_eq!(crate::tests::only_views(&design), 1);
-        let sizes = design["params"].as_array().map_or(0, Vec::len);
+        let sizes = crate::tests::sizes_there(&design);
         assert!(summary.contains(&format!("only sketches of 1 view and {sizes} sizes.")));
     }
 }

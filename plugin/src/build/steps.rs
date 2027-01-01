@@ -32,6 +32,13 @@ pub enum Cut {
         sign: f64,
         end: Num,
     },
+    /// From the floor `top` of a hole so deep, down to nothing: the point of a drill. `angle`: the size that says how wide open it is.
+    Tip {
+        top: Num,
+        long: Num,
+        angle: usize,
+        sign: f64,
+    },
     /// From the face `top` so deep, and narrower by as much on each side: the chamfer around the mouth of a hole.
     Mouth {
         top: Num,
@@ -209,6 +216,19 @@ impl Script {
                     args["distance2"] = json!(end.sub(top).times(*sign).text());
                 }
                 (top, args)
+            }
+            Cut::Tip {
+                top,
+                long,
+                angle,
+                sign,
+            } => {
+                let away = if *sign > 0.0 { "negative" } else { "positive" };
+                let taper = format!("-({{{angle}}} / 2)");
+                (
+                    top,
+                    json!({"distance": long.text(), "direction": away, "taper": taper}),
+                )
             }
             Cut::Mouth { top, leg, sign } => {
                 let away = if *sign > 0.0 { "negative" } else { "positive" };

@@ -19,11 +19,5 @@ pdf2sc-sheet = { path = "../../sheet" }
 hayro = "0.10"
 png = "0.18"
 zune-jpeg = "0.5"
-
-# Nobody uses the crate yet (#309), so it is a workspace of its own, as `sheet` is, and the Cargo.toml above stays as it is. The
-# pull request that gives it its first user makes it a member there and takes this table and its Cargo.lock away.
-[workspace]
-
-# The tests paint and read some thousand letters: without this they take ten times as long.
-[profile.dev]
-opt-level = 2
+# Only the example `compare` uses it: the picture reader that this slice is held against, of this repository.
+pdf2sc-reader = { path = "../../reader" }

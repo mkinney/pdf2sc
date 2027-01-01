@@ -2,10 +2,10 @@
 //! measured like any other round, after the same yes of the person (measured.rs). The part never gets the outside of the thread for it.
 //! Provenance: original code. The rules are docs/decisions/62-tap-drill.md and 201-assumed.md.
 
-use super::given::Note;
 use super::lack::Open;
 use super::page::{Arc, P, View, near};
 use super::thread_depth::{deep_told, fits_in};
+use super::thread_note::Note;
 use super::threads::{NOT_LISTED, Tap};
 use super::unplaced::{EQUAL, OFF, equal, own};
 use super::{Given, Res, Stop, stop};
@@ -45,6 +45,7 @@ pub fn measured_drill(
     if hole.depth.is_none() {
         hole.depth.clone_from(&note.depth);
     }
+    hole.drilled.clone_from(&note.drilled);
     hole.noted &= hole.depth.is_none();
     hole.tap = Some(Tap {
         text: tidy(hole.value, 4),

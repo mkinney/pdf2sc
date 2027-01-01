@@ -52,7 +52,7 @@ def grade(word, said):
 
 def main():
     ask = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ask.add_argument("--ask", default=str(doors.HERE.parent / "target/release/examples/ask"))
+    ask.add_argument("--ask", default=str(doors.ROOT / "target/release/examples/ask"))
     ask.add_argument("--signs", default=str(doors.ROOT / "tests/signs"))
     ask.add_argument("--worst", type=int, default=40)
     given = ask.parse_args()

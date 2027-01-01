@@ -4,13 +4,14 @@
 //! Provenance: original code. The rule is docs/decisions/62-tap-drill.md.
 
 use super::deep::deep;
-use super::given::Note;
+use super::thread_note::Note;
+pub use super::thread_note::UNCLEAR;
 use super::threads::{Thread, thread};
 use super::{Depth, Given, Res, stop};
+use crate::assume::is_measured;
 use crate::fields::nothing;
 use crate::file::{About, Dimension, File, Kind, New, Unit};
 
-pub const UNCLEAR: &str = "a thread with a depth that is not clear";
 /// How a text of `assumed` about such a hole ends.
 pub const CAN_BE_DEEPER: &str =
     "its note gives one depth, and the drill can go deeper than the thread";
@@ -131,6 +132,17 @@ impl Dimension {
     }
 }
 
+/// What was measured of the hole of this note: the depth of its drill and the angle of its point.
+pub fn measured_of(file: &File, note: usize) -> [Option<Depth>; 2] {
+    let factor = file.drawing.unit.map_or(1.0, Unit::factor);
+    [(Kind::Note, factor), (Kind::Angle, 1.0)].map(|(kind, factor)| {
+        let is = |d: &Dimension| d.kind == kind && is_measured(d) && d.note_of(file) == Some(note);
+        let size = file.dimensions.iter().position(is)?;
+        let value = file.dimensions[size].value? * factor;
+        Some(Depth { size, value })
+    })
+}
+
 /// Puts the depths that the notes about threads give behind the sizes of the file. What has no room there is a question (given.rs).
 pub fn own_sizes(file: &mut File) {
     let Some(unit) = file.drawing.unit else {
@@ -192,7 +204,7 @@ pub fn deep_told(note: &Note, hole: &Given) -> Option<String> {
     };
     let depth = hole.depth.as_ref().zip(note.depth.as_ref());
     let depth = depth.filter(|(its, own)| its.size == own.size)?.0;
-    let open = tap.deep.as_ref().is_some_and(|d| !d.of_drill);
+    let open = note.drill.is_none() && tap.deep.as_ref().is_some_and(|d| !d.of_drill);
     let hole = hole.name();
     open.then(|| {
         format!(

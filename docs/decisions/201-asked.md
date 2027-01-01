@@ -52,7 +52,7 @@ A real plate with a bevel or a groove that its views alone do not make is a ques
 
 Up to 40 missing lengths are [measured without a question](201-assumed.md), each with its mark. The list is for what goes beyond that: more than 40 things, and rounds without a size. It is the same measuring, with the same rules for when the scale is sure, the same numbers, and the same things that speak against it. A size of the view proves the scale for a round, whichever way it runs.
 
-The list has all sizes that the part needs from the lines, also those that would be taken without it: the person sees them all before the yes. When measured sizes do not add up, even by a hundredth of a mm, there is no part.
+The list has all sizes that the part needs from the lines, also those that would be taken without it: the person sees them all before the yes. The depth of a drill behind its thread and the angle of its point are shown there as what they are, `a drill, 20 mm deep` and `the point of a drill: 118°`. The page writes no size for them: a yes is for them too, and the builder takes them at their thread, with their marks ([#371](https://github.com/mkinney/pdf2sc/issues/371)). When nothing else is missing, the list is not asked for them alone. When measured sizes do not add up, even by a hundredth of a mm, there is no part.
 
 ## One line that does not fit
 

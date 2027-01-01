@@ -86,10 +86,11 @@ fn with_stamp(bytes: Vec<u8>) -> Vec<u8> {
 /// Only things that can make the part wrong are red (`dropped`); harmless things are notes (`info`).
 #[test]
 fn red_rows_only_when_the_part_can_be_wrong() {
-    let (_, shop_report) = open_sheet(shop_sheet());
+    let edge = "\n0.25 w [] 0 d 40 50 m 90 50 l S";
+    let (_, shop_report) = open_sheet(onto(shop_sheet(), edge));
     assert_eq!(severity_of(&shop_report, "for reference only"), "info");
     assert_eq!(
-        severity_of(&shop_report, "lines beside the views"),
+        severity_of(&shop_report, "1 line beside the views"),
         "dropped"
     );
 

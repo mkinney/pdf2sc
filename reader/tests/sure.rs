@@ -96,3 +96,20 @@ fn a_bar_thinner_than_a_point_has_its_sizes_and_none_of_them_is_sure() {
         assert!(!size.sure(), "{size:?}");
     }
 }
+
+/// No text says a scale, and numbers that were read at the line above their own agree on a wrong one.
+#[test]
+fn two_wrong_lines_do_not_make_a_scale_where_none_is_said() {
+    // In the second sheet all three that have a line are near enough to make the scale, and only two of them are as long as they say.
+    for (name, text) in [("unsaid-1638", "69"), ("unsaid-12664", "562")] {
+        let all = read(&format!("sure/sheets/{name}"));
+        let size = one(&all, text);
+        let its = |d: &Doubt| matches!(d, Doubt::WeakScale(2, _));
+        assert!(size.doubts.iter().any(its), "{name}: {size:?}");
+        assert!(
+            all.sizes.iter().all(|s| !s.sure()),
+            "{name}: {:?}",
+            all.sizes
+        );
+    }
+}

@@ -24,6 +24,17 @@ pub fn drawn_for(s: &Given, line: Line) -> bool {
     runs_along(s, line) || s.points.iter().any(|p| ends_at(*p, line))
 }
 
+/// The dimension line of a diameter that is measured from side to side, and the extension line at its other end: the first of its
+/// marks is the tip of one arrow, and the other arrow stands across the round.
+pub fn across_round(s: &Given, line: Line) -> bool {
+    let round = circle(&s.points).filter(|_| s.kind == Kind::Diameter);
+    round.is_some_and(|(at, _)| {
+        let one = s.points[0];
+        let other = [2.0 * at[0] - one[0], 2.0 * at[1] - one[1]];
+        is_between(one, other, line) || ends_at(other, line)
+    })
+}
+
 /// A side of an angle, or the dimension line of a length.
 pub(super) fn runs_along(s: &Given, line: Line) -> bool {
     match (s.kind, s.points.as_slice()) {

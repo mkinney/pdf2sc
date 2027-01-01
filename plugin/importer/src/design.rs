@@ -120,7 +120,8 @@ pub fn design(page: Option<&Page>, picture: Option<&Picture>, more: &More) -> Va
     let alone = more.body.is_some();
     let views = more.sketches.as_ref();
     let mm = views.map_or(MM, |s| s.by);
-    let its = views.map_or(Vec::new(), |s| s.features(FIRST));
+    let (its, own) = views.map_or_else(Default::default, |s| s.features(FIRST));
+    let params = [more.params.as_slice(), &own].concat();
     let mut features = Vec::new();
     let mut canvases = Vec::new();
     let mut hidden = Vec::new();
@@ -140,7 +141,7 @@ pub fn design(page: Option<&Page>, picture: Option<&Picture>, more: &More) -> Va
     let added = more.features.len() + its.len();
     features.extend(more.features.iter().cloned().chain(its));
     let mut out = json!({
-        "format": FORMAT, "name": more.title, "units": "mm", "params": more.params,
+        "format": FORMAT, "name": more.title, "units": "mm", "params": params,
         "next_id": FIRST + added as u64, "features": features, "canvases": canvases,
     });
     more.unit.put(&mut out);

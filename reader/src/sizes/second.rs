@@ -289,8 +289,14 @@ pub fn second_units(
             if unit.is_none() {
                 main.main.unit.get_or_insert(own);
             }
+            let said = |i: &Item| (i.main.sort, i.main.count, i.main.words.clone());
+            let before = said(main);
             if is_known {
                 share(main, &mut second);
+            }
+            if said(main) == before {
+                let more = second.run.from.iter().copied();
+                main.twin = more.filter(|t| !main.run.from.contains(t)).collect();
             }
             check(main, &second, own);
             cover(main, &second, is_mm, rough);

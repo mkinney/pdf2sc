@@ -47,6 +47,7 @@ fn words(page: &mut Page, text: &str, at: Point) {
         unsure: false,
         parts: Vec::new(),
         by_shape: Vec::new(),
+        unclear: Vec::new(),
     });
 }
 
@@ -116,7 +117,9 @@ fn the_circles_stand_at_the_end_that_they_are_seen_from_or_at_the_other() {
         (0, [36.0, 16.0], "first"),
         (0, [-36.0, -16.0], "first"),
         (1, [16.0, 36.0], "third"),
+        (1, [-16.0, -36.0], "third"),
         (1, [36.0, 16.0], "first"),
+        (1, [-36.0, -16.0], "first"),
     ] {
         assert_eq!(symbol(&page(&[(k, cone)])), Some(says), "{k} {cone:?}");
     }
@@ -271,16 +274,111 @@ fn what_is_not_clear_says_nothing() {
     let mut hidden = Page::default();
     drawn(&mut hidden, [200.0, 200.0], 0, THIRD.1, "dash");
     assert_eq!(symbol(&hidden), None);
-    // Half a circle is none, and two halves are one.
+    // Half a circle is none, also when it is there twice, and two halves are one.
     let half = |page: &mut Page| page.arcs.iter_mut().for_each(|a| a.0.sweep = PI);
     let mut halves = page(&[THIRD]);
     half(&mut halves);
     assert_eq!(symbol(&halves), None);
     halves.arcs.extend(halves.arcs.clone());
+    assert_eq!(symbol(&halves), None);
+    halves.arcs[2..].iter_mut().for_each(|a| a.0.from = PI);
     assert_eq!(symbol(&halves), Some("third"));
     // A cone that lacks a side, and one around its own circles.
     let mut open = page(&[THIRD]);
     open.lines.remove(0);
     assert_eq!(symbol(&open), None);
     assert_eq!(symbol(&page(&[(0, [-16.0, 36.0])])), None);
+    // An arrow head pointing at the outer circle along its centre line (as a diameter leader on a tapered pin).
+    let mut pin = page(&[THIRD]);
+    path(&mut pin, &[[192.0, 200.0], [160.0, 200.0]]);
+    pin.fills
+        .push(vec![[192.0, 200.0], [185.0, 201.2], [185.0, 198.8]]);
+    assert_eq!(symbol(&pin), None);
+}
+
+#[test]
+fn exact_pdf_stays_strict_and_picture_limits_follow_quality() {
+    // The middle of the small circle is off by 0.85 pt: too sloppy for an exact PDF and for a crisp 200 dpi picture,
+    // accepted only when the picture's measured uncertainty justifies it.
+    let mut p = page(&[THIRD]);
+    p.arcs[0].0.centre[0] += 0.85;
+    assert_eq!(symbol(&p), None, "exact PDF stays strict at 0.3 pt");
+
+    p.quality = Some(crate::scan::Quality {
+        pixel: 0.32,
+        blur: 0.33,
+        fit: 0.05,
+        skew: 0.0,
+    });
+    assert_eq!(symbol(&p), None, "crisp 200 dpi stays tighter than 0.85 pt");
+
+    p.quality = Some(crate::scan::Quality {
+        pixel: 0.67,
+        blur: 0.80,
+        fit: 0.09,
+        skew: 0.0,
+    });
+    assert_eq!(symbol(&p), Some("third"), "blurry/coarse picture adapts");
+
+    // Exact PDF still rejects a 0.5 pt slant-end gap; a picture accepts a corner trimmed by thinning.
+    let mut trimmed = page(&[THIRD]);
+    trimmed.lines[0].0[1][0] -= 0.5;
+    assert_eq!(symbol(&trimmed), None, "exact PDF rejects 0.5 pt gap");
+    trimmed.quality = Some(crate::scan::Quality {
+        pixel: 0.44,
+        blur: 0.44,
+        fit: 0.07,
+        skew: 0.0,
+    });
+    assert_eq!(symbol(&trimmed), Some("third"));
+}
+
+/// A picture may have thousands of short lines, by dust or by intent: the search beside each pair of circles stays short,
+/// wherever they stand.
+#[test]
+fn a_crowd_of_lines_does_not_hold_the_search_up() {
+    fn short(i: usize, y: f64) -> [Point; 2] {
+        let x = 275.0 + 0.005 * i as f64;
+        [[x, y], [x, y + 4.0]]
+    }
+    // Slanted lines from both corners of one wide end.
+    fn fan(i: usize) -> [Point; 2] {
+        let far = 295.0 + 0.005 * i as f64;
+        let [y, to] = [[190.0, 195.0], [210.0, 205.0]][i % 2];
+        [[275.0, y], [far, to]]
+    }
+    fn ends(i: usize) -> [Point; 2] {
+        let (x, r) = [(275.0, 10.0), (300.0, 5.0)][i % 2];
+        let x = x + 0.002 * i as f64;
+        [[x, 200.0 - r], [x, 200.0 + r]]
+    }
+    type Line = fn(usize) -> [Point; 2];
+    let crowds: [(&str, Line); 4] = [
+        ("beside the way", |i| short(i, 300.0)),
+        ("on the way", |i| short(i, 196.0)),
+        ("sides", fan),
+        ("ends", ends),
+    ];
+    for (what, line) in crowds {
+        let mut p = Page::default();
+        p.quality = Some(crate::scan::Quality {
+            pixel: 0.44,
+            blur: 0.44,
+            fit: 0.07,
+            skew: 0.0,
+        });
+        for i in 0..20 {
+            let at = [200.0 + 3.0 * f64::from(i), 200.0];
+            circle(&mut p, at, 5.0, "none");
+            circle(&mut p, at, 10.0, "none");
+        }
+        path(&mut p, &[[275.0, 190.0], [275.0, 210.0]]);
+        for i in 0..6000 {
+            path(&mut p, &line(i));
+        }
+        let start = std::time::Instant::now();
+        assert_eq!(symbol(&p), None, "{what}");
+        let took = start.elapsed().as_secs_f64();
+        assert!(took < 4.0, "{what}: {took:.1} s");
+    }
 }

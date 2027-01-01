@@ -68,7 +68,7 @@ As often as the tenth: the builder finds a round to which no size belongs (9).
 
 ## What these numbers do not say
 
-- **One look only.** All drawings come from SolidCraft, on clean sheets. Another program's drawings, scans and old drawings can give other results. A second style, drawn by build123d, is not done.
+- **One look only.** All drawings come from SolidCraft, on clean sheets. Another program's drawings, scans and old drawings can give other results. A second maker of drawings came later: [a second look](../tools/roundtrip/README.md#a-second-look-from-any-step-file).
 - **Simple parts only**, and mostly plates. The 100 library parts come from 26 folders, and 76 of them are steel profiles in different shapes and sizes. Read their numbers as those of a few families, not of 100 different parts.
 - **No tolerances, threads or notes** are on the sheets.
 - **The builder is a measuring tool.** It is not what will build parts in SolidCraft for a person.

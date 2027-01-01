@@ -9,7 +9,6 @@ use super::aside::said_aside;
 use super::axis_holes::{either, side_of, turned_with_holes};
 use super::beside::beside_the_views;
 use super::beyond::no_line_beyond;
-use super::chamfer_note::Said;
 use super::chamfers::chamfers;
 use super::diameters::threads_inside;
 use super::drawn_holes::late_holes;
@@ -19,7 +18,7 @@ use super::follows::{COUNT, EITHER, MIDDLE, WHICH};
 use super::given::{Sizes, Turn, sizes_of};
 use super::hatched::HATCH;
 use super::lack::with_lack;
-use super::levels::{Fits, levels};
+use super::levels::levels;
 use super::look_hidden::{ASSUMED, bare};
 use super::look_thread::without_signs;
 use super::lost::no_shared_width;
@@ -38,70 +37,16 @@ use super::sheet::{Marked, Section, Sheet};
 use super::side_drill::all_threads;
 use super::side_holes;
 use super::sides::toward;
-use super::steps::Step;
-use super::threads::Tap;
+use super::tap_drill::tapped_holes;
 use super::turned::{hatching, turned_roles, without_marks};
 use super::turned_reading::{NOT_SO, another_way, reading};
 use super::unseen::no_word_against;
 use super::unused::{Left, each_depth_used, left_out};
 use super::views::Chosen;
-use super::which_end::Ends;
-use super::{Given, Res, Stop, known, stop, work};
+use super::{Given, Res, Stop, fine_sides, known, stop, work};
 use crate::file::{File, Kind, Unit};
-use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
 
-pub use super::plan_told::Which;
-
-#[derive(Clone, Serialize, Deserialize)]
-pub struct Plan {
-    pub kind: String,
-    pub will: Vec<String>,
-    pub not: Vec<String>,
-    /// What the drawing does not say and the builder took as it usually is.
-    pub assumed: Vec<String>,
-    /// The lines that are passed over, though they could be edges.
-    pub over: Vec<String>,
-    /// One of these inside of a view can be an edge (inside.rs).
-    #[serde(skip)]
-    pub can_be_edge: bool,
-    /// The diameters that are drawn in another size than their number says.
-    pub otherwise: Vec<usize>,
-    /// The one closed shape in other lines is the frame of the sheet.
-    pub framed: bool,
-    /// A turned part that the drawing shows standing. The steps have it lying.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub stands: bool,
-    pub steps: Vec<Step>,
-    /// The sizes of the drawing that the builder went by.
-    pub sizes: Vec<usize>,
-    /// Those whose tolerance goes onto a dimension of a sketch. All others have theirs in the comment only.
-    pub tolerated: Vec<usize>,
-    /// Those whose tolerance would go there too, and does not, so that the plan is shorter.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub left_off: Vec<usize>,
-    pub sheet: Sheet,
-    /// The texts of the sheet that `not` names, whole.
-    #[serde(skip)]
-    pub texts: Vec<String>,
-    #[serde(skip)]
-    pub roles: BTreeMap<usize, String>,
-    /// The notes about a thread that became the size of a hole.
-    #[serde(skip)]
-    pub taps: Vec<(usize, Tap)>,
-    /// The notes about a chamfer that became a length.
-    #[serde(skip)]
-    pub chamfers: Vec<(usize, Said)>,
-    /// The edges that are seen from both ends of a turned part.
-    #[serde(skip)]
-    pub ends: Ends,
-    /// The sizes that differ from the sum of others as after rounding, and what is to say about each (rounding.rs).
-    #[serde(skip)]
-    pub rounded: Vec<(usize, String)>,
-    /// Which other parts these views fit too, when it was asked for one with places of different height (levels/).
-    #[serde(skip)]
-    pub levels: Option<Fits>,
-}
+pub use super::plan_told::{Plan, Which};
 
 /// With more steps than this the part is built with fewer of the dimensions that only carry a tolerance: one click has
 /// room for only so many calls, and the part comes first.
@@ -178,6 +123,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let aside = all.aside.iter().map(|s| &s.0).chain(&all.angles.all);
     let aside: Vec<Given> = aside.cloned().collect();
     let (views, mut left) = views_of(groups, [&all.used, &aside], page)?;
+    left.without_known(file, turn, (&views, [&all.used, &aside]));
     let (mut views, marks): (Vec<_>, Vec<_>) = views.into_iter().map(without_marks).unzip();
     left.small += marks.iter().sum::<usize>();
     let read = chosen.reading;
@@ -206,6 +152,13 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
         assumed.extend(super::bolt_circle::ready(&views, groups, &mut all.used));
     }
     let mut sizes = all.used.clone();
+    let by = by.or_else(|| all.scale());
+    let (known, on_page) = ((file, turn), (views.as_slice(), groups));
+    let clean = tapped_holes(known, on_page, &mut all, (side, first, by))?;
+    if let Some(clean) = &clean {
+        (views, groups) = (clean.views.clone(), &clean.groups);
+        assumed.extend(clean.told.iter().cloned());
+    }
     // What is for reference only is not used, but it may be what the person looks for.
     let hint = |why: Stop| {
         // A length is no help at a round.
@@ -222,7 +175,6 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     // A plate that is cut right through has slanted edges, and no section.
     let is_section = |i: &usize| file.plate.is_none() && hatching(groups, &views[*i]) >= HATCH;
     let hatched = (0..views.len()).find(is_section);
-    let by = by.or_else(|| all.scale());
     left.strange = strange(groups, &all.threads, by);
     let drawn = views.clone();
     let edges = chamfers(file, &chosen.skip, &mut views, side, by)
@@ -301,10 +253,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     }
     assumed.extend(draft.assumed);
     if side.is_some() {
-        // On a turned part the word places nothing.
-        for s in &mut sizes {
-            s.other = s.other.take().or(s.centered.take());
-        }
+        sizes.iter_mut().for_each(Given::on_a_turned_part);
     }
     let aside = said_aside(&views, &all.aside, side.is_some())?;
     let set_aside: Vec<&Given> = all.aside.iter().map(|a| &a.0).collect();
@@ -315,8 +264,9 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     } = left_out(file, chosen, &sizes, aside, &draft.steps, &taken);
     not.extend(draft.not);
     let marked: Vec<Given> = known.into_iter().chain(chosen.others.clone()).collect();
-    let beside = beside_the_views(&left.loose, &marked, &views, &threads, page);
-    let (framed, strange) = (left.framed(), left.strange);
+    let larger = d.larger.unwrap_or(1.0);
+    let beside = beside_the_views(&left.loose, &marked, &views, &threads, (page, larger));
+    let (framed, strange) = (left.has_frame, left.strange);
     let left = left.told(page).into_iter().chain(beside);
     not.extend(left.map(|text| on_part(&text, d)));
     let otherwise = by.map_or_else(Vec::new, |by| {
@@ -363,11 +313,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
         tolerated: draft.tolerated,
         left_off: Vec::new(),
         steps: draft.steps,
-        sizes: sizes
-            .iter()
-            .flat_map(|s| [Some(s.size), s.depth.as_ref().map(|d| d.size)])
-            .flatten()
-            .collect(),
+        sizes: sizes.iter().flat_map(Given::own_sizes).flatten().collect(),
     })
 }
 
@@ -387,8 +333,10 @@ fn new_plan(file: &File, which: Which) -> Res<Plan> {
     work::planned();
     let turn = Turn::new(file.drawing.turn)?;
     let chosen = Chosen::new(file, &turn);
+    let lost = (chosen.as_ref()).map_or_else(|_| Vec::new(), |c| fine_sides::told(file, c));
     let out = chosen.and_then(|c| another_way(file, c, which));
     let out = out.or_else(|why| without_curves(file, &turn, which).ok_or(why));
+    let out = out.map(|plan| fine_sides::with(plan, lost));
     let out = out.map(|plan| crate::whole_sheet::told(file, by_sizes_alone(file, plan)));
     out.map_err(|why| Stop {
         about: on_part(&why.about, &file.drawing),

@@ -39,9 +39,12 @@ fn with_any_thickness(file: &mut File, mm: Option<f64>) -> Result<(Vec<Taken>, b
     done.map(|all| (all, true))
 }
 
-/// `Ø11 mm`, `R3 mm` or `20 mm`.
+/// `Ø11 mm`, `R3 mm`, `20 mm` or `118°`.
 fn called(file: &File, i: usize) -> String {
     let d = &file.dimensions[i];
+    if d.kind == Kind::Angle {
+        return format!("{}\u{b0}", d.value.unwrap_or(0.0));
+    }
     let factor = file.drawing.unit.map_or(1.0, |u| u.factor());
     let sign = match d.kind {
         Kind::Diameter => "\u{d8}",
@@ -53,16 +56,19 @@ fn called(file: &File, i: usize) -> String {
 
 /// What the lines make of the missing sizes, a sentence for each kind: all of them when they fit into a row, else how many there are
 /// and from where to where they go. The list of all stands behind the rows then.
-fn shown(file: &File, new: &[Taken]) -> Vec<String> {
+fn shown(file: &File, new: &[usize]) -> Vec<String> {
     let kinds = [
         (Kind::Length, "length", "lengths"),
         (Kind::Diameter, "diameter", "diameters"),
         (Kind::Radius, "radius", "radii"),
+        // Only a drill has these here (assume.rs).
+        (Kind::Note, "depth of a drill", "depths of drills"),
+        (Kind::Angle, "point of a drill", "points of drills"),
     ];
     let mut out = Vec::new();
     for (kind, one, many) in kinds {
-        let its = |t: &&Taken| file.dimensions[t.size].kind == kind;
-        let its: Vec<usize> = new.iter().filter(its).map(|t| t.size).collect();
+        let its = |i: &usize| file.dimensions[*i].kind == kind;
+        let its: Vec<usize> = new.iter().copied().filter(its).collect();
         let value = |i: &usize| file.dimensions[*i].value.unwrap_or(0.0);
         let least = its.iter().min_by(|a, b| value(a).total_cmp(&value(b)));
         let most = its.iter().max_by(|a, b| value(a).total_cmp(&value(b)));
@@ -98,8 +104,9 @@ pub fn measured(
         return Ok(read);
     };
     if way == Way::Ask {
-        let all = listed(new.iter().map(|t| called(&read.file, t.size)));
-        let shown = shown(&read.file, &new).join(" ");
+        let sizes: Vec<usize> = new.iter().map(|t| t.size).collect();
+        let all = listed(sizes.iter().map(|i| called(&read.file, *i)));
+        let shown = shown(&read.file, &sizes).join(" ");
         let about = match new.len() {
             1 => format!("1 size was not found. {shown}"),
             many => format!("{many} sizes were not found. {shown}"),
@@ -125,4 +132,27 @@ pub fn measured(
         read.doubts.entry(t.size).or_default().push(ask);
     }
     Ok(read)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{called, shown};
+    use pdf2sc_plugin::file::{Kind, read};
+
+    #[test]
+    fn a_drill_and_its_point_are_said_as_what_they_are() {
+        let text = include_str!("../../../format/examples/plate-with-lines.pdf2sc.json");
+        let mut file = read(text.as_bytes()).unwrap();
+        for (i, kind, value) in [(0, Kind::Note, 20.0), (1, Kind::Angle, 118.0)] {
+            (file.dimensions[i].kind, file.dimensions[i].value) = (kind, Some(value));
+        }
+        assert_eq!(called(&file, 1), "118\u{b0}");
+        assert_eq!(
+            shown(&file, &[0, 1]),
+            [
+                "The lines show the depth of a drill 20 mm.",
+                "The lines show the point of a drill 118\u{b0}."
+            ]
+        );
+    }
 }

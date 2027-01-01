@@ -13,7 +13,7 @@ pub fn about(page: &Page) -> Vec<[&'static str; 3]> {
             "A font of this PDF could not be read.",
         ]);
     }
-    if page.scanned.is_some() {
+    if page.scanned {
         out.push([
             "scanned",
             "Check each size: they were read from a picture",

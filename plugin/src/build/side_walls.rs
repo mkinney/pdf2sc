@@ -176,12 +176,9 @@ pub(super) fn resolve_pairs<'a>(list: &[&'a Vec<SideWall>]) -> Vec<&'a Vec<SideW
         .collect()
 }
 
-/// Whether a note stands at such a place, or its leader ends there: one line, or a level one and the next.
-fn points_at(ctx: &Ctx, points: &[P], there: impl Fn(P) -> bool) -> bool {
-    let &[pt] = points else { return false };
-    if there(pt) {
-        return true;
-    }
+/// Where a note stands, and where its leaders end: one line, or a level one and the next.
+pub(super) fn tips(ctx: &Ctx, points: &[P]) -> Vec<P> {
+    let &[pt] = points else { return Vec::new() };
     let leaders: Vec<Line> = ctx
         .groups
         .iter()
@@ -194,21 +191,22 @@ fn points_at(ctx: &Ctx, points: &[P], there: impl Fn(P) -> bool) -> bool {
         .copied()
         .collect();
     let near_pt = |q: P| dist(q, pt) < 80.0;
-    if leaders
-        .iter()
-        .any(|&(a, b)| (near_pt(a) && there(b)) || (near_pt(b) && there(a)))
-    {
-        return true;
-    }
-    leaders
-        .iter()
-        .filter(|&&(a, b)| near(a[1], b[1], 1.0) && (near_pt(a) || near_pt(b)))
-        .flat_map(|&(a, b)| [a, b])
-        .any(|bend| {
-            leaders.iter().any(|&(a, b)| {
-                (dist(a, bend) < 1.0 && there(b)) || (dist(b, bend) < 1.0 && there(a))
-            })
-        })
+    let others = |from: &dyn Fn(P) -> bool| -> Vec<P> {
+        let both = leaders.iter().flat_map(|&(a, b)| [(a, b), (b, a)]);
+        both.filter(|(a, _)| from(*a)).map(|(_, b)| b).collect()
+    };
+    let level = leaders.iter().filter(|(a, b)| near(a[1], b[1], 1.0));
+    let bends = level.filter(|(a, b)| near_pt(*a) || near_pt(*b));
+    let bends: Vec<P> = bends.flat_map(|&(a, b)| [a, b]).collect();
+    let mut out = vec![pt];
+    out.extend(others(&near_pt));
+    out.extend(others(&|a| bends.iter().any(|bend| dist(a, *bend) < 1.0)));
+    out
+}
+
+/// Whether a note stands at such a place, or its leader ends there.
+fn points_at(ctx: &Ctx, points: &[P], there: impl Fn(P) -> bool) -> bool {
+    tips(ctx, points).into_iter().any(there)
 }
 
 pub(super) fn side_pointed(ctx: &Ctx, points: &[P], p: &SideWall) -> bool {

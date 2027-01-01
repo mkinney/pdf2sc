@@ -142,6 +142,8 @@ jobs:
         run: python3 tests/charts/units/run.py --probe target/unit-probe/debug/pdf2sc-unit-probe
       - name: Of inch and mm at one size, which one counts
         run: python3 tests/charts/units/both/score.py --probe target/unit-probe/debug/pdf2sc-unit-probe --sizes "$SIZES"
+      - name: A note at a hole with mm and inches at each size is read as well as the same note in one unit (#418)
+        run: python3 -I tests/sheets/score_dual.py "$SIZES" --seeds 3 --strict
   # Only on main: a pull request has no random choice, the same commit gives the same answer. The seeds come from the commit, so this run
   # can be made again too. A find is no fault of the commit that it ran on: the job stays green and says what to add to found.txt.
   new-seeds:

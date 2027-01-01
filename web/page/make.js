@@ -197,15 +197,31 @@ const list = (id, all) => $(id).replaceChildren(...all.map((x) => {
   return li;
 }));
 
+// The first ones, and the others behind "And 3 more".
+function showSome(id, all) {
+  $(id).hidden = !all.length;
+  list(`${id}-list`, all.slice(0, MOST));
+  $(`${id}-more`).hidden = all.length <= MOST;
+  $(`${id}-count`).textContent = `And ${all.length - MOST} more`;
+  list(`${id}-rest`, all.slice(MOST));
+}
+
 // What stands on the drawing and is not in the part, as long as there is one or can be one. Not beside the question for the unit:
 // it comes first, no part can be saved before its answer, and the unit in step 1 has to stay in sight.
 function showUnused() {
   const all = now.state === "open" || now === UNIT ? [] : [...(now.not ?? []).map((text) => `Not in the part: ${text}`), ...unused(app.result, now.noted)];
-  $("make-unused").hidden = !all.length;
-  list("make-unused-list", all.slice(0, MOST));
-  $("make-unused-more").hidden = all.length <= MOST;
-  $("make-unused-count").textContent = `And ${all.length - MOST} more`;
-  list("make-unused-rest", all.slice(MOST));
+  showSome("make-unused", all);
+}
+
+// What does not move or does not agree in the sketches that can be saved (#359), each with what stands behind it.
+function showTold() {
+  $("make-told-above").textContent = now.instead?.above ?? ""; // it knows whether a size moves anything at all
+  showSome("make-told", (now.instead?.told ?? []).map(([row, more]) => {
+    const [details, summary] = ["details", "summary"].map((name) => document.createElement(name));
+    summary.textContent = row;
+    details.append(summary, more);
+    return details;
+  }));
 }
 
 function showPart() {
@@ -249,6 +265,7 @@ function show() {
   $("make-save").hidden = !(isThere() || state === "ask");
   $("make-save").disabled = !isThere();
   $("make-instead").textContent = now.instead ? ofInstead(now.instead) : "";
+  showTold();
   $("make-to-size").hidden = !(state === "cannot" && now.sizes.length);
   $("make-done").hidden = true;
   showUnused();
@@ -330,7 +347,7 @@ export function startPart(fresh) {
   if (!has) return;
   $("make-said").textContent = "Looking at the drawing...";
   $("make-said").className = "result";
-  for (const id of ["make-ask", "make-back", "make-part", "make-done", "make-save", "make-to-size", "make-unused"]) $(id).hidden = true;
+  for (const id of ["make-ask", "make-back", "make-part", "make-done", "make-save", "make-to-size", "make-unused", "make-told"]) $(id).hidden = true;
   for (const id of ["make-advice", "make-instead"]) $(id).textContent = "";
   look();
 }

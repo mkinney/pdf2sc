@@ -239,6 +239,9 @@ pub fn whole(file: &File) -> Option<(File, String)> {
             }
             let unread = out.unread.iter_mut().flatten().flatten();
             unread.for_each(|p| far(&mut p[k]));
+            let cells = out.in_cells.iter_mut().flatten();
+            let signs = out.signs.iter_mut().flatten().chain(cells);
+            (signs.chain(out.arrows.iter_mut().flatten())).for_each(|p| far(&mut p[k]));
             let lost = out.unusable.iter_mut().flat_map(|u| &mut u.points);
             lost.for_each(|p| far(&mut p[k]));
             match k {

@@ -79,6 +79,7 @@ mod named_tests;
 mod no_sign;
 #[cfg(test)]
 mod no_sign_tests;
+mod not_built;
 mod not_to_scale;
 #[cfg(test)]
 mod not_to_scale_tests;
@@ -103,10 +104,14 @@ mod path;
 #[cfg(test)]
 mod pictured_tests;
 #[cfg(test)]
+mod pitches_tests;
+#[cfg(test)]
 mod plain_report_tests;
 #[cfg(test)]
 mod plain_tests;
 mod points;
+#[cfg(test)]
+mod quiet_tests;
 mod report;
 mod rows;
 #[cfg(test)]
@@ -141,6 +146,8 @@ mod stands;
 #[cfg(test)]
 mod stands_tests;
 mod surfaces;
+#[cfg(test)]
+mod tapped_tests;
 #[cfg(test)]
 mod tests;
 mod texts;

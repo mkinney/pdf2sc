@@ -162,13 +162,23 @@ impl Kept {
                 .take(numbers)
                 .map(|(a, b)| (a - b).abs())
                 .sum();
+            let own_best = best.iter().position(|(c, _)| *c == e.sign);
+            let least = own_best.map_or(f32::INFINITY, |k| best[k].1);
+            // No part of the distance is below 0: what is not nearer by one part alone is not nearer in all.
+            if BESIDE * apart >= least {
+                continue;
+            }
             let shape = match measure {
                 Measure::Map => {
                     let mean = |ink: &[usize], far: &[u8]| {
-                        ink.iter().map(|i| f32::from(far[*i])).sum::<f32>()
-                            / (3.0 * ink.len().max(1) as f32)
+                        let all: u32 = ink.iter().map(|i| u32::from(far[*i])).sum();
+                        all as f32 / (3.0 * ink.len().max(1) as f32)
                     };
-                    mean(&own.ink, &e.far) + mean(&e.ink, &own.far)
+                    let there = mean(&own.ink, &e.far);
+                    if there + BESIDE * apart >= least {
+                        continue;
+                    }
+                    there + mean(&e.ink, &own.far)
                 }
                 Measure::Zones => {
                     let grey = zones(picture);
@@ -181,8 +191,8 @@ impl Kept {
                 }
             };
             let d = shape + BESIDE * apart;
-            match best.iter_mut().find(|(c, _)| *c == e.sign) {
-                Some((_, least)) => *least = least.min(d),
+            match own_best {
+                Some(k) => best[k].1 = least.min(d),
                 None => best.push((e.sign, d)),
             }
         }

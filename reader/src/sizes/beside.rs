@@ -14,6 +14,8 @@ use super::one_side::one_side;
 use super::pattern::patterns;
 use super::reading::Sort;
 use super::run::Run;
+use super::title::is_label;
+use super::unclear::is_of_second;
 use super::unsaid::{shown, text_of, unsaid};
 use super::value::{Measure, tolerance};
 use super::words::{Mark, mark_of};
@@ -276,7 +278,11 @@ pub fn beside(items: &mut [Item], stray: &[bool], others: &mut [Option<Why>], te
         });
         if let (Some(i), Some(run)) = (taker, run) {
             join(&mut sizes.items[i], &text, mark.as_ref(), texts.unit);
-            others[run] = Some(Why::Joined);
+            // A number that only the second reader of a picture saw takes no field from the title block: MATERIAL: 1018 near it is
+            // still read there.
+            if !(is_label(&text) && is_of_second(own[i].r, texts.ground)) {
+                others[run] = Some(Why::Joined);
+            }
         }
         let more = on.get(&n).into_iter().flatten().copied();
         let all = close.iter().map(|c| c.0).chain(more);

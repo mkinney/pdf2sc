@@ -155,7 +155,7 @@ fn a_circle_in_an_outline_that_does_not_close_stays_in_the_saved_lines() {
     assert_eq!(its.circles, 1, "{:#}", its.report);
     assert_eq!(
         its.row("closed shape"),
-        "1 closed shape beside the views: is it a view of the part?"
+        "Compare 1 closed shape beside the views: is it a view of the part?"
     );
     let its = beside_the_plate(&numbered("7", 200.0, 104.0, 5.8));
     assert_eq!(its.circles, 0, "beside the 100, in no view");
@@ -174,14 +174,14 @@ fn a_circle_in_a_view_that_is_broken_off_stays_in_the_saved_lines() {
         assert_eq!(its.circles, 1, "{x} {y}: {:#}", its.report);
         assert_eq!(
             its.row("closed shape"),
-            "2 closed shapes beside the views: is one a view of the part?"
+            "Compare 2 closed shapes beside the views: is one a view of the part?"
         );
         // Without the circle there is one less.
         let its = beside_the_plate(&empty);
         assert_eq!(its.circles, 0);
         assert_eq!(
             its.row("closed shape"),
-            "1 closed shape beside the views: is it a view of the part?"
+            "Compare 1 closed shape beside the views: is it a view of the part?"
         );
     }
 }

@@ -3,13 +3,14 @@
 //! Provenance: original code; plane geometry.
 
 use super::axis_holes::is_at_a_hole;
-use super::given::Note;
 use super::lack::Open;
 use super::look_thread::shown_as;
 use super::num::Num;
 use super::page::{Arc, Group, P, TOUCH, View, circle, dist, near};
 use super::round_sizes::ONLY_DASHED;
+use super::tap_words::is_said_again;
 use super::thread_depth::deep_told;
+use super::thread_note::Note;
 use super::threads::{Thread, drill_told};
 use super::unplaced::{marks, tapped};
 use super::unseen::beside_an_end;
@@ -267,6 +268,9 @@ pub fn threads_inside(
         let Thread::Hole(tap) = &note.thread else {
             continue;
         };
+        if is_said_again(note, notes) {
+            continue; // The hole has the other note.
+        }
         let [low, high] = shown_as(tap).map(|r| r / scale);
         let within = |r: f64| low - 0.1 < r && r < high + 0.1;
         let has_size = sizes

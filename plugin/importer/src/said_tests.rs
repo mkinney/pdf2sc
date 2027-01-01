@@ -94,7 +94,11 @@ fn a_note_that_is_not_built_is_said() {
 #[test]
 fn an_open_general_tolerance_is_said_with_its_reason() {
     let two = text("GENERAL TOLERANCE ±.01", 0) + &text("GENERAL TOLERANCE ±.02", 2);
-    is_said(&two, "general", &["±.01", "the sheet has several"]);
+    is_said(
+        &two,
+        "general",
+        &["±.01", "the sheet says more than one thing"],
+    );
     let except = "UNLESS OTHERWISE SPECIFIED TOLERANCES ±.01 EXCEPT HOLES";
     is_said(&text(except, 0), "general", &["EXCEPT HOLES"]);
     is_said(
@@ -304,13 +308,15 @@ fn a_note_that_is_no_parameter_is_said_in_the_review() {
     let items = report["items"].as_array().expect("items");
     let left = items.iter().find(|i| i["code"] == "left");
     let left = left.unwrap_or_else(|| panic!("{report:#}"));
-    assert_eq!(left["title"], "The note \"2 X 45°\"");
+    let is = "Compare the note \"2 X 45°\": it is not used";
+    assert_eq!(left["title"], is);
 }
 
 /// A note of the sheet is only a loss when it is about the shape. The questions come first (#211).
 #[test]
 fn a_note_stands_behind_the_questions() {
-    let bytes = with(&text("PAINT IT GRAY", 0));
+    let edge = "\n0.25 w [] 0 d 40 50 m 90 50 l S";
+    let bytes = with(&(text("PAINT IT GRAY", 0) + edge));
     let mut host = StandIn::new(&built_from(sheet()).solid);
     let report = open(bytes, "x.pdf", MODEL, &mut host)
         .expect("opened")
@@ -342,20 +348,25 @@ fn no_row_goes_on_in_the_next_one() {
     }
 }
 
-/// What is never a part of the shape has no row. What can be has one: lines that belong to nothing, and
+/// What is never a part of the shape has no row, also the drawn signs of the sizes (#358). What can be has one:
 /// what the sheet has in brackets, also the angle (70°), whose side is no line that belongs to nothing (#148).
 #[test]
 fn only_what_can_matter_has_a_row() {
     let [(_, items), _] = reports("");
     let rows: Vec<&str> = items.iter().map(|i| i[1].as_str()).collect();
-    for idle in ["\"SECTION A-A\"", "SCRIPT", "of the sheet", "small marks"] {
+    for idle in [
+        "\"SECTION A-A\"",
+        "SCRIPT",
+        "of the sheet",
+        "small marks",
+        "beside the views",
+    ] {
         let named = rows
             .iter()
             .any(|r| !r.starts_with("Check ") && r.contains(idle));
         assert!(!named, "{idle}: {rows:#?}");
     }
     let says = |row: &str| assert!(rows.iter().any(|r| r.starts_with(row)), "{row}: {rows:#?}");
-    says("7 lines beside the views: ");
     says("1.750 in, 70 deg, which the drawing has for reference only");
     says("Check R.25 in: how many places have it? (TYP)");
     says("Assumed: R.25 in counts for 2 equal rounds");

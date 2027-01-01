@@ -58,6 +58,12 @@ fn the_lines_and_the_picture_of_a_shop_sheet() {
     assert!((pixels - width / 25.4 * 144.0).abs() <= 1.0);
 }
 
+/// The sizes of the drawing. A dimension of a sketch has a parameter of its own beside them (#359).
+fn sizes(design: &Value) -> Vec<&Value> {
+    let all = design["params"].as_array().into_iter().flatten();
+    all.filter(|p| p["model"] != true).collect()
+}
+
 /// The name says that it is no part, and the sheet's lines are hidden under its one view (#201).
 #[test]
 fn without_a_part_the_view_and_the_sizes_are_there() {
@@ -65,7 +71,10 @@ fn without_a_part_the_view_and_the_sizes_are_there() {
     let design: Value = serde_json::from_str(&opened.design).expect("JSON");
     let name = design["name"].as_str().expect("a name");
     assert!(name.starts_with("NOT A FINISHED PART"), "{name}");
-    assert_eq!(design["params"].as_array().map(Vec::len), Some(7));
+    assert_eq!(sizes(&design).len(), 7);
+    let own = |c: &&Value| c["param"].is_string();
+    let rules = design["features"][1]["sketch"]["constraints"].as_array();
+    assert_eq!(rules.map(|all| all.iter().filter(own).count()), Some(7));
     assert_eq!(design["features"].as_array().map(Vec::len), Some(2));
     assert_eq!(design["features"][1]["name"], "View 1 (no part)");
     let hidden = &design["visibility"]["hidden_sketches"];
@@ -112,7 +121,7 @@ fn says_why((name, why): &(String, Option<String>)) {
         "{name}: the sheet is shown"
     );
     // The first line promises what is there.
-    let sizes = design["params"].as_array().map_or(0, Vec::len);
+    let sizes = sizes(&design).len();
     let said = summary.contains(&format!("{sizes} size"));
     assert_eq!(said, sizes > 0, "{name}: {summary}");
 }
@@ -186,9 +195,9 @@ fn a_picture_opens_with_its_sizes() {
         let built = "No part: SolidCraft made another shape than the drawing shows.";
         assert!(rows.iter().any(|r| r["title"] == built), "{kind}: {rows:?}");
         let design: Value = serde_json::from_str(&opened.design).expect("JSON");
-        let params = design["params"].as_array().expect("sizes");
-        assert_eq!(params.len(), 8, "{kind}");
-        for p in params {
+        let all = sizes(&design);
+        assert_eq!(all.len(), 8, "{kind}");
+        for p in all {
             let said = p["comment"].as_str().expect("a comment");
             let marked = said.starts_with("?? check this:") && said.contains("read from a picture");
             assert!(marked, "{kind}: {said}");

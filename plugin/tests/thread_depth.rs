@@ -4,9 +4,12 @@
 
 mod common;
 
-use common::sheet::{Drawing, across, box_of, round, tapped_plate};
+use common::sheet::{Drawing, across, box_of, down, round, tapped_plate};
 use common::{after, depth, made, told};
+use pdf2sc_plugin::assume::assume;
+use pdf2sc_plugin::build::tap_drill::POINT;
 use pdf2sc_plugin::build::thread_depth::{CAN_BE_DEEPER, UNCLEAR};
+use pdf2sc_plugin::file::read;
 
 fn said(deep: f64, note: &'static str) -> String {
     told(&tapped_plate(deep, note).file())
@@ -139,4 +142,70 @@ fn a_thread_in_the_end_of_a_turned_part_is_as_deep_as_both_say() {
         assert!(text.contains(says), "{note}: {text}");
         assert_eq!(text.starts_with("Will be built"), says == CAN_BE_DEEPER);
     }
+}
+
+#[test]
+fn a_word_that_forbids_thru_is_no_thru() {
+    // HARM.md: the word is found, and the hole goes through where a floor has to stay.
+    for note in ["M3 DO NOT DRILL THRU", "M3 6 DEEP, DO NOT DRILL THRU"] {
+        let text = said(8.0, note);
+        assert!(text.starts_with("The part cannot be built: "), "{text}");
+        assert!(text.contains("DO NOT"), "{note}: {text}");
+    }
+}
+
+/// A block of 80 x 40 x 30 mm, 3 points for a mm, with a hole for M10x1.5. A size says that its drill goes 20 mm deep, and it ends in a
+/// point of 118 degrees. Along the hole the two views from the side are drawn `by` times as long as they should be.
+fn stretched(by: f64) -> Drawing {
+    let (x, y, m) = (100.0, 150.0, 3.0);
+    let long = 90.0 * by;
+    let mut d = Drawing::new();
+    d.solid.extend(box_of(x, y, x + 240.0, y + 120.0));
+    d.solid.extend(box_of(440.0, y, 440.0 + long, y + 120.0));
+    d.solid.extend(box_of(x, 120.0 - long, x + 240.0, 120.0));
+    let [a, b] = [x + m * 25.0, y + m * 18.0];
+    d.arcs.push([a, b, m * 4.25, 0.0, std::f64::consts::TAU]);
+    let tip = 20.0 + 4.25 / 59f64.to_radians().tan();
+    for [deep, off, to, end] in [
+        [0.0, 5.0, 14.0, 5.0],
+        [14.0, 0.0, 14.0, 5.0],
+        [0.0, 4.25, 20.0, 4.25],
+        [20.0, 0.0, 20.0, 4.25],
+        [20.0, 4.25, tip, 0.0],
+    ] {
+        let [deep, to] = [deep, to].map(|n| n * m * by);
+        for side in [-m, m] {
+            let (off, end) = (side * off, side * end);
+            d.dashed.push([440.0 + deep, b + off, 440.0 + to, b + end]);
+            d.dashed.push([a + off, 120.0 - deep, a + end, 120.0 - to]);
+        }
+    }
+    d.sizes.extend([
+        across(80.0, x, x + 240.0, 310.0),
+        down(40.0, y, y + 120.0, 50.0),
+        down(40.0, y, y + 120.0, 420.0),
+        across(30.0, 440.0, 440.0 + long, 310.0),
+        across(20.0, 440.0, 440.0 + long / 1.5, 295.0),
+        across(25.0, x, a, 300.0),
+        down(18.0, y, b, 70.0),
+    ]);
+    d.notes
+        .push(("M10X1.5 TAPPED HOLE", "thread", [230.0, 180.0]));
+    d
+}
+
+#[test]
+fn the_point_of_a_drill_is_a_question_in_a_view_that_is_stretched_one_way() {
+    let taken = |by: f64| {
+        let mut file = read(stretched(by).file().to_string().as_bytes()).ok();
+        let file = file.as_mut().expect("a file");
+        file.unread = Some(Vec::new());
+        assume(file, true).map(|all| all.len())
+    };
+    // The angle is measured, and nothing else.
+    assert_eq!(taken(1.0).ok(), Some(1));
+    let why = taken(1.3).expect_err("a question");
+    assert_eq!(why.rule, POINT);
+    let lack = format!("{:?}", why.lack);
+    assert!(lack.contains("are not drawn in one scale"), "{lack}");
 }

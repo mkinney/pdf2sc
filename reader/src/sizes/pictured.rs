@@ -2,7 +2,6 @@
 //! Provenance: port of the plain part of `web/page/scan-doubt.js`, of this repository.
 
 use super::doubt::Doubt;
-use super::geometry::box_of;
 use super::said::Said;
 use super::scale::{Lines, Scale, State, weigh};
 use super::{Kind, Note, Size, Unit};
@@ -14,10 +13,8 @@ use crate::shapes::{Point, distance};
 const MOST: usize = 3;
 
 /// The signs of the text of a size or a note that were not clear.
-fn unclear(doubts: &mut Vec<Doubt>, text: &str, corners: &[Point; 4], signs: &[Doubtful]) {
-    let [x0, y0, x1, y1] = box_of(corners);
-    let on = |d: &&Doubtful| (x0..=x1).contains(&d.at[0]) && (y0..=y1).contains(&d.at[1]);
-    let all = signs.iter().filter(on);
+fn unclear(doubts: &mut Vec<Doubt>, text: &str, signs: &[&Doubtful]) {
+    let all = signs.iter();
     let mut out: Vec<Doubt> = all.map(|d| Doubt::Sign(d.sign, d.other)).collect();
     out.dedup();
     doubts.extend(out.into_iter().take(MOST));
@@ -52,12 +49,20 @@ fn is_loose(points: usize, text: &str) -> bool {
             .all(|c| c.is_ascii_digit() || " .,-".contains(c))
 }
 
+/// Gives a note of a picture its unclear signs.
+pub fn note_of(page: &Page, mut note: Note, signs: &[&Doubtful]) -> Note {
+    if page.scanned {
+        unclear(&mut note.doubts, &note.text, signs);
+    }
+    note
+}
+
 /// Gives a size of a picture its unclear signs. Is it a number that is not taken as a size?
-pub fn is_aside(page: &Page, size: &mut Size) -> bool {
-    let Some(signs) = &page.scanned else {
+pub fn is_aside(page: &Page, size: &mut Size, signs: &[&Doubtful]) -> bool {
+    if !page.scanned {
         return false;
-    };
-    unclear(&mut size.doubts, &size.text, &size.corners, signs);
+    }
+    unclear(&mut size.doubts, &size.text, signs);
     // A note may end with a point, a size may not.
     if let Some(point) = open_end(&size.text) {
         size.doubts.push(Doubt::Sign(point, None));
@@ -90,9 +95,9 @@ fn line_of(size: &Size) -> Option<[Point; 2]> {
 /// when one is ten, a hundred or a thousand times too small: it kept its point, and those that agree have lost theirs. One that is
 /// too large has lost its own, does not fit, and says so. A number of a PDF is its text, and says nothing of the kind.
 pub fn from_picture(sizes: &mut [Size], notes: &mut [Note], page: &Page, lines: Option<&Lines>) {
-    let Some(signs) = &page.scanned else {
+    if !page.scanned {
         return;
-    };
+    }
     let has_line = |s: &Size| line_of(s).is_some() && !s.reference && s.value.is_some();
     let kept_point = |s: &Size| {
         let long = line_of(s).map_or(0.0, |[a, b]| distance(a, b)).max(1e-9);
@@ -105,9 +110,6 @@ pub fn from_picture(sizes: &mut [Size], notes: &mut [Note], page: &Page, lines: 
         let all = sizes.iter_mut().filter(|s| has_line(s));
         all.for_each(|s| s.doubts.push(Doubt::NoScale));
     }
-    for note in notes.iter_mut() {
-        unclear(&mut note.doubts, &note.text, &note.corners, signs);
-    }
     let notes = notes.iter_mut().map(|n| &mut n.doubts);
     let all = sizes.iter_mut().map(|s| &mut s.doubts).chain(notes);
     all.for_each(|doubts| doubts.push(Doubt::Picture));
@@ -116,7 +118,7 @@ pub fn from_picture(sizes: &mut [Size], notes: &mut [Note], page: &Page, lines: 
 impl Scale {
     /// A picture does not show how large its paper was: the title block says nothing about how long its lines are, nor in which unit.
     pub fn seen_on(self, page: &Page, unit: Option<Unit>) -> Self {
-        if page.scanned.is_none() {
+        if !page.scanned {
             return self;
         }
         let state = self.per_point.map_or(State::None, |_| State::Lines);

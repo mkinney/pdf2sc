@@ -177,19 +177,19 @@ class Noted(View):
         s.is_size(one.text, one.value, one.kind, put, {"circle": [*s.shown(*self.flat(one.rod.point(one.rod.a))), round(one.rod.d / 2 * self.k, 2)]}, count=one.count)
 
 
-def views_of(s, part, k, form):
+def views_of(s, part, k, form, view):
     names = [{"side": "right" if s.look["angle"] == "third" else "left"}.get(v, v) for v in part.views]
-    return {n: Noted(s, part, n, [one for one in part.sizes if one.view == v], k, form) for n, v in zip(names, part.views)}
+    return {n: view(s, part, n, [one for one in part.sizes if one.view == v], k, form) for n, v in zip(names, part.views)}
 
 
-def sheet(name, seed=0):
-    """(the sheet, the truth of its part, the part as it is drawn)"""
-    form, luck = FORMS[name], Luck(f"note/{name}/{seed}")
+def sheet(name, seed=0, form=None, view=Noted):
+    """(the sheet, the truth of its part, the part as it is drawn). `form`, `view`: those of dual.py, which has its own."""
+    form, luck = form or FORMS[name], Luck(f"note/{name}/{seed}")
     look, (part, true) = looks("tidy", luck), parts_of(form)
     k = {"mm": pen.MM, "inch": pen.INCH}[form.unit]
     scratch, s = Paper(*PAPER, look), Paper(*PAPER, look)
     reach = {}
-    for n, one in views_of(scratch, part, k, form).items():
+    for n, one in views_of(scratch, part, k, form, view).items():
         scratch.measure()
         one.draw()
         reach[n] = scratch.reach
@@ -203,7 +203,7 @@ def sheet(name, seed=0):
     x, y = MARGIN + 8 + room[0] * luck.between(0.1, 0.9) - whole[0], low + room[1] * luck.between(0.2, 0.8) - whole[1]
     frame(s, look)
     title.draw(s, s.width - MARGIN, MARGIN)
-    for n, one in views_of(s, part, k, form).items():
+    for n, one in views_of(s, part, k, form, view).items():
         one.x, one.y = at[n][0] + x, at[n][1] + y
         one.draw()
     if form.words:

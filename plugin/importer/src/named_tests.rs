@@ -49,7 +49,8 @@ fn a_note_about_a_shape_that_the_part_lacks_stands_in_the_name() {
     let (is_marked, rows) = with(&text("2 X 45\u{b0}", 0));
     assert!(is_marked, "{rows:#?}");
     assert!(
-        rows.iter().any(|r| r == "The note \"2 X 45\u{b0}\""),
+        rows.iter()
+            .any(|r| r == "Compare the note \"2 X 45\u{b0}\": it is not used"),
         "{rows:#?}"
     );
 }
@@ -60,8 +61,8 @@ fn a_note_that_is_left_out_is_looked_at_whole() {
     let long = "2 X 0.5 ON THE OUTER SIDE OF BOTH LONG ENDS AS AGREED WITH THE SHOP, CHAMFERED";
     for note in ["1/8\" X 45\u{b0} CHAMFER", long] {
         let (is_marked, rows) = with(&text(note, 0));
-        let start: String = format!("The note \"{note}").chars().take(40).collect();
-        assert!(rows.iter().any(|r| r.starts_with(&start)), "{rows:#?}");
+        let start: String = format!("he note \"{note}").chars().take(39).collect();
+        assert!(rows.iter().any(|r| r.contains(&start)), "{rows:#?}");
         assert!(is_marked, "{note}: {rows:#?}");
     }
 }

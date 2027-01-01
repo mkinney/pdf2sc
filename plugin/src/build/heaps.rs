@@ -3,10 +3,12 @@
 //! Provenance: original code; plane geometry.
 
 use super::closed::closed_shapes;
-use super::frame::{SMALL, encloses_nothing, from_line, hangs_on_frame, is_frame, place};
-use super::left_lines::Left;
+use super::frame::{SMALL, encloses_nothing, frame, from_line, hangs_on_frame, place};
+use super::left_lines::{Left, Shape};
 use super::meets::{NOTHING, wider};
 use super::page::{Arc, Bounds, Group, Line, P, TOUCH, View, bounds, near};
+use super::signs::is_of_frame;
+use super::title_block::Block;
 use super::views::SMALL_SHAPE;
 use super::{Given, Res, stop};
 
@@ -16,6 +18,23 @@ const SIDES: usize = 5;
 const WIDE: f64 = 0.9;
 /// Points: the head of an arrow that is drawn as a closed shape is not longer, as ARROW (over.rs) with the width of its lines.
 const HEAD: f64 = 12.0;
+
+/// The place of the lines with long and short pieces among the other kinds (`no_other_view`).
+const CHAIN: usize = 2;
+
+/// Whether a level or upright line goes over a view, or along its side, from one side to the other: of a line with long and short
+/// pieces that is a middle line, also of half a view.
+fn goes_over((a, b): &Line, v: &View) -> bool {
+    let own = [v.x0, v.y0, v.x1, v.y1];
+    (0..2).any(|k| {
+        let across = 1 - k;
+        near(a[across], b[across], 0.3)
+            && a[k].min(b[k]) < own[k] + TOUCH
+            && own[k + 2] - TOUCH < a[k].max(b[k])
+            && own[across] - TOUCH < a[across]
+            && a[across] < own[across + 2] + TOUCH
+    })
+}
 
 /// Lines and arcs whose boxes touch each other.
 pub struct Heap {
@@ -263,25 +282,54 @@ pub fn no_other_view(
         Ok(found)
     };
     let mut hangs = Group::default();
+    let sheet = frame(all_groups, sizes, page);
     for (n, groups) in others.into_iter().enumerate() {
         let mut found = find(&groups, "a view in another kind of line")?;
         let lines = [&found.loose.lines[..], &found.others.lines[..]].concat();
         let may_be_a_view = |b: &Bounds| !inside(b) && !is_head(b, &lines);
-        for b in found.whole.into_iter().filter(may_be_a_view) {
-            left.count_shape(b, around(&b));
-            left.has_frame |= is_frame(&b, (all_groups, sizes, views), page);
+        for b in std::mem::take(&mut found.whole) {
+            if !may_be_a_view(&b) {
+                continue;
+            }
+            let shape = Shape {
+                bounds: b,
+                around_a_view: around(&b),
+            };
+            match sheet.filter(|(frame, _)| is_of_frame(&b, frame, views)) {
+                Some(frame) => left.blocks.push(Block {
+                    shape,
+                    pieces: found.pieces_of(&b),
+                    frame,
+                    counted: false,
+                }),
+                None => left.shapes.push(shape),
+            }
         }
         // Full lines only: a middle line that ends at the frame carries nothing.
         if n == 0 {
             (found.loose, hangs) = hangs_on_frame(&found.loose, all_groups, [sizes, aside], page);
         }
+        if n == CHAIN {
+            let over = |l: &Line| views.iter().any(|v| goes_over(l, v));
+            found.loose.lines.retain(|l| !over(l));
+        }
         left.loose.lines.append(&mut found.loose.lines);
         left.loose.arcs.append(&mut found.loose.arcs);
     }
-    find(
-        &[gone, &hangs],
-        "a view that touches the frame of the sheet",
-    )?;
+    let rule = "a view that touches the frame of the sheet";
+    let mut found = find(&[gone, &hangs], rule)?;
+    // Its lines are counted as those of the sheet, and it has to be known all the same.
+    for b in std::mem::take(&mut found.whole) {
+        left.blocks.extend(sheet.map(|frame| Block {
+            shape: Shape {
+                bounds: b,
+                around_a_view: around(&b),
+            },
+            pieces: found.pieces_of(&b),
+            frame,
+            counted: true,
+        }));
+    }
     let hangs = heaps(&hangs);
     let open = open_views(&hangs, views);
     for (mut h, open) in hangs.into_iter().zip(open) {

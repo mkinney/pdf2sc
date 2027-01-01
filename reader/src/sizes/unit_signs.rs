@@ -287,7 +287,7 @@ impl Page {
             }
         }
         // The paper of a picture has no known size, so its lines have no scale that could be a usual one.
-        let is_picture = self.scanned.is_some();
+        let is_picture = self.scanned;
         if !is_picture {
             out.scale(sizes);
         }

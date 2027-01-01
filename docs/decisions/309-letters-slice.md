@@ -1,6 +1,6 @@
 # 309: One reader for letters that the file does not name
 
-**Status: accepted for the rules in the table below, which have a record; proposed for all else.** Nobody has decided yet that this crate goes into the way from the drawing to the part. It is slice 2 of [301-slices.md](301-slices.md), in `slices/02-letters/`; its board is [#309](https://github.com/mkinney/pdf2sc/issues/309).
+**Status: accepted for the rules in the table below, which have a record; proposed for all else.** The table also has the record for the one use of the crate ([below](#where-it-is-used)). It is slice 2 of [301-slices.md](301-slices.md), in `slices/02-letters/`; its board is [#309](https://github.com/mkinney/pdf2sc/issues/309).
 
 | Rule | Record |
 |---|---|
@@ -8,11 +8,29 @@
 | A doubt is handed on and never dropped; the slice is scored alone, with the true answer of slice 1 | [#301](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8197724416) |
 | "Not known" is an honest answer. A wrong sign, digit or decimal point without a mark is a fault, however worn the sheet is | [#309](https://github.com/mkinney/pdf2sc/issues/309#issuecomment-8200792419) |
 | A sheet whose letters are drawn as lines and were not read has `CHECK:` before the name of its part. That is for the first user of the crate | [#301](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8199277818) |
+| On a picture, the crate may read a place where the first reader read nothing. Each number from it has a doubt, it never replaces a number that was read, and it takes no line, arc or hole out of the drawing without a word | [#309, by the coordinator](https://github.com/mkinney/pdf2sc/issues/309#issuecomment-8245524840) |
 | What reads a drawing is one Rust library | [163-rust-first.md](163-rust-first.md) |
 
 **Proposed, each of them:** that strokes, filled shapes and pixels go through one reader; how pieces and rows are found; the two witnesses for a sign, a network and kept examples, and their bounds; what the row settles (0 and O, 1 and I, large and small); the list of doubts; how lines, arcs and worn paper are dealt with; and what stands under "What was dropped". The crate does not hold the second and third rule yet for each text: what is still wrong without a mark stands under "What it cannot do".
 
 The picture reader that runs today is another one, `reader/src/scan` ([163-pictures-in-rust.md](163-pictures-in-rust.md), accepted). This file does not replace it.
+
+## Where it is used
+
+**Accepted** ([record](https://github.com/mkinney/pdf2sc/issues/309#issuecomment-8245524840)). On a scan or a picture, and only there, `reader/src/scan/second.rs` gives this crate the picture with all that was read painted over, and takes the rows with a number that it finds in the rest.
+
+- **An answer of the picture reader is never changed,** and what a PDF draws or names does not come here.
+- **Each number from here has a doubt at one of its signs,** also where both witnesses are sure: only one reader saw it. A point that can be missing, or another sign that it can be, is what the doubt says.
+- **The doubt goes with the text, not with its place** (`Text::unclear`). So a rule of `reader/src/sizes` that moves, cuts or joins a row keeps it, and one that takes a value for the whole sheet from such a row looks at it: a general tolerance or a field of the title block with an unclear number is offered and not taken, and a row that only this crate saw does not say the unit.
+- **Two values that contradict each other are both offered,** however they were read: material, name, number, revision, scale, unit, general tolerance and the number of the sheet. The doubt puts the unclear one behind the clear one and drops none. A row that only this crate saw does not say the unit, but it speaks against another one. A value of which a sign was not read counts too, with `?` in the place of that sign. The same value twice is sure when it was clear once. On a picture the space behind a label is often lost (`SCALE1:2`, `DIMENSIONSININCHES`): it is put back before any rule reads the text. A scale or a count of the sheets that could not be read whole (`SCALE 1.4`) is taken for no value, but it speaks against another one. All this holds for pictures only: a PDF keeps its answers.
+- **The drawing stays as it is without this crate.** What a row was read from is still followed as a line or a round, because a small hole beside a number looks like its 0 and an edge like a 1. So ink that is a letter stays in the drawing too, as it did before.
+- **Its numbers find their lines last,** when those of the picture reader have theirs: a larger number beside a dimension line had taken it from the right one. **Not so in a row of sizes from one zero edge** (`in_rows` in `reader/src/sizes/read_steps.rs`): there all numbers of the row are tied together, and those of this crate have a vote on the scale. So a row of them that lost their points can outvote right sizes, which then get a mark; nothing gets wrong in silence by it.
+- **It takes no field from the title block.** A number from here that stands near `MATERIAL: 1018` names that note in its doubt, and the material is still read.
+- **A watermark is taken out before,** so that it sees the same picture as the picture reader.
+- **Not taken:** a row without a digit, a row of which half is not known, one in which each sign can be another one, one sign alone that is not sure (the head of an arrow is a 7), bars (hatching), and a row that leans or touches one that was read.
+- **Not asked** on a picture that needs more than a third of the plugin's time without it.
+
+Why not in place of the picture reader: on the same pictures it is right less often and loses more decimal points, 331 where the other loses 7 on private pages at 100 pixels to the inch, 10 of them without a mark. Why beside it: of the 357 numbers that the picture reader missed on the same pages at 200 pixels to the inch it has 249 right, and none wrong without a mark. All counts are in [the README of the slice](../../slices/02-letters/README.md#beside-the-picture-reader-on-the-same-pictures).
 
 ## The idea
 
@@ -58,4 +76,4 @@ Three ways were tried on 2026-12-29 on the 1,581 signs of `tests/signs`, with th
 
 ## Cost to change
 
-Small: new files, no user yet. The input type `Page` of this crate is what slice 1 has to hand on (strokes with their pen, filled outlines, pictures as grey pixels, named texts); today `reader::Page` hands on neither the corners of an outline with many of them nor the pixels of a picture. The list of doubts is the slice's own until it moves into `sheet`.
+Small: one user, in one file, called at one place; without that call the picture reader is as it was. The input type `Page` of this crate is what slice 1 has to hand on (strokes with their pen, filled outlines, pictures as grey pixels, named texts); today `reader::Page` hands on neither the corners of an outline with many of them nor the pixels of a picture. The list of doubts is the slice's own until it moves into `sheet`.

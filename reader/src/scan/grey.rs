@@ -63,6 +63,11 @@ impl Grey {
         seen
     }
 
+    /// Is it in two tones only, as a scan in pure black and white?
+    pub fn has_no_grey(&self) -> bool {
+        self.histogram().iter().filter(|n| **n > 0).count() <= 2
+    }
+
     /// Is it light on dark, as many screens of CAD programs are? A shadow or a dark table around a sheet stands in few tiles.
     pub fn is_dark(&self) -> bool {
         let size = (self.w.max(self.h) / 60).max(16);
@@ -180,6 +185,71 @@ impl Grey {
             }
         }
         Ink { w, h, b }
+    }
+
+    /// Median transition width across ink edges, in pixels: about 1 on a sharp picture and larger when blurred.
+    pub fn edge_blur(&self, ink: &Ink, paper: u8) -> f64 {
+        let (w, h) = (self.w, self.h);
+        if w < 5 || h < 5 {
+            return 1.0;
+        }
+        let mut widths: Vec<f64> = Vec::new();
+        let dark = |i: usize| paper.saturating_sub(self.g[i]);
+        let step_of = |a: usize, b: usize| self.g[a].abs_diff(self.g[b]);
+        for y in 2..h - 2 {
+            let row = y * w;
+            for x in 2..w - 2 {
+                let i = row + x;
+                if ink.b[i] == 0 {
+                    continue;
+                }
+                let border = ink.b[i - 1] == 0
+                    || ink.b[i + 1] == 0
+                    || ink.b[i - w] == 0
+                    || ink.b[i + w] == 0;
+                if !border {
+                    continue;
+                }
+                let peak = [
+                    i - 2,
+                    i - 1,
+                    i,
+                    i + 1,
+                    i + 2,
+                    i - 2 * w,
+                    i - w,
+                    i + w,
+                    i + 2 * w,
+                ]
+                .into_iter()
+                .map(dark)
+                .max()
+                .unwrap_or(0);
+                if peak < FAINT {
+                    continue;
+                }
+                let step = [
+                    step_of(i - 2, i - 1),
+                    step_of(i - 1, i),
+                    step_of(i, i + 1),
+                    step_of(i + 1, i + 2),
+                    step_of(i - 2 * w, i - w),
+                    step_of(i - w, i),
+                    step_of(i, i + w),
+                    step_of(i + w, i + 2 * w),
+                ]
+                .into_iter()
+                .max()
+                .unwrap_or(1)
+                .max(1);
+                widths.push((f64::from(peak) / f64::from(step)).clamp(0.5, 5.0));
+            }
+        }
+        if widths.is_empty() {
+            return 1.0;
+        }
+        widths.sort_by(f64::total_cmp);
+        widths[widths.len() / 2]
     }
 }
 

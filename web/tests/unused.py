@@ -65,7 +65,7 @@ def on_noise(sheet, wide=3000, high=2120):
 
 
 # Where the page has other words than the importer.
-OURS = {"a line of 60.0 mm has no number": "has no number", "the sheet has several": "another value for the same sizes",
+OURS = {"a line of 60.0 mm has no number": "has no number", "the sheet says more than one thing": "another value for the same sizes",
         "1 text that nobody can see": "(1)"}
 THICK = ["THK 12", "12 THICK", "PLATE THICKNESS 12"]
 MATERIALS = ["12 PLATE", "PL 12", "STEEL 12", "AL 6061 .5 THK"]  # looked for in the question for the thickness, which alone names 12 PLATE and STEEL 12

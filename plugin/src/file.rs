@@ -94,6 +94,13 @@ pub struct File {
     /// The tip of each arrow on the sheet, and a place one point before it, out of the arrow (build/inside.rs). Never in a file.
     #[serde(skip)]
     pub arrows: Vec<[[f64; 2]; 2]>,
+    /// The corners of each drawn sign that belongs to the sheet or to a text for sure (build/signs.rs). Never in a file.
+    #[serde(skip)]
+    pub signs: Vec<[[f64; 2]; 4]>,
+    /// The middles of the texts in the title block, in tables and at the edge of the sheet, and of the sign of the projection
+    /// (build/title_block.rs). None: the sheet is not there, as with a saved file. Never in a file.
+    #[serde(skip)]
+    pub in_cells: Option<Vec<[f64; 2]>>,
     /// The sizes beside which the sheet says how often they are there, also once, by their numbers. Never in a file.
     #[serde(skip)]
     pub counted: BTreeSet<usize>,

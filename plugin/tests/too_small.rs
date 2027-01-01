@@ -1,5 +1,6 @@
 //! An edge that is drawn, but so small on the paper that it falls into the place beside it, is a question (#78). Before, the
 //! part came out fuller than it is drawn, without a word. All sheets are made up.
+//! A side that is still smaller is built straight and named: fine_sides.rs has its own tests.
 //! Provenance: original code.
 
 mod common;

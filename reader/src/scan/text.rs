@@ -76,6 +76,7 @@ impl Said {
             at: [self.at[0] + a * u - b * v, self.at[1] + b * u + a * v],
             sign,
             other: None,
+            second: false,
         });
     }
 }
@@ -372,6 +373,7 @@ fn said(signs: &[Sign], row: &Row) -> Option<Said> {
                 at: row.place(u, v),
                 sign: c,
                 other: s.other,
+                second: false,
             });
         }
         before = Some(s);

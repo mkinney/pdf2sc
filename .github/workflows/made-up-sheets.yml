@@ -1,6 +1,7 @@
 # The untidy made-up sheets (#266), more of them than a pull request has time for: each part in each style, and then the same
 # in looks that no day had before. Red: a sheet does not do what tests/sheets/known.json says, or a part is wrong and nothing
-# says so. By hand, also for a branch: Actions > Made-up sheets > Run workflow.
+# says so. What runs stands in plugin/importer/ci/ci_jobs.py, in two jobs (open.yml) because one came to its limit of 45 minutes.
+# By hand, also for a branch: Actions > Made-up sheets > Run workflow.
 name: Made-up sheets
 on:
   schedule: [{cron: "17 3 * * *"}]
@@ -8,34 +9,5 @@ on:
 permissions: {contents: read}
 jobs:
   sheets:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
-      - name: Are the sheets what they say, in 20 looks each?
-        run: SEEDS=20 python3 tests/sheets/test_make.py
-      - name: Install Rust
-        run: |
-          rustup toolchain install 1.99.1 --profile minimal --target wasm32-unknown-unknown
-          rustup default 1.99.1
-      - name: Install solidcraft-cli and wasm-tools, checked by their sums
-        run: sh plugin/ci/install-tools.sh "$RUNNER_TEMP/tools"
-      - run: sh plugin/importer/package.sh target/pdf2sc-open
-      - name: Each part in each style, against the list of what is not right yet
-        run: python3 plugin/importer/ci/test_styles.py target/pdf2sc-open "$RUNNER_TEMP/all"
-      - name: The same in five new looks, where no part may be wrong without a mark
-        if: ${{ !cancelled() }}
-        run: python3 plugin/importer/ci/test_styles.py target/pdf2sc-open "$RUNNER_TEMP/more" --more $(($(date -u +%s) / 86400 * 5)) 5
-      - name: 500 parts by chance whose places have different heights, three of five with one slanted edge, other ones each day (#362)
-        if: ${{ !cancelled() }}
-        run: python3 plugin/importer/ci/test_levels.py target/pdf2sc-open "$RUNNER_TEMP/levels" --only luck --luck 50 --first $(($(date -u +%s) / 86400 * 50))
-      - name: All sheets that were made to get a wrong part, against the list of those that do (#301)
-        if: ${{ !cancelled() }}
-        run: python3 tests/hunt/run.py target/pdf2sc-open "$RUNNER_TEMP/hunt"
-      - name: All 704 thin bars with small slanted sides, with both choices, and 200 blocks with a hidden floor in strokes (#78)
-        if: ${{ !cancelled() }}
-        run: |
-          python3 -I tests/bars/run.py target/pdf2sc-open "$RUNNER_TEMP/bars"
-          python3 -I tests/bars/run.py target/pdf2sc-open "$RUNNER_TEMP/bars-stop" --stop
-          python3 -I tests/bars/run.py target/pdf2sc-open "$RUNNER_TEMP/floors" --floors 100
+    uses: ./.github/workflows/open.yml
+    with: {parts: '["day-1", "day-2"]', limit: 45}

@@ -1,6 +1,6 @@
 """Asks the reader of this slice about the packs that the other tools here made, and hands the answers to their judges (#309).
 
-    cargo build --release --examples                                    in slices/02-letters: builds the example `ask`
+    cargo build --release -p pdf2sc-letters --examples                  builds the example `ask`
     python3 -I slices/02-letters/tests/run.py doors  [--way net] [--numbers DIR] [--signs DIR]
     python3 -I slices/02-letters/tests/run.py sheets [--damaged 1] [--worn grain]
 
@@ -20,8 +20,8 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-ASK = HERE.parent / "target/release/examples/ask"
-WEAR = HERE.parent / "target/release/examples/wear"
+ASK = ROOT / "target/release/examples/ask"
+WEAR = ROOT / "target/release/examples/wear"
 
 
 def asked(pack, way, numbers):
@@ -46,7 +46,7 @@ def main():
     ask.add_argument("--only", help="doors or styles, with commas between them")
     given, more = ask.parse_known_args()
     if not ASK.exists():
-        sys.exit("build the example first: cargo build --release --examples, in slices/02-letters")
+        sys.exit("build the example first: cargo build --release -p pdf2sc-letters --examples")
     folder = ROOT / "target/letters" / given.what
     if given.damaged:
         folder = folder / f"damaged-{given.damaged}"

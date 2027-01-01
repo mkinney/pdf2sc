@@ -13,7 +13,7 @@ The sizes are parameters with names: change one in SolidCraft, and the part foll
 
 The page cannot open a `.sc` again. When you have checked or changed sizes in the steps, save your work too, to go on later: the page says so after the save, and asks before that work is lost.
 
-When the sizes make no part, or one that does not look like the drawing, the page says why, and the same button saves [its views as sketches and its sizes](decisions/201-always-a-file.md). The name of that file begins with NOT A FINISHED PART. The drawing is in the file too, with the name of its file: **whoever gets the file can see the drawing.**
+When the sizes make no part, or one that does not look like the drawing, the page says why, and the same button saves [its views as sketches, with its sizes as their dimensions](decisions/201-always-a-file.md). The name of that file begins with NOT A FINISHED PART. Before the save the page lists the sizes that do not agree with the sketch, and what stays when a size is changed. The drawing is in the file too, with the name of its file: **whoever gets the file can see the drawing.**
 
 "Check or change the sizes, or save your work" opens [the steps](#the-steps) below the button. The small `.json` file there is for going on later, and for the [plugin](plugin.md), which builds the part into a design that you have already.
 

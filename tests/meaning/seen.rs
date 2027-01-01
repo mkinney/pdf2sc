@@ -95,6 +95,7 @@ fn placed(row: &Row) -> Vec<Text> {
             unsure: false,
             parts: Vec::new(),
             by_shape: Vec::new(),
+            unclear: Vec::new(),
         });
     }
     out

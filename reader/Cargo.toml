@@ -12,6 +12,8 @@ publish.workspace = true
 [dependencies]
 # The types between the slices (#301), of this repository. It has no dependency of its own.
 pdf2sc-sheet = { path = "../sheet" }
+# The letters slice (#309), of this repository: it reads the rows of a picture where scan/ says nothing. It needs only `sheet`.
+pdf2sc-letters = { path = "../slices/02-letters" }
 hayro = { version = "0.10", optional = true }
 hayro-interpret = "0.10"
 # flate2 (MIT or Apache-2.0) measures packed data before hayro unpacks it. hayro's own pictures bring it along already.

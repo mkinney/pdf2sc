@@ -94,7 +94,7 @@ fn it_has_its_volume_and_its_edges_along_each_axis() {
 /// What SolidCraft would do and this library does not know is never compared as something else.
 #[test]
 fn another_taper_is_not_known() {
-    for taper in ["45 deg", "-30 deg"] {
+    for taper in ["45 deg", "-0.5 deg", "-90 deg"] {
         assert!(
             features(&steps("XY", true, taper), &[]).is_none(),
             "{taper}"

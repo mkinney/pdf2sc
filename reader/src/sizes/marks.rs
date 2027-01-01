@@ -79,6 +79,24 @@ pub fn at_surface(ground: &Ground, r: &Run) -> bool {
     })
 }
 
+/// The end of the left leg, the foot and the end of the right leg of the surface sign at this number, on the page.
+pub fn surface_legs(ground: &Ground, r: &Run) -> Option<[Point; 3]> {
+    let em = r.size;
+    let (u0, u1) = (r.x0 - 1.5 * em, r.x1 + 1.5 * em);
+    let mut legs = slanted(ground, r, u0, u1, r.y - 1.6 * em, r.y + 2.2 * em);
+    let high = |l: &[Point; 2]| l[1][1] - l[0][1];
+    legs.retain(|l| slope(l) > 0.85 && slope(l) < 2.6 && high(l) > 0.3 * em && high(l) < 4.0 * em);
+    let pair = legs.iter().find_map(|left| {
+        let right = legs.iter().find(|right| {
+            distance(left[0], right[0]) < 0.6
+                && left[1][0] < left[0][0]
+                && right[1][0] > right[0][0]
+        });
+        right.map(|right| [left[1], left[0], right[1]])
+    });
+    pair.map(|all| all.map(|[u, v]| r.corner(u, v)))
+}
+
 /// Does the number stand alone in a small hexagon? Six lines of one length go around it from end to end, with their corners
 /// equally far from its middle.
 pub fn in_hexagon(ground: &Ground, r: &Run) -> bool {

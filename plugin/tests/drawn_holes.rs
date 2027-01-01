@@ -78,7 +78,14 @@ fn other_circles_in_that_line_are_only_named() {
     let mut d = plate();
     d.arcs.extend(HOLES.map(|at| circle(at, 20.0)));
     let through = circle([300.0, 220.0], 140.0_f64.hypot(60.0));
-    for other in [through, circle(HOLES[1], 26.0), circle([300.0, 100.0], 9.0)] {
+    // The round through the middles of the four holes is known for no edge, and is told as that (#358). The others are not known.
+    let text = told(&with(&d, 1.0, &[through]));
+    assert!(
+        text.contains("1 line inside of the front view, that are no edges"),
+        "{text}"
+    );
+    assert!(!text.contains(OTHER), "{text}");
+    for other in [circle(HOLES[1], 26.0), circle([300.0, 100.0], 9.0)] {
         built(&with(&d, 1.0, &[other]), OTHER);
     }
     // Thin, as the lines of the sizes are.

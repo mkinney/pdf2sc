@@ -2,7 +2,7 @@
 
 Board: [#309](https://github.com/mkinney/pdf2sc/issues/309). Decision (in part proposed): [309-letters-slice.md](../../docs/decisions/309-letters-slice.md). The split into slices: [301-slices.md](../../docs/decisions/301-slices.md).
 
-One reader in Rust for letters, digits and signs that come as strokes of a pen, as filled shapes or as pixels of a picture. No dependency but the crate `sheet`, no network, no system library. **Nothing uses it yet:** what the importer, the plugin and the page read is as before. What its first user has to do stands at the end.
+One reader in Rust for letters, digits and signs that come as strokes of a pen, as filled shapes or as pixels of a picture. No dependency but the crate `sheet`, no network, no system library. **Its first user is the picture reader** (`reader/src/scan/second.rs`): on a scan or a picture this crate reads the rows where that reader says nothing, and each number from it has a doubt ([the counts](#beside-the-picture-reader-on-the-same-pictures)). What a PDF draws or names is read as before, without this crate. What is still to do stands at the end.
 
 **The network of this crate was made on Linux x86-64**, and only there do its bytes come out again ([how](#the-numbers-of-the-network-how-they-are-made-again)).
 
@@ -29,7 +29,7 @@ Only made-up letters: the ten open fonts of `tests/charts`, and the strokes of `
 
     git worktree add --detach OLD cd47cfaf
     python3 -I slices/02-letters/tests/shapes.py --signs OLD/tests/signs --charts OLD/tests/charts --sheets OLD/tests/sheets
-    cd slices/02-letters && cargo run --release --example teach -- ../../target/letters/shapes.pack FOLDER --seed 1 --steps 40000
+    cargo run --release -p pdf2sc-letters --example teach -- target/letters/shapes.pack FOLDER --seed 1 --steps 40000
 
 The second line writes `target/letters/shapes.pack` (SHA-256 begins 88723f49). The third runs on the processor for some minutes and writes two files into FOLDER, which are those of `src/`:
 
@@ -185,6 +185,33 @@ What does it (`paper.rs`, `blobs.rs`): the level of the paper is measured in fie
 
 **Not solved, and wrong without a mark on worn sheets** (looked at on the sheets of 2026-12-29). Most of them are texts that are lost whole, mostly short numbers, with nothing handed on at their place: in faint ink where the ink comes near the grain of the paper, with broken strokes where the pieces are as small as specks, with thick strokes, JPEG blocks and 100 pixels to the inch where a text runs together into one blot that is taken for a part of the drawing. The others: a number that lost its point (`2.000` read as `2000`, in faint ink, JPEG blocks and at 100 pixels to the inch), a speck read as a point (`16.`, `.15`), a first digit lost (`15` read as `5`), what is left of a line read as a dash before a letter (`-R14`), a list number lost before its note, and with thick strokes five numbers that stand nowhere (`15`, `11`, `17`) made from lines of the drawing. Only two kinds are at 0: **the aim of 0 is not reached.** No CI job counts the worn sheets.
 
+## Beside the picture reader, on the same pictures
+
+`tests/compare.py` gives the same grey pixels to the picture reader of `reader/src/scan` and to this crate, and counts the numbers (texts with a digit) of both against the truth. Counted on 2026-12-30. "Private" are 42 pages of PDFs that are not public, painted at 100 and 200 pixels to the inch, with the texts that the PDF names as the truth: counts only. "Real" are the ten public scans of `tests/old-us-sheets`. The 54 real scans with labels of [#163](https://github.com/mkinney/pdf2sc/issues/163) were not at hand, so nothing is said about them here.
+
+Each cell: right / right, marked / wrong, marked / **WRONG without a mark** / missed or refused. "Marked" says that a doubt lies in the box of the text. It does not say that a person reads "Check this" there: a number that finds no line becomes no size, and can only stand in the list of texts that nothing was made from.
+
+| pictures | the picture reader alone | this crate alone | **the picture reader, and this crate where it says nothing** |
+|---|---|---|---|
+| clean, 100 | 215 / 24 / 0 / **0** / 1 | 93 / 101 / 33 / **3** / 10 | 215 / 24 / 0 / **0** / 1 |
+| clean, 150 | 221 / 8 / 1 / **0** / 10 | 134 / 105 / 0 / **0** / 1 | 221 / 18 / 1 / **0** / 0 |
+| clean, 200 | 210 / 19 / 0 / **0** / 11 | 141 / 98 / 0 / **0** / 1 | 210 / 30 / 0 / **0** / 0 |
+| letters of single strokes, 100 to 200 | 338 / 195 / 24 / **1** / 72 | 258 / 295 / 37 / **1** / 39 | 338 / 218 / 24 / **1** / 49 |
+| by hand, 100 to 200 | 322 / 208 / 25 / **1** / 89 | 286 / 237 / 38 / **0** / 84 | 322 / 216 / 25 / **1** / 81 |
+| screenshot | 152 / 34 / 0 / **0** / 23 | 106 / 79 / 9 / **0** / 15 | 152 / 40 / 0 / **0** / 17 |
+| scan | 65 / 7 / 5 / **0** / 132 | 130 / 73 / 3 / **0** / 3 | 65 / 13 / 5 / **0** / 126 |
+| old scan and blueprint | 0 / 0 / 5 / **0** / 313 | 11 / 84 / 83 / **0** / 140 | 0 / 1 / 9 / **0** / 308 |
+| private, 100 | 682 / 402 / 121 / **4** / 597 | 394 / 585 / 546 / **12** / 269 | 682 / 538 / 187 / **4** / 395 |
+| private, 200 | 906 / 425 / 100 / **8** / 367 | 575 / 772 / 299 / **6** / 154 | 906 / 606 / 120 / **8** / 166 |
+| real | 29 / 37 / 110 / **3** / 182 | 5 / 20 / 129 / **0** / 207 | 29 / 37 / 110 / **3** / 182 |
+
+- **Alone this crate is not better.** At 100 pixels to the inch it loses the decimal point of 331 private numbers, 10 of them without a mark (the picture reader: 7, none without). So it never replaces an answer.
+- **Where the picture reader says nothing it is worth much:** of the 357 private numbers that were missed at 200 pixels to the inch it has 249 right and 37 wrong, each with a mark. Of those it reads now, the ones that lost their point (47 more at 100 and 11 more at 200) have a mark too.
+- **From texts to sizes the gain is small:** on these sets (without the real scans) 1,045 of 2,267 sizes were right, with or without a mark, and 1,066 are now; wrong with a mark 98 and 99, wrong without one 6 and 6. A number is a size only at a dimension line, and of the 221 private sizes that are still lost at 200 pixels to the inch 185 have their number read already.
+- **Nothing goes out of the drawing** for a number from this crate. `--drawn` counts the holes and lines that are left; the set `beside` has a small hole and an edge that stand beside a number like its last sign. On its 39 pictures 189 of 198 holes and 1,796 of 1,797 lines are found without this crate and with it. When the ink of a row was still taken for letters, it was 169 and 1,776. On the other made-up pictures (`clean`, `lines`, `hand`, `screenshot`, `scan`) the holes and lines were the same in all three cases, so only `beside` shows this loss. `--parts` counts the whole parts that SolidCraft builds.
+- **Counted again after #380** (heads that find each other, watermarks), on 247 made-up pictures, the sets above and `watermark`, `wide-heads` and `worn-heads`: 1,201 of 1,995 sizes are right without this crate, with or without a mark, and 1,237 with it. None that was right is lost: a number from here finds its line only when the others have theirs (but not in a row from a zero edge, where all are tied together). Wrong with a mark 22 and 23, wrong without one 1 and 1. The private pages were not counted again.
+- Time, both readers on one core: the private pages take about twice as long as the picture reader alone. A picture that needs a third of the time of the plugin without this crate does not get it (`Load::leaves_time`).
+
 ## From a real file
 
 `examples/read_file.rs FILE [PAGE]` opens one PDF, PNG or JPEG and prints one line of JSON: for each text its letters, its `place` on the page of the file (points from the top left corner, `[left, top, right, bottom]`), its `height`, its `angle` (degrees against the clock), whether it is `sure`, its `doubts`, and what else it can be (`signs`: another sign at one place; `texts`: another whole text). The page comes with its size in points, how many pixels go on an inch and whether the file says so (a picture that does not say it is taken as 200), and how the picture was turned before it was read.
@@ -212,7 +239,7 @@ Tried with made-up sheets turned by one, two and three quarters and askew by 1.3
 - A text whose ink hangs together with a line is marked, and often not read.
 - A text that lost a whole stroke and still reads as a text: see above.
 - Letters that touch each other come out as `�`, and once as a sure wrong letter (above).
-- **On real scans it is not better than the picture reader that main has.** Counted on private sheets, at an older state of this branch ([counts only](https://github.com/mkinney/pdf2sc/issues/309#issuecomment-8208654261)): it read 461 numbers of 875 where main's reader read 493, and marked nearly all of them. It is better on turned texts, on large letters and on letters that a PDF draws as lines. Neither reads lettering by hand.
+- **On real scans it is not better than the picture reader that main has**, and at 100 pixels to the inch it loses decimal points ([the counts](#beside-the-picture-reader-on-the-same-pictures)). Counted on private sheets, at an older state of this branch ([counts only](https://github.com/mkinney/pdf2sc/issues/309#issuecomment-8208654261)): it read 461 numbers of 875 where main's reader read 493, and marked nearly all of them. It is better on turned texts, on large letters and on letters that a PDF draws as lines. Neither reads lettering by hand.
 - A level row that reads as well from its other end (66 and 99, 68 and 89) is taken level, without a mark. Rule 10 of [RULES.md](../../docs/standards/RULES.md) asks for a mark there. A decimal point at half height (`23·4`, row 11 of [HARM.md](../../docs/standards/HARM.md)) is not tested.
 - Signs of tolerance frames, welds and surfaces come out as `�` or with `Framed`, not as what they are.
 - A fraction with a level bar and a number above another come out as rows of their own.
@@ -225,33 +252,34 @@ Tried with made-up sheets turned by one, two and three quarters and askew by 1.3
 
 ## The tools
 
-    cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test        in slices/02-letters
-    cargo build --release --examples
+    cargo clippy -p pdf2sc-letters --all-targets -- -D warnings && cargo test -p pdf2sc-letters
+    cargo build --release -p pdf2sc-letters --examples                                  before the judges
     python3 -I slices/02-letters/tests/doors.py pack                                    the doors, into target/letters/doors
     python3 -I slices/02-letters/tests/run.py doors [--way net]
     python3 -I slices/02-letters/tests/alike.py                                         words with signs that look alike
     python3 -I slices/02-letters/tests/sheets.py pack                                   the sheets, into target/letters/sheets
     python3 -I slices/02-letters/tests/damage.py --seed 1                               the damaged sheets, for `--damaged 1`
     python3 -I slices/02-letters/tests/run.py sheets [--damaged 1] [--worn faint] [--known slices/02-letters/tests/known.txt]
-    cargo run --release --example read_file -- FILE [PAGE]                              a real PDF, PNG or JPEG
+    python3 -I slices/02-letters/tests/compare.py [--sets clean,scan] [--sizes]         beside the picture reader, on the same pictures
+    cargo run --release -p pdf2sc-letters --example read_file -- FILE [PAGE]            a real PDF, PNG or JPEG
     python3 -I slices/02-letters/tests/test_score.py                                    the judge judges itself
 
 `examples/read_file` reads a real file (above). `examples/ask` reads a pack and prints one line of JSON for each page; `examples/trace` shows the pieces and rows of a page. The judges are Python and share no code with the reader. `tests/pairs.rs` holds the pairs that are easily taken for each other (the point and the comma, 1 and 7, 6 and 8, 0 and O and Ø, ± and +) on `tests/pairs.pack`.
 
 The form of a pack: `case <name> [words]`, `size <w> <h>`, `cap <points>`, `s <pen> x,y ...` a stroke, `f x,y ... ; x,y ...` a filled shape with its outlines, `p <w> <h> <offset> a b c d e f` a picture whose pixels are in `<pack>.bin`, `n <left> <top> <right> <bottom> <text>` a named text, `end`.
 
-The workflow `letters-slice.yml` runs the tests of the crate and the judges of the doors, the words with signs that look alike, the sheets and the damaged sheets. It is red when a sign or a text is wrong without a mark that [known.txt](tests/known.txt) does not name, and when one of that list went.
+The tests of the crate run in `ci.yml` with those of the workspace. The workflow `letters-slice.yml` runs the judges of the doors, the words with signs that look alike, the sheets and the damaged sheets. It is red when a sign or a text is wrong without a mark that [known.txt](tests/known.txt) does not name, and when one of that list went.
 
-## For the slice that follows, and the first user
+## For the slice that follows, and what the first user left open
 
 Slice 3 gets `Vec<Found>`: the claims with their doubts, and `turned`. It chooses among `alts` and `others` when a number has to be a number, and it may say what a sign in a ring is (a balloon, a datum in its box). It closes no doubt: only slices 8 and 11 do that ([301-slices.md](../../docs/decisions/301-slices.md)).
 
-The first user of the crate has to
+The picture reader is the first user, for one kind of row: those of a picture where it says nothing itself. It gives this crate the picture with what it read painted over, takes only rows with a number, and gives each number a doubt, also where this crate is sure. Two readers that agree take away no doubt. Still to do:
 
-1. write the adapter from `reader::Page` to `Page` of this crate. It has to bring the filled outlines with all their corners, where `reader::Page` keeps only the box of one with more than 60, and the pixels of the pictures, which it does not have;
-2. hand on each doubt and each narrow choice until the person sees it. The list `Doubt` then moves into `sheet`;
-3. run it beside the picture reader of main (`reader/src/scan`), not in its place, and count both on real drawings first: they lose different texts. Where both lose a decimal point they agree on a wrong number, so that both agree must not take away a doubt that both have;
+1. for what a PDF draws as strokes or outlines: the adapter from `reader::Page` to `Page` of this crate. It has to bring the filled outlines with all their corners, where `reader::Page` keeps only the box of one with more than 60;
+2. hand on which doubt it is. Today the person sees "its 5 is not clear", the sign that it can be instead, or the point that can be missing; the other names of `Doubt` and the `others` are not shown. The list `Doubt` then moves into `sheet`;
+3. count it on the real scans with labels;
 4. find a way to ask less: in a scan nearly each right number has a mark;
-5. make the crate a member of the workspace, and move the steps of its workflow into `ci.yml`;
+5. know a decimal point again in a coarse picture: that is where it is behind the picture reader most;
 6. reach the aim first: `known.txt` empty, and the worn sheets counted in CI like the others;
 7. have fractions in the made-up sheets, with a slanted and with a level bar, and count them. The judge tells `1 1/2` from `11/2` already.

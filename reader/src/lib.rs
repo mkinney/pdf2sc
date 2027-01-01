@@ -9,6 +9,7 @@ mod clip;
 mod comments;
 mod enlarge;
 mod linework;
+mod loose;
 mod numbered;
 mod on_picture;
 mod one_pen;

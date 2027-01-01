@@ -118,6 +118,7 @@ mod tests {
             unsure: false,
             parts: Vec::new(),
             by_shape: Vec::new(),
+            unclear: Vec::new(),
         };
         texts.iter().map(one).collect()
     }

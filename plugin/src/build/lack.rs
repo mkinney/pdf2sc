@@ -12,7 +12,7 @@ use super::given::{Sizes, Turn};
 use super::page::{Arc, P, View, circle, dist, near};
 use super::places::Solver;
 use super::sides::{page_at, place_on, runs};
-use super::sure_scale::{Scale, scale_with, stated};
+use super::sure_scale::{Scale, can_be_stretched, scale_with, stated};
 use super::true_scale::{against, mm_per_point};
 use super::unplaced::own;
 use super::{Given, Stop};
@@ -56,6 +56,20 @@ pub enum Open {
         size: usize,
         ends: [P; 2],
     },
+    /// The drill of the thread of this note goes from here to there along the paper's k, deeper than the thread (tap_drill.rs).
+    Drill {
+        note: usize,
+        view: usize,
+        k: usize,
+        ends: [f64; 2],
+    },
+    /// The point of that drill, as it is drawn, and by how many degrees that can be off.
+    Point {
+        note: usize,
+        view: usize,
+        degrees: f64,
+        off: f64,
+    },
     /// A round without a size. Its middle can lie in another view than the one that it belongs to.
     Bare { view: usize, arc: Arc },
 }
@@ -68,6 +82,9 @@ pub enum Lack {
     Equal(usize, usize),
     Chamfers(usize, usize),
     Lines(Lines),
+    /// How deep the drill goes behind the thread of this note, and the angle of its point in degrees.
+    Drill(usize, Lines),
+    Point(usize, Lines),
     /// A diameter or a radius. Only the person says yes to it (measured.rs).
     Round(Kind, Lines),
     /// Nothing, and why.
@@ -133,7 +150,7 @@ pub fn with_lack(
         file,
     };
     let mut lack = sheet.lack(&open).unwrap_or_else(Lack::Not);
-    if let Lack::Lines(l) | Lack::Round(_, l) = &mut lack {
+    if let Lack::Lines(l) | Lack::Drill(_, l) | Lack::Round(_, l) = &mut lack {
         l.points.iter_mut().for_each(|p| *p = turn.back(*p));
     }
     stop.lack = Some(lack.into());
@@ -159,7 +176,10 @@ impl Stop {
     pub fn lacks_as(&self, other: &Stop) -> bool {
         let plain = |stop: &Stop| {
             let mut lack = stop.lack.as_deref().cloned();
-            if let Some(Lack::Lines(l) | Lack::Round(_, l)) = &mut lack {
+            if let Some(
+                Lack::Lines(l) | Lack::Drill(_, l) | Lack::Point(_, l) | Lack::Round(_, l),
+            ) = &mut lack
+            {
                 l.way.clear();
             }
             lack.filter(|l| !matches!(l, Lack::Not(_)))
@@ -190,13 +210,17 @@ impl Sheet<'_> {
             Open::Place { view, .. }
             | Open::Rounds { view, .. }
             | Open::Aslant { view, .. }
+            | Open::Drill { view, .. }
+            | Open::Point { view, .. }
             | Open::Bare { view, .. } => view,
         };
         let v = &self.views[*view];
         let scale = self.scale(*view);
-        // What looks even or equal there proves nothing.
-        if let Scale::Wrong(why) = scale {
-            return Err(why);
+        // What looks even or equal there proves nothing. An angle has no scale, but it is another one when the view is stretched one way.
+        if let Scale::Wrong(why) = &scale
+            && (!matches!(open, Open::Point { .. }) || self.by_sizes(*view, can_be_stretched))
+        {
+            return Err(why.clone());
         }
         // What can be taken, and what a size that is not known has to be about to speak against it.
         let (about, found) = match *open {
@@ -217,6 +241,17 @@ impl Sheet<'_> {
                 round(v, &arc, &scale, self.side == Some(*view)),
             ),
             Open::Chamfers { size, many, .. } => return Ok(Lack::Chamfers(size, many)),
+            Open::Point {
+                note, degrees, off, ..
+            } => return self.pointed(v, note, degrees, off),
+            Open::Drill { note, k, ends, .. } => {
+                let about = About::Along(self.shown(v, k, ends[1]));
+                let deep = |lack| match lack {
+                    Lack::Lines(lines) => Lack::Drill(note, lines),
+                    other => other,
+                };
+                (about, length(v, k, Some(ends), &scale).map(deep))
+            }
             Open::Place { k, at, from, .. } => match self.in_the_middle(v, k, at) {
                 Some(size) => (About::Middle, Ok(Lack::Middle(size))),
                 None => {
@@ -246,12 +281,17 @@ impl Sheet<'_> {
 
     /// The scale of a view. In the view of a turned part from its side the diameters run from edge to edge, up and down only.
     pub fn scale(&self, view: usize) -> Scale {
+        self.by_sizes(view, |v, sizes| scale_with(v, sizes, stated(self.file)))
+    }
+
+    /// Asks the sizes that can say the scale of this view.
+    fn by_sizes<T>(&self, view: usize, ask: impl FnOnce(&View, &[&Given]) -> T) -> T {
         let side = self.side.filter(|side| *side == view);
         let across = side.map_or_else(Vec::new, |at| {
             from_edge_to_edge(self.views, at, &self.sizes)
         });
         let sizes: Vec<&Given> = self.sizes.iter().copied().chain(&across).collect();
-        scale_with(&self.views[view], &sizes, stated(self.file))
+        ask(&self.views[view], &sizes)
     }
 
     /// The axis of this place in each view that shows it: depth runs up and down in one view, and from left to right in another.

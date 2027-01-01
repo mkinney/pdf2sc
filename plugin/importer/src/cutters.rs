@@ -70,11 +70,11 @@ fn shape(feature: &Feature) -> Option<Shape> {
     (reach[1] > reach[0]).then_some(Shape::Long { axis, sides, reach })
 }
 
-/// The shapes of a feature: one, or one for each circle of a chamfer around the mouths of holes.
+/// The shapes of a feature: one, or one for each circle of a chamfer around the mouths of holes, or of the points of drills.
 pub fn shapes(feature: &Feature) -> Option<Vec<(Shape, How)>> {
     let one = shape(feature)?;
     let Extent::Far {
-        narrower: true,
+        lean: Some(lean),
         negative,
         ..
     } = &feature.extent
@@ -85,10 +85,11 @@ pub fn shapes(feature: &Feature) -> Option<Vec<(Shape, How)>> {
         return None;
     };
     // The end of the reach at which the sketch lies: there it is as wide as the circle.
+    let by = (-lean.value).to_radians().tan();
     let (at, grow) = if *negative {
-        (reach[1], 1.0)
+        (reach[1], by)
     } else {
-        (reach[0], -1.0)
+        (reach[0], -by)
     };
     let mouth = |side: &Side| match *side {
         Side::Arc {
@@ -96,7 +97,7 @@ pub fn shapes(feature: &Feature) -> Option<Vec<(Shape, How)>> {
             radius,
             sweep,
             ..
-        } if sweep >= TAU && radius > reach[1] - reach[0] => {
+        } if sweep >= TAU && radius > by * (reach[1] - reach[0]) - 1e-6 => {
             let start = radius - grow * at;
             let shape = Shape::Mouth {
                 axis,

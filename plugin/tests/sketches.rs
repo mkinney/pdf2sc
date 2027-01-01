@@ -15,7 +15,7 @@ fn sketches(file: &Value) -> Option<Sketches> {
 
 /// The name of each sketch, and how wide and high its lines are.
 fn views(file: &Value) -> Vec<(String, [f64; 2])> {
-    let all = sketches(file).unwrap().features(5);
+    let all = sketches(file).unwrap().features(5).0;
     let one = |(i, f): (usize, &Value)| {
         assert_eq!(f["id"], json!(5 + i));
         let spots = f["sketch"]["points"].as_array().unwrap();
@@ -60,7 +60,7 @@ fn a_view_is_as_large_as_its_sizes_say() {
     let all = views(&one_view(200.0));
     assert_eq!(all.len(), 1);
     is(&all[0], true, [100.0, 60.0]);
-    let all = sketches(&one_view(200.0)).unwrap().features(5);
+    let all = sketches(&one_view(200.0)).unwrap().features(5).0;
     let curves = all[0]["sketch"]["curves"].as_array().unwrap();
     let hole = curves.iter().find(|c| c["type"] == "circle").unwrap();
     assert_eq!(hole["r"], 5.0);
@@ -165,7 +165,7 @@ fn a_view_full_of_dashed_lines_is_no_sketch_and_ends_soon() {
         Sketches::new(&file, false).unwrap()
     };
     assert_eq!(with(3000).count(), 2);
-    let left = with(60_000).features(5);
+    let left = with(60_000).features(5).0;
     assert_eq!(left.len(), 1);
     assert_eq!(left[0]["name"], "View 2 (no part)");
 }

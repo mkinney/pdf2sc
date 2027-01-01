@@ -27,6 +27,7 @@ use pdf2sc_plugin::build::places::AGREE;
 use pdf2sc_plugin::build::plan::{Which, plan_with};
 use pdf2sc_plugin::build::round_sizes::BARE;
 use pdf2sc_plugin::build::stop;
+use pdf2sc_plugin::build::tap_words::FLOOR_DRAWN;
 use pdf2sc_plugin::build::thread_depth::CAN_BE_DEEPER;
 use pdf2sc_plugin::build::turned_reading::{NO_SIGN, Round};
 use pdf2sc_plugin::build::unseen::ONLY_END;
@@ -182,6 +183,8 @@ fn through(read: &mut Read) -> Option<Round> {
             "Its depth is the thickness of the part. Compare both with the drawing."
         } else if text.contains(HAS_FLOOR) {
             "The drawing shows its floor, and the note ALL HOLES THROUGH says that it goes through."
+        } else if text.ends_with(FLOOR_DRAWN) {
+            "The note says that it goes through, and the lines of the drawing show a floor in it. The note counts."
         } else if text.ends_with(NO_SIGN) {
             ask = no_sign::DIAMETER;
             "No sign for a diameter was read beside it. It goes across the middle of the part from edge to edge."

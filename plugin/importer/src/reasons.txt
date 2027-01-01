@@ -125,6 +125,8 @@ a thread that is not in the table of tap drills | the drill of one thread was no
 a drill that is not between the core and the outside of its thread | one drill does not fit its thread | there: check the note of the thread
 a thread with more than one number of holes | it is not clear how many holes have one thread | there: say how many places have the size that is named below
 a thread with a depth that is not clear | it is not clear how deep the hole of one thread is | there: write one depth for the thread and one for its drill into the note
+a drill that goes deeper than its thread, without a size | how deep the drill of one thread goes was not found | there: write one depth for the thread and one for its drill into the note
+the point of a drill without its angle | how pointed the end of one drilled hole is was not found | yourself
 a word at a thread that the builder does not know | a word in the note of a thread is not understood | there: check the note of the thread
 a thread that fits no group of equal holes | it is not clear which holes have one thread | there: say how many places have the size that is named below
 a thread that fits a hole with its size and another one that has none | it is not clear which hole has one thread | there: mark the hole without a size

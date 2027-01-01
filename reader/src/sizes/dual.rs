@@ -6,7 +6,7 @@ use super::areas::Why;
 use super::convert::{Two, Written};
 use super::dual_text::{Form, Twin, first_unit};
 use super::join::Item;
-use super::main_unit::{Main, Pair, Said, main_unit};
+use super::main_unit::{Main, Pair, Said, Sign, main_unit};
 use super::read_texts::item;
 use super::run::{Run, over};
 use super::twice::may_count;
@@ -216,12 +216,14 @@ fn both(pairs: &[(Pair, [String; 2])], main: &Main) -> Option<Both> {
 
 impl Dual {
     /// `others`: why a run is no size. `views`: the runs that look like a table and stand among the lines of a view. `tables`: those
-    /// of a table of conversions.
+    /// of a table of conversions. `second`: those that only the second reader of a picture saw: their words
+    /// do not say the unit, and only speak against it.
     pub fn of(
         runs: &[Run],
         others: &[Option<Why>],
         views: &[usize],
         tables: &HashSet<usize>,
+        second: &HashSet<usize>,
     ) -> Self {
         let is_free =
             |i: &usize| (others[*i].is_none() || views.contains(i)) && !tables.contains(i);
@@ -260,7 +262,7 @@ impl Dual {
             return out;
         }
         let own: HashSet<usize> = above.iter().flat_map(|a| a.ids).collect();
-        let is_word = |i: &usize| !tables.contains(i) && !own.contains(i);
+        let is_word = |i: &usize| ![tables, second, &own].iter().any(|s| s.contains(i));
         let words = words_of::words_of(runs, others, (0..runs.len()).filter(is_word));
         let said = Said {
             pairs: pairs.iter().map(|p| p.0).collect(),
@@ -271,6 +273,15 @@ impl Dual {
             general: words.general,
         };
         out.main = main_unit(&said);
+        if let Some(main) = &mut out.main {
+            let quiet = second.iter().copied();
+            let quiet = quiet.filter(|i| !tables.contains(i) && !own.contains(i));
+            let words = words_of::words_of(runs, others, quiet);
+            let mut units = words.notes.iter().chain(&words.title);
+            if units.any(|u| *u != main.unit) && !main.against.contains(&Sign::Note) {
+                main.against.push(Sign::Note);
+            }
+        }
         let told = out.main.as_ref().filter(|main| !main.is_said(&said));
         out.both = told.and_then(|main| both(&pairs, main));
         let first = |i: usize| runs[i].from.first().copied().unwrap_or(usize::MAX);

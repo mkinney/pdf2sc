@@ -175,7 +175,9 @@ impl Twin {
 pub fn part_rows(runs: &mut Vec<Run>, others: &mut Vec<Option<Why>>) {
     for i in 0..runs.len() {
         let r = &runs[i];
-        let plain = r.pieces.len() > 1 && r.limits.is_none() && r.after.is_none();
+        // Ø9 [.354] ↧12.5 [.492] is one note: the sign between them says what the second one is (#418).
+        let is_note = r.text.contains(['↧', '⌴', '⌵']);
+        let plain = r.pieces.len() > 1 && r.limits.is_none() && r.after.is_none() && !is_note;
         if others[i].is_some() || !plain {
             continue;
         }

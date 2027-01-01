@@ -128,7 +128,7 @@ fn a_short_tail_on_a_picture_is_a_little_aslant() {
     let all = arrow(60.0, 1.0, 0.028) + &arrow(100.0, -1.0, 0.028) + &cuts.concat();
     let mut page = with(&(all + &text("20", 75.0, 196.5))).read().unwrap();
     assert!(!is_at_a_line(&page.sizes().unwrap(), "20"));
-    page.scanned = Some(Vec::new());
+    page.scanned = true;
     assert!(is_at_a_line(&page.sizes().unwrap(), "20"));
 }
 

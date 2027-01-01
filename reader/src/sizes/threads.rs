@@ -5,6 +5,7 @@
 
 use super::doubt::Doubt;
 use super::odd::Odd;
+use super::other_words::usual;
 use super::pattern::{Found, patterns};
 use super::pitches;
 use super::value::plain;
@@ -22,9 +23,9 @@ pub const CUT: &str = r"(?:DRILL(?:ED)?|REAM(?:ED)?|BORED?)\b(?!-)";
 const MEASURE: &str = r"\b(?:LENGTH|LG|LONG|DEPTH|DRILL)\b";
 
 patterns! {
-    THREAD = new(r"^(?:\d{{1,3}} ?[X×] ?)?(?:M\d+(?:[.,]\d+)?(?: ?[X×] ?\d+(?:[.,]\d+)?)?(?: ?-? ?\d[A-Z]{{1,2}})?|(?:#?\d+|\d+/\d+|\d+[ -]\d+/\d+|\d*\.\d+) ?- ?\d+(?:\.\d+)? ?-? ?(?:UN[A-Z]*|N[CFS]|NPT[A-Z]*|ACME)\b.*|\d+/\d+ ?(?:NPT[A-Z]*|BSP[A-Z]*)\b.*|G ?\d+/\d+|TR ?\d+ ?[X×] ?\d+)(?: ?(?:TAP|THRU|LH|RH|TYP|REF).*|[ -] ?[A-Z].*)?$");
+    THREAD = new(r"^(?:\d{{1,3}} ?[X×] ?)?(?:M\d+(?:[.,]\d+)?(?: ?[X×] ?\d+(?:[.,]\d+)?)?(?: ?-? ?\d[A-Z]{{1,2}})?|(?:#?\d+|\d+/\d+|\d+[ -]\d+/\d+|\d*\.\d+) ?- ?\d+(?:\.\d+)? ?-? ?(?:UN[A-Z]*|N[CFS]|NPT[A-Z]*|ACME)\b.*|\d+/\d+ ?(?:NPT[A-Z]*|BSP[A-Z]*)\b.*|G ?\d+/\d+|TR ?\d+ ?[X×] ?\d+)(?: ?(?:TAP|THRU|LH|RH|TYP|REF).*|[ -] ?[A-Z↧].*)?$");
     /// Without the letters of its standard: 3/8-16, #10-32.
-    BARE = new(r"^(?:#\d{{1,2}}|(?:\d+[ -])?\d+[/⁄](?:2|4|8|16|32|64)) ?- ?\d{{1,2}}(?: ?-? ?[123][AB])?$");
+    BARE = new(r"^(?:#\d{{1,2}}|(?:\d+[ -])?\d+[/⁄](?:2|4|8|16|32|64)) ?- ?\d{{1,2}}(?: ?-? ?[123][AB])?(?: THRU(?: ALL)?)?$");
     SHORT = new(r"^(?:{NUMBERED}|{ASSOCIATION})(?: (?:TAP|THRU|THROUGH|LH|RH|TYP|REF)\b.*)?$");
     WORDED = new(r#"^(?:(?:{PITCH}(?: ?-? ?[123][AB])?|M\d+(?:[.,]\d+)?(?: ?[X×] ?\d+(?:[.,]\d+)?)?)"? ?(?:PIPE )?|(?:{FRACTION}|\d*\.\d+)"? ?PIPE (?!.*{MEASURE})){TAPPED}.{{0,40}}$"#);
     /// What stands before a thread: TAP 1/4-20, DRILL AND TAP M6, TAPPED THRU 8-32.
@@ -87,6 +88,7 @@ fn is_thread(text: &str) -> bool {
 
 /// `up`: the text in capital letters. None: it is no thread.
 pub fn threads(up: &str) -> Option<Thread> {
+    let up = &*usual(up);
     let before = TIMES_BEFORE.find(up);
     let own = before.as_ref().map_or_else(|| up.to_string(), Found::after);
     // 2X 4X M6

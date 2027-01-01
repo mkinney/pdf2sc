@@ -1,6 +1,7 @@
 //! How many holes the text of a note about a thread says: `4X M6`, `4 HOLES`, `4-1/4-20`.
 //! Provenance: original code.
 
+use super::thread_words::{count_first, without_limit};
 use super::threads::number;
 use crate::file::File;
 
@@ -53,13 +54,13 @@ pub fn is_places(word: &str) -> bool {
     )
 }
 
-fn is_count(word: &str) -> bool {
+pub fn is_count(word: &str) -> bool {
     (1..=3).contains(&word.len()) && word.chars().all(|c| c.is_ascii_digit())
 }
 
 /// How many holes the text itself says: `4X`, `4-M6`, `4 HOLES`, `2 PLACES`. More than one number when it is not clear.
 pub fn counts(note: &str) -> Vec<u32> {
-    let text = hyphens(note)
+    let text = count_first(&without_limit(&hyphens(note)))
         .to_uppercase()
         .replace(['(', ')', ',', ';'], " ");
     let text = text.replace('×', "X");
@@ -102,6 +103,9 @@ mod tests {
             ("4 HOLES 4-40 THRU", vec![4]),
             ("1/4-20 THRU (4 PLACES)", vec![4]),
             ("4X M6 THRU, 4 PLCS", vec![4]),
+            ("M6 tap thru (x2)", vec![2]),
+            ("4X M6 THRU (x2)", vec![4, 2]),
+            ("M12 (x2)", vec![]),
             ("4X M6 THRU, 2 PLACES", vec![4, 2]),
             ("4-1/4-20 THRU", vec![4]),
             ("2-M6 THRU", vec![2]),

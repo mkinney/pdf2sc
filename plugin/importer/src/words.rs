@@ -93,7 +93,8 @@ mod tests {
     }
 
     /// Texts of the builder that begin as a reason does and are none.
-    const OTHERS: [&str; 12] = [
+    const OTHERS: [&str; 13] = [
+        pdf2sc_plugin::build::fine_sides::STRAIGHT,
         pdf2sc_plugin::build::bolt_circle::AS_IT_IS_DRAWN,
         pdf2sc_plugin::build::unseen::ONLY_END,
         pdf2sc_plugin::build::pictures::MARK,
@@ -132,7 +133,7 @@ mod tests {
             .map(|file| file.expect("a file").path());
         for file in files.filter(|f| f.is_file()) {
             let text = std::fs::read_to_string(file).expect("its text");
-            let code = text.split("\nmod tests").next().unwrap_or_default();
+            let code = text.split("mod tests {").next().unwrap_or_default();
             for line in code.lines().filter(|l| !l.trim_start().starts_with("//")) {
                 let line = line.replace("'\"'", "").replace("\\\"", "'");
                 for said in line.split('"').skip(1).step_by(2) {

@@ -1,5 +1,4 @@
-//! Turned parts: the half of the side view above its middle, turned once around, and the hollows that a
-//! hatched section shows cut out of it. Grooves are part of the outline.
+//! Turned parts: the half of the side view above its middle, turned once around, without the hollows of a hatched section.
 //! Provenance: original code, the same rules as tools/roundtrip/rebuild.py of this repository.
 
 use super::all_through::floor_against;
@@ -7,6 +6,7 @@ use super::angles::{Angles, apart_round};
 use super::chamfers::Edge;
 use super::corners::{Side, Spot};
 use super::diameters::Diameters;
+use super::drill_points::{floors, pointed};
 use super::follows::on_a_turned_part;
 use super::letters::LETTERS;
 use super::lost::{no_flat_cone, no_short_edge, stops};
@@ -169,6 +169,7 @@ pub fn turned(
     let views = std::slice::from_ref(side);
     let mut solver = Solver::new(views, sizes)?;
     chamfers.iter().for_each(|c| c.step(&mut solver, &[0]));
+    floors(&mut solver, sizes);
     solver.solve()?;
     let not = on_a_turned_part(&solver)?;
     let known = Diameters::new(groups, all_views, at, sizes)?;
@@ -340,6 +341,7 @@ pub fn turned(
     let at_end = unseen.and_then(|s| Some((s.size, drawn_there(all_views, at, s)?, true)));
     draft.drawn.extend(at_end);
     draft.ends = seen_from(&outer, &bore, ends_open);
+    pointed(&mut bore, ends, sizes, &mut draft);
     let mut script = Script::new(sizes);
     let closed = |mut places: Vec<[Num; 2]>| {
         if let (Some(first), Some(last)) = (places.first().cloned(), places.last().cloned()) {

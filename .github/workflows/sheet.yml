@@ -1,5 +1,5 @@
 # The list that says which file of today is in which slice (#301), and the script that gathers one file for each change.
-# The crate `sheet` is a member of the workspace since the reader uses it: the job `rust` of ci.yml builds and tests it.
+# The crate `sheet` is a member of the workspace since the reader uses it: `rust` of ci.yml (rust.yml, the job `others`) builds and tests it.
 # No required check: it starts only for a change of these files.
 name: Sheet
 on:

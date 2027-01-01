@@ -270,6 +270,9 @@ fn close_one(file: &mut File, turn: &Turn) -> Option<String> {
     for ends in file.unread.iter_mut().flatten() {
         ends.iter_mut().for_each(|p| go(&mut p[k]));
     }
+    let cells = file.in_cells.iter_mut().flatten();
+    let signs = file.signs.iter_mut().flatten().chain(cells);
+    (signs.chain(file.arrows.iter_mut().flatten())).for_each(|p| go(&mut p[k]));
     if let Some(s) = &mut file.drawing.scale {
         // Its number is that of the length on the page as it was.
         let before = s.from[k];

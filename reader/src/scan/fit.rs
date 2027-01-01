@@ -50,6 +50,19 @@ impl Sums {
         let (sin, cos) = (0.5 * (2.0 * b).atan2(a - c)).sin_cos();
         (at, [cos, sin])
     }
+
+    /// Root-mean-square perpendicular deviation of the pixels from their fitted line.
+    pub fn rms(&self) -> f64 {
+        let [n, x, y, xx, xy, yy] = self.0;
+        if n < 3.0 {
+            return 0.0;
+        }
+        let at = [x / n, y / n];
+        let a = xx / n - at[0] * at[0];
+        let b = xy / n - at[0] * at[1];
+        let c = yy / n - at[1] * at[1];
+        ((a + c) / 2.0 - ((a - c) / 2.0).hypot(b)).max(0.0).sqrt()
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]

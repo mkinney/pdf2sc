@@ -24,6 +24,7 @@ export const WHY = {
   limited: "these words can limit it to some sizes",
   two: "the drawing also gives another value for the same sizes",
   unit: "it is not clear in which unit it is",
+  unclear: "a sign of it was not clear on the picture",
   scan: "read from a scan, compare each digit with the picture",
 };
 const before = { sum: "", page: 0, general: null }; // what another page of this file says

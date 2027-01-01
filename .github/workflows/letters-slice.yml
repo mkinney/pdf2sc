@@ -2,7 +2,7 @@
 # no single sign of tests/signs is wrong without a mark, and on the made-up sheets, whole and damaged on purpose, only those texts
 # are that slices/02-letters/tests/known.txt names. The aim is that this list is empty.
 # The network of the crate is not made again here: that takes some minutes, and its README says how.
-# The crate is a workspace of its own until it has its first user. Then its steps go into ci.yml, and this file goes.
+# Its format, clippy and tests are in ci.yml with those of the workspace.
 # No required check: it starts only for a change of these files.
 name: Letters slice
 on:
@@ -21,15 +21,9 @@ jobs:
         with: {persist-credentials: false}
       - name: Install Rust
         run: |
-          rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
+          rustup toolchain install 1.99.1 --profile minimal
           rustup default 1.99.1
-      - name: The crate
-        run: |
-          cargo fmt --check
-          cargo clippy --locked --all-targets -- -D warnings
-          cargo test --locked
-          cargo build --locked --release --example ask
-        working-directory: slices/02-letters
+      - run: cargo build --locked --release -p pdf2sc-letters --example ask
       - run: python3 -I slices/02-letters/tests/test_score.py
       - name: The open fonts, each at a fixed commit, kept between runs
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

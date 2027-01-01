@@ -492,6 +492,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdf2sc-letters"
+version = "0.1.0"
+dependencies = [
+ "hayro",
+ "pdf2sc-reader",
+ "pdf2sc-sheet",
+ "png",
+ "zune-jpeg",
+]
+
+[[package]]
 name = "pdf2sc-plugin"
 version = "0.1.0"
 dependencies = [
@@ -508,6 +519,7 @@ dependencies = [
  "hayro",
  "hayro-interpret",
  "image-webp",
+ "pdf2sc-letters",
  "pdf2sc-sheet",
  "png",
  "serde_json",

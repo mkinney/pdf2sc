@@ -3,7 +3,7 @@
 //! Provenance: original code; the steps are those of `plugin/src/build/steps.rs` of this repository.
 
 use crate::formula::Formula;
-use pdf2sc_plugin::build::steps::{BODY, HALF_RIGHT, Step};
+use pdf2sc_plugin::build::steps::{BODY, Step};
 use serde_json::Value;
 
 /// A place in a sketch.
@@ -33,8 +33,8 @@ pub enum Extent {
         distance: Formula,
         negative: bool,
         back: Option<Formula>,
-        /// Its sides lean inwards by half a right angle.
-        narrower: bool,
+        /// Its sides lean inwards by so many degrees: half a right angle around a mouth, or half of the point of a drill.
+        lean: Option<Formula>,
     },
     /// Once around the axis X, or around Z when the part stands `up` (stands.rs).
     Around { up: bool },
@@ -111,13 +111,17 @@ impl Reader<'_> {
         }
         let back = args.get("distance2");
         // Any other taper is not known here, and one for two ways would have to say for which.
-        let narrower = match args.get("taper") {
-            None => false,
-            Some(by) if by == HALF_RIGHT && back.is_none() => true,
-            Some(_) => return None,
+        let lean = match args.get("taper") {
+            None => None,
+            some => {
+                let by = self.formula(some).filter(|_| back.is_none())?;
+                Some(by)
+                    .filter(|by| -89.0 < by.value && by.value < -1.0)?
+                    .into()
+            }
         };
         Some(Extent::Far {
-            narrower,
+            lean,
             distance: self.formula(args.get("distance"))?,
             negative: args.get("direction").is_some_and(|d| d == "negative"),
             back: match back {

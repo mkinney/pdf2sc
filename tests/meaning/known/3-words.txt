@@ -79,9 +79,9 @@ repair: value.rs (degrees): takes a mixed fraction.
 asked | inch | 22 1/2°
 
 == Other words at a thread
-why: M6 THROUGH, M8 LEFT HAND, GEWINDE M6, 1/4"-20 UNC, NO. 10-32, NPT 1/4, N.C., G1/4 A, TAP 1/4-20 THRU.
+why: M6 THROUGH, M8 LEFT HAND, GEWINDE M6, 1/4"-20 UNC, NO. 10-32, NPT 1/4, N.C., G1/4 A.
 repair: threads.rs: THREAD, SHORT and LEAD take them.
-marked | inch | 1/4"-20 UNC ¦ NO. 10-32 UNF ¦ TAP 1/4-20 THRU ¦ NPT 1/4 ¦ 1/4-20 N.C.
+marked | inch | 1/4"-20 UNC ¦ NO. 10-32 UNF ¦ NPT 1/4 ¦ 1/4-20 N.C.
 asked | mm | GEWINDE M6
 asked | inch | ISO METRIC THREAD M9
 marked | mm | G3/8 B ¦ G1/4 A

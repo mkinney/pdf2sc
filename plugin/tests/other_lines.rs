@@ -112,15 +112,15 @@ fn a_closed_shape_in_line_with_nothing_is_named() {
     );
     // Without one there is no word about it.
     assert!(!told(&shaft()).contains("closed shape"));
-    // The example has a frame, and the sign of its projection. A shape beside them is one more, and the largest is named.
+    // The example has a frame, which is named apart, and the sign of its projection. A shape beside them is one more, and the largest is named.
     built(
         &plate(),
-        "4 closed shapes in other kinds of lines, in line with no view, such as the sign of the projection (",
+        "3 closed shapes in other kinds of lines, in line with no view, such as the sign of the projection (",
     );
     let more = with(plate(), 0.7, "none", &lines_of(&low));
     built(
         &more,
-        "5 closed shapes in other kinds of lines, in line with no view, such as a table or a symbol (the largest is at the right, about 13.9 mm wide and about 48 mm high; ",
+        "4 closed shapes in other kinds of lines, in line with no view, such as a table or a symbol (the largest is at the right, about 13.9 mm wide and about 48 mm high; ",
     );
 }
 
@@ -152,21 +152,22 @@ fn a_frame_is_named_as_what_it_is_and_nothing_else_is_taken_for_one() {
     ];
     let hangs = [edge.clone(), end.to_vec()].concat();
     asked(&with(shaft(), 0.7, "none", &hangs), OTHER);
-    // A shape around the views that is not along the edges of the page, a second frame, and another shape beside it:
-    // each stands in the list of what is not built.
+    // A shape around the views that is not along the edges of the page is no frame, and stands in the list of what is not built.
     let around = common::rectangle(190.0, 240.0, 520.0, 400.0);
     let inner = common::rectangle(34.0, 34.0, wide - 34.0, high - 34.0);
     let other = lines_of(&[[900.0, 100.0], [1000.0, 100.0], [900.0, 190.0]]);
-    for lines in [
-        around,
-        [edge.clone(), inner].concat(),
-        [edge, other].concat(),
-    ] {
-        let text = told(&with(shaft(), 0.7, "none", &lines));
-        assert!(!text.contains(FRAME), "{text}");
-        assert!(text.contains("Not built: "), "{text}");
-        assert!(text.contains("closed shape"), "{text}");
-    }
+    let text = told(&with(shaft(), 0.7, "none", &around));
+    assert!(!text.contains(FRAME), "{text}");
+    assert!(text.contains("Not built: 1 closed shape"), "{text}");
+    // A frame of two lines is one frame (#358). Another shape beside it is not hidden by it.
+    let text = told(&with(shaft(), 0.7, "none", &[edge.clone(), inner].concat()));
+    assert!(
+        text.contains(FRAME) && !text.contains("closed shape"),
+        "{text}"
+    );
+    let text = told(&with(shaft(), 0.7, "none", &[edge, other].concat()));
+    assert!(text.contains(FRAME), "{text}");
+    assert!(text.contains("Not built: 1 closed shape"), "{text}");
 }
 
 /// Ø44 x 38 as a section, 5 points for a mm, with a bore of Ø20 that is 14 deep, and in its floor one of Ø10 down to 30.

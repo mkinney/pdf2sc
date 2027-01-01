@@ -22,6 +22,10 @@ WORD = {"word-metric-over-threads": ("mm", "inches"), "word-metric-alone": ("mm"
         "word-inch-numbers-mm": ("inches", "mm")}
 # A unit that the title block states wins, and one row tells the numbers.
 STATED = "forms-stated-against-numbers"
+# These say CHECK in their name for another reason than a guessed unit, and the first line gives it (#358).
+WHY = {STATED: "The part is built. Check the unit: the sheet says mm, but its numbers look like inches.",
+       "forms-word-alone": "The part is built, but check it: a text asks for a shape that it does not have.",
+       "inch-one-size-in-mm": "The part is built, but check it. This drawing mixes inch and mm: 1 size was taken in mm."}
 
 
 def volume_and_box(name, measured):
@@ -51,10 +55,11 @@ def unit_sheet(host, name, right):
     stem, times = pathlib.Path(name).stem, right.get("times", 1)
     guess, stated = stem in GUESSED or stem in WORD, stem == STATED
     line, note = says(stem)
+    mixed = name == "unit/inch-one-size-in-mm.pdf"  # that size and the lines name the unit (#301)
     first = f"Built, but {line}: it is taken as " if guess else "The part is built, but nobody has checked it yet."
+    first = WHY.get(stem, first)
     assert reply["loss_report"]["summary"].startswith(first), (name, reply)
     is_plate(name, measured, right, times)
-    mixed = name == "unit/inch-one-size-in-mm.pdf"  # that size and the lines name the unit (#301)
     likely = "/forms-" not in name and not mixed
     sizes = without_unit(name, listed, sure=not (likely or mixed or stated))
     left = collections.Counter(round(n * times, 6) for n in right["sizes_mm"])

@@ -221,6 +221,11 @@ await test("a size that does not fit makes no part", WIDE, async (h) => {
   await h.until(`${h.id("make-said")}.textContent.startsWith("No part can be made")`);
   // The same button saves what is there, and the name of the file says that it is no part (#201).
   assert.match(await h.text("make-instead"), /^You can save the 2 views as sketches in true size and the \d+ sizes, .* It is no finished part/);
+  // What the report in SolidCraft says of the sketches stands here before the save (#359).
+  const told = await h.run(`[...document.querySelectorAll("#make-told-list summary")].map((s) => s.textContent)`);
+  for (const row of ["View 2 has no dimension: it stays when a size is changed", "25 mm is only in Parameters: it has no place in a sketch"]) assert.ok(told.includes(row), `${row}: ${told}`);
+  assert.ok(await visible(h, "make-told"));
+  assert.equal(await h.text("make-told-above"), "In the sketches, a size that you change moves the outline, but not everywhere:");
   await fits(h, "does-not-fit");
   await h.click("make-save");
   const saved = await h.downloaded("NOT A FINISHED PART bar.sc");
@@ -231,6 +236,7 @@ await test("a size that does not fit makes no part", WIDE, async (h) => {
   await change(25, 20);
   await h.until(`${h.id("make-said")}.textContent === "The part: 80 x 40 x 20 mm"`);
   assert.equal(await h.text("make-instead"), "");
+  assert.equal(await visible(h, "make-told"), false);
 });
 
 await test("an unknown unit is the first question", WIDE, async (h) => {

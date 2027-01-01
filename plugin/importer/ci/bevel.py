@@ -61,9 +61,9 @@ def has_its_bevel(host, scratch, measure):
         its = sorted(b - a for a, b in zip(body["bbox"]["min"], body["bbox"]["max"]))
         assert math.isclose(body["volume_mm3"], VOLUME, rel_tol=1e-6), (name, body["volume_mm3"], VOLUME)
         assert all(math.isclose(a, b, rel_tol=1e-6) for a, b in zip(its, (THICK, HIGH, WIDE))), (name, its)
-        angle = 'The size "45\u00b0": it does not fit its lines' if name == "bevel-other-angle" else "The angle 36.87 deg is not used: the lengths say the same"
+        angle = 'The size "45\u00b0": it does not fit its lines. Compare it' if name == "bevel-other-angle" else "The angle 36.87 deg is not used: the lengths say the same"
         assert angle in rows, rows
-        word = f"{LINES} lines inside of the front view: are they edges of the part?"
+        word = f"Compare {LINES} lines inside of the front view: are they edges?"
         assert (word in rows) == (name == "bevel"), rows
     print(f"the bevel with its angle, {THICK} mm typed: {VOLUME:.3f} mm3 by school arithmetic, with a word as outlines and without", flush=True)
 

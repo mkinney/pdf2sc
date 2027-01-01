@@ -107,9 +107,7 @@ pub fn left_out(
         texts.extend(s.through.then(|| "THRU".into()));
     }
     let used = used_in(steps);
-    let all = sizes
-        .iter()
-        .flat_map(|s| [Some(s.size), s.depth.as_ref().map(|d| d.size)]);
+    let all = sizes.iter().flat_map(Given::own_sizes);
     let idle: Vec<String> = all
         .flatten()
         .filter(|i| !used.contains(i))

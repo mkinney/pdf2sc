@@ -27,6 +27,32 @@
 - **A question, never an assumption:** a thread that is not in the table and has no drill, until the person says yes to [its drawn hole](#a-thread-that-no-table-has), a thread that is not said to go through and that no view shows [going through](102-one-part-of-a-sheet.md), another word in the note (`HELICOIL`), a thread that fits no group of equal holes or more than one.
 - The thread is not cut. The hole has the size of the drill and carries the name of the thread.
 
+### A thread that is drawn shorter than its drill
+
+**Proposed** in the pull request that adds this part ([#371](https://github.com/mkinney/pdf2sc/issues/371)). CAD programs draw a tapped hole from the side as two pairs of dashed lines about one middle line: the drill, and outside of it the thread. The thread ends before the drill does, with a line across or with two short slanted lines where it runs out, and the drill ends flat or in a point.
+
+- **When it is one tapped hole:** the outer pair is as wide as the thread of the note, the inner one as wide as its core or its drill, and both begin at one face. The end of the thread is then a mark and no edge of the part.
+- **It goes through** when its drill does. The end of the thread and its run-out need no size, and nothing is marked for them.
+- **Words settle the depth.** `THRU`, `THRU ALL` and `DRILL THRU` say how deep the thread's drill goes. Nothing is measured then and no scale is needed, so a sheet with a size that is not in scale gives the part too. The same holds when the note says the thread once more, `1/2-13 UNC THRU ALL` over `1/2-13`: the row without a depth is about the same hole, when both have no place of their own or stand at one round. The round is the one that the note is at or that its leader leads to. When only one of the two has such a place, or one has several, nobody knows that they are about the same hole, and it is a question. A depth of the drill in the note settles it as well.
+- **Lines that contradict `THRU`** and show a floor behind the thread change nothing about the depth: the hole goes through, and it is marked "does it go through?". That is done only when it is clear which hole is meant: each note about this thread says THRU, no other hole of this thread is shown going through, there are as many as the note counts, and there is one far face. Else it is a question. A last dash that ends up to 3 points before the face is no floor, and nothing is marked for it.
+- **How deep the drill of a blind hole goes:** what the note says of the drill, else a size of the drawing that ends at its floor, in any view that shows the hole from the side (one that is less deep than the thread in the note is a question), else what the lines measure, by [the rules for measuring](201-assumed.md). A measured depth is marked "does the drill go this deep behind its thread?". The depth of the thread in the note has to fit the lines of the thread, or there is no part.
+- **The point** is cut as a cone. How deep the drill goes counts to where it has its full width. The angle of the point comes from its lines, in whole degrees, and is always marked "is this the angle of the drill's point?". An angle needs no scale: it is taken from a view that is only drawn larger or smaller than its sizes say. **In a view that is stretched one way** the angle is not the true one, and there it stays a question to the person. It is no usual angle that somebody assumed. A drawing on which it can be off by more than 5 degrees, or a point sharper than 60 or blunter than 160 degrees, is a question.
+- **A stepped hole stays one:** its wide pair does not fit the thread. When it does fit, a size of that diameter, or a view that shows both circles in the lines of the outlines, says that it is a real bore. Then it is a question, or the part has the bore with a mark.
+- **It stays a question:** a note with the depth of its thread, without the word DRILL, at a drill that the lines show going through.
+
+### The usual note in other words
+
+**Proposed** in the pull request that adds this part ([#372](https://github.com/mkinney/pdf2sc/issues/372)).
+
+- **A fraction without the letters of its series,** `1/4-20 THRU`, is the thread of the table with this diameter and pitch. A pair that the table does not have gets no drill of ours.
+- **A class glued to its series,** `UNC2B`, is `UNC-2B`. Only `1B`, `2B` and `3B` count. `UNC9B` is a question, and so is `UNC2A` at a hole: that is the class of a screw.
+- **The limit number of a tap,** `(H3 TAP)`, changes no shape. The comment of the parameter keeps it. Another word in brackets is a question.
+- **`Tapped Hole`** in place of the series says that it is a thread. When neither THRU nor a depth stands there, the lines say how deep the hole goes: through when the walls run from face to face, else as deep as they are drawn, with a mark.
+- **How many, behind the note:** `TAP THRU M6 (2 places)` and `M6 tap thru (x2)` are `2X M6X1 THRU`. An `x2` counts only in brackets at the end, and only behind THRU, ALL, DEEP or HOLES or when the pitch stands there. `M12 (x2)` and `M12 x2` stay as they were: the 2 can be a pitch.
+  - **A pitch is one that the table above has for this size,** `M10X1.5-6H (x2)` or `1/4-20 (x2)`. Any other number behind the size says nothing about a pitch: the class in `M10-6H (x1)`, the depth or the length in `M10x20 (x1)`, the grade in `M10-8.8 (x1)`, the depth in `M8 ↧12 (x1)`. These are questions as `M10 (x1)` is, and so is a thread that the table does not have, `M16X2 (x2)`. A pitch stands right behind its size: in `M8 ↧12 x1`, without brackets, the 1 is a question too, and `M8X1 ↧12` has its pitch.
+  - **Behind DEEP** the count is known, but a PDF with `M10X1.5 14 DEEP (x2)` is still a question, for the reason under "Known gaps". `M10X1.5 ↧14 (x2)` gives the part.
+- **`BOTTOM TAP`** says that the thread goes down to the floor and not how deep that is. It stays a question, also with a depth in the note.
+
 ### A thread that no table has
 
 **Proposed** in [#248](https://github.com/mkinney/pdf2sc/pull/248). It replaces the first line under "Dropped" for these threads only. The owner has decided since that [a diameter may be measured when the scale is sure, always marked "check this"](https://github.com/mkinney/pdf2sc/issues/201#issuecomment-8171675093). That this holds for the hole of a thread too is how this file reads it.

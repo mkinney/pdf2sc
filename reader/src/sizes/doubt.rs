@@ -32,7 +32,8 @@ pub enum Doubt {
     WhichUnit,
     /// It is written as numbers in this unit are, and no line says that it is in the one of the sheet.
     LooksLike(Unit),
-    /// A depth that names no unit, behind a hole whose own unit is not sure.
+    /// A size of a note that names no unit, and the others of the note do not say it for sure: a depth behind a hole whose own unit is
+    /// not sure, or the one number of a note that has all others in mm and in inches.
     DepthUnit,
     /// A letter of it cannot be read.
     Strange,
@@ -130,6 +131,8 @@ pub enum Doubt {
     Glued(String, String),
     /// The scale that the title block says. The lines say another one, and too few of the sizes fit that.
     OtherScale(String),
+    /// Only so many of so many sizes agree on a scale, and no text says that one.
+    WeakScale(usize, usize),
     NoSign,
     /// No sign stands before a number across a view, and the part can be round there (#301).
     LengthOrDiameter,
@@ -306,6 +309,10 @@ impl fmt::Display for Doubt {
             Self::OtherScale(t) => write!(
                 f,
                 "The sheet says the scale {t}, but this line fits only another one, and so do too few of the other sizes. Look whether the number belongs to this line."
+            ),
+            Self::WeakScale(fit, of) => write!(
+                f,
+                "Only {fit} of {of} sizes agree on a scale, and the sheet does not say that one. Look whether the number belongs to this line."
             ),
             Self::NearBoth(t) => write!(
                 f,

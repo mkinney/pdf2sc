@@ -1,7 +1,7 @@
 //! How deep a hole is, as a note about it says: `x 9 DEEP`, `↧ 9`, `DEPTH 9 mm`.
 //! Provenance: original code.
 
-use crate::file::{Dimension, Unit};
+use crate::file::{Dimension, Kind, Unit};
 
 /// What a note about a depth says.
 #[derive(Debug, PartialEq)]
@@ -59,7 +59,8 @@ pub fn deep(text: &str, unit: Unit) -> Option<Said> {
 
 /// The depth that a note gives a hole.
 pub fn depth_of(d: &Dimension, unit: Unit) -> Option<Said> {
-    d.belongs_to.as_ref()?;
+    // The angle of the point of a drill belongs to a hole too (tap_drill.rs).
+    d.belongs_to.as_ref().filter(|_| d.kind != Kind::Angle)?;
     deep(d.text.as_deref()?, unit)
 }
 

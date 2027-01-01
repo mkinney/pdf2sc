@@ -722,6 +722,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdf2sc-letters"
+version = "0.1.0"
+dependencies = [
+ "pdf2sc-sheet",
+]
+
+[[package]]
 name = "pdf2sc-plugin"
 version = "0.1.0"
 dependencies = [
@@ -737,6 +744,7 @@ dependencies = [
  "hayro",
  "hayro-interpret",
  "image-webp",
+ "pdf2sc-letters",
  "pdf2sc-sheet",
  "png",
  "skrifa 0.50.0",

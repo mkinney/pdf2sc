@@ -3,7 +3,10 @@
 //! nothing has to be matched. A text on a layer that is off never gets here: hayro leaves it out.
 //! Provenance: original code.
 
+use crate::loose::{Blank, Gap, Loose, no_blanks};
+use crate::scan::Doubtful;
 use crate::shapes::{Point, distance};
+use hayro_interpret::Paint;
 use hayro_interpret::kurbo::{Point as KPoint, Rect};
 
 /// Less than this part of a letter in its clip path: nobody sees it. Less than the second one: not for sure.
@@ -13,6 +16,11 @@ const ENOUGH: f64 = 0.6;
 const SMALL: f64 = 0.7;
 /// Digits of one number differ less than this.
 const NUMBER: f64 = 0.85;
+
+/// Nobody sees what is painted with a color that lets all through.
+pub fn is_clear(paint: &Paint<'_>) -> bool {
+    matches!(paint, Paint::Color(c) if c.to_rgba().to_rgba8()[3] == 0)
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Text {
@@ -28,6 +36,8 @@ pub struct Text {
     pub parts: Vec<Part>,
     /// Its signs that only their shape in the font tells (own_letters.rs).
     pub by_shape: Vec<char>,
+    /// On a picture: its signs that were not clear. They stay with it wherever it goes.
+    pub unclear: Vec<Doubtful>,
 }
 
 impl Text {
@@ -126,6 +136,20 @@ struct Row {
     end: f64,
     hidden: bool,
     parts: Vec<Part>,
+    /// Before each letter but the first, when nothing but the gap can part it.
+    gaps: Vec<Gap>,
+}
+
+impl Row {
+    /// Takes out the blanks that are none, the last one first.
+    fn tighten(&mut self, all: &[Loose]) {
+        for blank in no_blanks(&self.gaps, self.seen.height, all).iter().rev() {
+            self.seen.text.remove(blank.in_text);
+            if let Some((part, at)) = blank.in_part {
+                self.parts[part].text.remove(at);
+            }
+        }
+    }
 }
 
 #[derive(Default)]
@@ -193,19 +217,27 @@ impl Rows {
                 let digit = |c: Option<char>| c.is_some_and(|c| c.is_ascii_digit());
                 let parted =
                     small && digit(text.chars().last()) && digit(letter.text.chars().next());
-                if !text.is_empty()
-                    && !text.ends_with(' ')
-                    && (hidden || space || parted || gap > 0.102)
-                {
+                let is_first = text.is_empty();
+                let is_known = hidden || space || parted || text.ends_with(' ');
+                let is_blank = !is_first && !text.ends_with(' ') && (is_known || gap > 0.102);
+                let mut blank = is_blank.then_some(Blank {
+                    in_text: text.len(),
+                    in_part: None,
+                });
+                if is_blank {
                     text.push(' ');
                 }
                 if !hidden {
+                    let parts = row.parts.len();
                     if text.is_empty() {
                         row.from = place;
                     }
                     match row.parts.last_mut().filter(|_| !other) {
                         Some(part) => {
                             if text.ends_with(' ') {
+                                if let Some(blank) = &mut blank {
+                                    blank.in_part = Some((parts - 1, part.text.len()));
+                                }
                                 part.text.push(' ');
                             }
                             part.text.push_str(&letter.text);
@@ -214,6 +246,9 @@ impl Rows {
                         None => row.parts.push(Part::of(&letter, place)),
                     }
                     text.push_str(&letter.text);
+                    if !is_first && !is_known {
+                        row.gaps.push(Gap { wide: gap, blank });
+                    }
                     row.seen.by_shape.extend(letter.signs());
                     row.to = row.end;
                     row.seen.unsure |= sight == Sight::Unsure;
@@ -228,6 +263,7 @@ impl Rows {
             to: letter.width,
             end: letter.width,
             hidden,
+            gaps: Vec::new(),
             parts: (!hidden)
                 .then(|| Part::of(&letter, 0.0))
                 .into_iter()
@@ -241,6 +277,7 @@ impl Rows {
                 width: letter.width,
                 height: letter.height,
                 unsure: sight == Sight::Unsure,
+                unclear: Vec::new(),
             },
         });
     }
@@ -250,7 +287,10 @@ impl Rows {
         self.release();
         let mut out: Vec<Text> = Vec::new();
         let mut unseen = 0;
-        for row in self.rows {
+        let loose = |row: &Row| Loose::of(&row.gaps, row.seen.height);
+        let loose: Vec<Loose> = self.rows.iter().filter_map(loose).collect();
+        for mut row in self.rows {
+            row.tighten(&loose);
             unseen += usize::from(row.hidden);
             let Row {
                 seen,

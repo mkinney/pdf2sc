@@ -16,7 +16,7 @@ fn trace(shapes: Vec<(Shape, f64)>) -> Trace {
     let pic = painted(&all);
     let ink = pic.ink(255, 3);
     let pieces = ink.pieces().unwrap();
-    super::traced(&pic, ink, pieces, 255).unwrap()
+    super::traced(&pic, ink, pieces, 255, (&pic, 1.0), 1.0).unwrap()
 }
 
 /// A dimension line from x 300 to its head, whose tip is at [`x`, 100]; each step of the head is so much wider than the one before.

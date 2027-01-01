@@ -5,17 +5,32 @@
 use super::arrows::Arrow;
 use super::dots::Dot;
 use super::fit::{Circle, minus};
-use super::lines::Bow;
+use super::grey::Grey;
+use super::light::Light;
+use super::lines::{Bow, Stroke};
 use super::pens::{Drawn, Pens};
 use super::text::Said;
 use crate::pen::Pen;
 use crate::shapes::{Arc, Point, distance};
 use crate::{Page, Text};
-use std::f64::consts::TAU;
+use std::f64::consts::{FRAC_PI_2, TAU};
 
 /// Points: the letters of a drawing are about this large, with the part of it that a capital is high.
 const EM: f64 = 9.0;
 const CAPITAL: f64 = 0.72;
+
+/// How sure the lines traced from a picture are, in points and radians.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Quality {
+    /// One pixel of the input picture, in points (larger at lower DPI).
+    pub pixel: f64,
+    /// Typical edge transition width across ink lines, in points (larger when blurred).
+    pub blur: f64,
+    /// Typical perpendicular residual of thinned pixels from their fitted lines, in points.
+    pub fit: f64,
+    /// Signed tilt of the sheet's long lines from level/upright, in radians (0 when upright).
+    pub skew: f64,
+}
 
 /// A sign of a text that is not sure, where it stands, and what else it can be.
 #[derive(Clone, Debug, PartialEq)]
@@ -23,6 +38,15 @@ pub struct Doubtful {
     pub at: Point,
     pub sign: char,
     pub other: Option<char>,
+    /// Only the second reader saw the number that it is in (second.rs).
+    pub second: bool,
+}
+
+impl Doubtful {
+    /// Can it change a number? A letter that can only be another letter cannot.
+    pub fn is_of_number(&self) -> bool {
+        !self.sign.is_alphabetic() || self.other.is_some_and(|o| !o.is_alphabetic())
+    }
 }
 
 /// All that was found on a picture, in its own pixels.
@@ -30,6 +54,14 @@ pub struct Trace {
     pub size: [usize; 2],
     /// How high a capital is.
     pub cap: f64,
+    /// Factor by which the input picture was enlarged before tracing (1 when not enlarged).
+    pub enlarged: f64,
+    /// Edge transition width measured on the input picture, in input pixels.
+    pub edge_blur: f64,
+    /// Line-fit residual measured before levelling, in working pixels.
+    pub fit_px: f64,
+    /// Signed tilt of the sheet's long lines, in radians.
+    pub skew: f64,
     pub lines: Vec<Drawn>,
     pub bows: Vec<Bow>,
     pub arrows: Vec<Arrow>,
@@ -45,9 +77,59 @@ pub struct Trace {
     pub left: usize,
 }
 
-/// The part of a line that lies in a row of letters is a stroke of one: an underline does not go through them.
+/// Measures the typical line-fit residual (in working pixels) and signed sheet tilt (in radians) from traced strokes before levelling.
+pub fn measure_strokes(strokes: &[Stroke], size: [usize; 2], cap: f64) -> (f64, f64) {
+    let mut rms: Vec<f64> = strokes
+        .iter()
+        .filter(|s| s.long() >= 0.8 * cap)
+        .map(|s| s.sums.rms())
+        .collect();
+    rms.sort_by(f64::total_cmp);
+    let fit_px = rms.get(rms.len() * 3 / 4).copied().unwrap_or(0.0);
+    let long_min = (0.05 * size[0].max(size[1]) as f64).max(2.5 * cap);
+    let mut angles: Vec<(f64, f64)> = strokes
+        .iter()
+        .filter_map(|s| {
+            let len = s.long();
+            if len < long_min {
+                return None;
+            }
+            let a = (s.b[1] - s.a[1]).atan2(s.b[0] - s.a[0]);
+            let off = a - (a / FRAC_PI_2).round() * FRAC_PI_2;
+            (off.abs() <= 0.09).then_some((off, len))
+        })
+        .collect();
+    angles.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let whole: f64 = angles.iter().map(|a| a.1).sum();
+    let skew = if whole >= 10.0 * cap {
+        let mut sum = 0.0;
+        let mid = angles
+            .iter()
+            .find(|a| {
+                sum += a.1;
+                sum >= whole / 2.0
+            })
+            .map_or(0.0, |a| a.0);
+        let (w, s) = angles
+            .iter()
+            .filter(|a| (a.0 - mid).abs() <= 0.008)
+            .fold((0.0, 0.0), |(w, s), a| (w + a.1, s + a.0 * a.1));
+        if w >= 0.7 * whole {
+            let mean = s / w;
+            if mean.abs() > 0.0015 { mean } else { 0.0 }
+        } else {
+            0.0
+        }
+    } else {
+        0.0
+    };
+    (fit_px, skew)
+}
+
+/// The part of a line that lies in a row of letters is a stroke of one: an underline does not go through them. A row that took no ink
+/// (second.rs) has no strokes: what lies in it stays a line.
 fn in_word(l: &Drawn, said: &[Said]) -> bool {
-    said.iter().any(|w| {
+    said.iter().filter(|w| !w.ids.is_empty()).any(|w| {
         let [a, b] = w.way.map(|n| n as f64);
         let inside = |p: &Point| {
             let [x, y] = minus(*p, w.at);
@@ -64,7 +146,8 @@ impl Trace {
         EM * CAPITAL / self.cap
     }
 
-    pub fn page(&self) -> Page {
+    /// `pic`: the picture that the lines were found on, and the grey of its paper. `no_grey`: the input was in pure black and white.
+    pub fn page(&self, pic: Grey, paper: u8, no_grey: bool) -> Page {
         let q = self.scale();
         let to = |p: Point| p.map(|v| (v + 0.5) * q);
         let [w, h] = self.size.map(|n| n as f64 * q);
@@ -117,18 +200,16 @@ impl Trace {
             height: s.cap * q / CAPITAL,
             unsure: false,
             parts: Vec::new(),
-        };
-        page.texts.extend(self.said.iter().map(text));
-        page.outside = self.outside.iter().map(text).collect();
-        let doubtful = self.said.iter().flat_map(|s| &s.unsure);
-        page.scanned = Some(
-            doubtful
+            unclear: (s.unsure.iter())
                 .map(|d| Doubtful {
                     at: to(d.at),
                     ..d.clone()
                 })
                 .collect(),
-        );
+        };
+        page.texts.extend(self.said.iter().map(text));
+        page.outside = self.outside.iter().map(text).collect();
+        page.scanned = true;
         page.opaque.add(self.shaded.iter().map(|b| {
             let [x0, y0, x1, y1] = b.map(|v| v as f64);
             let (a, b) = (to([x0 - 0.5, y0 - 0.5]), to([x1 + 0.5, y1 + 0.5]));
@@ -138,6 +219,113 @@ impl Trace {
         page.lines_left = self.left;
         let weighed = self.arrows.iter().filter(|a| a.weighed);
         page.faint_heads = weighed.map(|a| to(a.tip)).collect();
+        let pixel = self.enlarged * q;
+        page.quality = Some(Quality {
+            pixel,
+            blur: self.edge_blur * pixel,
+            fit: self.fit_px * q,
+            skew: self.skew,
+        });
+        page.light = Some(Light {
+            pic,
+            paper,
+            scale: q,
+            edge: self.edge_blur,
+            blur: self.edge_blur * pixel,
+            no_grey,
+        });
         page
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::scan::fit::Sums;
+    use crate::scan::grey::Grey;
+
+    fn stroke(a: Point, b: Point, pts: &[Point]) -> Stroke {
+        Stroke {
+            a,
+            b,
+            weight: Some(2.0),
+            sums: Sums::of(pts),
+        }
+    }
+
+    #[test]
+    fn line_fit_residual_and_sheet_skew_are_measured() {
+        let upright = [
+            stroke(
+                [20.0, 20.0],
+                [320.0, 20.0],
+                &[[20.0, 20.0], [170.0, 20.0], [320.0, 20.0]],
+            ),
+            stroke(
+                [20.0, 220.0],
+                [320.0, 220.0],
+                &[[20.0, 220.0], [170.0, 220.0], [320.0, 220.0]],
+            ),
+            stroke(
+                [20.0, 20.0],
+                [20.0, 220.0],
+                &[[20.0, 20.0], [20.0, 120.0], [20.0, 220.0]],
+            ),
+        ];
+        let (fit, skew) = measure_strokes(&upright, [400, 300], 24.0);
+        assert!(fit < 1e-9 && skew == 0.0, "{fit} {skew}");
+
+        let ang = 1.0_f64.to_radians();
+        let (s, c) = ang.sin_cos();
+        let rot = |p: Point| [p[0] * c - p[1] * s, p[0] * s + p[1] * c];
+        let tilted: Vec<Stroke> = upright
+            .iter()
+            .map(|st| {
+                let (a, b) = (rot(st.a), rot(st.b));
+                let mid = [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0 + 0.5];
+                stroke(a, b, &[a, mid, b])
+            })
+            .collect();
+        let (fit, skew) = measure_strokes(&tilted, [400, 300], 24.0);
+        assert!(fit > 0.1 && (skew - ang).abs() < 1e-3, "{fit} {skew}");
+    }
+
+    #[test]
+    fn edge_blur_distinguishes_sharp_and_soft_lines() {
+        let (w, h) = (60, 40);
+        let mut sharp = vec![255_u8; w * h];
+        for y in 10..30 {
+            for x in 15..45 {
+                if y == 10 || y == 11 || y == 28 || y == 29 {
+                    sharp[y * w + x] = 0;
+                }
+            }
+        }
+        let pic_sharp = Grey {
+            w,
+            h,
+            g: sharp.clone(),
+        };
+        let b_sharp = pic_sharp.edge_blur(&pic_sharp.ink(255, 3), 255);
+        // Apply 3x3 Gaussian blur.
+        let mut soft = vec![255_u8; w * h];
+        for y in 1..h - 1 {
+            for x in 1..w - 1 {
+                let at = |u: usize, v: usize| u16::from(sharp[v * w + u]);
+                let sum = at(x - 1, y - 1)
+                    + 2 * at(x, y - 1)
+                    + at(x + 1, y - 1)
+                    + 2 * at(x - 1, y)
+                    + 4 * at(x, y)
+                    + 2 * at(x + 1, y)
+                    + at(x - 1, y + 1)
+                    + 2 * at(x, y + 1)
+                    + at(x + 1, y + 1);
+                soft[y * w + x] = ((sum + 8) / 16) as u8;
+            }
+        }
+        let pic_soft = Grey { w, h, g: soft };
+        let b_soft = pic_soft.edge_blur(&pic_soft.ink(255, 3), 255);
+        assert!(b_soft > b_sharp + 0.4, "sharp={b_sharp}, soft={b_soft}");
     }
 }

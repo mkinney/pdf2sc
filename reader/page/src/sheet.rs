@@ -39,6 +39,7 @@ fn why_open(why: Open) -> &'static str {
         Open::Two => "two",
         Open::Limited => "limited",
         Open::Unit => "unit",
+        Open::Unclear => "unclear",
     }
 }
 

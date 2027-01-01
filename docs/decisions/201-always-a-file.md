@@ -9,7 +9,7 @@ Most drawings of strangers give no part. Until now the importer then showed the 
 | What | How |
 |---|---|
 | the outline of each view | one sketch for each, in true size, on its place of the sheet. The lines are real ones and share their corners, so most outlines can be extruded as they are. Dashed lines inside a view are for construction |
-| the sizes | parameters, as with "Review first" |
+| the sizes | parameters, as with "Review first", and [dimensions of the sketches](#the-sizes-in-the-sketches) |
 | the drawing | the picture, as large as the sketches, visible under them. In the importer all its lines are a hidden sketch too |
 
 **It is no finished part, and says so** in the name of the design ("NOT A FINISHED PART, only sketches and sizes"), in the name of each sketch, in the first line of the report, and on the page also in the name of the file. There is never a body in it. SolidCraft calls a design after its file once it is saved; the sketches keep "(no part)" in their names.
@@ -26,6 +26,19 @@ Most drawings of strangers give no part. Until now the importer then showed the 
 A size speaks for the scale of a view only when its ends are at places of that view. Any other size near it can only speak against it.
 
 A view that is not sure is called "?? check this: size of view 3". That is so for a detail in another scale and for a picture seen aslant.
+
+## The sizes in the sketches
+
+*Proposed in the pull request for [#359](https://github.com/mkinney/pdf2sc/issues/359), not decided.* A size that was read, belongs to a view and ends at two places of it is a dimension of its sketch, about where the drawing has it: a length across, up or along a slope, the distance between two slanted lines, a diameter, a radius, an angle. Its number is the size in Parameters: where it drives the sketch, change it there, and the outline follows. `plugin/src/sketches/` does it, for the importer and the page alike.
+
+- **The sketch can always be solved.** A size drives the sketch only when it says something that the lines and the sizes before it do not say. One that the others give already only measures (a driven dimension), and the report names it. Of too many sizes the doubtful one only measures, and one for reference does so before all others.
+- **A size that does not agree with its line or with the others never moves anything.** The sketch keeps its shape, the dimension shows what the sketch has, not the number of the drawing, and the report says "Check 88 mm: the sketch has 84 mm there". So it is in a view that stays as it is drawn: there its sizes are compared with each other and with the lines. When the lines have the odd number too, or the view has another scale, the row says "the other sizes say 84 mm". Sizes that would take too much work to compare are named as not compared.
+- **Only what no size holds stays fixed,** and the report says how many places that are. One corner is always fixed, or the sketch could slide. An edge that is drawn level or upright stays so.
+- **The mark stands at the dimension too:** the parameter of a doubtful one is called `check_this_d3`, because a name in SolidCraft has no `?`, and its comment has the reason.
+- **A view in another scale has no dimensions** when most of its sizes do not fit its lines, and its sizes are only in Parameters. So is a size whose two places are not found. The report names them.
+- **A view stays as it is drawn, and its sizes only measure, when it has more than 100 places, or when working out which place follows which goes beyond the limit of work for one view or for the whole sheet.** The work is counted and not timed, so a drawing gives the same sketches on each computer. The views that a size can move come first, and the simple ones of them before the full ones, so no other view takes the work from them.
+- **What does not move is said.** A view that no size moves has a row. What no size holds beside that, single places and views without any dimension, stands in one row for all views, with the list behind it: a report is short. That a size moves the outline is said only when one does. The importer says it in its report, and the page above its button before the save, from the same count and with the same rows.
+- **When all sizes of a view agree with its lines,** two of them, or one where the sheet's other sizes give the scale, make it sure, and its name does not say "check this". The unit has to be known for that, as before.
 
 ## What is taken here, and never for a part
 

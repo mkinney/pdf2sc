@@ -3,7 +3,7 @@
 //! Provenance: original code; plane geometry.
 
 use super::of_a_size::{drawn_for, goes_on};
-use super::page::{Arc, Group, Line, MOST, P, TOUCH, View, bounds, circle, dist, near};
+use super::page::{Arc, Group, Line, MOST, P, TOUCH, bounds, circle, dist, near};
 use super::{Given, measured};
 use crate::file::Kind;
 
@@ -79,7 +79,7 @@ fn wide_box(groups: &[Group], page: [f64; 4]) -> Option<[f64; 4]> {
 /// The frame of the sheet, and whether it is a wide box, with room for something else beside it. Every mark of a size is inside
 /// of it: a part that fills its sheet has its sizes outside. Of a round it is enough that its middle is, or all of its marks: a diameter
 /// that is measured from the side has three marks on a circle that nobody drew, and a flat bow has its middle anywhere.
-fn frame(groups: &[Group], sizes: &[Given], page: [f64; 4]) -> Option<([f64; 4], bool)> {
+pub fn frame(groups: &[Group], sizes: &[Given], page: [f64; 4]) -> Option<([f64; 4], bool)> {
     let round = |s: &Given| matches!(s.kind, Kind::Diameter | Kind::Radius);
     let middle = |s: &Given| circle(&s.points).filter(|_| round(s)).map(|c| c.0);
     let holds = |f: &[f64; 4]| {
@@ -105,17 +105,6 @@ pub fn with_frame(not: String, framed: bool) -> String {
         (true, true) => frame.into(),
         (true, false) => format!("{not} {frame}"),
     }
-}
-
-/// Whether a closed shape is the frame: it runs along all four edges of the page, around every view and every mark of a size.
-pub fn is_frame(
-    b: &[f64; 4],
-    (groups, sizes, views): (&[Group], &[Given], &[View]),
-    page: [f64; 4],
-) -> bool {
-    let around = |v: &View| b[0] < v.x0 && b[1] < v.y0 && v.x1 < b[2] && v.y1 < b[3];
-    let same = |f: [f64; 4]| (0..4).all(|k| near(f[k], b[k], TOUCH));
-    views.iter().all(around) && frame(groups, sizes, page).is_some_and(|(f, _)| same(f))
 }
 
 /// How far a place is from a line with two ends.

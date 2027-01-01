@@ -3,7 +3,7 @@
 //! Provenance: original code (#301, #311); that a title block names its sheet and how many there are is common practice.
 
 use super::{Fact, SheetsSaid, Sure};
-use crate::sizes::letters::tidy;
+use crate::sizes::letters::{readable, tidy};
 use crate::sizes::pattern::{Found, patterns};
 use crate::sizes::{Sizes, Why};
 
@@ -15,6 +15,8 @@ patterns! {
     /// Its label is another text. Without one it is most often the sheet, but it can count something else.
     BARE = any_case(r"^(\d{{1,3}}) ?(?:OF|VON) ?(\d{{1,3}})(?: SHEETS?)?$");
     LABEL = any_case(r"^(?:SHEET|SHT|PAGE|PG|BLATT|SEITE)\b[.:]?(?: ?(?:NO|NR)\b[.:]?)?$");
+    /// On a picture: a count of the sheets with a sign too many, or one that was not read.
+    UNREAD = any_case(r"\b(?:SHEET|SHT|PAGE|PG|BLATT|SEITE)\b([^\p{{L}}]*(?:OF|O|F|VON)[^\p{{L}}]*)$");
     /// CONTINUED ON SHEET 2, SEE SHEET 2 FOR DETAIL A: there is such a sheet.
     POINTS = any_case(r"\b(?:CONT(?:INUED|'?D)?\b\.?|SEE|REFER TO|SIEHE|FORTSETZUNG|WEITER)(?: ON| AUF)? (?:SHEET|SHT|SH|PAGE|BLATT)\b\.? ?(\d{{1,3}})\b");
 }
@@ -39,7 +41,16 @@ fn pointed(text: &str) -> Option<u32> {
     Some(number.max(2))
 }
 
-pub fn sheets(sizes: &Sizes) -> Fact<SheetsSaid> {
+/// Does a text count the sheets, and perhaps not as this pair does? Its signs were not all read.
+fn is_against(text: &str, [this, of]: [u32; 2]) -> bool {
+    let digits = |t: &str| t.replace(|c: char| !c.is_ascii_digit(), "");
+    let behind = UNREAD.find(text).and_then(|m| m.group(1));
+    let said = behind.map(|t| digits(&t)).unwrap_or_default();
+    numbered(text).is_none() && !said.is_empty() && said != format!("{this}{of}")
+}
+
+/// `is_picture`: the page is a picture that was read.
+pub fn sheets(sizes: &Sizes, is_picture: bool) -> Fact<SheetsSaid> {
     let texts = || sizes.left.iter().map(|l| (tidy(&l.text), l.why));
     let has_label = texts().any(|(text, _)| LABEL.is(&text));
     let (mut counted, mut bare, mut far) = (Vec::new(), Vec::new(), None);
@@ -60,6 +71,15 @@ pub fn sheets(sizes: &Sizes) -> Fact<SheetsSaid> {
             by.push(text);
         }
     }
+    let against: Vec<String> = match counted[..] {
+        [one] if is_picture => texts()
+            .map(|t| t.0)
+            .filter(|t| is_against(t, one))
+            .collect(),
+        _ => Vec::new(),
+    };
+    let is_alone = against.is_empty();
+    by.extend(against.iter().map(|t| readable(t)));
     let said = |this: Option<u32>, of: u32| {
         Some(SheetsSaid {
             this,
@@ -68,12 +88,14 @@ pub fn sheets(sizes: &Sizes) -> Fact<SheetsSaid> {
         })
     };
     match (&counted[..], &bare[..], far) {
-        ([[this, of]], _, far) if this <= of && far.is_none_or(|n| n <= *of) => Fact::new(
-            said(Some(*this), *of),
-            Sure::Sure,
-            by,
-            "the sheet counts itself",
-        ),
+        ([[this, of]], _, far) if is_alone && this <= of && far.is_none_or(|n| n <= *of) => {
+            Fact::new(
+                said(Some(*this), *of),
+                Sure::Sure,
+                by,
+                "the sheet counts itself",
+            )
+        }
         ([], [[this, of]], None) if this <= of => Fact::new(
             said(Some(*this), *of),
             Sure::Marked,

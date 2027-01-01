@@ -319,11 +319,11 @@ pub fn depths_behind(sizes: &[Size], notes: &mut [Note]) {
 }
 
 impl Kinds {
-    /// One size of the sheet, as it was finished.
-    pub fn add(&mut self, item: &Item, size: &Size) {
+    /// One size of the sheet, as it was finished. `is_mute`: a unit that stands at it says nothing of the others (pictured.rs).
+    pub fn add(&mut self, item: &Item, size: &Size, is_mute: bool) {
         let main = &item.main;
         self.is_open |= main.doubts.contains(&Doubt::WhichUnit);
-        if size.kind == Kind::Angle {
+        if size.kind == Kind::Angle || (is_mute && main.unit.is_some()) {
             return;
         }
         let by_look = matches!(main.other, Some(Proof::Line | Proof::Written));

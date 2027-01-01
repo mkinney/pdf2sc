@@ -77,6 +77,12 @@ impl Load {
     pub fn is_too_much(&self) -> bool {
         4 * self.lines > 5 * MOST && self.lines + LETTER * self.letters > WORK
     }
+
+    /// Is there time for a second reader too? In the plugin it took up to 8 seconds, so it is not asked on a picture that needs a third
+    /// of the time without it.
+    pub fn leaves_time(&self) -> bool {
+        3 * (self.lines + LETTER * self.letters) < WORK
+    }
 }
 
 /// Keeps the `most` longest, in their order, and says how many went.
@@ -280,6 +286,16 @@ mod tests {
         };
         load.lines_after_all([7, 8].into_iter());
         assert!(load.is_too_much());
+    }
+
+    #[test]
+    fn a_full_picture_leaves_no_time_for_a_second_reader() {
+        let leaves = |lines: usize, letters: usize| {
+            let of = HashMap::new();
+            Load { lines, of, letters }.leaves_time()
+        };
+        assert!(leaves(9_000, 300) && leaves(100, 1_400));
+        assert!(!leaves(6_000, 1_300) && !leaves(18_000, 0));
     }
 
     #[test]

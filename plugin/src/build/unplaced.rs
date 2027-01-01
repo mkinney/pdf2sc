@@ -5,12 +5,14 @@
 
 use super::alike::{by_typ, can_be_for, in_two_widths, typical};
 use super::bolt_circle::Bolt;
-use super::given::{Note, Sizes};
+use super::given::Sizes;
 use super::look_thread::{EITHER, shown_as, with_size};
 use super::no_drill::{measured_drill, without_drill};
 use super::page::{Arc, P, View, circle, dist, near};
+use super::tap_words::is_said_again;
 use super::thread_depth::{deep_told, fits_in};
 use super::thread_groups::{in_pieces, no_count};
+use super::thread_note::Note;
 use super::threads::{Tap, Thread, drill_told};
 use super::{Given, Res, stop};
 use crate::file::Kind;
@@ -164,6 +166,7 @@ pub fn tapped(note: &Note, tap: &Tap) -> Given {
         typical: tap.typical,
         depth: note.depth.clone(),
         tap: Some(tap.clone()),
+        drilled: note.drilled.clone(),
         ..Given::new(note.size, Kind::Diameter)
     }
 }
@@ -214,6 +217,12 @@ pub fn placed(views: &[View], sizes: &Sizes, scale: Option<f64>) -> Res<(Vec<Giv
         ));
     }
     for note in &sizes.threads {
+        if let Thread::Hole(tap) = &note.thread
+            && is_said_again(note, &sizes.threads)
+            && fitting(&open, &wanted(note, tap), scale).len() == 1
+        {
+            continue; // The hole has the other note.
+        }
         in_pieces(views, &open, note, &out, scale)?;
         no_count(views, &open, note, &sizes.threads, &out, scale)?;
         if let Thread::NoDrill(tap) = &note.thread

@@ -8,7 +8,7 @@ use crate::build::Stop;
 use crate::build::lack::{Lack, Lines};
 use crate::build::num::sizes_in;
 use crate::build::plan::{Which, plan_with};
-use crate::file::{Dimension, File, Kind, Unit};
+use crate::file::{About, Dimension, File, Kind, New, Unit};
 use crate::measure::tidy;
 use crate::neat::{number, places};
 
@@ -83,6 +83,14 @@ fn measured(file: &mut File, kind: Kind, lines: Lines, from: Option<&str>) -> Ta
     }
 }
 
+/// It is of the hole of this note about a thread (tap_drill.rs).
+fn of_note(file: &mut File, one: &Taken, note: usize, change: impl Fn(&mut Dimension)) {
+    let id = file.dimensions[note].id.clone();
+    let d = &mut file.dimensions[one.size];
+    (d.belongs_to, d.of_thread) = (New::says(id), true);
+    change(d);
+}
+
 fn take_one(file: &mut File, lack: Lack, from: Option<&str>) -> Option<Taken> {
     let counted = |file: &mut File, size: usize, many: usize| {
         let count = &mut file.dimensions[size].count;
@@ -92,6 +100,37 @@ fn take_one(file: &mut File, lack: Lack, from: Option<&str>) -> Option<Taken> {
         Lack::Not(_) => return None,
         Lack::Lines(lines) => measured(file, Kind::Length, lines, from),
         Lack::Round(kind, lines) => measured(file, kind, lines, None),
+        Lack::Drill(note, lines) => {
+            let mut one = measured(file, Kind::Length, lines, None);
+            of_note(file, &one, note, |d| {
+                (d.kind, d.about) = (Kind::Note, Some(About::Depth));
+                d.text = d.text.take().map(|t| format!("{t} DEEP"));
+            });
+            one.ask = "does the drill go this deep behind its thread?".into();
+            one.whole = format!(
+                "The note says how deep the thread goes, and not the drill. {}",
+                one.whole
+            );
+            one
+        }
+        Lack::Point(note, lines) => {
+            let (off, way) = (tidy(lines.off, 1), lines.way);
+            let degrees = lines.mm.round();
+            let d = add(file, Kind::Angle, &degrees.to_string());
+            (d.read_by.name, d.doubtful) = (Some(MEASURED.into()), true);
+            (d.read_by.who, d.unit) = (crate::file::Who::Reader, Some(Unit::Degree));
+            let one = Taken {
+                size: file.dimensions.len() - 1,
+                ask: "is this the angle of the drill's point?".into(),
+                whole: format!(
+                    "No size was read for the point of this drill, {way}. The lines measure {} \u{b1} {off} degrees, and {degrees} was taken.",
+                    tidy(lines.mm, 1)
+                ),
+                before: Before::Nothing,
+            };
+            of_note(file, &one, note, |_| {});
+            one
+        }
         Lack::Middle(size) => {
             file.dimensions[size].in_the_middle = true;
             Taken {

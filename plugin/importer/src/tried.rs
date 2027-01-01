@@ -22,6 +22,7 @@ use crate::texts::asks_for_more;
 use crate::thoughts::large;
 use crate::words::plain;
 use pdf2sc_plugin::answers::ONE_VIEW;
+use pdf2sc_plugin::build::fine_sides::{LOOSE, STRAIGHT};
 use pdf2sc_plugin::build::lost::TOO_SMALL;
 use pdf2sc_plugin::build::small_sides::small as small_of;
 use pdf2sc_plugin::build::views::NO_LINE_UP;
@@ -99,16 +100,25 @@ pub struct Tried {
     pub measures: String,
 }
 
+/// What the builder says about small sides is a guess, whichever way the part was built. `begins`: how its text does.
+fn taken_out(built: &mut Built, begins: &str) -> Option<String> {
+    let at = built.assumed.iter().position(|t| t.starts_with(begins))?;
+    let text = built.assumed.remove(at);
+    text.strip_prefix(begins).map(Into::into)
+}
+
 fn made(read: Read, asides: &[Aside]) -> Result<Tried, Why> {
     let (said, unit) = (Said::new(&read), read.unit_named());
     let mut guesses = read.guesses.clone();
     let its = read.file.drawing.unit.unwrap_or(Unit::Mm);
     let material = read.file.drawing.title_block.material.clone();
     let texts = read.file.texts.clone();
-    let built = part(read)?;
+    let mut built = part(read)?;
     guesses.steps += usize::from(built.odd.is_some());
     guesses.lacks = asks_for_more(asides, &built.texts, built.noted.as_deref());
     let texts = [texts, built.texts.clone()].concat();
+    guesses.straight = taken_out(&mut built, STRAIGHT);
+    guesses.loose = taken_out(&mut built, LOOSE);
     let first = built.features.first();
     let is_turned = first.is_some_and(|f| matches!(f.extent, Extent::Around { .. }));
     guesses.tube = lacks_its_bore(material.as_ref(), &texts, &built.solid, is_turned);
@@ -218,6 +228,17 @@ pub fn tried(
 
 pub type Went = (Vec<[String; 2]>, Result<Tried, Why>);
 
+/// Where the small sides are that were built straight: `its`, what `more` of them the builder names, and the texts that were not used
+/// there. Each can be empty: when only a whole view is thin, the first one is.
+pub fn one_text(its: &str, more: &str, gone: &[String]) -> Option<String> {
+    let unused = format!("not used there: \"{}\"", gone.join("\", \""));
+    let more = more.split("; ").filter(|one| !its.contains(one));
+    let all = [its].into_iter().chain(more);
+    let all = all.chain((!gone.is_empty()).then_some(unused.as_str()));
+    let all: Vec<&str> = all.filter(|t| !t.is_empty()).collect();
+    (!all.is_empty()).then(|| all.join("; "))
+}
+
 /// A sheet with sides that are drawn smaller than what the builder takes as one place (#78). Looked at larger, they are in the part;
 /// when that gives none, they are built straight, and the part says so. None when there are no such sides.
 fn with_small_sides(read: &Read, go: &dyn Fn(Read) -> Went) -> Option<Went> {
@@ -233,11 +254,8 @@ fn with_small_sides(read: &Read, go: &dyn Fn(Read) -> Went) -> Option<Went> {
     let its = small.told(&read.file);
     let marked = |(rows, made): Went, gone: &[String]| {
         let made = made.map(|mut made| {
-            let unused = match gone {
-                [] => String::new(),
-                all => format!("; not used there: \"{}\"", all.join("\", \"")),
-            };
-            made.guesses.straight = Some(format!("{its}{unused}")).filter(|t| !t.is_empty());
+            let more = made.guesses.straight.take().unwrap_or_default();
+            made.guesses.straight = one_text(&its, &more, gone);
             made
         });
         (rows, made)
@@ -283,7 +301,10 @@ fn by_all_shapes(
         // A side that would be lost is a question here, and no guess.
         let lost = small_of(&read.file).and_then(|small| small.asked(&read.file));
         let (rows, made) = go(read, Way::Ask);
-        let made = made.and_then(|made| lost.map_or(Ok(made), |its| Err(small_side(&its))));
+        let made = made.and_then(|made| {
+            let lost = lost.or_else(|| made.guesses.straight.clone());
+            lost.map_or(Ok(made), |its| Err(small_side(&its)))
+        });
         let made = made.and_then(|made| match &made.guesses.circles {
             Some(circles) => Err(asked(circles)),
             None => Ok(made),

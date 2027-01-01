@@ -111,3 +111,71 @@ fn with_stop_a_small_slanted_side_is_a_question() {
     let its = square.unwrap_or_else(|why| panic!("{}: {}", why.rule, why.about));
     is_as_large("the square", &its, 70.0);
 }
+
+/// Sides that go aside by less than the builder can tell apart, in files that are exact and in those whose lines do not meet: the part
+/// is fuller than its drawing there, and before no row said so. The bar of 40 mm is built as a flat plate (tests/bars/slants.py).
+#[test]
+fn a_side_that_is_lost_is_named_whichever_way_the_part_was_built() {
+    for name in [
+        "lean-4mm-0.02pt-exact",
+        "lean-4mm-0.06pt-loose1",
+        "cut-4mm-0.1pt-loose1",
+        "lean-40mm-0.06pt-exact",
+        // The file draws the side in pieces, each of which leans by less than a side that is named.
+        "lean-4mm-0.1pt-exact-5",
+        "lean-4mm-0.1pt-loose1-3level",
+    ] {
+        let tried = part(name);
+        let its = &tried.guesses;
+        let told = its.straight.as_deref().unwrap_or_default();
+        assert!(
+            told.contains("points of the paper aslant"),
+            "{name}: {its:?}"
+        );
+        let title = its.title(&tried.built, Some(name));
+        assert!(title.starts_with("CHECK: "), "{name}: {title}");
+        assert!(its.loose.is_none(), "{name}: {its:?}");
+        // One row, and not a second one among what was assumed.
+        let twice = tried.built.assumed.iter().any(|t| t.contains("aslant"));
+        assert!(!twice, "{name}: {:?}", tried.built.assumed);
+    }
+    assert!(part("lean-40mm-0.06pt-exact").guesses.plate.is_some());
+}
+
+/// The ends of the lines of this file are off by as much as the side leans, so nobody can tell the one from the other.
+#[test]
+fn a_thin_view_of_a_file_that_is_not_exact_says_that_a_slant_would_not_be_seen() {
+    let name = "lean-1mm-0.03pt-loose5";
+    let tried = part(name);
+    let told = tried.guesses.loose.as_deref().expect("a guess");
+    assert!(told.contains("mm wide") && !told.contains('<'), "{told}");
+    let title = tried.guesses.title(&tried.built, Some(name));
+    assert!(title.starts_with("CHECK: "), "{title}");
+}
+
+#[test]
+fn a_bar_that_is_drawn_straight_gets_no_word_about_a_slant() {
+    for name in ["lean-4mm-0pt-exact", "lean-4mm-0pt-loose1"] {
+        let tried = part(name);
+        is_as_large(name, &tried, 70.0 * 16.0);
+        let its = &tried.guesses;
+        assert!(
+            its.straight.is_none() && its.loose.is_none(),
+            "{name}: {its:?}"
+        );
+    }
+}
+
+#[test]
+fn with_stop_a_lost_side_is_a_question_also_in_a_file_that_is_not_exact() {
+    for name in [
+        "lean-4mm-0.02pt-exact",
+        "lean-4mm-0.06pt-loose1",
+        "lean-4mm-0.1pt-exact-5",
+    ] {
+        let why = chosen(name, Doubt::Stop).err().expect("a question");
+        assert!(why.rule.contains("too small to be built"), "{}", why.rule);
+    }
+    let straight = chosen("lean-4mm-0pt-loose1", Doubt::Stop);
+    assert!(straight.is_ok(), "{:?}", straight.err());
+}

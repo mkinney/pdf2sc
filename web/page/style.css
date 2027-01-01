@@ -252,5 +252,5 @@ button.small { font-size: 1rem; color: var(--soft); }
 #make-sizes p { flex: 1 1 100%; margin: 0; }
 #make-advice:empty { display: none; }
 :is(#make-said, #make-question):focus { outline: none; }
-#make-unused p { margin: 0; }
+#make-unused p, #make-told p { margin: 0; }
 #all-steps { border-top: 1px solid var(--line); }

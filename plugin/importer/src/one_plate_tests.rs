@@ -108,7 +108,7 @@ fn the_plate_is_made_and_the_report_has_what_the_other_views_show() {
     // Each view is a row, and the sizes that only they have are one.
     for row in [
         "View 3 in the upper middle, about 10 mm wide and about 40 mm high",
-        "The sizes 10 mm, 4 mm, which are not at the plate",
+        "Compare the sizes 10 mm, 4 mm: they are not at the plate",
     ] {
         assert!(rows.iter().any(|r| r == row), "{rows:#?}");
     }

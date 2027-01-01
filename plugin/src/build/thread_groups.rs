@@ -3,12 +3,12 @@
 //! Provenance: original code. The rules are docs/decisions/62-tap-drill.md and 201-assumed.md.
 
 use super::alike::in_two_widths;
-use super::given::Note;
 use super::lack;
 use super::look_thread::{shown_as, with_size};
 use super::no_drill::is_its_drill;
 use super::page::View;
 use super::round_sizes::ONE_OF_MORE;
+use super::thread_note::Note;
 use super::threads::{Tap, Thread};
 use super::unplaced::{Open, ROUNDED, Wanted, equal, fitting, open_rounds, own, wanted};
 use super::{Given, Res, Stop, stop};

@@ -1,0 +1,64 @@
+# What SolidCraft does with the importer that opens a PDF (#166): packed once, then its tests in jobs side by side, because one job came to
+# its limit of 20 minutes. What each part runs stands in plugin/importer/ci/ci_jobs.py, which prints the time of each test. Used by
+# ci.yml, and once a day by made-up-sheets.yml. No job here has an `if`: a skipped one would count as passed (plugin/ci/test_release.py).
+name: Open
+on:
+  workflow_call:
+    inputs:
+      parts: {type: string, required: true, description: "the parts of ci_jobs.py, as a list in JSON"}
+      limit: {type: number, default: 20, description: "minutes for one part"}
+permissions: {contents: read}
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.99.1
+      - name: Install solidcraft-cli and wasm-tools, checked by their sums
+        run: sh plugin/ci/install-tools.sh "$RUNNER_TEMP/tools"
+      - name: Each third party part of the importer and of the reader for the page has its notice
+        run: python3 -I plugin/ci/notices.py plugin/importer pdf2sc-importer
+      - run: sh plugin/importer/package.sh target/pdf2sc-open
+      - run: solidcraft-cli plugin check target/pdf2sc-open
+      # With its cases, for the jobs after this one.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: open-to-test
+          path: target/pdf2sc-open/
+          if-no-files-found: error
+          retention-days: 3
+      # For a person who wants to try it in the window. The parts have not tested it yet: look whether they are green.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pdf2sc-open
+          path: |
+            target/pdf2sc-open/
+            !target/pdf2sc-open/tests/
+          if-no-files-found: error
+          retention-days: 30
+  part:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.parts) }}
+    name: part ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.limit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Install solidcraft-cli, checked by its sum
+        run: sh plugin/ci/install-tools.sh "$RUNNER_TEMP/tools"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {name: open-to-test, path: target/pdf2sc-open}
+      # What SolidCraft compiles is for the processor of this computer, so it is not handed on.
+      - name: Compile it once for all starts of SolidCraft after this (#328)
+        run: python3 -I plugin/ci/precompile.py target/pdf2sc-open "$RUNNER_TEMP/compiled"
+      - name: The tests of this part, and the time of each
+        run: python3 plugin/importer/ci/ci_jobs.py ${{ matrix.part }} target/pdf2sc-open "$RUNNER_TEMP/tests"

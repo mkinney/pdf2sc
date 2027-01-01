@@ -8,6 +8,7 @@ use super::budget::Budget;
 use super::callouts::callouts;
 use super::doubt::Doubt;
 use super::dual_text::part_rows;
+use super::glued::spaced;
 use super::ground::Ground;
 use super::guard::unknown_beside;
 use super::inspected::Numbered;
@@ -22,6 +23,7 @@ use super::run::{Run, runs_of};
 use super::seams::{Seen, Statements, Taken, Texts};
 use super::second::second_units;
 use super::two_lines::apart;
+use super::unclear::has_second;
 use super::words::read_drawn;
 use super::words_of::conversions;
 use super::works::set_aside;
@@ -61,6 +63,9 @@ pub fn texts_of<'a>(page: &'a Page, known: &HashSet<usize>) -> Texts<'a> {
     let budget = Budget::begin();
     let (mut runs, ground, numbered) = without_numbers(page, known);
     apart(&mut runs);
+    if page.scanned {
+        runs.iter_mut().for_each(|r| r.text = spaced(&r.text));
+    }
     let arrows = arrows_of(&ground);
     let unknown = unknown_beside(&ground, &arrows, &runs);
     let tips: Vec<_> = arrows.all.iter().map(|a| a.tip).collect();
@@ -173,12 +178,15 @@ pub(super) fn statements_as(texts: Texts<'_>, chosen: Option<Unit>, tried: Try) 
             seen.unknown.is_second(&seen.runs[main]);
         }
     }
+    let mut late = crowded;
+    let is_late = |i: &usize| has_second(&seen.runs[*i], &seen.ground);
+    late.extend((0..seen.runs.len()).filter(is_late));
     Statements {
         seen,
         arrows,
         named,
         taken,
-        crowded,
+        late,
         is_of_sheet,
         is_text,
         items,

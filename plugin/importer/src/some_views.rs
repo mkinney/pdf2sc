@@ -16,7 +16,7 @@ pub const SOME: &str = "Assumed: not every shape on the sheet is a view of the p
 pub const ENLARGED: &str = "Assumed: the sizes at an enlarged view are for the view beside it";
 pub const BROKEN: &str = "Assumed: the part is drawn broken, and is as long as its size says";
 /// How the text about what was left out begins. The person has chosen nothing.
-const LEFT_OUT: &str = "what was taken for no view of this part: ";
+pub const LEFT_OUT: &str = "what was taken for no view of this part: ";
 
 const ONLY_SOME: &str = "Not every shape on the sheet lines up, so only those that do were taken as its views. If these are the wrong ones, open the file again and type the right numbers into \"Which views\".";
 

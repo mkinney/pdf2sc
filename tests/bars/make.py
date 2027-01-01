@@ -76,8 +76,15 @@ def places(points, k):
 def bar(name):
     """(the sheet, its truth)"""
     shape, wide, scale, sizes = name.split("-")
-    unit = wide[-2:]
-    w, (said, times) = float(wide[:-2]), SCALES[scale]
+    unit, w = wide[-2:], float(wide[:-2])
+    points = None if shape == "round" else end_of(shape, w)
+    return drawn(points, w, unit, scale, sizes, f"{shape} {wide} at {SCALES[scale][0]}, {sizes}")
+
+
+def drawn(points, w, unit, scale, sizes, about, pieces=None):
+    """The sheet of a bar with this end view and its truth. Without points it is round. `pieces`: the same end with more places in its
+    sides, which are no corners."""
+    said, times = SCALES[scale]
     s = pen.Sheet(unit=pen.INCH if unit == "in" else pen.MM, scale=times, size=9)
     k, step = s.unit, 0.5 if unit == "in" else 5
     long = max(step, round(LONG / k / step) * step)
@@ -85,7 +92,6 @@ def bar(name):
             notes=("MADE UP. NO REAL PART.",))
     x, y, high = 150, 260, w * k
     above, right = y + high + 90, x + long * k + 110
-    points = None if shape == "round" else end_of(shape, w)
     for low, way, sign in ((y, 1, 1), (above, 0, -1)):
         s.view(x, low)
         s.edge([(0, 0), (long, 0), (long, w), (0, w)], close=True)
@@ -96,7 +102,7 @@ def bar(name):
             s.edge([(0, at), (long, at)], dash="4 2" if covered(points, way, at, nearest, sign) else "")
     s.view(right, y)
     if points:
-        s.edge(points, close=True)
+        s.edge(pieces or points, close=True)
     else:
         s.arc(right + high / 2, y + high / 2, high / 2)
     told = lambda v: number(v, unit)
@@ -115,12 +121,12 @@ def bar(name):
         s.view(right, y)
         s.leader(w / 2, w / 2, w / 2, 45, 14, "\u00d8" + told(w), w)
     to_mm = INCH if unit == "in" else 1.0
-    face = math.pi * w * w / 4 if shape == "round" else area(points)
+    face = area(pieces or points) if points else math.pi * w * w / 4
     # Points of the paper, for the tables: the least part of a slanted side, and how wide the bar is.
     sides = zip(points, points[1:] + points[:1]) if points else ()
     slants = [min(abs(a[0] - b[0]), abs(a[1] - b[1])) * k for a, b in sides]
     slants = [n for n in slants if n > 1e-9]
-    truth = {"about": f"{shape} {wide} at {said}, {sizes}", "volume_mm3": face * long * to_mm**3, "box_mm": [n * to_mm for n in (long, w, w)],
+    truth = {"about": about, "volume_mm3": face * long * to_mm**3, "box_mm": [n * to_mm for n in (long, w, w)],
              "slant": round(min(slants), 3) if slants else None, "wide": round(w * k, 3)}
     return s, truth
 

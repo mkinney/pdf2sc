@@ -313,8 +313,8 @@ impl Blobs {
         }
         // From the small picture back to the pixels: the frame, the page, the picture, and its corner.
         let to_frame = Map(picture.to_page)
-            .then(&frame.map())
-            .then(&window(&span, lines));
+            .followed_by(&frame.map())
+            .followed_by(&window(&span, lines));
         let back = to_frame.back()?;
         let fine = (1.0 / to_frame.scale()).ceil().clamp(1.0, 4.0) as usize;
         let mut grid = Grid::new(SIDE, SIDE);

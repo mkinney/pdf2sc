@@ -18,6 +18,7 @@ mod heavy;
 mod is_text;
 mod joined;
 mod leader;
+mod light;
 mod lines;
 #[cfg(test)]
 mod looks;
@@ -31,6 +32,7 @@ mod pens;
 mod profile;
 mod rejoined;
 mod rounds;
+mod second;
 mod shade;
 mod sharp;
 mod sheet;
@@ -54,8 +56,9 @@ mod ways;
 mod words;
 mod worn;
 
+pub use light::Light;
 pub use open::{Format, format_of};
-pub use sheet::Doubtful;
+pub use sheet::{Doubtful, Quality};
 
 use crate::{Page, Refusal};
 use grey::{Grey, Ink, Pieces};
@@ -100,6 +103,8 @@ impl Shot {
             (ink, all, seen) = looked(pic, paper)?;
         }
         let pic = washed.as_ref().unwrap_or(&self.pic);
+        let edge_blur = pic.edge_blur(&ink, paper);
+        let no_grey = pic.has_no_grey();
         let most = (MOST_PIXELS / pic.g.len() as f64).sqrt();
         let k = (CAP / seen).min(3.0).min(most).max(1.0);
         let mut page = if k > 1.05 {
@@ -107,9 +112,11 @@ impl Shot {
             let large = pic.enlarged(k);
             let ink = large.ink(paper, (REACH as f64 * k).round() as usize);
             let all = ink.pieces().ok_or(Refusal::TooMuch)?;
-            traced(&large, ink, all, paper)?.page()
+            let trace = traced(&large, ink, all, paper, (pic, k), edge_blur)?;
+            trace.page(large, paper, no_grey)
         } else {
-            traced(pic, ink, all, paper)?.page()
+            let trace = traced(pic, ink, all, paper, (pic, 1.0), edge_blur)?;
+            trace.page(pic.clone(), paper, no_grey)
         };
         page.washed = washed.is_some();
         if page.lines.is_empty() && page.arcs.is_empty() {
@@ -153,7 +160,15 @@ impl<'a> Look<'a> {
     }
 }
 
-fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet::Trace, Refusal> {
+/// `first`: the picture as it came, but without its watermark, and how many times as large `pic` is.
+fn traced(
+    pic: &Grey,
+    mut ink: Ink,
+    mut all: Pieces,
+    paper: u8,
+    first: (&Grey, f64),
+    edge_blur: f64,
+) -> Result<sheet::Trace, Refusal> {
     let cap = words::letter_height(&all.list).ok_or(Refusal::NoNumbers)?;
     let shaded = shade::unshaded(pic, &mut ink, &mut all, cap);
     let frame = crowd::frame(&all, [pic.w, pic.h]);
@@ -199,6 +214,11 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
     twofold::told(&mut said, &all.list, &mut words.taken);
     beside::doubted(&mut said, &[&all.list[..], &erased].concat(), &dropped);
     let frame = frame.filter(|f| crowd::holds(f, said.iter().map(|s| s.at), 0.5 * cap));
+    // Behind all that says what is a letter and what is a line: a number from here changes nothing of the drawing.
+    if load.leaves_time() {
+        let more = second::rows(first, &said, paper);
+        second::added(&mut said, &more, first.1);
+    }
     let is_line = |i: usize| !words.taken.contains(&all.id[i]);
     let look = Look {
         pic,
@@ -247,6 +267,7 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
         found.bows.extend(p.bows);
     }
     leader::unweighed(&mut found.strokes, &arrows);
+    let (fit_px, skew) = sheet::measure_strokes(&found.strokes, [pic.w, pic.h], cap);
     let slack = tidy::Slack::of(cap);
     tidy::levelled(&mut found, &slack);
     tidy::cornered(&mut found.strokes, &slack);
@@ -263,6 +284,10 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
     Ok(sheet::Trace {
         size: [pic.w, pic.h],
         cap,
+        enlarged: first.1,
+        edge_blur,
+        fit_px,
+        skew,
         lines,
         left: found.left,
         bows: found.bows,

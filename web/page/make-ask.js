@@ -22,9 +22,11 @@ export const nothingSaid = () => ({ told: {}, given: new Map(), past: [], after:
 
 export const sizeThatIsNew = (more) => ({ id: nextId("d", app.work.dimensions), key: newKey(), name: null, unit: app.work.drawing.unit, ...structuredClone(NONE), ...more });
 
-// The sizes of the list, as the lines of the drawing show them. Nobody has looked at one of them yet.
+// The sizes of the list, as the lines of the drawing show them. Nobody has looked at one of them yet. What `says` something is of the
+// drill of a thread: the rules take it again by themselves, with its thread and its mark (questions.rs).
 export function takeMeasured(items) {
-  for (const { kind, text, value, points, whole } of items) {
+  for (const { kind, text, value, points, whole, says } of items) {
+    if (says) continue;
     const d = sizeThatIsNew({ kind, text, value, points, read_by: { who: "reader", name: MEASURED }, confirmed: false });
     keepMeasured(d, whole);
     app.work.dimensions.push(d);
@@ -90,7 +92,7 @@ export function showQuestion(own, asked, { choose, no }) {
   $("make-take").textContent = what === "plate" ? "Yes, and it is this thick" : "Take it";
   $("make-error").textContent = "";
   $("make-choices").replaceChildren(...choices.map((c) => button(c.say, () => choose(c), given === c.say)), ...(NO[what] ? [button(NO[what], () => no(NO[what]), given === NO[what])] : []));
-  const names = items.map((d) => `${showShort({ ...NONE, ...d, unit: app.work.drawing.unit })}${unitSign(app.work.drawing.unit)}`);
+  const names = items.map((d) => d.says ?? `${showShort({ ...NONE, ...d, unit: app.work.drawing.unit })}${unitSign(app.work.drawing.unit)}`);
   $("make-items").hidden = !names.length;
   $("make-items-list").replaceChildren(...names.slice(0, SHOWN).map(li));
   $("make-items-more").hidden = names.length <= SHOWN;

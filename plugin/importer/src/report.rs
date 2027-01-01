@@ -7,9 +7,10 @@ mod no_part;
 use crate::as_drawn::OUT_OF_LINE;
 use crate::choice::Against;
 use crate::doubts;
+use crate::not_built::left;
 use crate::part::Params;
 use crate::points::{LEFT, LOOK, Points, ROW};
-use crate::rows::{and_drawn, assumed, behind, left, of_topic};
+use crate::rows::{and_drawn, assumed, behind, of_topic};
 use crate::sizes::Read;
 use crate::texts::only_texts;
 use crate::thoughts::{asked, large};
@@ -30,7 +31,7 @@ fn harmless(text: &str) -> bool {
     text.ends_with(", which the drawing has for reference only")
         || text.contains(": it is for reference only, and nothing checks how many there are")
         || (text.starts_with("a change of ") && text.ends_with("and the part does not go by it"))
-        || text.ends_with("that enclose nothing, such as centering marks")
+        || text.contains(" nothing, such as ") && text.contains("centering mark")
         || text.contains("such as the sign of the projection (")
 }
 
@@ -144,15 +145,25 @@ impl Report {
         self.asides = others;
         let all: Vec<Aside> = all;
         for a in all {
-            use Topic::{Comments, Crowded, Hidden, Pictures, Plan, Scales, Tables};
+            use Topic::{
+                Angles, Comments, Crowded, General, Hidden, Pictures, Plan, Scales, Tables,
+            };
             let look = matches!(
                 a.topic,
-                Comments | Crowded | Hidden | Plan | Scales | Tables
+                // How exact a size is changes no size of the model.
+                Angles | General | Comments | Crowded | Hidden | Plan | Scales | Tables
             ) || (a.topic == Pictures && self.small_pictures);
             let severity = if look { LOOK } else { LEFT };
             let (code, more) = behind(a.topic);
-            for row in of_topic(&a) {
-                self.add(severity, code, &row, more);
+            for (i, row) in of_topic(&a).iter().enumerate() {
+                let why = a.each.get(i).map(|e| &e[..]);
+                let more = match why {
+                    Some([text, why]) if a.topic == General && !why.is_empty() => {
+                        format!("\"{text}\": {why}. {more}")
+                    }
+                    _ => more.into(),
+                };
+                self.add(severity, code, row, &more);
             }
         }
     }
@@ -176,6 +187,12 @@ impl Report {
         let all = said.unused.iter().filter(|u| named != Some(&u[0]));
         for [size, why] in all {
             let row = format!("The size \"{size}\": {why}");
+            let more = format!("{row}. Compare it");
+            let row = if more.chars().count() <= ROW {
+                more
+            } else {
+                row
+            };
             self.add(LEFT, "unused", &row, "Nothing was made from it.");
         }
     }
@@ -273,8 +290,11 @@ impl Report {
             }
         }
         let is_picture = self.from == From::Picture;
+        // Without a doubt the first line says where the drawing is, and no row has to.
+        let is_quiet =
+            tried.guesses.is_sure(built) && self.points.are_notes() && self.chose.is_none();
         let has_texts = !self.asides.is_empty();
-        if is_picture && (has_texts || !self.points.is_empty()) {
+        if is_picture && !is_quiet && (has_texts || !self.points.is_empty()) {
             let row = "To see the drawing: press its eye, then Top, and zoom out";
             let more = "The drawing lies flat beside the part, and Fit goes by the part alone. Its eye is in the browser under Canvases, at \"Original drawing (does not change)\".";
             self.add(LOOK, "drawing", row, more);
@@ -299,7 +319,11 @@ impl Report {
         };
         let all = format!("compare it with {drawing}{seen}");
         let some = format!("check the points below against {drawing}");
-        let next = if self.points.is_empty() { &all } else { &some };
+        let next = if is_quiet || self.points.is_empty() {
+            &all
+        } else {
+            &some
+        };
         // What was guessed is more than how many sizes are doubtful, and there is no room for both.
         let used = self.page.len() + next.len() + " Next: .".len();
         let chose = self
@@ -313,7 +337,24 @@ impl Report {
             self.summary = format!("{}{line}{chose} Next: {next}.", self.page);
             return;
         }
-        self.next(how, &built.params, &all, &some);
+        // The name says CHECK, and nothing in this line would say why.
+        let sheet = said.about.iter().chain(&said.unit).next();
+        let why = tried.guesses.why(built, sheet.map(|row| row[0].as_str()));
+        let why = why.filter(|_| built.params.asked.is_empty()).map(|why| {
+            // A row is a sentence of its own.
+            let is_row = why.starts_with(char::is_uppercase);
+            let line = |why| format!("The part is built, but check it{why}.");
+            let long = match why.starts_with("Check ") {
+                true => format!("The part is built. {why}."),
+                false => line(format!("{} {why}", if is_row { "." } else { ":" })),
+            };
+            if long.chars().count() < room {
+                long
+            } else {
+                line(": see the points below".into())
+            }
+        });
+        self.next(why.as_deref().unwrap_or(how), &built.params, next, next);
     }
 
     pub fn json(self) -> Value {

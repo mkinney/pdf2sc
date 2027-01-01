@@ -117,6 +117,23 @@ await check("a scale that a file cannot hold is not set", () => {
   assert.deepEqual(problems(w, schemas), []);
 });
 
+// What a yes to the list of missing sizes puts into the work (#371): what `says` something, the depth of a drill and the angle of its
+// point, is only shown. As a size of the work it has no thread, and the rules refuse the file.
+await check("a yes to the list takes the sizes, and not what is only shown", async () => {
+  const { takeMeasured } = await from("make-ask.js");
+  const w = work();
+  app.work = w;
+  const before = w.dimensions.length;
+  const item = { points: [[100, 100], [160, 100]], whole: "No size was read for this length." };
+  takeMeasured([
+    { ...item, kind: "length", text: "20", value: 20 },
+    { ...item, kind: "note", text: "20 DEEP", value: 20, points: [], says: "a drill, 20 mm deep" },
+    { ...item, kind: "angle", text: "118", value: 118, points: [], says: "the point of a drill: 118\u00b0" },
+  ]);
+  assert.deepEqual(w.dimensions.slice(before).map((d) => [d.kind, d.text, d.confirmed]), [["length", "20", false]]);
+  assert.deepEqual(problems(w, schemas), []);
+});
+
 // What a hand sets. 595.276 is the width of A4 as many programs write it.
 await check("a point that is moved to the edge stays on the page", () => {
   const w = newWork({ sha256: "0".repeat(64), kind: "pdf", pages: 1 }, 1, { width: 595.2756, height: 841.8898, unit: "pt" });

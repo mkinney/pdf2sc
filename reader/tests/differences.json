@@ -13,7 +13,8 @@
     "word": "One word alone names the unit: MM, INCH. The page believes it, or does not see it. The library takes it only when the numbers, the tolerances and the lines do not speak for the other unit (#311).",
     "small": "A bar that is thinner on the paper than 0.8 points. The page finds no line for such a size, or the space between two sizes, and so no scale. The library ties it to its line, and is not sure of it: each small number fits so short a line (#78).",
     "crowded": "A crowded sheet on which the page offers a number as fitting at a wrong line: digits of its neighbour are read with it, it fits the round of another number, or two wrong lines agree on a scale. The library asks (#78).",
-    "bent": "The number stands a little away from the end of its bent line. The page finds no line for it, or takes that of a neighbour. The library follows the line to its end (#419). What the other sizes of the sheet say of the scale follows from that."
+    "bent": "The number stands a little away from the end of its bent line. The page finds no line for it, or takes that of a neighbour. The library follows the line to its end (#419). What the other sizes of the sheet say of the scale follows from that.",
+    "weak": "The sheet says no scale, at most five sizes and no more than three quarters of them agree on one, and each of these numbers stands near another line as well. Numbers at wrong lines can do that together, and nothing on the sheet is against it. The page offers them as fitting, the library asks (#78)."
   },
   "files": {
     "bars/sheets/L-0.4mm-1to1-full.pdf": [
@@ -233,6 +234,12 @@
     ],
     "sure/sheets/rows-301980.pdf": [
       {"size":"length 316 at 220,456","what":"asks: OtherScale","why":"crowded"}
+    ],
+    "sure/sheets/unsaid-12664.pdf": [
+      {"size":"length 562 at 210,461","what":"asks: WeakScale","why":"weak"}
+    ],
+    "sure/sheets/unsaid-1638.pdf": [
+      {"size":"length 69 at 150,436","what":"asks: WeakScale","why":"weak"}
     ],
     "unit/bevel-against-lines.pdf": [
       {"size":"angle 37.3° at 452,183","what":"asks: DrawnText, Beside","why":"drawn"}

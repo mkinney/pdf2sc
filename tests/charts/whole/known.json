@@ -5,7 +5,7 @@
  },
  "untoleranced-is-basic": {
   "is": "wrong",
-  "comes out": "a size has \"tolerance ±0.1\"; built [(18571.7, [60.0, 8.0, 40.0])], holes [10.0]; right 18571.7, [60.0, 8.0, 40.0], holes [10.0]; to check: nothing; To see the drawing: press its eye, then Top, and zoom out; Not in the part: 2 texts of the sheet. See Details"
+  "comes out": "a size has \"tolerance ±0.1\"; built [(18571.7, [60.0, 8.0, 40.0])], holes [10.0]; right 18571.7, [60.0, 8.0, 40.0], holes [10.0]; to check: nothing; Not in the part: 2 texts of the sheet. See Details"
  },
  "shown-and-opposite": {
   "is": "asked",
@@ -41,7 +41,7 @@
  },
  "broken-view-full-length": {
   "is": "marked",
-  "comes out": "built [(420973.4, [640.0, 30.0, 30.0])], holes []; right 420973.4, [640.0, 30.0, 30.0], holes []; to check: total_length; A change of Ø20 mm: that follows from the other sizes, and the …; 4 lines beside the views: are they edges of the part?; To find the doubtful sizes: type check in Parameters' Filter; Check 640 mm: it does not fit the length of its line; A view with a break in it was taken as one view; Assumed: nothing is hidden, as the drawing has no dashed lines; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
+  "comes out": "built [(420973.4, [640.0, 30.0, 30.0])], holes []; right 420973.4, [640.0, 30.0, 30.0], holes []; to check: total_length; A change of Ø20 mm: that follows from the other sizes, and the …; To find the doubtful sizes: type check in Parameters' Filter; Check 640 mm: it does not fit the length of its line; A view with a break in it was taken as one view; Assumed: nothing is hidden, as the drawing has no dashed lines; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
  },
  "crossed-lines-are-flat": {
   "is": "question",
@@ -57,10 +57,10 @@
  },
  "third-angle": {
   "is": "marked",
-  "comes out": "built [(31456.3, [56.0, 30.0, 32.0])], holes [8.0]; right 31456.3, [56.0, 30.0, 32.0], holes [8.0]; to check: total_width, total_depth; 4 closed shapes beside the views: is one a view of the part?; 3 lines beside the views: are they edges of the part?; To find the doubtful sizes: type check in Parameters' Filter; Check 56 mm: which of two lines does it belong to?; Check 30 mm: which of two lines does it belong to?; Assumed: third-angle projection, from the symbol on the sheet; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
+  "comes out": "built [(31456.3, [56.0, 30.0, 32.0])], holes [8.0]; right 31456.3, [56.0, 30.0, 32.0], holes [8.0]; to check: total_width, total_depth; To find the doubtful sizes: type check in Parameters' Filter; Check 56 mm: which of two lines does it belong to?; Check 30 mm: which of two lines does it belong to?; Assumed: third-angle projection, from the symbol on the sheet; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
  },
  "first-angle": {
   "is": "marked",
-  "comes out": "built [(31456.3, [56.0, 30.0, 32.0])], holes [8.0]; right 31456.3, [56.0, 30.0, 32.0], holes [8.0]; to check: total_width, total_depth; 4 closed shapes beside the views: is one a view of the part?; 3 lines beside the views: are they edges of the part?; To find the doubtful sizes: type check in Parameters' Filter; Check 56 mm: which of two lines does it belong to?; Check 30 mm: which of two lines does it belong to?; Assumed: first-angle projection, from the symbol on the sheet; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
+  "comes out": "built [(31456.3, [56.0, 30.0, 32.0])], holes [8.0]; right 31456.3, [56.0, 30.0, 32.0], holes [8.0]; to check: total_width, total_depth; To find the doubtful sizes: type check in Parameters' Filter; Check 56 mm: which of two lines does it belong to?; Check 30 mm: which of two lines does it belong to?; Assumed: first-angle projection, from the symbol on the sheet; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
  }
 }

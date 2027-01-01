@@ -115,7 +115,7 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::AsNear | Doubt::OnlyFits | Doubt::Swapped(_) => {
             "which of two lines does it belong to?"
         }
-        Doubt::OtherScale(_) => "does it belong to this line?",
+        Doubt::OtherScale(_) | Doubt::WeakScale(..) => "does it belong to this line?",
         Doubt::Narrow => "its line is too short to confirm it. Is the number right?",
         Doubt::Pushed => "another number stands at its line too",
         Doubt::OtherCircle => "which of two circles does it mean?",

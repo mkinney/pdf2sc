@@ -8,6 +8,7 @@ use super::chamfers::Chamfers;
 use super::corners::{Side, outline, spot};
 use super::cut::cut;
 use super::divided::undivided;
+use super::drill_points::drill_points;
 use super::ends::no_open_side;
 use super::explain::{Floor, explained, hidden_too, on_floor, shown};
 use super::floors::{depth_of, fits, taken_through};
@@ -294,6 +295,7 @@ impl Prism<'_> {
             what += ", the wide end of a counterbore";
         }
         script.extrude(role, &hole.circles, &hole.cut, How::Cut, &name);
+        drill_points(role, given, &hole, &name, (script, draft));
         let deep = match &hole.cut {
             Cut::Blind { depth, .. } => Some(depth),
             _ => None,

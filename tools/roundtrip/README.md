@@ -43,6 +43,57 @@ If the part is not the same, it is built once more from the sizes as they were s
 
 "Not compared" means that SolidCraft could not measure what only one of the two bodies has. Such a part is neither the same nor another one, and stands in a column of its own.
 
+## A second look, from any STEP file
+
+`sheet.py` lets SolidCraft draw, for simple parts. `step_sheets.py` draws by itself ([#415](https://github.com/mkinney/pdf2sc/issues/415)), from any STEP file of one body, also with slopes, fillets, counterbores and holes on a circle:
+
+```sh
+python3 -m venv target/step-venv && target/step-venv/bin/pip install build123d==0.15.0 nanocct==8.0.2.2
+target/step-venv/bin/python tools/roundtrip/step_sheets.py part.step --out target/step-sheets --style plain --style first
+python3 tools/roundtrip/step_judge.py <package folder pdf2sc-open> target/step-sheets part.step
+```
+
+build123d is Apache-2.0; the geometry kernel that comes with it, Open CASCADE, is LGPL-2.1 with an exception. Both are only tools of this test program: nothing of them is in this repository or in what people install. Our programs import the kernel into their own process; that is [decided](../../docs/decisions/415-kernel-for-tests.md), for tests only.
+
+The first program prints a line for each part: the views, how many sizes, the scale, or why the part gets no drawing. The second one opens each sheet with the importer, as SolidCraft does, and compares what comes with the STEP file.
+
+| Style | What is different |
+|---|---|
+| `plain` | the tidy style of the [made-up sheets](../../tests/sheets/README.md), third angle |
+| `first` | first angle |
+| `dual` | the other unit in [ ] behind each length and diameter |
+| `colour` | coloured sizes |
+| `lean` | the extension lines of the outer sizes lean by 20 degrees |
+| `picture` | a shaded picture of the part beside the views |
+| `middle` | lines of symmetry: what lies on one side of them has no size on the other |
+
+The unit is the one in which most places of the part are round numbers, or `--unit`. `--seed` gives another look of the same style: other arrows, title block, rows, notes.
+
+| Step | File | What it does |
+|---|---|---|
+| look | `step_part.py`, `step_rounds.py`, `step_free.py` | the faces with their unknowns (a place, a radius, a slope), and what touches smoothly; the holes as a shop names them; the radius of a rounding that the file has as a spline, when its neighbours hold it |
+| views | `step_views.py` | seen and hidden lines by the kernel of build123d; each line once |
+| plan | `step_plan.py`, `step_slopes.py`, `step_space.py` | the outside, the notes, the places, the slopes; a size only when it says something new, until nothing is free |
+| draw | `step_sheet.py`, `step_draw.py`, `step_notes.py` | scale, paper, views, rows of sizes, notes at leaders, title block; no two numbers on each other |
+| check | `step_check.py`, `step_hold.py` | where each face lies, from the numbers on the finished sheet alone, and what the volume is then. If one face or radius stays free, a count is wrong or the volume is more than 0.1 % off, there is no sheet; nor when THRU or ALL is not true of the part, when the part has a free form, or when a rounding that is a spline can slide |
+| judge | `step_judge.py` | right, right with marks, asked, no part, wrong with marks, wrong without a mark |
+
+**No drawing** gets a part with free forms, with a rounding whose radius changes along its way, with a rounding that is a spline and that its neighbours do not hold, with a view that the kernel draws wrongly (lines far outside of the part), with a hole or a rounding that runs aslant, with roundings of several sizes that no view shows as an arc, or with more than 60 sizes; so does a shaft with a chamfer at its end today. Sections, threads and tolerances of single sizes are never drawn.
+
+**THRU and ALL.** `THRU` stands only at a hole whose way is free, as wide as the hole is, from one side of the part to the other: no thin wall, no smaller hole in the next wall and no step is in it. A hole in the first of two ears has no `THRU` when the second ear is in its way; that wall has its thickness as a size. Beside `ALL FILLETS` or `ALL ROUNDS` each rounding of another size has its own number, also a round end whose radius follows from the width, and the note says `UNLESS NOTED`. The check asks both again in another way, and refuses a sheet on which one of them is false.
+
+**Roundings that are splines.** Between a round boss and a round bar a STEP file has a spline and no radius. When such a face bends alike everywhere (within 1.5 % of the radius, for a kernel makes them only nearly round), and its neighbours hold it, its radius is read, and has to stand on the sheet as every other one. Any other free face means no sheet.
+
+**Held** means: at each place that is asked along the way of the rounding, a face of known form touches it smoothly on both sides, and the normals of the two are at least 11.5 degrees from lying on one line. Then a ball of that radius has only one place between them. Two parallel walls do not hold it: the depth of a groove with a round floor is free. Neighbours at the ends alone do not either: the bend of a bent bar is free. Nor does one round around a ball: so is the depth of a bore with a ball-shaped floor. A place where that cannot be told counts as not held. So some parts get no sheet although a careful one is possible: a plate with a round end, or a fillet that one side leaves with a sharp edge. The maker asks the edges of the face where the ball would have to be; the check walks from inside of the face to both sides and looks what is there. Both ask at places close to each other, not at every point.
+
+**Flaws.** Only a strip that is narrower than 0.1 mm is taken as a flaw of the file: it is not named, and `ALL ...` does not speak of it.
+
+**What the check does not see:** it knows which faces the part has, and asks only whether the numbers fix them. It reckons the volume as the true one plus what the numbers change, so a face that no number moves changes nothing there: for a spline rounding the radius is compared with the note, and the volume says nothing about it. A view with lines outside of the part is refused, but a wrong line that stays inside the outline of the part would not be noticed. Whether a person understands each line of the views, it cannot say.
+
+`test_step_sheets.py` makes 28 sheets of four parts of our own, and takes away each size of each sheet, one at a time: every time the sheet is refused. `test_step_true.py` does the same with eleven parts on which `THRU`, `ALL` or a count is easily said and wrong, and writes the wrong note onto the sheet: it is refused too. Seven more parts have to get no sheet: a rounding that grows from 2 to 6; five whose spline has a true radius and can slide, which are a plate with a round end, a ring groove with a round floor, a bar with a bend of R30 and one of R20, and a bore with a ball for its floor; and a view that the kernel draws wrongly. The check has to refuse the five by itself too. A strip and a sliver of a cylinder are tried just below and just above 0.1 mm. `test_step_judge.py` hands a made-up plate to the judge, right, turned, mirrored and with one thing wrong; it needs no packages.
+
+**A mark** is a row of the report that asks or names a doubt. "This drawing mixes inch and mm: 1 size was taken in inch" is none: a wrong part with that row alone is wrong without a mark.
+
 ## The same way with the plugin
 
 `pagefile.mjs` writes for each sheet the file that the page saves when a person has confirmed all that fits. `by_plugin.py` lets the [plugin](../../docs/plugin.md) build from it, compares the part with its STEP file as `bodies.py` does, and changes one size to see whether the part follows. `test_drawings.py` does it with the 14 [test drawings](../../tests/README.md). `test_models.py` goes the whole way with the [models of other people](../../tests/README.md#models-that-are-not-ours): each has its outcome of today and an issue in the test, and any other outcome makes it fail.

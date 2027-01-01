@@ -35,6 +35,12 @@ pub struct Closed {
 }
 
 impl Closed {
+    /// The boxes of the pieces of one shape of `whole`.
+    pub fn pieces_of(&self, shape: &Bounds) -> Vec<Bounds> {
+        let its = self.stretches.iter().filter(|p| p.shape == *shape);
+        its.map(|p| p.bounds).collect()
+    }
+
     /// The shapes that are closed by what lies between two places along the paper's k alone. The lines of a size that touch a
     /// view close a larger shape together with it, but they leave the strip that the view stands in. `not_in`: the shapes that
     /// are not looked at, such as the frame of the sheet with its marks.

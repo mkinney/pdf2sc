@@ -10,6 +10,7 @@
 | The size of some of several equal rounds | the one size that stands at one of them, or [the note of a thread](62-tap-drill.md#a-note-at-one-of-several-equal-holes) (proposed) | "is it for all 4 equal rounds?" |
 | The angle of a length between two equal holes that lies aslant, such as the diagonal of a square pattern (*proposed*, [below](#a-diagonal-between-two-holes)) | 45 degrees, when it is drawn so | "is it at 45 degrees?" |
 | For how many edges a note about a chamfer is | all that are drawn exactly that large ([below](#one-note-about-a-chamfer)) | "is it for all 4 chamfers that are drawn this large?" |
+| How deep the drill of a tapped hole goes behind its thread, and the angle of its point (*proposed*, [there](62-tap-drill.md#a-thread-that-is-drawn-shorter-than-its-drill)) | what the lines measure | "does the drill go this deep behind its thread?", "is this the angle of the drill's point?" |
 | Any other length | what the lines measure, when their scale is sure | "measured from the left edge of the front view", with the number, its error, and the number that was taken |
 
 One rule, in Rust, for the importer and the page: [lack.rs](../../plugin/src/build/lack.rs) says what can be taken, [assume.rs](../../plugin/src/assume.rs) takes it. Nothing is taken as long as the drawing itself gives a part. When there is no part all the same, nothing of it stays, and the person reads the question with the reason why it was not taken.

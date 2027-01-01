@@ -98,7 +98,7 @@ fn the_named_scale_says_which_size_is_drawn() {
 fn the_named_scale_says_nothing_on_a_picture() {
     let words = text("ALL DIMENSIONS IN INCHES", 60.0, 60.0) + &text("SCALE 1:1", 60.0, 40.0);
     let mut page = with(&(note(18.0, HOLE, WIDE) + &words)).read().unwrap();
-    page.scanned = Some(Vec::new());
+    page.scanned = true;
     let all = page.sizes().unwrap();
     for text in ["Ø.281", "Ø.500"] {
         let doubts = &one(&all, text).doubts;

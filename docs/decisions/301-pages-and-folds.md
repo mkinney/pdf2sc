@@ -52,7 +52,7 @@ A first step that needs none of this: read each page alone, and name in the row 
 
 ## 4. A line inside of a view in another width
 
-The builder goes by the lines in the width of the edges, and passes over the others. The row stays as it was: "1 line inside of the front view: is it an edge of the part?". New is that the name gets `CHECK: ` when nothing says that such a line is another kind of line ([inside.rs](../../plugin/src/build/inside.rs)). It is no edge, and gives no mark, when it is one of these:
+The builder goes by the lines in the width of the edges, and passes over the others. The row asks: "Compare 1 line inside of the front view: is it an edge?". It counts only the lines that are not known for something else ([358-quiet-report.md](358-quiet-report.md)). New is that the name gets `CHECK: ` when nothing says that such a line is another kind of line ([inside.rs](../../plugin/src/build/inside.rs)). It is no edge, and gives no mark, when it is one of these:
 
 - **A leader:** it runs into the back of an arrow or a dot, or goes on from there to the text, with at most three pieces. The reader hands its arrows over for this; they are in no saved file. A line that begins where an arrow points is an edge.
 - **A middle line:** it goes over the middle of a round, where an edge would end at the hole, or along the axis of a turned part. A round line through the middles of at least three holes is one too. A line in the middle of a flat view, with no round there, can be a ridge, and gets the mark.

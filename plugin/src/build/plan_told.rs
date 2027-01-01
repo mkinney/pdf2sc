@@ -1,18 +1,24 @@
-//! A plan in words, and the sizes that its steps need. A refusal in words, on a sheet with one width of line (#109).
+//! What a plan has, the plan in words, and the sizes that its steps need. A refusal in words, on a sheet with one width of line (#109).
 //! Provenance: original code; moved out of plan.rs.
 
 use super::Stop;
+use super::chamfer_note::Said;
 use super::frame::with_frame;
+use super::levels::Fits;
 use super::lost::TOO_SMALL;
 use super::num::{named, sizes_in};
 use super::one_width::Widths;
 use super::page::TOO_MANY;
 use super::places::NO_SIZE;
-use super::plan::Plan;
+use super::sheet::Sheet;
+use super::steps::Step;
+use super::threads::Tap;
 use super::turned_reading::LIES;
 use super::views::{Chosen, NO_LINE_UP, SMALL_SHAPE};
+use super::which_end::Ends;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Which tolerances go onto dimensions. Fewer make a shorter plan; the others stay in the comments.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -21,6 +27,56 @@ pub enum Which {
     /// Not the general one.
     Own,
     None,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Plan {
+    pub kind: String,
+    pub will: Vec<String>,
+    pub not: Vec<String>,
+    /// What the drawing does not say and the builder took as it usually is.
+    pub assumed: Vec<String>,
+    /// The lines that are passed over, though they could be edges.
+    pub over: Vec<String>,
+    /// One of these inside of a view can be an edge (inside.rs).
+    #[serde(skip)]
+    pub can_be_edge: bool,
+    /// The diameters that are drawn in another size than their number says.
+    pub otherwise: Vec<usize>,
+    /// A closed shape in other lines is the frame of the sheet or its title block.
+    pub framed: bool,
+    /// A turned part that the drawing shows standing. The steps have it lying.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stands: bool,
+    pub steps: Vec<Step>,
+    /// The sizes of the drawing that the builder went by.
+    pub sizes: Vec<usize>,
+    /// Those whose tolerance goes onto a dimension of a sketch. All others have theirs in the comment only.
+    pub tolerated: Vec<usize>,
+    /// Those whose tolerance would go there too, and does not, so that the plan is shorter.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub left_off: Vec<usize>,
+    pub sheet: Sheet,
+    /// The texts of the sheet that `not` names, whole.
+    #[serde(skip)]
+    pub texts: Vec<String>,
+    #[serde(skip)]
+    pub roles: BTreeMap<usize, String>,
+    /// The notes about a thread that became the size of a hole.
+    #[serde(skip)]
+    pub taps: Vec<(usize, Tap)>,
+    /// The notes about a chamfer that became a length.
+    #[serde(skip)]
+    pub chamfers: Vec<(usize, Said)>,
+    /// The edges that are seen from both ends of a turned part.
+    #[serde(skip)]
+    pub ends: Ends,
+    /// The sizes that differ from the sum of others as after rounding, and what is to say about each (rounding.rs).
+    #[serde(skip)]
+    pub rounded: Vec<(usize, String)>,
+    /// Which other parts these views fit too, when it was asked for one with places of different height (levels/).
+    #[serde(skip)]
+    pub levels: Option<Fits>,
 }
 
 impl Plan {

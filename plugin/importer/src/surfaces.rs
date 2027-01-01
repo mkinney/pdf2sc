@@ -293,6 +293,11 @@ pub fn surfaces(solid: &Solid) -> Vec<Surface> {
                             radius: p[1],
                         });
                     } else {
+                        // Behind its tip a cone goes on as another one, which is no face: its lines are cut there.
+                        [p, q]
+                            .iter()
+                            .filter(|end| end[1] < SAME)
+                            .for_each(|end| add(flat(0, end[0])));
                         let grow = (q[1] - p[1]) / (q[0] - p[0]);
                         add(Surface::Cone {
                             axis: 0,

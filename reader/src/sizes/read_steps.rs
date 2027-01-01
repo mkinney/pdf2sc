@@ -103,10 +103,11 @@ fn in_rows(
     (done, lines)
 }
 
-/// `crowded`: the sizes among the lines of a crowded view, by their text. The others find their lines and the scale first.
+/// `behind`: the sizes among the lines of a crowded view, and those that only the second reader of a picture saw, by their text. The
+/// others find their lines and the scale first. Not so in the rows from a zero edge: there all numbers are tied together (`in_rows`).
 pub fn join(
     mut items: Vec<Item>,
-    crowded: &HashSet<usize>,
+    behind: &HashSet<usize>,
     runs: &[Run],
     sheet: &mut Sheet,
     drawn: &mut Drawn,
@@ -119,7 +120,7 @@ pub fn join(
         .map(|i| &runs[i])
         .collect();
     let Candidates { list, head } = candidates(&items[..rows.before], Some(&notes), drawn, ground);
-    let is_late = |c: &Candidate| crowded.contains(&items[c.item].id);
+    let is_late = |c: &Candidate| behind.contains(&items[c.item].id);
     let (late, list): (Vec<_>, Vec<_>) = list.into_iter().partition(is_late);
     let (mut done, lines) = in_rows(&mut items, sheet, &list, &rows, drawn);
     let drawn = &*drawn;

@@ -25,6 +25,8 @@ pub struct Item {
     pub more: Vec<Reading>,
     /// Around its own text, when it covers a second one.
     pub own: Option<[Point; 4]>,
+    /// The texts of its number in the other unit, when that one only says the same: nothing in the size was taken from them.
+    pub twin: Vec<usize>,
 }
 
 impl Item {
@@ -37,6 +39,7 @@ impl Item {
             main,
             more,
             own: None,
+            twin: Vec::new(),
         })
     }
 

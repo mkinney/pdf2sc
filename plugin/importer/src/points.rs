@@ -51,6 +51,11 @@ impl Points {
         self.0.is_empty()
     }
 
+    /// Nothing is left out: all are notes, or there are none.
+    pub fn are_notes(&self) -> bool {
+        self.0.iter().all(|p| p.severity == LOOK)
+    }
+
     pub fn add(&mut self, severity: &'static str, code: &'static str, text: &str, behind: &str) {
         // SolidCraft opens no design whose report has an empty message.
         let behind = if behind.is_empty() { text } else { behind };

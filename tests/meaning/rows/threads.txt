@@ -25,6 +25,14 @@ TAP 8-32 | inch | thread | thread 8-32 | taken | the word first
 1/4-20 TAP | inch | thread | thread 1/4-20 | taken | the word says it
 TAP 1/4-20 THRU | inch | thread | thread 1/4-20 | taken | through
 1/4-20 UNC THRU | inch | thread | thread 1/4-20 | taken | through
+1/4-20 THRU | inch | thread | thread 1/4-20 | taken | a usual pair without the letters of its series, through (#372)
+2X 3/8-16 THRU | inch | thread | thread 3/8-16 x2 | taken | the same with its count
+1/4-22 THRU | inch | thread | ? | asked | wiki-uts: no usual pair
+1/4-20 UNC2B THRU | inch | thread | thread 1/4-20 | taken | wiki-uts: 2B is its class, glued to the series
+2X 1/4-20 UNC2B ↧.50 | inch | thread | thread 1/4-20 x2 deep 0.5 | taken | the same with its count and its depth
+1/4-20 UNC-2B (H3 TAP) THRU | inch | thread | thread 1/4-20 | taken | the limit number of the tap changes no shape
+1/4-20 TAPPED HOLE THRU | inch | thread | thread 1/4-20 | taken | the words say what the series would
+1/4-20 TAPPED HOLE | inch | thread | thread 1/4-20 | taken | the words say it, and nothing says how deep
 1/4-20 UNC LH | inch | thread | thread 1/4-20 | marked | a left hand thread is seldom, and must not get lost
 1/4-20 UNC-LH | inch | thread | thread 1/4-20 | marked | a left hand thread must not get lost
 4X 1/4-20 UNC | inch | thread | thread 1/4-20 x4 | taken | four of them
@@ -58,6 +66,8 @@ THREAD 1/4-20 | inch | thread | thread 1/4-20 | taken | the word first
 1/4-20 HELICOIL | inch | thread | thread 1/4-20 | asked | the hole is larger, for an insert
 
 # --- metric
+M10X1.5 (H3 TAP) THRU | mm | thread | thread M10x1.5 | taken | the limit number of the tap changes no shape (#372)
+M10X1.5 TAPPED HOLE THRU | mm | thread | thread M10x1.5 | taken | the words say what it is
 M6 | mm | thread | thread M6 | taken | wiki-iso-thread: without a pitch it is the coarse one
 M6 | inch | thread | thread M6 | taken | its name says millimeters, also on an inch sheet
 m6 | mm | thread | thread M6 | asked | lower case: a thread, or the fit m6

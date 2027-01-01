@@ -8,7 +8,7 @@ use super::page::{Arc, Line, View, dist, near};
 use super::places::{Round, Solver};
 use super::prism::Prism;
 use super::sides::{page_at, runs, toward};
-use super::thread_depth::UNCLEAR;
+use super::thread_note::UNCLEAR;
 use super::unseen::hole;
 use super::windows::{covered, crossings};
 use super::{Given, Res, stop};

@@ -332,7 +332,7 @@ fn a_picture_with_a_thin_line_along_an_edge_has_it_as_an_arc() {
     let pic = painted(&all);
     let ink = pic.ink(255, 3);
     let pieces = ink.pieces().unwrap();
-    let trace = super::traced(&pic, ink, pieces, 255).unwrap();
+    let trace = super::traced(&pic, ink, pieces, 255, (&pic, 1.0), 1.0).unwrap();
     let is_thin = |b: &&Bow| b.weight.is_none_or(|w| w < 3.0) && (b.sweep - 0.3).abs() < 0.02;
     assert_eq!(trace.bows.iter().filter(is_thin).count(), 1);
 }

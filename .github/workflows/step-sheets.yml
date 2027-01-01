@@ -1,0 +1,25 @@
+# The second maker of drawings (#415): sheets of parts of our own from STEP files. Each has the sizes that give its volume, is refused
+# without any one of them, and says nothing false. The only job that needs build123d (Apache-2.0); the geometry kernel below it, Open CASCADE, is LGPL-2.1 with an exception. Both are only tools of this test,
+# and nothing of them is in this repository or in what people install (docs/decisions/415-kernel-for-tests.md).
+# No required check: it starts only for a change of these files.
+name: Step sheets
+on:
+  push:
+    branches: [main]
+    paths: ["tools/roundtrip/step_*.py", "tools/roundtrip/test_step_*.py", "tests/sheets/**", ".github/workflows/step-sheets.yml"]
+  pull_request:
+    paths: ["tools/roundtrip/step_*.py", "tools/roundtrip/test_step_*.py", "tests/sheets/**", ".github/workflows/step-sheets.yml"]
+permissions: {contents: read}
+jobs:
+  sheets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Install build123d
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --only-binary :all: build123d==0.15.0 nanocct==8.0.2.2
+      - run: '"$RUNNER_TEMP/venv/bin/python" -I tools/roundtrip/test_step_sheets.py'
+      - run: '"$RUNNER_TEMP/venv/bin/python" -I tools/roundtrip/test_step_true.py'

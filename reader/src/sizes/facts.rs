@@ -190,7 +190,7 @@ pub fn sheet_facts(page: &Page, sizes: &Sizes) -> SheetFacts {
         views,
         projection: projection(page),
         tolerance: tolerance::tolerance(sizes),
-        sheets: sheets::sheets(sizes),
+        sheets: sheets::sheets(sizes, page.scanned),
         parts: parts::parts(sizes),
     }
 }

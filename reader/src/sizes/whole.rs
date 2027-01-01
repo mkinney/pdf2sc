@@ -35,7 +35,7 @@ patterns! {
     /// A metric thread and the number behind its X, when no word says that this is a depth.
     METRIC = new(r#"^M(\d+(?:[.,]\d+)?) ?[X×] ?(\d+(?:[.,]\d+)?)(?![\d.,]| ?(?:MM|")? ?(?:DEEP|DP\b|DEPTH|LG\b|LONG))"#);
     /// A thread without the letters of its series: nothing but its two numbers says that it is one.
-    PAIR = new(r"^(#?)((?:\d+[ -])?\d+[/⁄]\d+|\d{{1,2}}) ?- ?(\d{{1,2}})(?: ?-? ?[123][AB])?$");
+    PAIR = new(r"^(#?)((?:\d+[ -])?\d+[/⁄]\d+|\d{{1,2}}) ?- ?(\d{{1,2}})(?: ?-? ?[123][AB])?(?: THRU(?: ALL)?)?$");
     NUMBERED_ALONE = new(r"^{NUMBERED}$");
     SOME_ANGLES = new(r"^\d{{1,3}} ?[X×] ?[\d.,]+ ?°$");
     TYPICAL = new(r"(?<![A-Z])TYP(?![A-Z])");

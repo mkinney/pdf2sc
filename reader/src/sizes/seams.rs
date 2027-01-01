@@ -63,7 +63,8 @@ pub struct Statements<'a> {
     pub(super) arrows: Arrows,
     pub(super) named: Named,
     pub(super) taken: Taken,
-    pub(super) crowded: HashSet<usize>,
+    /// The texts that find their lines when the others have theirs.
+    pub(super) late: HashSet<usize>,
     pub(super) is_of_sheet: Vec<bool>,
     pub(super) is_text: Vec<bool>,
     pub(super) items: Vec<Item>,
@@ -75,7 +76,8 @@ pub struct Places<'a> {
     pub(super) seen: Seen<'a>,
     pub(super) named: Named,
     pub(super) taken: Taken,
-    pub(super) crowded: HashSet<usize>,
+    /// The texts that find their lines when the others have theirs.
+    pub(super) late: HashSet<usize>,
     pub(super) is_of_sheet: Vec<bool>,
     pub(super) is_text: Vec<bool>,
     pub(super) items: Vec<Item>,

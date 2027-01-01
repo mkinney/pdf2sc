@@ -82,7 +82,7 @@ fn a_typed_thickness_beside_the_one_of_the_file_is_said() {
 fn only_sizes_that_are_there_are_promised() {
     let sizes = |bytes: &[u8]| {
         let (design, summary, rows) = open(bytes, &json!({}));
-        let there = design["params"].as_array().map_or(0, Vec::len);
+        let there = crate::tests::sizes_there(&design);
         (there, summary, rows)
     };
     let none = flat(|sizes| {
@@ -117,6 +117,12 @@ fn only_sizes_that_are_there_are_promised() {
     }
 }
 
+/// What the report says of the dimensions in the sketch of that file (#359).
+const IN_THE_SKETCH: [&str; 2] = [
+    "A change of 2 sizes moves nothing: the others say them",
+    "Or extrude the sketch: it has the dimensions of the drawing",
+];
+
 /// One sentence, and no row of zeros.
 #[test]
 fn a_thickness_beyond_any_size_is_refused() {
@@ -127,7 +133,8 @@ fn a_thickness_beyond_any_size_is_refused() {
     // In this file the unit is only filled in.
     let unit = "Check the unit: mm was filled in, and nobody has chosen it";
     let scale = "Check the sketches: their scale is not sure";
-    assert_eq!(rows, [first, unit, scale]);
+    assert_eq!(rows[..3], [first, unit, scale]);
+    assert_eq!(rows[3..], IN_THE_SKETCH);
 }
 
 /// The page fills in the unit of the drawing before. Only when a person chose it, or the drawing says it, a sketch is sure.
@@ -246,8 +253,9 @@ fn a_thickness_of_next_to_nothing_is_refused() {
             summary.ends_with("open this file again and type its thickness."),
             "{mm}: {summary}"
         );
+        assert_eq!(rows[3..], IN_THE_SKETCH);
         assert_eq!(
-            rows,
+            rows[..3],
             [
                 "No part: the thickness that you typed is too small.",
                 "Check the unit: mm was filled in, and nobody has chosen it",

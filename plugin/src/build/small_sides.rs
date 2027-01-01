@@ -16,7 +16,7 @@ use crate::file::{Dimension, File, Kind};
 /// Points: less is the rounding of a file, also of one that is exact.
 const LEAST: f64 = 0.025;
 /// Points: in an exact file the ends of two lines that meet are not further apart, and a level line is level to this.
-const EXACT: f64 = 0.004;
+pub(super) const EXACT: f64 = 0.004;
 /// Points: the places of a size have two digits after the point.
 const WRITTEN: f64 = 0.011;
 /// Points: so long the smallest side is on the larger sheet, clear of each limit of the builder.
@@ -24,7 +24,7 @@ const CLEAR: f64 = 2.0;
 /// Times: a sheet is not looked at larger than this. The rounding of its file grows too.
 const MOST: f64 = 32.0;
 /// With more such sides it is a drawing of something else, such as letters or a thread.
-const MANY: usize = 24;
+pub(super) const MANY: usize = 24;
 
 /// What is drawn so small.
 #[derive(Clone, Debug)]
@@ -38,7 +38,7 @@ pub struct Small {
 }
 
 /// How far a side goes along the paper's x and its y.
-fn reach((a, b): &Line) -> [f64; 2] {
+pub(super) fn reach((a, b): &Line) -> [f64; 2] {
     [(a[0] - b[0]).abs(), (a[1] - b[1]).abs()]
 }
 
@@ -147,6 +147,10 @@ fn each_point(file: &mut File, go: &dyn Fn(P) -> P) {
         *tip = go(*tip);
         *back = [tip[0] + off[0], tip[1] + off[1]];
     }
+    for corners in &mut file.signs {
+        corners.iter_mut().for_each(to);
+    }
+    file.in_cells.iter_mut().flatten().for_each(to);
     if let Some(s) = &mut file.drawing.scale {
         to(&mut s.from);
         to(&mut s.to);
@@ -308,36 +312,32 @@ impl Small {
 
     /// Which sides these are, for a person: in which view, by its place on the sheet, and how far each goes aside.
     pub fn told(&self, file: &File) -> String {
-        self.in_words(file, self.sides.iter())
+        words(file, self.sides.iter())
     }
 
     /// The same of the slanted ones alone, for who wants no guess. None when there is none.
     pub fn asked(&self, file: &File) -> Option<String> {
-        Some(self.in_words(file, self.slanted())).filter(|t| !t.is_empty())
+        Some(words(file, self.slanted())).filter(|t| !t.is_empty())
     }
+}
 
-    fn in_words<'a>(
-        &self,
-        file: &File,
-        sides: impl Iterator<Item = &'a (Line, [f64; 4])>,
-    ) -> String {
-        let page = [0.0, 0.0, file.drawing.page.width, file.drawing.page.height];
-        let mut all: Vec<String> = Vec::new();
-        for ((a, b), bounds) in sides {
-            let by = reach(&(*a, *b))
-                .into_iter()
-                .filter(|by| is_small(*by, *bounds));
-            let by = by.fold(f64::INFINITY, f64::min);
-            let [x, y] = [0, 1].map(|k| (a[k].min(b[k]) - bounds[k]).max(0.0));
-            let text = format!(
-                "in the view {}, <{x:.2}> from its left end and <{y:.2}> from its upper end, {by:.2} points of the paper aslant",
-                super::frame::place(*bounds, page)
-            );
-            if !all.contains(&text) {
-                all.push(text);
-            }
+/// Where these sides are: each with its view between these bounds, and how far it goes aside on the paper.
+pub(super) fn words<'a>(file: &File, sides: impl Iterator<Item = &'a (Line, [f64; 4])>) -> String {
+    let page = [0.0, 0.0, file.drawing.page.width, file.drawing.page.height];
+    let times = file.drawing.larger.unwrap_or(1.0);
+    let mut all: Vec<String> = Vec::new();
+    for ((a, b), bounds) in sides {
+        let by = reach(&(*a, *b)).into_iter().filter(|by| *by > EXACT);
+        let by = by.fold(f64::INFINITY, f64::min) / times;
+        let [x, y] = [0, 1].map(|k| (a[k].min(b[k]) - bounds[k]).max(0.0));
+        let text = format!(
+            "in the view {}, <{x:.2}> from its left end and <{y:.2}> from its upper end, {by:.2} points of the paper aslant",
+            super::frame::place(*bounds, page)
+        );
+        if !all.contains(&text) {
+            all.push(text);
         }
-        all.truncate(4);
-        on_part(&all.join("; "), &file.drawing)
     }
+    all.truncate(4);
+    on_part(&all.join("; "), &file.drawing)
 }

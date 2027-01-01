@@ -9,7 +9,7 @@ use pdf2sc_plugin::assume::Taken;
 use pdf2sc_plugin::build::given::Turn;
 use pdf2sc_plugin::build::page::{Line, P};
 use pdf2sc_plugin::build::turned_reading::Round;
-use pdf2sc_plugin::file::{Dimension, File};
+use pdf2sc_plugin::file::{Dimension, File, Kind};
 use pdf2sc_plugin::plate::Plate;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -67,6 +67,15 @@ pub fn plate(file: &File, plate: &Plate) -> Value {
     out
 }
 
+/// The depth of a drill or the angle of its point, in words. None for a size that can stand alone.
+fn of_drill(d: &Dimension) -> Option<String> {
+    let value = d.value.filter(|_| d.of_thread)?;
+    match d.kind {
+        Kind::Angle => Some(format!("the point of a drill: {value}\u{b0}")),
+        _ => Some(format!("a drill, {value} {} deep", d.unit?.sign())),
+    }
+}
+
 /// All sizes that no text gives and the lines show, in one list.
 pub fn lengths(new: &[Dimension], taken: &[Taken]) -> Value {
     let many = taken.len();
@@ -82,8 +91,10 @@ pub fn lengths(new: &[Dimension], taken: &[Taken]) -> Value {
     let mut out = ask("lengths", &text, &[], &choices);
     let ends = new.iter().flat_map(|d| d.points.iter().take(2));
     out["points"] = json!(ends.collect::<Vec<_>>());
-    // `whole` goes into the mark of the size: what the lines measure, and what was taken for it.
-    let item = |(d, t): (&Dimension, &Taken)| json!({"kind": d.kind, "text": d.text, "value": d.value, "points": d.points, "whole": t.whole});
+    // `whole` goes into the mark of the size: what the lines measure, and what was taken for it. `says`: what the page shows and does
+    // not take. The work of the page has no place for the depth of a drill and the angle of its point, each with its thread. After the
+    // yes nothing else is missing, and the rules take both themselves, as on a sheet without a list.
+    let item = |(d, t): (&Dimension, &Taken)| json!({"kind": d.kind, "text": d.text, "value": d.value, "points": d.points, "whole": t.whole, "says": of_drill(d)});
     out["items"] = json!(new.iter().zip(taken).map(item).collect::<Vec<_>>());
     out
 }

@@ -94,6 +94,21 @@ pub fn scale_with(v: &View, sizes: &[&Given], stated: Option<f64>) -> Scale {
     })
 }
 
+/// Whether a view whose sizes do not agree can be stretched one way: its longest size along the paper's x and its longest one along y do
+/// not say the same scale, or there is none along one of them. An angle in such a view is not the true one.
+pub fn can_be_stretched(v: &View, sizes: &[&Given]) -> bool {
+    let all = all(v, sizes);
+    let [x, y] = [0, 1].map(|k| longest(all.iter().filter(|c| c.along[k])));
+    x.zip(y).is_none_or(|(x, y)| {
+        let by = x.mm / x.points;
+        !near(
+            y.points * by,
+            y.mm,
+            LIMIT * (1.0 + y.points / x.points) * by,
+        )
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -192,6 +207,19 @@ mod tests {
         // 0.2 points of the paper are 0.4 mm of this part, and a little more for the long one.
         assert!(!is_wrong(&[wide(200.0), part(80.4)]));
         assert!(is_wrong(&[wide(200.0), part(80.7)]));
+    }
+
+    #[test]
+    fn a_view_is_stretched_when_its_two_ways_have_two_scales() {
+        let stretched = |sizes: &[Given]| {
+            let sizes: Vec<&Given> = sizes.iter().collect();
+            can_be_stretched(&view(), &sizes)
+        };
+        // One size that does not fit its line stretches nothing.
+        assert!(!stretched(&[wide(200.0), high(100.0), part(90.0)]));
+        assert!(stretched(&[wide(200.0), high(104.0), part(80.0)]));
+        // Nobody knows it.
+        assert!(stretched(&[wide(200.0), part(90.0)]));
     }
 
     #[test]

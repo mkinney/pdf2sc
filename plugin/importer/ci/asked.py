@@ -86,7 +86,7 @@ def line():
 
 # How the first line begins, the question with STOP, the volume, and a row of the report.
 SHEETS = {
-    "plate": (plate, "Built as one flat plate, 10 mm thick.", "it could be a flat plate", THICK * (LONG * HIGH - WINDOW[2] * WINDOW[3]) - rod(8, THICK), "View 3 at the right, about 10 mm wide"),
+    "plate": (plate, "Built as one flat plate, 10 mm thick.", "it could be a flat plate", THICK * (LONG * HIGH - WINDOW[2] * WINDOW[3]) - rod(8, THICK), "Compare view 3 at the right, about 10 mm wide"),
     "many": (many, "Built, but 50 sizes were missing: they are measured from the lines.", "but its lines show them", THICK * LONG * HIGH - len(HOLES) * rod(4, THICK), " sizes: measured from the "),
     "line": (line, "Built although one line does not fit: View ", "one line does not fit the others", (80 * 10 + 30 * 10) * 20, "one line does not fit it. Is it right?"),
 }

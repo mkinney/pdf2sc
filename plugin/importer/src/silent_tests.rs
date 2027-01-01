@@ -139,7 +139,7 @@ fn a_solid_part_that_is_made_from_tube_is_marked() {
     }
 }
 
-/// Lines in the empty middle of the plate, thinner than its edges. The row about them is there each time.
+/// Lines in the empty middle of the plate, thinner than its edges. Only then a row asks about them (#358).
 #[test]
 fn a_line_inside_of_a_view_marks_the_part_when_it_can_be_an_edge() {
     let line = |[a, b, c, d]: [f64; 4]| format!("\n0.5 w [] 0 d {a} {b} m {c} {d} l S");
@@ -173,7 +173,7 @@ fn a_line_inside_of_a_view_marks_the_part_when_it_can_be_an_edge() {
     ] {
         let (is, rows) = is_marked(onto(sheet(), &more));
         let row = |r: &[String; 2]| r[0].contains("inside of the front view: ");
-        assert!(rows.iter().any(row), "{what}: {rows:#?}");
+        assert_eq!(rows.iter().any(row), is_asked, "{what}: {rows:#?}");
         assert_eq!(is, is_asked, "{what}: {rows:#?}");
     }
 }

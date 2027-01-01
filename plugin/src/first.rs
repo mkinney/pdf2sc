@@ -93,7 +93,9 @@ pub fn first(file: &mut File, why: &Stop, open: &Open) -> First {
     let measured = measure(file, open.middle).ok();
     let new = file.dimensions.split_off(given);
     let can = measured.is_some();
-    if let Some(taken) = measured.filter(|_| open.lines) {
+    // What belongs to a thread is taken without a yes. A list of nothing else would come again after it.
+    let stands_alone = new.iter().any(|d| !d.of_thread);
+    if let Some(taken) = measured.filter(|_| open.lines && stands_alone) {
         // One length alone the person types.
         if !(open.length && taken.len() < 2 && why.gap.is_some()) {
             return First::Lines(new, taken);

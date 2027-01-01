@@ -5,11 +5,13 @@ use super::agree::{Common, agreed, is_nothing, together};
 use super::areas::Why;
 use super::gather::{Finder, LONE_X, NAMED, Said, TABLE, Used, is_strong, is_whole, short};
 use super::ground::Ground;
-use super::letters::tidy;
+use super::letters::{readable, tidy};
 use super::limited::{Around, is_of_a_kind};
 use super::rows::Changes;
 use super::run::Run;
 use super::statement::{For, LONG, Rule, Statement, statement};
+use super::title_values::can_be;
+use super::unclear::doubts_of;
 use super::{Note, Size, Unit};
 use std::collections::HashSet;
 use std::fmt;
@@ -35,6 +37,8 @@ pub enum Open {
     Limited,
     /// It names another unit than the rest of the sheet.
     Unit,
+    /// It was read from a picture, and a sign of it was not clear.
+    Unclear,
 }
 
 impl fmt::Display for Open {
@@ -48,6 +52,7 @@ impl fmt::Display for Open {
             Self::Two => "the sheet says more than one thing",
             Self::Limited => "these words can limit it to some sizes",
             Self::Unit => "the sheet names more than one unit",
+            Self::Unclear => "a sign of it was not clear on the picture",
         })
     }
 }
@@ -315,6 +320,38 @@ pub fn general_of(
         None => questions.extend(finder.sides(&sure, !limits.is_empty())),
     }
     questions.append(&mut finder.questions);
+    // In the name of a standard each letter counts, in a row of values only what can change a number.
+    let is_unclear = |u: &&&Used| {
+        let its = u.ids().into_iter();
+        let mut its = its.flat_map(|i| doubts_of(&runs[i], runs, ground));
+        its.any(|d| u.s.standard.is_some() || d.is_of_number())
+    };
+    let unclear: Vec<&Used> = sure.iter().filter(is_unclear).copied().collect();
+    if !unclear.is_empty() {
+        let text = finder.words_of(&unclear);
+        let one = Question {
+            text: short(&text),
+            why: Open::Unclear,
+            says: None,
+            from: finder.whole(&unclear, &text),
+        };
+        questions.insert(0, one);
+    }
+    // On a picture a rule with a sign that was not read can say something else than the one that is taken.
+    let unread = |i: &usize| {
+        let text = tidy(&runs[*i].text);
+        let s = statement(&readable(&text));
+        let is_rule = s.speaks || !s.rules.is_empty() || NAMED.is(&text);
+        let is_same = || (sure.iter()).any(|u| can_be(&text, &tidy(&runs[u.id].text)));
+        ground.pictured && others[*i] == Some(Why::Strange) && is_rule && !is_same()
+    };
+    let unread = (0..runs.len()).filter(|i| is_short(i) && unread(i) && !changes.has(runs, *i));
+    questions.extend(unread.map(|i| Question {
+        text: short(&readable(&tidy(&runs[i].text))),
+        why: Open::Unclear,
+        says: None,
+        from: vec![i],
+    }));
     questions.truncate(ASKED);
     out.from.extend(asked(&questions));
     out.questions = questions;

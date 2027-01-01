@@ -22,10 +22,13 @@ jobs:
       - run: python3 scripts/test_ahead.py
       - run: python3 scripts/test_download.py
       - run: python3 scripts/test_text_only.py
-      - run: python3 tests/sheets/test_make.py
-      - run: python3 tests/sheets/test_old.py
-      - run: for so in causes plates levels crowded meeting leftout eitherway bent; do python3 tests/sheets/test_$so.py || exit 1; done
-      - run: python3 tests/sheets/test_notes.py && python3 tests/sheets/test_judge.py
+      # One after another they took more than four of the five minutes. Each writes to a folder of its own only.
+      - name: The tests of the made-up sheets, four at a time, the longest first, and the time of each
+        run: |
+          one() { start=$SECONDS; said=$(python3 "tests/sheets/test_$1.py" 2>&1); ended=$?; printf 'test_%s: ended with %s after %s s\n%s\n' "$1" "$ended" "$((SECONDS - start))" "$said"; return "$ended"; }
+          export -f one
+          printf '%s\n' make meeting plates dual old notes levels crowded eitherway settled tapped worded causes leftout bent judge |
+            xargs -P 4 -I{} bash -c 'one {}'
       - run: python3 tests/plain/test_make.py && python3 tests/bars/test_make.py && python3 -I tests/one-or-several/test_check.py && python3 -I tests/one-or-several/check.py
       - run: python3 tests/charts/test_charts.py
       - run: python3 tests/charts/test_cases.py && python3 tests/charts/test_standards.py
@@ -36,7 +39,7 @@ jobs:
       - name: No slice uses more of a later slice than slices/ahead.txt says (#328)
         run: python3 scripts/ahead.py HEAD^1
       # The list of free drawings with a model (#115). The run over the drawings themselves needs their sources: no part of CI.
-      - run: python3 tools/roundtrip/test_free_sheets.py
+      - run: python3 tools/roundtrip/test_free_sheets.py && python3 tools/roundtrip/test_step_judge.py
   # "Send a drawing": the page, the Worker and the fetching side in Cloudflare's local simulator, no account.
   send:
     needs: changes
@@ -53,10 +56,8 @@ jobs:
       # Ubuntu keeps `unshare` from people who are not root; the maintainer's tool needs it to shut off the network.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: python3 send/test/test_fetch.py
-  # The SolidCraft plugin (#7): built and tested without a window. The file that SolidCraft installs is packed
-  # once, here. The jobs after this one run side by side on what it holds, on three systems, and none builds it again.
-  # Nothing is released here.
-  pack:
+  # The lint and the tests of the plugin's code, beside `pack`, which came to 7 of its 10 minutes with them.
+  code:
     needs: changes
     if: needs.changes.outputs.text_only != 'true'
     runs-on: ubuntu-latest
@@ -77,6 +78,23 @@ jobs:
           cargo clippy --locked --lib --target wasm32-unknown-unknown -- -D warnings
           cargo clippy --locked --package pdf2sc-page --lib --target wasm32-unknown-unknown -- -D warnings
       - run: cargo test --locked --workspace
+  # The SolidCraft plugin (#7): built and tested without a window. The file that SolidCraft installs is packed
+  # once, here. The jobs after this one run side by side on what it holds, on three systems, and none builds it again.
+  # Nothing is released here.
+  pack:
+    needs: changes
+    if: needs.changes.outputs.text_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run: {working-directory: plugin}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.99.1
       - name: Install solidcraft-cli and wasm-tools, checked by their sums
         run: sh ci/install-tools.sh "$RUNNER_TEMP/tools"
       - run: python3 -I ci/test_release.py
@@ -229,27 +247,12 @@ jobs:
     with:
       all: ${{ github.event_name == 'push' }}
   # The PDF reader and the importer that opens a PDF in SolidCraft (#166). It is in no release yet.
-  # Side by side: `rust` has the tests of the code, `compare` the page's reader against the Rust reader, and `open` what SolidCraft
-  # does with the importer.
+  # Side by side: `rust` has the lint and the tests of the code, in three jobs (rust.yml), `compare` the page's reader against the Rust
+  # reader, and `open` what SolidCraft does with the importer (open.yml).
   rust:
     needs: changes
     if: needs.changes.outputs.text_only != 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
-      - name: Install Rust
-        run: |
-          rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
-          rustup default 1.99.1
-      - run: cargo fmt --all --check
-      - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
-      - name: Clippy on the part that only the WebAssembly build has
-        run: |
-          cargo clippy --locked --package pdf2sc-importer --lib --target wasm32-unknown-unknown -- -D warnings
-          cargo clippy --locked --package pdf2sc-reader-page --lib --target wasm32-unknown-unknown -- -D warnings
-      - run: cargo test --locked --workspace --all-features
+    uses: ./.github/workflows/rust.yml
   compare:
     needs: reader
     runs-on: ubuntu-latest
@@ -282,51 +285,8 @@ jobs:
   open:
     needs: changes
     if: needs.changes.outputs.text_only != 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
-      - name: Install Rust
-        run: |
-          rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
-          rustup default 1.99.1
-      - name: Install solidcraft-cli and wasm-tools, checked by their sums
-        run: sh plugin/ci/install-tools.sh "$RUNNER_TEMP/tools"
-      - name: Each third party part of the importer and of the reader for the page has its notice
-        run: python3 -I plugin/ci/notices.py plugin/importer pdf2sc-importer
-      - run: sh plugin/importer/package.sh target/pdf2sc-open
-      - name: Compile it once for all starts of SolidCraft after this (#328)
-        run: python3 -I plugin/ci/precompile.py target/pdf2sc-open "$RUNNER_TEMP/compiled"
-      - run: solidcraft-cli plugin check target/pdf2sc-open
-      - name: SolidCraft opens drawings with it, and says why it does not open others
-        run: solidcraft-cli plugin test target/pdf2sc-open --require-cases
-      - name: The part of each drawing has the volume and the sizes that are known, or there is none and a reason
-        run: python3 plugin/importer/ci/test_import.py target/pdf2sc-open "$RUNNER_TEMP/import"
-      # For a person who wants to try it in the window.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: pdf2sc-open
-          path: |
-            target/pdf2sc-open/
-            !target/pdf2sc-open/tests/
-          if-no-files-found: error
-          retention-days: 30
-      - name: Home drawings, the simplest parts that a person at home draws, give their part (#301)
-        run: python3 plugin/importer/ci/test_plain.py target/pdf2sc-open "$RUNNER_TEMP/plain"
-      - name: The family of home drawings, 208 sheets of 13 simple parts, against the list of what gives no part yet (#301)
-        run: python3 plugin/importer/ci/test_family.py target/pdf2sc-open "$RUNNER_TEMP/family"
-      # Last, because a change of the reader makes it red more often than the others.
-      # All pairs run once a day: made-up-sheets.yml.
-      - name: Untidy made-up sheets, each part once and each style once, against the list of what is not right yet (#266)
-        run: python3 plugin/importer/ci/test_styles.py target/pdf2sc-open "$RUNNER_TEMP/made-up" --small
-      - name: Made-up sheets on which not each shape is a view of the part (#301), blocks that look like a flat plate from above (#382), parts whose places have different heights (#362), sheets with far more lines than the part has (#367), those of #373 to #375, and numbers at the end of a bent line (#419)
-        run: for so in causes plates levels crowded laid bent; do python3 plugin/importer/ci/test_$so.py target/pdf2sc-open "$RUNNER_TEMP/$so" || exit 1; done
-      - name: Whole parts, each with one thing that a drawing standard allows, against the list of what is not right yet (#301)
-        run: python3 -I tests/charts/whole/run.py target/pdf2sc-open
-      - name: Sheets that were made to get a wrong part, 24 of 138, against the list of those that do (#301)
-        run: python3 tests/hunt/run.py target/pdf2sc-open "$RUNNER_TEMP/hunt" --small
-      - run: for so in "--small" "--small --stop" "--floors 40"; do python3 -I tests/bars/run.py target/pdf2sc-open "$(mktemp -d)" $so || exit 1; done # small slanted sides (#78)
+    uses: ./.github/workflows/open.yml
+    with: {parts: '["1", "2", "3"]'}
   # The same file on the other systems that people have (#130), with solidcraft-cli from its official release.
   systems:
     needs: pack
@@ -372,7 +332,7 @@ jobs:
   tested:
     # Also when the run is cancelled: a skipped job would count as passed. Not for a change of text: it packs nothing.
     if: ${{ always() && needs.changes.outputs.text_only != 'true' }}
-    needs: [changes, rules, pack, plugin, roundtrip, rust, reader, signs, compare, open, systems]
+    needs: [changes, rules, code, pack, plugin, roundtrip, rust, reader, signs, compare, open, systems]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -380,7 +340,7 @@ jobs:
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          if [ "$RESULTS" != "success success success success success success success success success success success" ]; then
+          if [ "$RESULTS" != "success success success success success success success success success success success success" ]; then
             echo "::error::not all passed: $RESULTS"
             exit 1
           fi

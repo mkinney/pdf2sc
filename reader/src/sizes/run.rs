@@ -160,6 +160,14 @@ impl Run {
         all.map(|(i, l)| (i, l.map(|p| self.local(p)))).collect()
     }
 
+    /// Does this sign stand in it, or in a text that it has taken?
+    pub fn says(&self, sign: char) -> bool {
+        let more = [&self.after, &self.second].into_iter().flatten();
+        let limits = [&self.limits, &self.pair].into_iter().flatten().flatten();
+        let mut all = more.chain(limits).chain([&self.text]);
+        all.any(|t| t.contains(sign))
+    }
+
     pub fn has_digit(&self) -> bool {
         self.text.chars().any(|c| c.is_ascii_digit())
     }

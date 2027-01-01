@@ -162,9 +162,10 @@ fn no_part(file: &Value) {
     let features = design["features"].as_array().unwrap();
     assert!(features.iter().all(|f| f["type"] == "sketch"));
     assert_eq!(instead["views"], json!(features.len()));
-    let sizes = design["params"].as_array().unwrap().len();
-    assert_eq!(instead["sizes"], json!(sizes));
-    assert!(sizes > 0 && !features.is_empty());
+    let all = design["params"].as_array().unwrap().iter();
+    let (own, sizes): (Vec<_>, Vec<_>) = all.partition(|p| p["model"] == true);
+    assert_eq!(instead["sizes"], json!(sizes.len()));
+    assert!(own.len() * sizes.len() * features.len() > 0);
 }
 
 /// The person has chosen the unit, and the drawing says another one: the page hands that over, for the file does not have it.

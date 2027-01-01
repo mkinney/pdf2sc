@@ -1,0 +1,1 @@
+- One value with its line, one test: 146 made-up cases say what each size measures. Nothing that is read changes ([#525](https://github.com/mkinney/pdf2sc/issues/525)).

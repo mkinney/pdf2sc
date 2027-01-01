@@ -2,7 +2,7 @@
 """Lines and branches that ran, by slice and by file, from the .lcov files of cover.sh (#328).
 python3 tools/measure/cover_report.py [--json out.json] [--unreached out.md] <name>=<file.lcov> ...
 
-The slices are those of slices/today.txt; a file in none of its lines is "outside". Tests are left out: a file that is
+The slices are those of slices/today.tsv; a file in none of its lines is "outside". Tests are left out: a file that is
 `#[cfg(test)] mod x;` in its parent, and what follows `#[cfg(test)]` and `mod tests {` in a file. The list of what no
 stage reached is made from the last .lcov, in lines: whole functions (those whose name stands nowhere else in the code, and
 those that only unreached code calls) and pieces of functions that ran. A piece is called a guard when its first line
@@ -14,8 +14,11 @@ import collections
 import json
 import pathlib
 import re
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import one_slice  # noqa: E402
 CODE = ("reader/src/", "reader/page/src/", "plugin/src/", "plugin/importer/src/", "plugin/page/src/", "plugin/save/src/")
 ORDER = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "10b", "11", "12", "road", "outside"]
 GIVES_UP = re.compile(r"^\s*(return\b|continue\b|break\b|None\b|Err\(|_ => (None|return|continue|\{\}|\(\)|false|Err)|\}\s*else\s*\{\s*$)")
@@ -23,14 +26,7 @@ GIVES_UP = re.compile(r"^\s*(return\b|continue\b|break\b|None\b|Err\(|_ => (None
 
 def slices():
     """{file: slice}"""
-    of = {}
-    for line in (ROOT / "slices/today.txt").read_text(encoding="utf-8").splitlines():
-        if line.strip() and not line.startswith("#"):
-            head, files = line.split(":")
-            name, folder = head.split()
-            for f in files.split():
-                of[f"{folder}/{f}"] = name
-    return of
+    return one_slice.listed(ROOT)[0]
 
 
 def slice_of(path, of):

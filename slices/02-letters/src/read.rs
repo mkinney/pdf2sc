@@ -34,8 +34,8 @@ enum Left {
     Line,
     /// A sign alone that nothing leads: the whole page decides whether it is handed on.
     Alone(Box<Alone>),
-    /// The row and the small marks that were put to it are to be read apart.
-    Apart,
+    /// The row and these small marks that were put to it are to be read apart.
+    Apart(Vec<usize>),
     /// With the box of each of its signs: a text beside one of them gets a mark.
     Shape(Vec<Area>),
 }
@@ -138,7 +138,7 @@ impl Reader {
                 && !cut.rings[0].is_empty()
                 && host(&cut.signs[0])
             {
-                return Err(Left::Apart);
+                return Err(Left::Apart(row.guests.clone()));
             }
             let rest = self.line(sheet, &cut);
             // Where what is left cannot be read either, the line ran through a text: the whole row stays, marked.
@@ -159,7 +159,10 @@ impl Reader {
                 turned.extend(as_two(sheet, &row));
             }
             let read = turned.into_iter().map(|row| (self.line(sheet, &row), row));
-            let mut read = read.filter(|(l, _)| l.is_sure() && l.letters() != line.letters());
+            // A ± on its head has the outline of a ↧: as it stands on the sheet it says which of them it is.
+            let level = line.letters();
+            let same = |turned: &str| turned == level || (turned == "↧" && level == "±");
+            let mut read = read.filter(|(l, _)| l.is_sure() && !same(&l.letters()));
             if let Some((turned, as_turned)) = read.next() {
                 if line.is_sure() {
                     other = Some(turned.letters());
@@ -174,21 +177,12 @@ impl Reader {
         }
         let (row, frame) = (&row, row.frame);
         let alone = row.signs.len() == 1 && !row.lines.placed;
-        // Small marks were put to this row, and without them not more than half of its signs are sure: it can be lines
-        // of the drawing. The row and its marks are read apart.
-        let guest = |pieces: &Vec<usize>| pieces.iter().any(|p| row.guests.contains(p));
-        let hosts = || line.signs.iter().zip(&row.signs).filter(|(_, p)| !guest(p));
-        // A bar is sure beside a sign that is sure and no bar.
-        let firm = hosts().any(|(s, _)| s.sure && !s.bare);
-        let (all, sure) = (
-            hosts().count(),
-            hosts().filter(|(s, _)| s.sure && firm).count(),
-        );
-        let framed = row.rings.iter().any(|r| !r.is_empty());
-        // One sign in its ring with a mark put to it that makes no text with it: the mark is the tick of a line.
-        if !row.guests.is_empty() && (!framed || all == 1) && 2 * sure <= all {
-            return Err(Left::Apart);
+        // Small marks were put to this row that do not belong to it: they are read apart.
+        let strangers = row.strangers(&line.signs);
+        if !strangers.is_empty() {
+            return Err(Left::Apart(strangers));
         }
+        let framed = row.rings.iter().any(|r| !r.is_empty());
         // A bar (true) or a shape that is not known (false) which stands alone and which nothing leads.
         let mut lone: Option<bool> = None;
         if alone && let [one] = line.signs.as_mut_slice() {
@@ -256,6 +250,7 @@ impl Reader {
             coarse: line.pixels.is_some_and(|p| p < COARSE),
             faint: line.pixels.is_some_and(|p| p < FAINT),
             framed,
+            parted: row.parted,
             crossed: row.crossed || sheet.crossed(&row.signs.concat(), &frame, cap),
         });
         let lost = line.signs.iter().zip(&row.signs);
@@ -333,11 +328,11 @@ impl Reader {
                     Err(Left::Shape(areas)) => shapes.extend(areas),
                     Err(Left::Alone(one)) => alone.push(*one),
                     Err(Left::Line) => {}
-                    Err(Left::Apart) => {
+                    Err(Left::Apart(marks)) => {
                         rows_read -= 1;
-                        again.extend(&row.guests);
                         let span = |which: &[usize]| sheet.span(which, &row.frame);
-                        waiting.push(row.without_guests(&span));
+                        waiting.push(row.without(&marks, &span));
+                        again.extend(marks);
                     }
                 }
             }

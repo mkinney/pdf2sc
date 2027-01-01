@@ -63,7 +63,7 @@ pub struct Joined {
     pub items: Vec<Item>,
     pub done: Done,
     pub head: Vec<usize>,
-    pub callouts: Vec<Vec<usize>>,
+    pub callouts: Vec<super::note_count::Callout>,
     pub lines: Option<Lines>,
 }
 

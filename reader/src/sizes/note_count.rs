@@ -1,6 +1,6 @@
 //! How often a hole is there holds for every row of its note (#534): `2X Ø9 THRU` over `⌴ Ø14 ↧6` are two holes and two counterbores.
 //! Only a row that says that it is of the same hole, and can be it by its size, takes the count. One with a count of its own keeps it,
-//! and one with a leader of its own begins another note.
+//! and one with another leader than the rows above it asks: it can be of another hole.
 //! Provenance: original code. Which drill fits a thread: pitches.rs. How much a reamer takes away: "Fundamentals of Machine Tools", TC
 //! 9-524, US Department of the Army, October 1996, page 4-24, https://archive.org/details/tc9-524, read 2027-01-01: 1/64 in for machine
 //! reamers from 1/2 to 1 in, less for smaller ones, and more for larger ones, without a number.
@@ -20,6 +20,7 @@ patterns! {
     THROUGH = any_case(r"\b(?:THRU|THROUGH|DURCH)\b");
     DRILLED = any_case(r"\bDRILL(?:ED)?\b");
     REAMED = any_case(r"\bREAM(?:ED)?\b");
+    BORED = any_case(r"\bBORED?\b");
 }
 
 /// What a reamer takes away at most, and the largest one for which that is known, in inches.
@@ -37,6 +38,8 @@ enum Made {
 /// What a row of a note says about a hole.
 struct Row {
     made: Option<Made>,
+    /// With the word BORE, and no counterbore.
+    bored: bool,
     through: bool,
     /// A counterbore or a countersink.
     wider: bool,
@@ -72,16 +75,25 @@ impl Row {
             (REAMED.is(&text), Made::Reamed),
             (DRILLED.is(&text), Made::Drilled),
         ];
+        let wider = main.words.iter().any(named);
         Some(Self {
             made: made.into_iter().find(|m| m.0).map(|m| m.1),
+            bored: !wider && BORED.is(&text),
             through: THROUGH.is(&text),
-            wider: main.words.iter().any(named),
+            wider,
             deep: item.more.iter().any(about_depth),
             only_deep,
             value: main.value.filter(|_| hole),
             unit: unit.or(main.unit),
             width: thread.then(|| width(&upper(&tidy(&text)))).flatten(),
         })
+    }
+
+    /// Both drilled, both reamed, both bored: these are two holes, whatever their sizes. A counterbore or a depth says more about one.
+    fn is_made_as(&self, other: &Self) -> bool {
+        let same = self.made.is_some() && self.made == other.made;
+        let is_hole = |row: &Self| !row.wider && !row.only_deep;
+        is_hole(self) && is_hole(other) && (same || (self.bored && other.bored))
     }
 
     /// Does this row say more about the hole of `head`, and can both be one hole by their sizes?
@@ -162,24 +174,29 @@ impl Row {
     }
 }
 
-/// The notes with more than one row, by `Item::id`, each from the top down. `tops`: for each item, which text its note begins with. A row
-/// with a leader of its own begins another note: a list of holes.
-pub fn callouts(items: &[Item], tops: &[usize], leaders: &[Leader]) -> Vec<Vec<usize>> {
+/// The texts of a note from the top down, each by its `Item::id`, and whether it has another leader than those above it.
+pub type Callout = Vec<(usize, bool)>;
+
+/// The notes with more than one row. `tops`: for each item, which text its note begins with. A row with another leader than the rows
+/// above it can begin another note, as in a list of holes. The only leader of a note is that of all its rows, at whichever it ends.
+pub fn callouts(items: &[Item], tops: &[usize], leaders: &[Leader]) -> Vec<Callout> {
     let mut order: Vec<usize> = (0..items.len()).collect();
     order.sort_by(|a, b| items[*b].run.y.total_cmp(&items[*a].run.y));
-    let mut all: Vec<(Vec<usize>, HashSet<usize>)> = Vec::new();
-    let mut last: HashMap<usize, usize> = HashMap::new();
+    let mut all: Vec<(Callout, HashSet<usize>)> = Vec::new();
+    let mut places: HashMap<usize, usize> = HashMap::new();
     for i in order {
         let own = leaders_at(&items[i].run, leaders);
-        let at = last.get(&tops[i]).copied();
-        let at = at.filter(|n| own.is_empty() || !own.is_disjoint(&all[*n].1));
-        let at = at.unwrap_or(all.len());
+        let at = *places.entry(tops[i]).or_insert(all.len());
         if at == all.len() {
             all.push((Vec::new(), HashSet::new()));
-            last.insert(tops[i], at);
         }
-        all[at].0.push(items[i].id);
-        all[at].1.extend(own);
+        let (rows, above) = &mut all[at];
+        let is_other = !own.is_empty() && !above.is_empty() && own.is_disjoint(above);
+        if is_other {
+            above.clear();
+        }
+        rows.push((items[i].id, is_other));
+        above.extend(own);
     }
     let rows = all.into_iter().map(|one| one.0);
     rows.filter(|rows| rows.len() > 1).collect()
@@ -191,31 +208,35 @@ fn doubts_of_count(head: &Reading) -> Vec<Doubt> {
     head.doubts.iter().filter(of_count).cloned().collect()
 }
 
-/// `callouts`: the texts of each note by their `Item::id`, from the top down. Each size has the texts beside it already: a count
-/// of its own can be one of them. `unit`: of the sheet.
-pub fn hand_down(items: &mut [Item], callouts: &[Vec<usize>], unit: Option<Unit>) {
+/// Each size has the texts beside it already: a count of its own can be one of them. `unit`: of the sheet.
+pub fn hand_down(items: &mut [Item], callouts: &[Callout], unit: Option<Unit>) {
     let places: HashMap<usize, usize> = items
         .iter()
         .enumerate()
         .map(|(i, item)| (item.id, i))
         .collect();
     for callout in callouts {
-        let rows: Vec<usize> = callout
-            .iter()
-            .filter_map(|id| places.get(id).copied())
-            .collect();
-        let mut head: Option<(usize, Row)> = None;
+        let place = |(id, is_other): &(usize, bool)| Some((*places.get(id)?, *is_other));
+        let rows: Vec<(usize, bool)> = callout.iter().filter_map(place).collect();
+        // The place of the first row of a hole, and all its rows so far.
+        let mut hole: (usize, Vec<Row>) = (0, Vec::new());
         // A row that counts otherwise stood between: for what comes below it, nobody can tell.
         let mut unlike = false;
-        for i in rows {
+        // So can nobody when this row, or one above it, has another leader than the first one.
+        let mut apart = false;
+        for (i, is_other) in rows {
+            apart |= is_other;
             let Some(row) = Row::of(&items[i], unit) else {
                 continue;
             };
-            let Some((top, _)) = head.as_ref().filter(|(_, top)| row.is_of(top)) else {
-                (head, unlike) = (Some((i, row)), false);
+            let is_of = hole.1.first().is_some_and(|head| row.is_of(head));
+            let has_its_own = is_other && is_counted(&items[i].main);
+            if !is_of || has_its_own || hole.1.iter().any(|other| row.is_made_as(other)) {
+                (hole, unlike, apart) = ((i, vec![row]), false, false);
                 continue;
-            };
-            let first = &items[*top].main;
+            }
+            hole.1.push(row);
+            let first = &items[hole.0].main;
             let unclear = first.doubts.iter().any(|d| matches!(d, Doubt::Count(_)));
             if !is_counted(first) || unclear {
                 continue;
@@ -228,6 +249,8 @@ pub fn hand_down(items: &mut [Item], callouts: &[Vec<usize>], unit: Option<Unit>
                     unlike = true;
                     items[i].main.doubt(said);
                 }
+            } else if apart {
+                items[i].main.doubt(said);
             } else if !unlike {
                 (items[i].main.count, items[i].main.counted) = (count, true);
                 // Whether it is there so often too is answered now.

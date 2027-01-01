@@ -39,6 +39,7 @@ class Form:
     stray: bool = False  # a number that belongs to nothing stands at a short line beside the view
     threads: tuple = ()  # at which places the hole has a thread
     leads: int | None = None  # the second row has a leader of its own, to this place
+    row: int = 0  # at which row the leader of the note ends
     thread, body = SIZES["mm"], "block"
     end, through, point, wide = "even", True, False, "wider"  # of the threads, as in tapped.py
 
@@ -93,6 +94,8 @@ FORMS = {
                          ((f"{HEAD}\nM6X1 THRU", 0, "right"),), "mark", threads=(1, 3), leads=1),
     # The sheet contradicts its note.
     "one-drawn": Form("two holes, and only one is drawn with the counterbore", (BORED, PLAIN), ((f"{HEAD}\n{BORE}", 0, "right"),), "question"),
+    "one-drawn-low": Form("the same, and the leader ends at the row of the counterbore", (BORED, PLAIN), ((f"{HEAD}\n{BORE}", 0, "right"),), "question", row=1),
+    "one-drawn-two-leaders": Form("the same, and each of the two rows has a leader, to another hole", (PLAIN, BORED), ((f"{HEAD}\n{BORE}", 0, "right"),), "mark", leads=1),
     "three-said": bored("three are said, and two are drawn", f"3X {DIA}9 THRU", BORE, comes="question"),
     "more-below": bored("two holes, and four counterbores are said", HEAD, f"4X {BORE}", comes="question"),
 }
@@ -136,11 +139,11 @@ class Counted(Tapped):
     def round(self, one, rows, nth):
         Rows.round(self, one, rows, nth)
         if self.form.leads is not None:
-            self.lead(AT[self.form.unit][self.form.leads], self.ends, self.form.thread.drill / 2 * self.k)
+            self.lead(AT[self.form.unit][self.form.leads], self.ends, self.form.holes[self.form.leads][0][0] / 2 * self.k)
 
     def leader(self, one, rows, nth, half, lines):
-        self.ends = super().leader(one, rows, nth, half, lines)
-        return self.ends
+        self.ends = x, y = super().leader(one, rows, nth, half, lines)
+        return x, y + 1.5 * self.look["size"] * self.form.row
 
     def lead(self, at, end, r):
         """The leader of the second row, from the round at this place. `end`: of the leader of the first row."""

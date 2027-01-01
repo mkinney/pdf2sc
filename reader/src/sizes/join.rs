@@ -7,7 +7,7 @@ use super::doubt::Doubt;
 use super::geometry::{along, around, box_of, cross, dot, holds, minus};
 use super::ground::Ground;
 use super::leaders::Circle;
-use super::note_count::callouts;
+use super::note_count::{Callout, callouts};
 use super::pairs::{Open, Pair};
 use super::reading::{Reading, Sort};
 use super::run::{Run, over};
@@ -258,12 +258,18 @@ fn part(up: &mut [Option<usize>], items: &[Item], leaders: &[Leader]) {
     }
 }
 
+/// For each text the first one of its callout.
+fn tops_of(up: &[Option<usize>]) -> Vec<usize> {
+    let top = |i: usize| (0..8).fold(i, |i, _| up[i].unwrap_or(i));
+    (0..up.len()).map(top).collect()
+}
+
 pub struct Candidates {
     pub list: Vec<Candidate>,
     /// Of each item the first one of the callout that it stands in.
     pub head: Vec<usize>,
     /// See `note_count::callouts`.
-    pub callouts: Vec<Vec<usize>>,
+    pub callouts: Vec<Callout>,
 }
 
 /// All places where a size could be measured, the best first. `more`: other texts that can stand in a callout; `None`: each
@@ -279,15 +285,11 @@ pub fn candidates(
     if let Some(more) = more {
         runs.extend(more);
         up = above(&runs);
-        part(&mut up, items, &drawn.leaders);
     }
-    let top = |mut i: usize| {
-        for _ in 0..8 {
-            i = up[i].unwrap_or(i);
-        }
-        i
-    };
-    let tops: Vec<usize> = (0..runs.len()).map(top).collect();
+    // Also those that `part` takes apart: such a row asks whether the count above it is its own (#534).
+    let callouts = callouts(items, &tops_of(&up), &drawn.leaders);
+    part(&mut up, items, &drawn.leaders);
+    let tops = tops_of(&up);
     let mut rows = vec![Vec::new(); runs.len()];
     let mut sized = vec![Vec::new(); runs.len()];
     for (i, t) in tops.iter().enumerate() {
@@ -302,7 +304,6 @@ pub fn candidates(
         first.unwrap_or(i)
     };
     let head: Vec<usize> = (0..items.len()).map(head).collect();
-    let callouts = callouts(items, &tops, &drawn.leaders);
     let mut list = Vec::new();
     for (i, item) in items.iter().enumerate().filter(|(_, i)| i.main.is_size()) {
         let r = &item.run;

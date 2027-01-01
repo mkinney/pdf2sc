@@ -53,7 +53,7 @@
   {"name": "worded", "about": "Their notes in other words (#372)", "needs": ["open"], "job": "open-3",
    "merge": {"run": "python3 plugin/importer/ci/test_worded.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 136, "minutes": 0.47, "most": 2}},
   {"name": "counted", "about": "Hole notes that say in one row only how many holes there are (#534)", "needs": ["open"], "job": "open-3",
-   "merge": {"run": "python3 plugin/importer/ci/test_counted.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 52, "minutes": 0.3, "most": 2}},
+   "merge": {"run": "python3 plugin/importer/ci/test_counted.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 56, "minutes": 0.3, "most": 2}},
   {"name": "settled", "about": "Notes that settle the depth (#371)", "needs": ["open"], "job": "open-3",
    "merge": {"run": "python3 plugin/importer/ci/test_settled.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 178, "minutes": 0.72, "most": 2}},
   {"name": "crowded", "about": "Sheets with far more lines than the part has: on a merge each crowd on each part, and those of #457 (#367)", "needs": ["open"], "job": "open-3",

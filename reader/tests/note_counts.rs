@@ -173,7 +173,32 @@ fn a_hole_that_cannot_be_the_same_one_does_not_take_the_count() {
         ("\\33010 REAM", "\\3306 THRU", false),
         ("\\3309 THRU", "C'BORE \\3308 X 6 DEEP", false),
         ("M10X1.5 THRU", "C'BORE \\3309 X 6 DEEP", false),
+        // Made in the same way, they are two holes, whatever their sizes.
+        ("\\33010 DRILL THRU", "\\3309.8 DRILL THRU", false),
+        ("\\33010 DRILL THRU", "\\3309.61 DRILL THRU", false),
+        ("\\33010 DRILL THRU", "\\3309.6 DRILL THRU", false),
+        ("\\3306.5 DRILL THRU", "\\3306.35 DRILL THRU", false),
+        ("\\3309.8 REAM THRU", "\\33010 REAM THRU", false),
+        ("\\33010 REAM THRU", "\\3309.8 REAM THRU", false),
+        ("\\3309 BORE THRU", "\\33014 BORE X 6 DEEP", false),
+        ("\\33014 BORE X 6 DEEP", "\\3309 BORE THRU", false),
+        // The word in a counterbore is none of these.
+        ("\\3309 BORE THRU", "C'BORE \\33014 X 6 DEEP", true),
     ]);
+}
+
+/// The second drill is made as the row above it, and not as the first row.
+#[test]
+fn of_two_drills_below_a_reamer_or_a_thread_only_the_first_is_of_its_hole() {
+    for (head, first, other) in [
+        ("2X \\33010 REAM THRU", "9.8", "9.7"),
+        ("2X M10X1.5 THRU", "8.5", "8.6"),
+    ] {
+        let rows = [first, other].map(|d| format!("\\330{d} DRILL THRU"));
+        let all = sheet(2, &[head, &rows[0], &rows[1]]);
+        assert_eq!(said(&all, &format!("Ø{first}")), (2, true), "{head}");
+        assert_eq!(said(&all, &format!("Ø{other}")), (1, false), "{head}");
+    }
 }
 
 /// The drill of a thread is wider than its core and narrower than its outside (docs/decisions/62-tap-drill.md): 4.917 and 6 for M6X1.
@@ -231,20 +256,56 @@ fn a_drill_is_smaller_than_its_reamer_by_the_usual_allowance() {
     ]);
 }
 
-/// Two holes, one below the other, and a row of text at the leader of each. By their sizes they could be one hole.
+/// The only leader of a note is that of all its rows, at whichever of them it ends.
+#[test]
+fn the_row_at_which_the_only_leader_ends_does_not_matter() {
+    let (x, y) = (120.0, 230.0);
+    let all = [HOLE, "C'BORE \\33014 X 6 DEEP", "CSK \\33016"];
+    for n in 2..=all.len() {
+        for at in 0..n {
+            let mut out = arm(x, y, 14.0) + &round(x, y, 9.0);
+            out += &(round(x, y - 45.0, 14.0) + &round(x, y - 45.0, 9.0));
+            for (i, row) in all[..n].iter().enumerate() {
+                let up = 13.0 * (at as f64 - i as f64);
+                out += &text(row, x + 57.0, y - 3.5 + up);
+            }
+            let read = read(&out);
+            for wide in &["Ø14", "Ø16"][..n - 1] {
+                assert_eq!(said(&read, wide), (2, true), "{wide}, row {at} of {n}");
+            }
+        }
+    }
+}
+
+/// Two holes, one below the other, and a row of text at the leader of each. By their sizes they could be one hole, so the row asks.
 #[test]
 fn a_row_with_a_leader_of_its_own_does_not_take_the_count() {
     let (x, y) = (120.0, 230.0);
     let (tip, down) = (x + 14.0, y - 45.0);
-    for (own, count) in [(false, 2), (true, 1)] {
+    for (own, low, name, count) in [
+        (false, "M6X1 THRU", "M6X1", 2),
+        (true, "M6X1 THRU", "M6X1", 1),
+        (false, "C'BORE \\33014 X 6 DEEP", "Ø14", 2),
+        (true, "C'BORE \\33014 X 6 DEEP", "Ø14", 1),
+        // This one cannot be the hole above it, and does not ask.
+        (true, "\\3309 THRU", "Ø9", 1),
+    ] {
         let mut out = arm(x, y, 14.0) + &round(x, down, 14.0);
         out += &text("2X \\3305 THRU", x + 57.0, y - 3.5);
-        out += &text("M6X1 THRU", x + 57.0, y - 16.5);
+        out += &text(low, x + 57.0, y - 16.5);
         if own {
             let (bend, end) = (tip + 20.0, x + 54.0);
             out += &format!("{tip} {down} m {bend} {down} l {end} {} l S\n", y - 13.0);
             out += &head(tip, down, -1.0);
         }
-        assert_eq!(second(&read(&out), "M6X1 THRU"), count, "{own}");
+        let all = read(&out);
+        let note = all.notes.iter().find(|n| n.text.starts_with(name));
+        let (its, doubts) = note.map_or_else(
+            || (one(&all, name).count, &one(&all, name).doubts),
+            |n| (n.count, &n.doubts),
+        );
+        assert_eq!(its, count, "{low} {own}");
+        let asks = doubts.iter().any(|d| matches!(d, Doubt::TimesToo(..)));
+        assert_eq!(asks, own && name != "Ø9", "{low} {own}");
     }
 }

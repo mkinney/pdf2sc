@@ -161,6 +161,7 @@ mod zero_edge;
 mod zero_lines;
 mod zero_meant;
 mod zero_rows;
+mod zero_slant;
 mod zones;
 
 pub use agree::Common;

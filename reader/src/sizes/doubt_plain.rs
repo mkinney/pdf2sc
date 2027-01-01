@@ -46,6 +46,9 @@ impl Doubt {
             Self::TwoZeros => {
                 "It fits more than one place: from two zeros, or to two parts of its line. Look from where to where it is measured."
             }
+            Self::OnlyBend => {
+                "It fits only the place where its line bends, and the line leads on to another place at the part. Look which one is meant."
+            }
             Self::ZeroUnproved => {
                 "It is measured from the zero of its row, and nothing on the sheet confirms the length. Look from where it is measured."
             }

@@ -104,6 +104,8 @@ pub enum Doubt {
     OtherZero,
     /// It fits two zeros at different places, or at two pieces of its line.
     TwoZeros,
+    /// It fits a zero only from where its line bends, and the line goes on from there to another place at the part.
+    OnlyBend,
     /// Nothing says the scale, so nothing confirms from which zero it is measured.
     ZeroUnproved,
     /// It does not either, and a line under it says why.

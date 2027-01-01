@@ -27,7 +27,7 @@ jobs:
         run: |
           one() { start=$SECONDS; said=$(python3 "tests/sheets/test_$1.py" 2>&1); ended=$?; printf 'test_%s: ended with %s after %s s\n%s\n' "$1" "$ended" "$((SECONDS - start))" "$said"; return "$ended"; }
           export -f one
-          printf '%s\n' make meeting plates dual old notes levels crowded eitherway settled tapped worded causes leftout judge |
+          printf '%s\n' make meeting plates dual old notes levels crowded eitherway settled tapped worded causes leftout slant_first judge |
             xargs -P 4 -I{} bash -c 'one {}'
       - run: python3 tests/plain/test_make.py && python3 tests/bars/test_make.py && python3 -I tests/one-or-several/test_check.py && python3 -I tests/one-or-several/check.py
       - run: python3 tests/charts/test_charts.py

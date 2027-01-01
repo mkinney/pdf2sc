@@ -69,8 +69,8 @@ class Layout:
                 s["row"] = 0
             down = FIRST + ROW * look.high * n if n else 6
             right = 14 + LETTER * max(len(look.text(s)) for s in calls) if calls else 6
-            right = max(right, 8 + 16 * len(sides)) if sides else right
-            margins[view] = {"left": FIRST + ROW * look.high * m if m else 6, "right": right, "down": 6 if self.is_up(view) else down, "up": down if self.is_up(view) else 10}
+            right = max(right, 8 + 16 * look.side * len(sides)) if sides else right
+            margins[view] = {"left": FIRST + ROW * look.high * look.side * m if m else 6, "right": right, "down": 6 if self.is_up(view) else down, "up": down if self.is_up(view) else 10}
             room = margins[view]
             for list_, ends, near, far in ((across, (u[0], u[1]), "left", "right"), (upright, (v[0], v[1]), "down", "up")):
                 for s in list_:  # the middle of a large arc can lie beside the part, and a short size has its number there
@@ -274,7 +274,7 @@ def dimension(layout, s, sizes):
             out["kind"] = {"faces": {k: {"body": body, "index": p["face"]} for k, p in zip("ab", chosen)}}
         else:
             out["kind"] = {"linear": {"a": grip(chosen[0]), "b": grip(chosen[1]), "direction": "horizontal" if s["across"] else "vertical"}}
-        away = FIRST + ROW * look.high * s["row"]
+        away = FIRST + ROW * look.high * (1 if s["across"] else look.side) * s["row"]
         low, high = s["reach"]
         middle = [(low + high) / 2, (d if up else c)] if s["across"] else [a, (low + high) / 2]
         x, y = layout.on_paper(s["view"], *middle)
@@ -289,7 +289,7 @@ def dimension(layout, s, sizes):
         out["kind"] = {"cylinder": {"face": {"body": body, "index": s["face"]}}}
         mine.sort(key=lambda t: t["value"])
         x, y = layout.on_paper(s["view"], b, (c + d) / 2)
-        out["line_through_mm"] = [x + 12 + 16 * [t is s for t in mine].index(True), y]
+        out["line_through_mm"] = [x + (12 + 16 * [t is s for t in mine].index(True)) * look.side, y]
         return out
     out["kind"] = {"radial": {"edge": {"body": body, "index": s["edge"]}, "diameter": s["kind"] == "diameter"}}
     mine = sorted((t for t in sizes if t["view"] == s["view"] and "spots" in t), key=lambda t: t["spot"]["centre"][1])

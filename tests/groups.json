@@ -48,6 +48,9 @@
    "paths": ["tools/roundtrip/look*", "tools/roundtrip/sheet.py", "tools/roundtrip/sheet_look.py", "tools/roundtrip/test_looks.py"],
    "merge": {"run": "python3 tools/roundtrip/test_looks.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 21, "minutes": 0.25, "most": 1},
    "daily": {"run": "python3 tools/roundtrip/test_looks.py \"$PACKAGE\" \"$SCRATCH\" --chance $((SEED * 360 + PART * 120)) 120", "least": 70, "minutes": 1.4, "times": 3}},
+  {"name": "cadcraft-looks", "about": "Eight sheets by CADCraft that show something new, against the list of what each gives today; and the list of its looks (#566)", "needs": ["open"], "job": "open-2",
+   "paths": ["tests/cadcraft/**", "tools/roundtrip/cadcraft_*", "tools/roundtrip/test_cadcraft.py"],
+   "merge": {"run": "python3 -I tools/roundtrip/test_cadcraft.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 8, "minutes": 0.1, "most": 1}},
   {"name": "tapped", "about": "Tapped holes from the side (#371)", "needs": ["open"], "job": "open-3",
    "merge": {"run": "python3 plugin/importer/ci/test_tapped.py \"$PACKAGE\" \"$SCRATCH\"", "sheets": 128, "minutes": 0.63, "most": 2}},
   {"name": "worded", "about": "Their notes in other words (#372)", "needs": ["open"], "job": "open-3",
@@ -236,6 +239,9 @@
   {"name": "depth", "about": "Slices 10 and 10b: no sheet is wrong without a mark, whole or damaged", "needs": ["rust"], "workflow": "features-slice.yml",
    "daily": {"run": "(cd slices/10b-depth && cargo build --locked --release --example depth)\npython3 -I slices/10b-depth/sheets/score.py\npython3 -I slices/10b-depth/sheets/score.py --damage", "sheets": null, "minutes": 2.4}},
   {"name": "letters", "about": "Slice 2: no sign and no word is wrong without a mark but those of the list, on sheets whole and damaged", "needs": ["rust", "fonts"], "workflow": "letters-slice.yml",
-   "daily": {"run": "cargo build --locked --release -p pdf2sc-letters --example ask\npython3 -I slices/02-letters/tests/doors.py pack\npython3 -I slices/02-letters/tests/run.py doors\npython3 -I slices/02-letters/tests/alike.py\npython3 -I slices/02-letters/tests/sheets.py pack\npython3 -I slices/02-letters/tests/run.py sheets --known slices/02-letters/tests/known.txt\npython3 -I slices/02-letters/tests/damage.py --seed 1\npython3 -I slices/02-letters/tests/run.py sheets --damaged 1 --known slices/02-letters/tests/known.txt", "sheets": null, "minutes": 6.5}}
+   "daily": {"run": "cargo build --locked --release -p pdf2sc-letters --example ask --example read_file\npython3 -I slices/02-letters/tests/doors.py pack\npython3 -I slices/02-letters/tests/run.py doors\npython3 -I slices/02-letters/tests/alike.py\npython3 -I slices/02-letters/tests/own/test_own.py\npython3 -I slices/02-letters/tests/own/run.py\npython3 -I slices/02-letters/tests/sheets.py pack\npython3 -I slices/02-letters/tests/run.py sheets --known slices/02-letters/tests/known.txt\npython3 -I slices/02-letters/tests/damage.py --seed 1\npython3 -I slices/02-letters/tests/run.py sheets --damaged 1 --known slices/02-letters/tests/known.txt", "sheets": null, "minutes": 6.5}},
+  {"name": "own-values-new", "about": "Slice 2: values of our own in the patterns of real sheets, with seeds that no day had before. A find is no fault of the commit: it goes into the fixed set (#529)", "needs": ["rust", "fonts"],
+   "paths": ["slices/02-letters/tests/own/**"],
+   "daily": {"run": "cargo build --locked --release -p pdf2sc-letters --example ask --example read_file\npython3 -I slices/02-letters/tests/own/run.py --new 3000 --start $((SEED * 3000 + 1)) --jobs \"$WORKERS\"", "sheets": 3000, "minutes": 3.5, "count": "^(\\d+) values, "}}
  ]
 }

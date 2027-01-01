@@ -345,8 +345,8 @@ def sample(host, name, why, plates):
         from_draftforge(host, name, MEASURE)
     elif name == PIN:
         the_step_pin(host)
-    elif name.startswith("plain/") or why is None and name.startswith(("bars/", "one-or-several/")):
-        return  # test_plain.py and tests/bars/run.py compare each with its part; one-or-several/README.md says what is not
+    elif name.startswith("plain/") or why is None and name.startswith(("bars/", "cadcraft/", "one-or-several/")):
+        return  # test_plain.py, tests/bars/run.py and test_cadcraft.py compare each with its part; one-or-several/README.md says what is not
     elif why is None:
         assert name == SHOP or name in BY_EDGES, f"{name}: its volume is not known here"
         path = ROOT / "tests" / name

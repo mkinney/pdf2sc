@@ -80,9 +80,7 @@ A trouble that keeps the reader of pictures from finding the lines of real pictu
 | `worn-heads` | a clean picture of the screen, 130 to 200 dots per inch: each second arrow head is worn to a lump that has grown together with the line at its tip |
 | `zero-edge-seen` | a clean picture of the screen of a sheet as in `zero-edge`. The `0` is not read there, because a hole looks like one: see [zero_edge_seen.rs](../../reader/tests/zero_edge_seen.rs) |
 
-How many lines of a picture are found as one piece, by their kind: `cargo run --release -p pdf2sc-reader --features picture --example lines` ([#565](https://github.com/mkinney/pdf2sc/issues/565)). It paints 20 sheets at 150 dots per inch in four looks; `-- --full` takes 110 sheets in four resolutions and eight looks, and `-- --least 65` fails when fewer of 100 dashed lines are whole.
-
-On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`.
+How many lines of a picture are found as one piece, by their kind: `cargo run --release -p pdf2sc-reader --features picture --example lines` ([#565](https://github.com/mkinney/pdf2sc/issues/565)). It paints 20 sheets at 150 dots per inch in four looks; `-- --full` takes 110 sheets in four resolutions and eight looks, and `-- --least 65` fails when fewer of 100 dashed lines are whole. On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`.
 
 Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there.
 

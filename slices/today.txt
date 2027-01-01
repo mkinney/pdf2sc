@@ -4,8 +4,8 @@
 # A test file `x_tests.rs` and a folder `x/` go with `x.rs`. What stands in no line belongs to no slice.
 
 1 reader/src: blots.rs clip.rs comments.rs enlarge.rs lib.rs loose.rs opaque.rs packed.rs page.rs pen.rs picture.rs shapes.rs sight.rs stairs.rs unpack.rs upright.rs work.rs
-1 reader/src/scan: arrows.rs axes.rs blunt.rs closed.rs continued.rs crowd.rs dots.rs ends.rs fit.rs floors.rs grey.rs head.rs heavy.rs heights.rs joined.rs leader.rs light.rs lines.rs looks.rs meet.rs mirror.rs open.rs paint.rs pens.rs profile.rs rejoined.rs rhythm.rs round_arrows.rs rounds.rs shade.rs sharp.rs sheet.rs slim.rs specks.rs spent.rs split.rs square.rs thin.rs through.rs tidy.rs tips.rs tones.rs walls.rs wash.rs worn.rs
-1 reader/tests: dashes.rs lines.rs long_texts.rs lost_on_pictures.rs made_pictures.rs refusals.rs rows_of_filters.rs sight.rs upright.rs
+1 reader/src/scan: arrows.rs axes.rs blunt.rs closed.rs continued.rs crowd.rs dots.rs ends.rs fit.rs floors.rs grey.rs head.rs heavy.rs heights.rs held.rs joined.rs leader.rs light.rs lines.rs looks.rs meet.rs mirror.rs open.rs paint.rs pens.rs profile.rs rejoined.rs rhythm.rs round_arrows.rs rounds.rs shade.rs sharp.rs sheet.rs slim.rs specks.rs spent.rs split.rs square.rs thin.rs through.rs tidy.rs tips.rs tones.rs walls.rs wash.rs worn.rs
+1 reader/tests: dashes.rs edges.rs lines.rs long_texts.rs lost_on_pictures.rs made_pictures.rs refusals.rs rows_of_filters.rs sight.rs upright.rs
 
 2 reader/src: numbered.rs own_letters.rs sign_shape.rs
 2 reader/src/sizes: at_ends.rs bits.rs brackets.rs drawn.rs drawn_words.rs filled.rs frame_signs.rs guard.rs letters.rs own_line.rs pictured.rs sign.rs sign_beside.rs square.rs underline.rs

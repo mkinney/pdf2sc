@@ -3,6 +3,7 @@
 //! Provenance: original code.
 
 use super::fit::{cross, dot, minus};
+use super::held::Held;
 use super::lines::Stroke;
 use crate::shapes::{Point, distance};
 
@@ -40,6 +41,8 @@ pub struct Pieces<'a> {
     pub strokes: &'a [Stroke],
     pub dots: &'a [Point],
     pub free: &'a [bool],
+    /// What the ends of the strokes lie at.
+    pub held: &'a Held,
     pub cap: f64,
 }
 
@@ -182,7 +185,13 @@ impl Pieces<'_> {
             return None;
         }
         let (mut from, mut to) = (at, at);
+        // Where another line begins, this one ends: no pen goes on behind the gap (held.rs).
+        let is_gap = |k: usize| {
+            let [a, b] = [&row[k], &row[k + 1]];
+            self.held.is_open((a.k, a.ends[1]), (b.k, b.ends[0]))
+        };
         while from > 0
+            && is_gap(from - 1)
             && self.is_even(gap(from - 1), usual)
             && may_end(from - 1)
             && (from == to || is_whole(from))
@@ -190,6 +199,7 @@ impl Pieces<'_> {
             from -= 1;
         }
         while to + 1 < row.len()
+            && is_gap(to)
             && self.is_even(gap(to), usual)
             && may_end(to + 1)
             && (to == from || is_whole(to))

@@ -73,6 +73,8 @@ mod formula;
 #[cfg(test)]
 mod guessed_unit_tests;
 mod guesses;
+#[cfg(test)]
+mod halves_tests;
 mod holes;
 #[cfg(test)]
 mod holes_tests;

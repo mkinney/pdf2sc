@@ -2,6 +2,7 @@
 //! Provenance: original code; to part a heap of weights where both halves are most alike is common practice.
 
 use super::fit::{cross, dot, minus};
+use super::held::Held;
 use super::lines::{ALIKE, Found, Stroke};
 use super::rhythm::{DASH, Pieces, Row};
 use super::tidy::{level, off};
@@ -60,8 +61,26 @@ impl Pens {
         best.map_or(one, |b| b.1).apart().unwrap_or(one)
     }
 
+    #[cfg(test)]
+    pub const fn with(thin: f64, heavy: f64) -> Self {
+        Self {
+            limit: if heavy > thin {
+                (thin + heavy) / 2.0
+            } else {
+                f64::MAX
+            },
+            thin,
+            heavy,
+        }
+    }
+
     fn apart(self) -> Option<Self> {
         (self.heavy > ALIKE * self.thin).then_some(self)
+    }
+
+    /// Is this the heavy one of two pens? It draws the outline, and no dashes.
+    pub fn is_outline(&self, width: f64) -> bool {
+        self.heavy > self.thin && width >= self.heavy
     }
 
     /// The width of its pen. `None` as weight: it was too short to say, and is taken as thin.
@@ -78,9 +97,18 @@ impl Pens {
 const GAP: f64 = 0.9;
 /// Gaps that are all smaller than this part of the shortest piece are holes that are worn into a plain line.
 const HOLE: f64 = 0.1;
+/// Heights of a capital: and no such hole is wider than this. A dash has wider gaps (rhythm.rs).
+const WORN: f64 = 0.45;
 
-/// Pieces in one row with small gaps between them, in their order.
-fn row_of(strokes: &[Stroke], first: usize, free: &[bool], pens: &Pens, cap: f64) -> Vec<usize> {
+/// Pieces in one row with small gaps between them, in their order. Where another line begins at a gap, the row ends.
+fn row_of(all: &Pieces, first: usize, pens: &Pens) -> Vec<usize> {
+    let Pieces {
+        strokes,
+        free,
+        held,
+        cap,
+        ..
+    } = *all;
     let s = &strokes[first];
     let (way, width) = (s.way(), pens.width(s.weight));
     let on = |p: Point| dot(minus(p, s.a), way);
@@ -104,7 +132,11 @@ fn row_of(strokes: &[Stroke], first: usize, free: &[bool], pens: &Pens, cap: f64
     };
     let fits = |a: usize, b: usize| {
         let gap = span(b)[0] - span(a)[1];
-        gap > 0.05 * cap && gap < GAP * cap
+        let at = |k: usize, u: f64| {
+            let Stroke { a, b, .. } = strokes[k];
+            (k, if on(a) == u { a } else { b })
+        };
+        gap > 0.05 * cap && gap < GAP * cap && held.is_open(at(a, span(a)[1]), at(b, span(b)[0]))
     };
     let (mut from, mut to) = (at, at);
     while from > 0 && fits(all[from - 1], all[from]) {
@@ -126,11 +158,12 @@ fn is_chain(longs: &[f64]) -> bool {
 }
 
 /// Three pieces with even and small gaps between them are drawn by a pen with dashes.
-fn even_row(strokes: &[Stroke], i: usize, free: &[bool], pens: &Pens, cap: f64) -> Option<Row> {
+fn even_row(all: &Pieces, i: usize, pens: &Pens) -> Option<Row> {
+    let Pieces { strokes, cap, .. } = *all;
     if strokes[i].long() >= DASH * cap {
         return None;
     }
-    let pieces = row_of(strokes, i, free, pens, cap);
+    let pieces = row_of(all, i, pens);
     let gaps = pieces.windows(2).map(|p| {
         let [a, b] = [&strokes[p[0]], &strokes[p[1]]];
         let ends = [off([b.a, b.b], a.a), off([b.a, b.b], a.b)];
@@ -143,7 +176,8 @@ fn even_row(strokes: &[Stroke], i: usize, free: &[bool], pens: &Pens, cap: f64) 
     let longs: Vec<f64> = pieces.iter().map(|k| strokes[*k].long()).collect();
     let shortest = longs.iter().copied().fold(f64::MAX, f64::min);
     let dash = match is_chain(&longs) {
-        _ if high < HOLE * shortest => "none",
+        _ if high < (HOLE * shortest).min(WORN * cap) => "none",
+        _ if pens.is_outline(pens.width(strokes[i].weight)) => return None,
         true => "chain",
         false => "dash",
     };
@@ -155,30 +189,21 @@ fn even_row(strokes: &[Stroke], i: usize, free: &[bool], pens: &Pens, cap: f64) 
 }
 
 /// The dashed line that a stroke belongs to: by its rhythm, or by its small gaps, whichever is longer.
-fn dashed(
-    strokes: &[Stroke],
-    dots: &[Point],
-    i: usize,
-    free: &[bool],
-    pens: &Pens,
-    cap: f64,
-) -> Option<Row> {
+fn dashed(all: &Pieces, i: usize, pens: &Pens) -> Option<Row> {
+    let strokes = all.strokes;
     let width = pens.width(strokes[i].weight);
     let same = |o: &Stroke| o.weight.is_none() || pens.width(o.weight) == width;
-    let all = Pieces {
-        strokes,
-        dots,
-        free,
-        cap,
-    };
     let long = |row: &Row| row.pieces.iter().map(|k| strokes[*k].long()).sum::<f64>();
-    let both = [even_row(strokes, i, free, pens, cap), all.row(i, &same)];
+    let by_rhythm = || all.row(i, &same);
+    let by_rhythm = (!pens.is_outline(width)).then(by_rhythm).flatten();
+    let both = [even_row(all, i, pens), by_rhythm];
     let both = both.into_iter().flatten();
     both.max_by(|a, b| long(a).total_cmp(&long(b)))
 }
 
-/// All straight lines with their pens.
-pub fn drawn(strokes: &[Stroke], dots: &[Point], pens: &Pens, cap: f64) -> Vec<Drawn> {
+/// All straight lines with their pens. `held`: what their ends lie at.
+pub fn drawn(found: &Found, held: &Held, pens: &Pens, cap: f64) -> Vec<Drawn> {
+    let strokes = &found.strokes[..];
     let mut free = vec![true; strokes.len()];
     let mut out = Vec::new();
     // Where a dash touches an edge it can lie a little aslant: the others say where the line runs, so they come first.
@@ -189,11 +214,18 @@ pub fn drawn(strokes: &[Stroke], dots: &[Point], pens: &Pens, cap: f64) -> Vec<D
             continue;
         }
         let s = &strokes[i];
+        let all = Pieces {
+            strokes,
+            dots: &found.dots,
+            free: &free,
+            held,
+            cap,
+        };
         let Some(Row {
             pieces: row,
             beyond,
             dash,
-        }) = dashed(strokes, dots, i, &free, pens, cap)
+        }) = dashed(&all, i, pens)
         else {
             free[i] = false;
             out.push(Drawn {
@@ -251,18 +283,21 @@ mod tests {
             weight: None,
             sums: Sums::default(),
         };
-        let all = [
+        let strokes = vec![
             dash(0.0, 9.0, 1.2),
             dash(20.0, 7.0, 0.0),
             dash(37.0, 7.0, 0.0),
             dash(55.0, 11.0, 1.2),
         ];
-        let pens = Pens {
-            limit: f64::MAX,
-            thin: 2.0,
-            heavy: 2.0,
+        let pens = Pens::with(2.0, 2.0);
+        let all = Found {
+            strokes,
+            bows: Vec::new(),
+            dots: Vec::new(),
+            left: 0,
+            margin: false,
         };
-        let [line] = drawn(&all, &[], &pens, 24.0)[..] else {
+        let [line] = drawn(&all, &Held::of(&all.strokes, &[], 24.0, None), &pens, 24.0)[..] else {
             panic!("more than one line");
         };
         assert_eq!(

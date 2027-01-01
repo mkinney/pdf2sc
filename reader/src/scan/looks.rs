@@ -165,7 +165,8 @@ fn level_dashes_make_a_level_line() {
     let pic = painted(&dashes);
     let mut all = traced(&pic);
     made_level(&mut all, &pic);
-    let lines = drawn(&all.strokes, &all.dots, &Pens::of(&all), CAP);
+    let held = &super::held::Held::of(&all.strokes, &all.bows, CAP, None);
+    let lines = drawn(&all, held, &Pens::of(&all), CAP);
     assert_eq!(lines.len(), 1, "{:?}", all.strokes);
     let [a, b] = lines[0].ends;
     assert!(lines[0].dash == "dash" && a[1] == b[1], "{a:?} {b:?}");

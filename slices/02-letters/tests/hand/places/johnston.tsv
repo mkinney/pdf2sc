@@ -1,0 +1,33 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+johnston-gland	69 13 140 80	0	36	size	left:broken	1/8"
+johnston-gland	108 12 175 80	0	30	size	signs,-"	7/8"
+johnston-gland	197 13 227 49	0	22	size	left:line	1/4"
+johnston-gland	247 20 288 80	0	22	size		5/8"
+johnston-gland	95 167 163 214	90	20	size	left:line	1 1/8"
+johnston-gland	233 186 277 235	90	16	size	left:line	1 1/2"
+johnston-gland	122 314 159 360	0	16	size	left:broken	1 7/8"
+johnston-gland	517 15 574 72	0	64	size	left:line	1 1/2"
+johnston-gland	527 179 562 224	27	30	size	left:line	5/8"
+johnston-gland	529 318 562 366	0	14	size	left:line	1 1/8"
+johnston-gland	170 366 590 391	0	24	note		INSIDE GLAND ONE
+johnston-gland	170 406 614 430	0	22	note		BRASS. FIN. ALL OVER.
+johnston-crank-shaft	187 95 219 139	90	40	size	left:line	8"
+johnston-crank-shaft	580 83 661 112	0	30	size	left:line	10"
+johnston-crank-shaft	963 97 998 135	90	48	size	left:line	8"
+johnston-crank-shaft	266 214 300 245	0	14	size	left:line	24"
+johnston-crank-shaft	470 211 511 243	0	30	size	left:line	5"
+johnston-crank-shaft	549 212 582 243	0	30	size	left:line	5"
+johnston-crank-shaft	619 215 670 244	0	33	size	left:line	5"
+johnston-crank-shaft	708 211 742 238	0	18	size	left:line	5"
+johnston-crank-shaft	813 202 843 222	90	14	size	left:line	12"
+johnston-crank-shaft	883 210 995 243	0	30	size	left:line	24"
+johnston-crank-shaft	612 275 643 313	90	20	size	left:line	8"
+johnston-crank-shaft	617 396 697 427	0	18	size		5'-8"
+johnston-crank-shaft	1342 126 1354 135	0	16	size	left:line	8"
+johnston-crank-shaft	1330 210 1387 241	0	33	size	left:line	10"
+johnston-crank-shaft	1439 177 1472 249	90	20	size	left:line	22"

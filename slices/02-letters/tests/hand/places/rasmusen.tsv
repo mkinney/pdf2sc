@@ -1,0 +1,39 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+rasmusen-stuffing-box	1561 70 1622 130	8	44	size		45°
+rasmusen-stuffing-box	353 291 398 343	40	27	size		1/4" R
+rasmusen-stuffing-box	225 603 225 603	0	0	size	left:line	3/4"
+rasmusen-stuffing-box	348 574 379 627	0	40	size		1/4"
+rasmusen-stuffing-box	746 572 800 617	0	40	size		3"
+rasmusen-stuffing-box	1191 672 1230 733	90	30	size	left:line	3 3/8"
+rasmusen-stuffing-box	2353 658 2398 704	90	33	size		1 1/2"
+rasmusen-stuffing-box	2431 657 2479 706	90	36	size		1 7/8"
+rasmusen-stuffing-box	2513 650 2560 712	90	36	size		3 5/8"
+rasmusen-stuffing-box	1708 1007 1839 1202	47	48	size	left:line	1/2" R
+rasmusen-stuffing-box	1787 1276 1845 1326	0	36	size		2 5/8"
+rasmusen-stuffing-box	1750 1353 1803 1414	0	44	size		4 1/4"
+rasmusen-stuffing-box	200 1316 245 1366	0	27	size	whole	9/16"
+rasmusen-stuffing-box	593 1313 667 1362	0	36	size	whole	2 15/16"
+rasmusen-stuffing-box	1020 1318 1052 1372	0	22	size		1/2"
+rasmusen-stuffing-box	617 1426 659 1477	0	53	size		4"
+rasmusen-stuffing-box	1980 61 2236 107	0	48	number		Tap 33/64" hole f
+rasmusen-stuffing-box	2284 62 2437 112	0	22	number		5/8" s{tu}d.
+rasmusen-stuffing-box	1379 1113 1468 1162	0	18	number		9/16" drill
+rasmusen-stuffing-box	1907 1466 2558 1528	0	48	note		MECHANICAL DRA{WI}N
+rasmusen-stuffing-box	1928 1565 2573 1615	0	48	note		PLATE-ISOMETRIC NO. 3.
+rasmusen-stuffing-box	1988 1641 2424 1677	0	33	note		STUFFING BOX. C.I
+rasmusen-stuffing-box	1930 1693 2585 1738	0	44	note		UNIVERSITY OF NEBRASKA
+rasmusen-stuffing-box	2130 1754 2402 1793	0	40	note		LINCOLN.
+rasmusen-stuffing-box	1954 1836 2095 1869	0	33	note		Name.
+rasmusen-stuffing-box	2398 1837 2509 1870	0	33	note		Date.
+rasmusen-stuffing-box	171 1748 1691 1811	0	53	note		Make an isometric drawing only, of the above.
+rasmusen-collar-bushing	241 29 285 77	0	20	size		1/2"
+rasmusen-collar-bushing	238 331 291 492	0	53	size	left:line	7/8"
+rasmusen-collar-bushing	238 440 305 492	0	33	size		1 1/4"
+rasmusen-collar-bushing	63 580 109 608	90	22	size	left:broken	3/16"
+rasmusen-collar-bushing	2 683 54 739	90	20	size		1 1/4"
+rasmusen-collar-bushing	61 693 113 763	90	30	size		1 1/16"

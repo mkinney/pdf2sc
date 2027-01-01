@@ -1,0 +1,135 @@
+# Single cuts that a look at the finished sheets threw out: drawing, level, what it says, its place, why. cut.py leaves them out.
+leeds09-pulley	sign	"	2113 1213 2129 1237	half of the sign is lost, or ink of something else hangs on it
+leeds09-sleeve	sign	"	2781 948 2793 962	half of the sign is lost, or ink of something else hangs on it
+leeds09-sleeve	sign	R	2799 944 2807 953	half of the sign is lost, or ink of something else hangs on it
+clevis	sign	5	1174 587 1185 603	half of the sign is lost, or ink of something else hangs on it
+leeds09-flanged-pin	sign	h	528 801 555 821	half of the sign is lost, or ink of something else hangs on it
+sturtevant-flat-dog	sign	R	785 302 810 329	half of the sign is lost, or ink of something else hangs on it
+rasmusen-stuffing-box	sign	i	469 1771 489 1798	half of the sign is lost, or ink of something else hangs on it
+leeds09-pulley	touch	1/8	2110 1243 2126 1266	a fraction whose bar or upper number is lost
+leeds09-sleeve	touch	1/8	2764 971 2783 993	a fraction whose bar or upper number is lost
+thorne-gland	near	15	559 479 589 505	a fraction whose bar or upper number is lost
+mclain-bearing	touch	75	1248 672 1279 711	a fraction whose bar or upper number is lost
+ontario-z-bar	sign	1	650 1315 673 1335	the bar of the fraction hangs on this number
+sturtevant-cover	sign	1	859 548 875 569	the bar of the fraction hangs on this number
+ontario-z-bar	sign	2	1782 426 1807 453	the bar of the fraction hangs on this number
+rouillion-spool	sign	2	360 558 385 577	the bar of the fraction hangs on this number
+leeds09-sleeve	sign	3	1688 813 1704 831	the bar of the fraction hangs on this number
+sturtevant-cam-bracket	sign	3	840 742 865 766	the bar of the fraction hangs on this number
+sturtevant-cover	sign	3	948 197 970 220	the bar of the fraction hangs on this number
+leeds09-sleeve	sign	4	2106 716 2110 727	the bar of the fraction hangs on this number
+sturtevant-pad-eye	sign	5	387 151 422 178	the bar of the fraction hangs on this number
+sturtevant-pad-eye	sign	5	677 779 698 792	the bar of the fraction hangs on this number
+wilson-flange-plate	sign	5	324 1003 357 1028	the bar of the fraction hangs on this number
+johnston-gland	sign	7	113 18 140 52	the bar of the fraction hangs on this number
+ontario-rib-bracket	sign	7	1128 487 1150 511	the bar of the fraction hangs on this number
+johnston-gland	sign	8	248 50 277 80	the bar of the fraction hangs on this number
+sturtevant-pad-eye	sign	3	924 845 943 860	the bar alone, and the number above it is lost
+johnston-gland	touch	ER	578 408 604 429	a letter of the word is lost
+johnston-gland	word	OVER.	504 407 614 429	a letter of the word is lost
+johnston-gland	row	BRASS. FIN. ALL OVER.	170 406 614 430	a sign of the text is lost or broken
+mclain-bearing	size	1 7/8"	1733 906 1811 974	a sign of the text is lost or broken
+mclain-bearing	size	1.750 ±.001"	1216 509 1281 755	a sign of the text is lost or broken
+rasmusen-stuffing-box	size	1 7/8"	2431 657 2479 706	a sign of the text is lost or broken
+rasmusen-stuffing-box	size	2 15/16"	599 1317 663 1358	a sign of the text is lost or broken
+rasmusen-stuffing-box	size	Tap 33/64" hole f	1980 61 2236 107	a sign of the text is lost or broken
+sturtevant-pad-eye	size	3/8 R.	924 831 989 878	a sign of the text is lost or broken
+thorne-gland	size	1-#5,	32 288 141 354	a sign of the text is lost or broken
+thorne-gland	size	2 3/4"	578 562 635 620	a sign of the text is lost or broken
+leeds09-pulley	word	Sc	2435 522 2479 548	a part of a word
+newyork-web-pulley	word	gle	560 243 596 299	a part of a word
+rasmusen-stuffing-box	word	DRAWIN	2324 1466 2558 1528	a part of a word
+sturtevant-slant-pocket	sign	1	769 636 778 640	the second read could not tell it without its text
+pivot	sign	B	267 632 280 650	the second read could not tell it without its text
+pivot	sign	N	290 358 304 374	the second read could not tell it without its text
+pivot	sign	I	1107 1848 1111 1857	the second read could not tell it without its text
+rasmusen-stuffing-box	sign	4	1561 89 1583 130	the second read without its text says another sign
+pivot	sign	5	580 205 593 220	the second read could not tell it without its text
+mclain-notched-block	sign	1	401 438 420 483	the second read could not tell it without its text
+newyork-web-pulley	sign	3	869 967 885 983	the second read could not tell it without its text
+sturtevant-slant-pocket	sign	1	663 527 668 538	the second read could not tell it without its text
+clevis	sign	R	1129 989 1142 1005	the second read could not tell it without its text
+clevis	sign	1	1081 951 1085 962	the second read could not tell it without its text
+newyork-web-pulley	sign	g	566 274 596 299	the second read without its text says another sign
+pivot	sign	Q	1226 468 1241 486	the second read without its text says another sign
+pivot	sign	8	1277 426 1287 439	the second read could not tell it without its text
+pivot	sign	W	1578 1745 1590 1756	the second read could not tell it without its text
+pivot	sign	8	887 566 900 581	the second read could not tell it without its text
+johnston-gland	sign	D	251 366 275 388	the second read without its text says another sign
+clevis	sign	5	823 894 835 912	the second read without its text says another sign
+pivot	sign	B	1848 878 1861 896	the second read could not tell it without its text
+fox-calendar-back	sign	2	383 195 398 213	the second read without its text says another sign
+pivot	sign	N	2286 1678 2297 1688	the second read could not tell it without its text
+sturtevant-slant-pocket	sign	1	765 839 775 844	the second read could not tell it without its text
+pivot	sign	L	2330 1679 2339 1689	the second read could not tell it without its text
+rasmusen-stuffing-box	sign	i	1439 1135 1445 1151	the second read without its text says another sign
+pivot	sign	N	1591 1745 1601 1755	the second read could not tell it without its text
+rasmusen-stuffing-box	sign	3	2070 61 2085 78	the second read could not tell it without its text
+pivot	sign	5	1278 1098 1291 1115	the second read could not tell it without its text
+clevis	sign	3	1187 478 1198 495	the second read could not tell it without its text
+clevis	sign	5	785 220 797 238	the second read could not tell it without its text
+pivot	sign	8	884 470 897 488	the second read could not tell it without its text
+fox-calendar-back	sign	1	522 191 526 197	the second read could not tell it without its text
+clevis	sign	N	1793 111 1806 126	the second read could not tell it without its text
+rasmusen-stuffing-box	sign	g	1038 1769 1076 1810	the second read without its text says another sign
+pivot	sign	5	1902 849 1915 866	the second read could not tell it without its text
+pivot	sign	A	2250 1678 2260 1688	the second read could not tell it without its text
+pivot	sign	5	985 1272 999 1289	the second read could not tell it without its text
+sturtevant-cam-bracket	sign	1	1016 765 1025 772	the second read could not tell it without its text
+leeds09-pulley	sign	t	2408 521 2422 547	the second read could not tell it without its text
+pivot	sign	5	1010 946 1023 963	the second read could not tell it without its text
+thorne-gland	sign	5	571 479 589 505	the second read could not tell it without its text
+fox-match-scratcher	sign	3	406 181 414 193	the second read could not tell it without its text
+pivot	sign	B	1153 962 1166 979	the second read could not tell it without its text
+pivot	sign	Q	1269 1806 1284 1824	the second read without its text says another sign
+fox-calendar-back	sign	1	267 190 271 198	the second read could not tell it without its text
+clevis	sign	8	1416 394 1435 408	the second read could not tell it without its text
+thorne-gland	sign	4	607 595 632 620	the second read could not tell it without its text
+thorne-piston	sign	6	680 958 712 1006	the second read without its text says another sign
+fox-match-scratcher	sign	o	444 189 455 199	the second read could not tell it without its text
+pivot	sign	B	770 566 784 581	the second read could not tell it without its text
+clevis	sign	S	415 174 426 189	the second read could not tell it without its text
+leeds17-hex-nut	sign	g	1202 810 1229 838	the second read without its text says another sign
+pivot	sign	N	1169 1847 1179 1858	the second read could not tell it without its text
+sturtevant-slant-pocket	sign	1	329 525 335 535	the second read could not tell it without its text
+pivot	sign	5	1133 1092 1145 1108	the second read could not tell it without its text
+pivot	sign	E	1774 1658 1783 1672	the second read could not tell it without its text
+pivot	sign	E	1595 1718 1605 1732	the second read could not tell it without its text
+rasmusen-stuffing-box	sign	s	2336 78 2363 97	the second read could not tell it without its text
+newyork-web-pulley	sign	u	565 177 580 200	the second read could not tell it without its text
+pivot	sign	B	245 208 257 224	the second read without its text says another sign
+newyork-web-pulley	sign	g	802 921 823 957	the second read without its text says another sign
+clevis	sign	5	1299 186 1311 203	the second read could not tell it without its text
+thorne-piston	sign	r	703 1138 723 1159	the second read without its text says another sign
+pivot	sign	A	1567 1745 1577 1755	the second read could not tell it without its text
+leeds09-flanged-pin	sign	b	1225 814 1253 846	the second read could not tell it without its text
+pivot	sign	I	1147 1847 1152 1858	the second read could not tell it without its text
+pivot	sign	N	2355 1678 2365 1687	the second read could not tell it without its text
+pivot	sign	B	657 567 671 583	the second read could not tell it without its text
+pivot	sign	5	581 1087 593 1104	the second read could not tell it without its text
+thorne-gland	sign	6	578 516 594 539	the second read without its text says another sign
+pivot	sign	Q	1287 1806 1302 1824	the second read could not tell it without its text
+pivot	sign	5	1674 1391 1686 1409	the second read could not tell it without its text
+pivot	sign	L	1094 1849 1103 1858	the second read could not tell it without its text
+pivot	sign	5	807 1089 819 1106	the second read could not tell it without its text
+leeds09-pulley	sign	1	2144 1082 2151 1094	the second read could not tell it without its text
+mclain-notched-block	size	3/8"	1090 478 1177 557	half of the inch mark is lost
+leeds09-pulley	number	Drill 13/64"	2105 455 2226 509	half of the inch mark is lost
+rasmusen-stuffing-box	size	2 5/8"	1787 1276 1845 1326	half of the inch mark is lost
+rasmusen-stuffing-box	size	4 1/4"	1750 1353 1803 1414	half of the inch mark is lost
+rasmusen-stuffing-box	size	4"	617 1426 659 1477	half of the inch mark is lost
+thorne-piston	size	2"	923 968 967 1007	half of the inch mark is lost
+wilson-flange-plate	size	1/4"	313 926 383 952	half of the inch mark is lost
+rouillion-spool	size	1/2"	105 1131 146 1173	half of the inch mark is lost
+sturtevant-flat-dog	size	1R.	777 302 815 342	the foot of the R is lost
+mclain-bearing	number	1.750 ±.001"	1216 509 1281 755	the 7 is lost
+rasmusen-stuffing-box	number	Tap 33/64" hole f	1980 61 2236 107	its last word is cut off
+leeds09-pulley	row	Hdlss. Set Sc	2254 521 2479 549	its last word is cut off
+mclain-notched-block	sign	"	1091 478 1100 483	half of the inch mark is lost
+leeds09-pulley	sign	"	2223 455 2226 463	half of the inch mark is lost
+rasmusen-stuffing-box	sign	"	1838 1277 1845 1284	half of the inch mark is lost
+rasmusen-stuffing-box	sign	"	1794 1353 1803 1372	half of the inch mark is lost
+rasmusen-stuffing-box	sign	"	654 1427 659 1433	half of the inch mark is lost
+thorne-piston	sign	"	923 968 932 979	half of the inch mark is lost
+wilson-flange-plate	sign	"	313 926 322 934	half of the inch mark is lost
+rouillion-spool	sign	"	105 1131 112 1140	half of the inch mark is lost

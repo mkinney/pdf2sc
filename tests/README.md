@@ -229,7 +229,7 @@ Real sheets of single parts, for all to use (#4). [public/SHA256SUMS](public/SHA
 
 ## Single parts from old textbooks
 
-39 drawings of one part each from 17 textbooks that were printed before 1931 ([#417](https://github.com/mkinney/pdf2sc/issues/417)), cut out of the scanned page and not repaired. [old-books/README.md](old-books/README.md) says how they were read, what [old-books/truth.json](old-books/truth.json) has, and what the first count gave. [old_books.rs](../reader/tests/old_books.rs) counts them. The Apache-2.0 licence of this repository does not cover them.
+39 drawings of one part each from 17 textbooks that were printed before 1931 ([#417](https://github.com/mkinney/pdf2sc/issues/417)), cut out of the scanned page and not repaired. [old-books/README.md](old-books/README.md) says how they were read, what [old-books/truth.json](old-books/truth.json) has, and what the first count gave. [old_books.rs](../reader/tests/old_books.rs) counts them. The Apache-2.0 licence of this repository does not cover them. The letters cut out of them and of the Navy pictures, for the [test of hand lettering](../slices/02-letters/tests/hand/README.md), are as free as the drawings.
 
 | File | What it shows | Source, figure and page | Licence |
 |---|---|---|---|

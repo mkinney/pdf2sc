@@ -1,0 +1,21 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+wilson-flange-plate	961 497 1050 582	0	36	size		2 7/8"
+wilson-flange-plate	704 254 788 342	90	36	size		4 1/4"
+wilson-flange-plate	773 766 833 849	0	30	size	signs,-"	1 7/16"
+wilson-flange-plate	528 239 602 303	90	30	size		1 3/8"
+wilson-flange-plate	530 464 602 519	90	33	size		1 3/8"
+wilson-flange-plate	580 640 631 711	27	40	size	signs,-"	11/16"
+wilson-flange-plate	516 765 590 847	0	36	size		1 7/16"
+wilson-flange-plate	432 401 490 455	90	30	size	left:line	2 3/4"
+wilson-flange-plate	310 521 371 582	0	30	size	left:line	2 7/8"
+wilson-flange-plate	426 995 479 1036	90	24	size	left:line	7/8"
+wilson-flange-plate	313 926 383 952	90	27	size		1/4"
+wilson-flange-plate	310 978 384 1029	90	33	size		5/8"
+wilson-flange-plate	820 301 877 382	0	33	number		1 1/4"
+wilson-flange-plate	949 415 999 448	0	18	note	signs	ap
+wilson-flange-plate	244 250 340 316	0	33	number		hole

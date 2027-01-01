@@ -1,0 +1,54 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+mclain-notched-block	819 234 910 312	0	48	size		2"
+mclain-notched-block	911 336 982 449	0	32	size		5/8"
+mclain-notched-block	1016 325 1064 446	0	43	size		3/8"
+mclain-notched-block	401 433 444 483	0	33	size		1"
+mclain-notched-block	723 504 801 588	0	40	size		1/4" R
+mclain-notched-block	1090 478 1177 557	90	36	size		3/8"
+mclain-notched-block	1090 576 1176 655	90	30	size	left:line	5/8"
+mclain-notched-block	1203 609 1260 678	90	44	size		2"
+mclain-notched-block	558 560 615 616	90	40	size		1"
+mclain-notched-block	832 610 903 715	39	30	size	left:line	1/2" DIA.
+mclain-notched-block	553 733 605 779	90	36	size		1"
+mclain-notched-block	566 724 676 799	90	53	size	left:line	3/4"
+mclain-notched-block	605 803 677 857	90	27	size		1/4"
+mclain-notched-block	697 878 751 964	0	36	size		1/4"
+mclain-notched-block	789 884 857 967	0	36	size		3/4"
+mclain-notched-block	284 913 367 988	0	48	size		2"
+mclain-nozzle	79 410 94 515	90	44	size	left:line	2"
+mclain-nozzle	191 471 308 514	12	24	size	left:line	3" R.
+mclain-nozzle	121 557 152 621	0	20	size	left:line	1 1/2"
+mclain-nozzle	317 503 356 568	90	36	size		6"
+mclain-nozzle	272 675 329 702	90	22	size	left:line	3/4"
+mclain-nozzle	121 734 178 791	0	30	size	signs,-"	3"
+mclain-nozzle	139 801 209 877	0	30	size	left:line	4 1/4"
+mclain-bearing	2470 791 2540 825	90	24	size	left:line	11/16"
+mclain-bearing	2346 890 2419 984	0	40	size		5/8"
+mclain-bearing	2085 894 2181 978	0	40	size		1 7/8"
+mclain-bearing	2129 992 2240 1070	0	44	size		2 1/2"
+mclain-bearing	1715 895 1815 976	0	33	size	whole	1 7/8"
+mclain-bearing	1726 987 1833 1058	0	44	size		2 1/2"
+mclain-bearing	1457 869 1524 978	0	53	size		5/8"
+mclain-bearing	1182 895 1253 968	0	33	size	signs	1/8"
+mclain-bearing	1180 1113 1246 1196	0	40	size		1/8" R
+mclain-bearing	1042 525 1109 607	0	36	size		7/8"
+mclain-bearing	614 529 693 585	0	40	size		3"
+mclain-bearing	602 884 709 951	0	40	size		4 1/2"
+mclain-bearing	656 977 769 1051	0	48	size		4 3/4"
+mclain-bearing	481 1019 569 1105	0	40	size	left:broken	5/8" R
+mclain-bearing	243 514 317 609	0	40	size		7/8"
+mclain-bearing	93 857 143 966	0	40	size		1/8"
+mclain-bearing	77 1302 152 1396	90	44	size		2 1/4"
+mclain-bearing	69 1718 154 1822	90	58	size	whole	2 1/4"
+mclain-bearing	1290 1254 1475 1335	0	36	number		1/4" DRILL
+mclain-bearing	1500 1276 1980 1355	0	44	note		FOR #5 TAPER PIN
+mclain-bearing	1281 1748 1551 1854	0	44	number		17/32" DRILL
+mclain-bearing	1606 1752 1891 1859	0	58	number		5/8"-11 TAP
+mclain-bearing	1618 1136 2189 1182	0	40	note		MATERIAL CAST IRON
+mclain-bearing	1848 1937 2131 2022	0	64	note		FIG-94
+mclain-bearing	1216 509 1281 755	90	30	number		1.750 ±.001"

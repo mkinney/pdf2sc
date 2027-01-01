@@ -1,0 +1,116 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+sturtevant-u-block	217 324 262 367	90	24	size		1 1/4
+sturtevant-u-block	606 432 667 481	0	24	size		5 3/4
+sturtevant-u-block	347 481 363 510	0	30	size		1
+sturtevant-u-block	674 473 723 518	0	24	size		3 3/4
+sturtevant-u-block	904 481 918 507	0	27	size		1
+sturtevant-u-block	215 725 254 773	90	22	size		3 1/2
+sturtevant-u-block	476 655 514 709	90	20	size		2 1/2
+sturtevant-u-block	484 889 507 906	90	24	size		1
+sturtevant-slant-pocket	111 305 150 336	90	20	size		3/4"
+sturtevant-slant-pocket	106 380 151 412	90	22	size		3/4"
+sturtevant-slant-pocket	474 469 509 503	0	40	size	left:broken	6"
+sturtevant-slant-pocket	304 522 348 559	0	24	size		2 1/2"
+sturtevant-slant-pocket	492 524 519 551	0	18	size		1"
+sturtevant-slant-pocket	640 522 690 561	0	18	size		2 1/2"
+sturtevant-slant-pocket	102 673 137 712	90	24	size		3"
+sturtevant-slant-pocket	103 910 134 936	90	20	size		1"
+sturtevant-slant-pocket	769 629 799 658	90	20	size		1 1/2
+sturtevant-slant-pocket	758 827 799 867	90	22	size		2 1/2"
+sturtevant-slant-pocket	814 824 852 852	90	30	size		4"
+sturtevant-slant-pocket	1006 993 1042 1032	0	20	size		1 1/2"
+sturtevant-cam-bracket	313 133 489 183	0	30	size		1/2" BOLTS
+sturtevant-cam-bracket	1204 299 1251 337	90	27	size		1 1/2
+sturtevant-cam-bracket	621 398 680 440	0	27	size		2 3/8
+sturtevant-cam-bracket	903 395 954 439	0	24	size		2 3/8
+sturtevant-cam-bracket	1000 436 1024 463	0	27	size		6
+sturtevant-cam-bracket	834 523 877 567	38	30	size		1 3/8
+sturtevant-cam-bracket	760 636 776 662	-22	20	size	left:line	1 1/4
+sturtevant-cam-bracket	804 742 865 793	0	27	size		2 3/4
+sturtevant-cam-bracket	1016 762 1057 816	90	24	size		2 1/2
+sturtevant-cam-bracket	550 815 600 857	0	20	size		1/4 R.
+sturtevant-cam-bracket	1177 885 1225 905	90	22	size		1/2
+sturtevant-cam-bracket	1082 554 1172 586	0	33	note		CAM
+sturtevant-cam-bracket	1193 554 1397 587	0	33	note		BRACKET
+sturtevant-flat-dog	401 495 435 521	90	33	size		4
+sturtevant-flat-dog	777 302 815 342	39	33	size		1R.
+sturtevant-flat-dog	752 444 778 500	0	27	size		5/8
+sturtevant-flat-dog	861 484 920 547	90	27	size		3 1/4
+sturtevant-flat-dog	507 638 548 675	48	27	size		1R.
+sturtevant-flat-dog	984 618 1024 649	-15	27	size		1R.
+sturtevant-flat-dog	724 598 746 617	-48	22	size	left:line	3/4
+sturtevant-flat-dog	724 598 769 675	27	33	size	left:line	1/2
+sturtevant-flat-dog	877 678 933 710	90	27	size	signs	3/4
+sturtevant-flat-dog	728 788 764 819	0	33	size		5
+sturtevant-flat-dog	512 831 541 884	42	36	size		{30}°
+sturtevant-flat-dog	375 910 427 933	90	22	size		3/8
+sturtevant-flat-dog	1098 708 1236 764	0	33	note		FLAT
+sturtevant-flat-dog	1236 708 1366 764	0	33	note		DOG
+sturtevant-pad-eye	250 151 422 204	0	30	size		DRILL 5/8
+sturtevant-pad-eye	139 346 185 410	90	24	size		2 1/4
+sturtevant-pad-eye	1101 318 1163 368	13	27	size		1 1/8 R.
+sturtevant-pad-eye	601 543 624 567	0	24	size		8
+sturtevant-pad-eye	665 779 703 812	10	30	size	signs	1 5/8
+sturtevant-pad-eye	817 680 848 734	24	24	size		5/8
+sturtevant-pad-eye	916 831 989 878	58	24	size		3/8 R.
+sturtevant-pad-eye	140 843 189 896	90	24	size		1 9/16
+sturtevant-pad-eye	181 920 230 948	90	22	size		7/16
+sturtevant-pad-eye	1110 909 1168 951	34	18	size		3/8 R
+sturtevant-pad-eye	1127 146 1234 183	0	40	note		EYE
+sturtevant-pad-eye	982 132 1118 190	0	33	note		PAD
+sturtevant-cover	947 197 970 242	0	24	size		3/4
+sturtevant-cover	597 242 748 289	0	27	size		DRILL 3/8
+sturtevant-cover	241 521 289 572	90	22	size		2 1/4
+sturtevant-cover	389 493 403 516	0	24	size		1
+sturtevant-cover	509 482 530 524	0	14	size	signs	1/4
+sturtevant-cover	530 518 575 557	90	22	size		1 1/4
+sturtevant-cover	600 533 651 584	90	24	size		2 3/4
+sturtevant-cover	841 538 919 587	20	20	size		3 1/2 R
+sturtevant-cover	344 823 366 872	0	24	size		1/4
+sturtevant-cover	413 836 427 860	0	22	size		1
+sturtevant-cover	390 882 430 935	0	27	size		1 1/4
+sturtevant-cover	953 810 1076 838	0	30	note		COVER
+sturtevant-steering-rod	670 312 808 362	0	24	size	signs	RILL 5/16
+sturtevant-steering-rod	404 469 452 518	90	27	size		1 3/8
+sturtevant-steering-rod	511 596 539 648	0	24	size		7/8
+sturtevant-steering-rod	786 598 883 634	0	27	size		2'-6"
+sturtevant-steering-rod	1195 612 1210 636	0	24	size		1
+sturtevant-steering-rod	785 648 926 699	0	30	size		2'-7 7/8"
+sturtevant-steering-rod	585 774 800 803	0	30	note		STEERING
+sturtevant-steering-rod	835 776 925 803	0	27	note		ROD
+sturtevant-wrist-pin	844 470 865 514	0	18	size	signs	1/8
+sturtevant-wrist-pin	228 562 276 590	0	24	size		60°
+sturtevant-wrist-pin	518 590 563 634	0	14	size		1/4 R.
+sturtevant-wrist-pin	596 616 638 639	90	20	size	signs	1/8
+sturtevant-wrist-pin	353 637 390 685	0	22	size		13/16
+sturtevant-wrist-pin	470 639 513 685	0	24	size		1 1/4
+sturtevant-wrist-pin	627 638 670 681	0	20	size		1 1/4
+sturtevant-wrist-pin	745 640 779 684	0	20	size		13/16
+sturtevant-wrist-pin	927 633 1060 684	0	24	size		DRILL 1/4"
+sturtevant-wrist-pin	1122 622 1150 665	0	20	size		9/16
+sturtevant-wrist-pin	433 714 487 759	0	24	size		2 1/16
+sturtevant-wrist-pin	654 712 708 759	0	22	size		2 1/16
+sturtevant-wrist-pin	528 790 581 834	0	30	size		4 1/8
+sturtevant-wrist-pin	261 294 672 325	0	24	number		ROUGH TURN TO 1.265"
+sturtevant-wrist-pin	1044 287 1400 336	0	24	number		GRIND 1 1/4" DIA. ±.0005
+sturtevant-wrist-pin	803 215 1082 236	0	22	note		SPECIFICATIONS:
+sturtevant-wrist-pin	1241 213 1368 235	0	22	note		CARBON
+sturtevant-wrist-pin	717 302 1028 325	0	24	note		AFTER HARDENING
+sturtevant-wrist-pin	994 834 1135 861	0	27	note		WRIST
+sturtevant-wrist-pin	1158 833 1231 862	0	27	note		PIN
+sturtevant-wrist-pin	894 888 1087 907	0	20	note		MILD STEEL
+sturtevant-wrist-pin	1180 888 1297 907	0	20	note		MAKE 4
+sturtevant-hex-washer	1222 104 1248 164	0	22	size		7/8
+sturtevant-hex-washer	1195 154 1215 200	0	22	size		1/2
+sturtevant-hex-washer	1295 213 1355 265	0	24	size		3/16 R
+sturtevant-hex-washer	939 481 973 509	90	33	size		2
+sturtevant-hex-washer	1009 517 1064 575	90	27	size		3 3/4
+sturtevant-hex-washer	1084 457 1112 494	90	27	size		5
+sturtevant-hex-washer	795 900 893 931	0	30	note		HEX.
+sturtevant-hex-washer	934 900 1123 930	0	30	note		WASHER
+sturtevant-hex-washer	173 959 479 981	0	22	note		DRAW TOP VIEW

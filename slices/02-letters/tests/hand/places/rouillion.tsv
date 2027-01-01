@@ -1,0 +1,15 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+rouillion-hollow-cylinder	282 553 332 595	0	18	size		1 1/2"
+rouillion-hollow-cylinder	157 820 186 868	90	22	size		4"
+rouillion-hollow-cylinder	276 1090 336 1131	0	24	size		2 1/2"
+rouillion-spool	336 537 398 577	0	22	size		2 1/2"
+rouillion-spool	107 602 148 643	90	22	size		1/2"
+rouillion-spool	276 602 328 642	0	27	size		1 1/4"
+rouillion-spool	45 682 103 718	0	44	size	left:line	1/4"
+rouillion-spool	182 866 212 915	90	24	size		4"
+rouillion-spool	105 1131 146 1173	90	22	size		1/2"

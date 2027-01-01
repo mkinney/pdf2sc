@@ -1,0 +1,158 @@
+use	level	says	each one: drawing, its box there (left top right bottom), turn, height of a capital, own height, x y wide high on the sheet; ...
+test only	sign	"	rasmusen-collar-bushing 2 683 12 693 90 32 10 0 0 16 16; rasmusen-collar-bushing 61 693 70 705 90 31 9 16 0 18 15; rasmusen-collar-bushing 274 29 285 38 0 18 10 34 0 17 15; rasmusen-collar-bushing 294 440 305 450 0 34 11 51 0 17 16; rasmusen-stuffing-box 359 291 370 302 40 27 11 68 0 18 17; rasmusen-stuffing-box 369 574 379 585 0 40 12 86 0 16 17; rasmusen-stuffing-box 787 572 800 583 0 38 12 102 0 19 17; rasmusen-stuffing-box 1039 1319 1052 1326 0 22 8 121 0 19 13; rasmusen-stuffing-box 1399 1113 1408 1120 0 18 8 140 0 15 13; rasmusen-stuffing-box 2092 62 2103 68 0 19 7 155 0 17 12; rasmusen-stuffing-box 2326 65 2337 71 0 19 7 172 0 17 12; rasmusen-stuffing-box 2354 658 2360 668 90 32 6 189 0 16 12; rasmusen-stuffing-box 2431 657 2437 661 90 36 6 205 0 10 12; rasmusen-stuffing-box 2513 650 2520 658 90 35 7 215 0 14 13
+test only	sign	,	rasmusen-stuffing-box 1238 1790 1251 1803 0 45 14 229 0 19 19
+test only	sign	-	rasmusen-stuffing-box 2104 1588 2115 1594 0 44 7 248 0 17 12
+test only	sign	.	rasmusen-stuffing-box 1682 1791 1691 1796 0 45 6 265 0 15 11; rasmusen-stuffing-box 2090 1864 2095 1869 0 32 6 280 0 11 11; rasmusen-stuffing-box 2354 1671 2359 1677 0 33 7 291 0 11 12; rasmusen-stuffing-box 2393 1785 2402 1789 0 38 5 302 0 15 10; rasmusen-stuffing-box 2402 1666 2406 1671 0 33 6 317 0 10 11; rasmusen-stuffing-box 2431 93 2437 97 0 19 5 327 0 12 10; rasmusen-stuffing-box 2501 1865 2509 1870 0 32 6 339 0 14 11; rasmusen-stuffing-box 2502 1605 2512 1611 0 44 7 353 0 16 12; rasmusen-stuffing-box 2563 1609 2573 1615 0 44 7 369 0 16 12
+test only	sign	1	rasmusen-collar-bushing 12 702 27 709 90 15 15 385 0 13 21; rasmusen-collar-bushing 12 727 44 739 90 32 32 398 0 18 38; rasmusen-collar-bushing 62 719 79 727 90 17 17 416 0 14 23; rasmusen-collar-bushing 66 747 97 763 90 31 31 430 0 22 37; rasmusen-collar-bushing 90 730 110 741 90 20 20 452 0 17 26; rasmusen-collar-bushing 238 448 251 481 0 34 34 469 0 19 39; rasmusen-collar-bushing 260 40 267 53 0 14 14 488 0 13 19; rasmusen-collar-bushing 274 447 282 462 0 16 16 501 0 14 21; rasmusen-stuffing-box 1025 1318 1033 1339 0 22 22 515 0 14 27; rasmusen-stuffing-box 1783 1369 1788 1386 0 18 18 529 0 11 23; rasmusen-stuffing-box 2360 693 2392 704 90 32 32 540 0 17 38; rasmusen-stuffing-box 2433 693 2469 706 90 36 36 557 0 19 42
+test only	sign	2	rasmusen-collar-bushing 249 60 270 77 0 18 18 576 0 27 23; rasmusen-stuffing-box 1787 1276 1807 1316 0 41 41 603 0 26 46
+test only	sign	3	rasmusen-stuffing-box 746 580 773 617 0 38 38 629 0 33 43; rasmusen-stuffing-box 2052 62 2069 79 0 19 18 662 0 23 23; rasmusen-stuffing-box 2515 693 2550 712 90 35 35 685 0 25 41; rasmusen-stuffing-box 2526 1568 2559 1613 0 44 46 710 0 39 51
+test only	sign	4	rasmusen-stuffing-box 617 1426 651 1477 0 52 52 749 0 40 57; rasmusen-stuffing-box 1750 1362 1773 1409 0 48 48 789 0 29 53; rasmusen-stuffing-box 2063 89 2081 106 0 19 18 818 0 24 23
+test only	sign	5	rasmusen-stuffing-box 1583 78 1609 118 8 44 41 842 0 31 48; rasmusen-stuffing-box 2295 62 2326 80 0 19 19 873 0 37 24
+test only	sign	6	rasmusen-collar-bushing 90 714 113 728 90 23 23 910 0 20 29; rasmusen-stuffing-box 2042 89 2060 107 0 19 19 930 0 24 24
+test only	sign	8	rasmusen-stuffing-box 1816 1303 1833 1326 0 24 24 954 0 23 29
+test only	sign	A	rasmusen-stuffing-box 1994 1567 2025 1609 0 44 43 977 0 37 48; rasmusen-stuffing-box 2062 1473 2098 1527 0 55 55 1014 0 42 60; rasmusen-stuffing-box 2196 1474 2231 1527 0 55 54 1056 0 41 59; rasmusen-stuffing-box 2410 1475 2446 1526 0 55 52 1097 0 42 57; rasmusen-stuffing-box 2471 1701 2495 1735 0 37 35 1139 0 30 40; rasmusen-stuffing-box 2556 1704 2585 1737 0 37 34 1169 0 35 39
+test only	sign	B	rasmusen-stuffing-box 2259 1643 2289 1675 0 33 33 1204 0 36 38; rasmusen-stuffing-box 2409 1701 2435 1735 0 37 35 1240 0 32 40
+test only	sign	C	rasmusen-stuffing-box 1992 1474 2023 1525 0 55 52 1272 0 37 57; rasmusen-stuffing-box 2167 1474 2198 1524 0 55 51 1309 0 37 56; rasmusen-stuffing-box 2244 1756 2271 1793 0 38 38 1346 0 33 43; rasmusen-stuffing-box 2370 1644 2395 1676 0 33 33 1379 0 31 38; rasmusen-stuffing-box 2379 1568 2408 1611 0 44 44 1410 0 35 49
+test only	sign	D	rasmusen-stuffing-box 2324 1466 2373 1528 0 55 63 1445 0 55 68; rasmusen-stuffing-box 2398 1838 2424 1869 0 32 32 0 68 32 37
+test only	sign	E	rasmusen-stuffing-box 1956 1472 1988 1527 0 55 56 32 68 38 61; rasmusen-stuffing-box 2062 1699 2085 1735 0 37 37 70 68 29 42; rasmusen-stuffing-box 2070 1566 2097 1610 0 44 45 99 68 33 50; rasmusen-stuffing-box 2264 1567 2289 1610 0 44 44 132 68 31 49; rasmusen-stuffing-box 2376 1701 2400 1734 0 37 34 163 68 30 39
+test only	sign	F	rasmusen-stuffing-box 2096 1642 2117 1674 0 33 33 193 68 27 38; rasmusen-stuffing-box 2125 1642 2152 1675 0 33 34 220 68 33 39; rasmusen-stuffing-box 2303 1701 2330 1735 0 37 35 253 68 33 40
+test only	sign	G	rasmusen-stuffing-box 2210 1644 2231 1673 0 33 30 286 68 27 35
+test only	sign	H	rasmusen-stuffing-box 2026 1474 2062 1526 0 55 53 313 68 42 58
+test only	sign	I	rasmusen-stuffing-box 2011 1700 2018 1730 0 37 31 355 68 13 36; rasmusen-stuffing-box 2131 1568 2139 1610 0 44 43 368 68 14 48; rasmusen-stuffing-box 2152 1474 2163 1524 0 55 51 382 68 17 56; rasmusen-stuffing-box 2160 1643 2167 1671 0 33 29 399 68 13 34; rasmusen-stuffing-box 2173 1757 2180 1791 0 38 35 412 68 13 40; rasmusen-stuffing-box 2181 1701 2190 1734 0 37 34 425 68 15 39; rasmusen-stuffing-box 2366 1569 2372 1609 0 44 41 440 68 12 46; rasmusen-stuffing-box 2417 1646 2424 1671 0 33 26 452 68 13 31
+test only	sign	K	rasmusen-stuffing-box 2527 1702 2553 1738 0 37 37 465 68 32 42
+test only	sign	L	rasmusen-stuffing-box 1961 1569 1989 1611 0 44 43 497 68 34 48; rasmusen-stuffing-box 2130 1754 2161 1791 0 38 38 531 68 37 43; rasmusen-stuffing-box 2242 1476 2275 1528 0 55 53 568 68 39 58; rasmusen-stuffing-box 2318 1757 2344 1790 0 38 34 607 68 32 39
+test only	sign	M	rasmusen-stuffing-box 171 1754 246 1798 0 45 45 639 68 81 50; rasmusen-stuffing-box 1907 1469 1953 1527 0 55 59 720 68 52 64; rasmusen-stuffing-box 2217 1568 2256 1608 0 44 41 772 68 45 46
+test only	sign	N	rasmusen-stuffing-box 1954 1836 1987 1867 0 32 32 817 68 39 37; rasmusen-stuffing-box 1970 1699 1997 1731 0 37 33 856 68 33 38; rasmusen-stuffing-box 2104 1475 2141 1526 0 55 52 889 68 43 57; rasmusen-stuffing-box 2176 1644 2204 1673 0 33 30 932 68 34 35; rasmusen-stuffing-box 2200 1756 2235 1793 0 38 38 966 68 41 43; rasmusen-stuffing-box 2340 1701 2371 1737 0 37 37 1007 68 37 42; rasmusen-stuffing-box 2353 1757 2388 1790 0 38 34 1044 68 41 39; rasmusen-stuffing-box 2431 1570 2464 1610 0 44 41 1085 68 39 46; rasmusen-stuffing-box 2520 1475 2558 1526 0 55 52 1124 68 44 57
+test only	sign	O	rasmusen-stuffing-box 2181 1566 2213 1610 0 44 45 1168 68 38 50; rasmusen-stuffing-box 2275 1700 2296 1735 0 37 36 1206 68 27 41; rasmusen-stuffing-box 2284 1756 2308 1790 0 38 35 1233 68 30 40; rasmusen-stuffing-box 2296 1643 2318 1673 0 33 31 1263 68 28 36; rasmusen-stuffing-box 2472 1567 2501 1610 0 44 44 1291 68 35 49
+test only	sign	P	rasmusen-stuffing-box 1928 1566 1960 1607 0 44 42 1326 68 38 47
+test only	sign	R	rasmusen-stuffing-box 375 296 398 323 40 27 27 1364 68 28 34; rasmusen-stuffing-box 2102 1699 2126 1733 0 37 35 1392 68 30 40; rasmusen-stuffing-box 2331 1567 2359 1608 0 44 42 1422 68 34 47; rasmusen-stuffing-box 2379 1474 2411 1528 0 55 55 1456 68 38 60; rasmusen-stuffing-box 2442 1701 2466 1736 0 37 36 1494 68 30 41
+test only	sign	S	rasmusen-stuffing-box 1988 1641 2013 1672 0 33 32 0 132 31 37; rasmusen-stuffing-box 2139 1699 2168 1735 0 37 37 31 132 35 42; rasmusen-stuffing-box 2146 1566 2178 1609 0 44 44 66 132 38 49; rasmusen-stuffing-box 2497 1700 2518 1735 0 37 36 104 132 27 41
+test only	sign	T	rasmusen-stuffing-box 1980 69 2008 95 0 19 27 131 132 34 32; rasmusen-stuffing-box 2024 1642 2049 1673 0 33 32 165 132 31 37; rasmusen-stuffing-box 2030 1565 2067 1608 0 44 44 196 132 43 49; rasmusen-stuffing-box 2200 1700 2231 1733 0 37 34 239 132 37 39; rasmusen-stuffing-box 2296 1567 2329 1610 0 44 44 276 132 39 49
+test only	sign	U	rasmusen-stuffing-box 1930 1693 1964 1734 0 37 42 315 132 40 47; rasmusen-stuffing-box 2057 1644 2083 1676 0 33 33 355 132 32 38
+test only	sign	V	rasmusen-stuffing-box 2027 1701 2054 1732 0 37 32 387 132 33 37
+test only	sign	X	rasmusen-stuffing-box 2326 1644 2348 1676 0 33 33 420 132 28 38
+test only	sign	Y	rasmusen-stuffing-box 2237 1701 2261 1735 0 37 35 448 132 30 40
+test only	sign	a	rasmusen-stuffing-box 237 1770 277 1797 0 45 28 478 132 46 33; rasmusen-stuffing-box 370 1770 411 1796 0 45 27 524 132 47 32; rasmusen-stuffing-box 880 1769 915 1796 0 45 28 571 132 41 33; rasmusen-stuffing-box 1500 1765 1540 1794 0 45 30 612 132 46 35; rasmusen-stuffing-box 1990 1848 2013 1869 0 32 22 658 132 29 27; rasmusen-stuffing-box 1993 79 2015 97 0 19 19 687 132 28 24; rasmusen-stuffing-box 2428 1849 2448 1868 0 32 20 715 132 26 25
+test only	sign	b	rasmusen-stuffing-box 1539 1748 1580 1795 0 45 48 741 132 47 53
+test only	sign	c	rasmusen-stuffing-box 737 1769 768 1796 0 45 28 788 132 37 33
+test only	sign	d	rasmusen-stuffing-box 805 1757 847 1796 0 45 40 825 132 48 45; rasmusen-stuffing-box 1408 1124 1424 1150 0 18 27 873 132 22 32; rasmusen-stuffing-box 2403 70 2435 96 0 19 27 895 132 38 32
+test only	sign	e	rasmusen-stuffing-box 311 1768 344 1797 0 45 30 933 132 39 35; rasmusen-stuffing-box 621 1769 652 1795 0 45 27 972 132 37 32; rasmusen-stuffing-box 1437 1765 1471 1795 0 45 31 1009 132 40 36; rasmusen-stuffing-box 1645 1764 1677 1795 0 45 32 1049 132 38 37; rasmusen-stuffing-box 2061 1849 2080 1869 0 32 21 1087 132 25 26; rasmusen-stuffing-box 2168 78 2190 98 0 19 21 1112 132 28 26; rasmusen-stuffing-box 2471 1850 2491 1869 0 32 20 1140 132 26 25
+test only	sign	f	rasmusen-stuffing-box 1312 1748 1356 1794 0 45 47 1166 132 50 52; rasmusen-stuffing-box 2209 69 2236 96 0 19 28 1216 132 33 33
+test only	sign	h	rasmusen-stuffing-box 1391 1750 1435 1795 0 45 46 1249 132 50 51; rasmusen-stuffing-box 2102 71 2131 97 0 19 27 1299 132 35 32
+test only	sign	i	rasmusen-stuffing-box 716 1758 742 1797 0 45 40 1334 132 32 45; rasmusen-stuffing-box 974 1760 999 1796 0 45 37 1366 132 31 42
+test only	sign	k	rasmusen-stuffing-box 273 1752 311 1797 0 45 46 1397 132 44 51
+test only	sign	l	rasmusen-stuffing-box 1184 1755 1212 1795 0 45 41 1441 132 34 46; rasmusen-stuffing-box 1453 1127 1458 1151 0 18 25 1475 132 11 30; rasmusen-stuffing-box 1462 1127 1468 1150 0 18 24 1486 132 12 29; rasmusen-stuffing-box 2154 69 2174 96 0 19 28 1498 132 26 33
+test only	sign	m	rasmusen-stuffing-box 550 1769 614 1797 0 45 29 0 185 70 34; rasmusen-stuffing-box 2017 1849 2053 1868 0 32 20 70 185 42 25
+test only	sign	n	rasmusen-stuffing-box 405 1770 446 1798 0 45 29 112 185 47 34; rasmusen-stuffing-box 992 1769 1034 1797 0 45 29 159 185 48 34; rasmusen-stuffing-box 1143 1768 1183 1795 0 45 28 207 185 46 33
+test only	sign	o	rasmusen-stuffing-box 524 1769 553 1796 0 45 28 253 185 35 33; rasmusen-stuffing-box 1116 1767 1147 1797 0 45 31 288 185 37 36; rasmusen-stuffing-box 1279 1766 1309 1795 0 45 30 325 185 36 35; rasmusen-stuffing-box 1580 1765 1611 1794 0 45 30 361 185 37 35; rasmusen-stuffing-box 2133 78 2155 98 0 19 21 398 185 28 26
+test only	sign	p	rasmusen-stuffing-box 2010 80 2038 106 0 19 27 426 185 34 32
+test only	sign	r	rasmusen-stuffing-box 679 1768 716 1795 0 45 28 460 185 43 33; rasmusen-stuffing-box 839 1768 877 1796 0 45 29 503 185 44 34; rasmusen-stuffing-box 1425 1134 1439 1150 0 18 17 547 185 20 22
+test only	sign	s	rasmusen-stuffing-box 491 1768 523 1798 0 45 31 567 185 38 36
+test only	sign	t	rasmusen-stuffing-box 656 1759 684 1796 0 45 38 605 185 34 43; rasmusen-stuffing-box 1371 1752 1400 1794 0 45 43 639 185 35 48; rasmusen-stuffing-box 2454 1837 2466 1869 0 32 33 674 185 18 38
+test only	sign	v	rasmusen-stuffing-box 1617 1765 1648 1793 0 45 29 692 185 37 34
+test only	sign	w	rasmusen-stuffing-box 923 1769 973 1797 0 45 29 729 185 56 34
+test only	sign	y	rasmusen-stuffing-box 1197 1769 1244 1811 0 45 43 785 185 53 48
+test only	sign	°	rasmusen-stuffing-box 1606 70 1622 85 8 44 16 838 185 23 23
+test only	touch	1/2	rasmusen-stuffing-box 2353 670 2398 689 90 32 45 861 185 25 51
+test only	touch	1/4	rasmusen-stuffing-box 348 576 370 627 0 40 52 886 185 28 57; rasmusen-stuffing-box 353 307 382 343 40 27 44 914 185 29 51
+test only	touch	5/8	rasmusen-stuffing-box 2513 667 2560 684 90 35 47 943 185 23 53
+test only	touch	7/8	rasmusen-stuffing-box 2431 673 2479 691 90 36 48 966 185 24 54
+test only	touch	9/16	rasmusen-stuffing-box 1379 1120 1401 1162 0 18 43 990 185 28 48
+test only	touch	WI	rasmusen-stuffing-box 2443 1475 2517 1527 0 55 53 1018 185 80 58
+test only	touch	tu	rasmusen-stuffing-box 2361 72 2404 96 0 19 25 1098 185 49 30
+test only	near	16	rasmusen-collar-bushing 90 714 113 741 90 20 23 1147 185 33 29
+test only	near	33	rasmusen-stuffing-box 2052 61 2085 79 0 19 19 1180 185 39 24
+test only	near	45	rasmusen-stuffing-box 1561 78 1609 130 8 44 51 1219 185 57 57
+test only	near	AN	rasmusen-stuffing-box 2062 1473 2141 1527 0 55 55 1276 185 85 60
+test only	near	AS	rasmusen-stuffing-box 2471 1700 2518 1735 0 37 36 1361 185 53 41
+test only	near	AT	rasmusen-stuffing-box 1994 1565 2067 1609 0 44 45 1414 185 79 50
+test only	near	CA	rasmusen-stuffing-box 2167 1474 2231 1527 0 55 54 0 245 70 59
+test only	near	CH	rasmusen-stuffing-box 1992 1474 2062 1526 0 55 53 70 245 76 58
+test only	near	DR	rasmusen-stuffing-box 2324 1466 2411 1528 0 55 63 146 245 93 68
+test only	near	EC	rasmusen-stuffing-box 1956 1472 2023 1527 0 55 56 239 245 73 61
+test only	near	HA	rasmusen-stuffing-box 2026 1473 2098 1527 0 55 55 312 245 78 60
+test only	near	IC	rasmusen-stuffing-box 2152 1474 2198 1524 0 55 51 390 245 52 56
+test only	near	KA	rasmusen-stuffing-box 2527 1702 2585 1738 0 37 37 442 245 64 42
+test only	near	LA	rasmusen-stuffing-box 1961 1567 2025 1611 0 44 45 506 245 70 50
+test only	near	ME	rasmusen-stuffing-box 1907 1469 1988 1527 0 55 59 576 245 87 64
+test only	near	Ma	rasmusen-stuffing-box 171 1754 277 1798 0 45 45 663 245 112 50
+test only	near	Na	rasmusen-stuffing-box 1954 1836 2013 1869 0 32 34 775 245 65 39
+test only	near	OM	rasmusen-stuffing-box 2181 1566 2256 1610 0 44 45 840 245 81 50
+test only	near	PL	rasmusen-stuffing-box 1928 1566 1989 1611 0 44 46 921 245 67 51
+test only	near	RA	rasmusen-stuffing-box 2379 1474 2446 1528 0 55 55 988 245 73 60
+test only	near	SO	rasmusen-stuffing-box 2146 1566 2213 1610 0 44 45 1061 245 73 50
+test only	near	TE	rasmusen-stuffing-box 2030 1565 2097 1610 0 44 46 1134 245 73 51
+test only	near	TR	rasmusen-stuffing-box 2296 1567 2359 1610 0 44 44 1207 245 69 49
+test only	near	Ta	rasmusen-stuffing-box 1980 69 2015 97 0 19 29 1276 245 41 34
+test only	near	ab	rasmusen-stuffing-box 1500 1748 1580 1795 0 45 48 1317 245 86 53
+test only	near	ak	rasmusen-stuffing-box 237 1752 311 1797 0 45 46 1403 245 80 51
+test only	near	an	rasmusen-stuffing-box 370 1770 446 1798 0 45 29 0 313 82 34
+test only	near	ap	rasmusen-stuffing-box 1993 79 2038 106 0 19 28 82 313 51 33
+test only	near	bo	rasmusen-stuffing-box 1539 1748 1611 1795 0 45 48 133 313 78 53
+test only	near	dr	rasmusen-stuffing-box 805 1757 877 1796 0 45 40 211 313 78 45; rasmusen-stuffing-box 1408 1124 1439 1150 0 18 27 289 313 37 32
+test only	near	et	rasmusen-stuffing-box 621 1759 684 1796 0 45 38 326 313 69 43
+test only	near	he	rasmusen-stuffing-box 1391 1750 1471 1795 0 45 46 395 313 86 51
+test only	near	ho	rasmusen-stuffing-box 2102 71 2155 98 0 19 28 481 313 59 33
+test only	near	ic	rasmusen-stuffing-box 716 1758 768 1797 0 45 40 540 313 58 45
+test only	near	in	rasmusen-stuffing-box 974 1760 1034 1797 0 45 38 598 313 66 43
+test only	near	is	rasmusen-stuffing-box 469 1768 523 1798 0 45 31 664 313 60 36
+test only	near	ke	rasmusen-stuffing-box 273 1752 344 1797 0 45 46 724 313 77 51
+test only	near	le	rasmusen-stuffing-box 2154 69 2190 98 0 19 30 801 313 42 35
+test only	near	ly	rasmusen-stuffing-box 1184 1755 1244 1811 0 45 57 843 313 66 62
+test only	near	ng	rasmusen-stuffing-box 992 1769 1076 1810 0 45 42 909 313 90 47
+test only	near	nl	rasmusen-stuffing-box 1143 1755 1212 1795 0 45 41 999 313 75 46
+test only	near	of	rasmusen-stuffing-box 1279 1748 1356 1795 0 45 48 1074 313 83 53
+test only	near	ol	rasmusen-stuffing-box 2133 69 2174 98 0 19 30 1157 313 47 35
+test only	near	om	rasmusen-stuffing-box 524 1769 614 1797 0 45 29 1204 313 96 34
+test only	near	on	rasmusen-stuffing-box 1116 1767 1183 1797 0 45 31 1300 313 73 36
+test only	near	ra	rasmusen-stuffing-box 839 1768 915 1796 0 45 29 1373 313 82 34
+test only	near	ri	rasmusen-stuffing-box 679 1758 742 1797 0 45 40 1455 313 69 45; rasmusen-stuffing-box 1425 1134 1445 1151 0 18 18 0 375 26 23
+test only	near	so	rasmusen-stuffing-box 491 1768 553 1798 0 45 31 26 375 68 36
+test only	near	th	rasmusen-stuffing-box 1371 1750 1435 1795 0 45 46 94 375 70 51
+test only	near	tr	rasmusen-stuffing-box 656 1759 716 1796 0 45 38 164 375 66 43
+test only	near	ve	rasmusen-stuffing-box 1617 1764 1677 1795 0 45 32 230 375 66 37
+test only	near	wi	rasmusen-stuffing-box 923 1760 999 1797 0 45 38 296 375 82 43
+test only	fraction	1/16	rasmusen-collar-bushing 62 710 113 741 90 31 51 378 375 37 57
+test only	fraction	1/2	rasmusen-collar-bushing 241 40 276 77 0 18 38 415 375 41 43
+test only	fraction	33/64	rasmusen-stuffing-box 2042 61 2087 107 0 19 47 456 375 51 52
+test only	word	BOX.	rasmusen-stuffing-box 2259 1643 2359 1677 0 33 35 507 375 106 40
+test only	word	C.I	rasmusen-stuffing-box 2370 1644 2424 1676 0 33 33 613 375 60 38
+test only	word	Date.	rasmusen-stuffing-box 2398 1837 2509 1870 0 32 34 673 375 117 39
+test only	word	LINCOLN.	rasmusen-stuffing-box 2130 1754 2402 1793 0 38 40 790 375 278 45
+test only	word	MECHANICAL	rasmusen-stuffing-box 1907 1469 2275 1528 0 55 60 1068 375 374 65
+test only	word	Make	rasmusen-stuffing-box 171 1752 344 1798 0 45 47 0 440 179 52
+test only	word	NEBRASKA	rasmusen-stuffing-box 2340 1700 2585 1738 0 37 39 179 440 251 44
+test only	word	NO.	rasmusen-stuffing-box 2431 1567 2512 1611 0 44 45 430 440 87 50
+test only	word	Name.	rasmusen-stuffing-box 1954 1836 2095 1869 0 32 34 517 440 147 39
+test only	word	OF	rasmusen-stuffing-box 2275 1700 2330 1735 0 37 36 664 440 61 41
+test only	word	PLATE-ISOMETRIC	rasmusen-stuffing-box 1928 1565 2408 1611 0 44 47 725 440 486 52
+test only	word	STUFFING	rasmusen-stuffing-box 1988 1641 2231 1676 0 33 36 1211 440 249 41
+test only	word	Tap	rasmusen-stuffing-box 1980 69 2038 106 0 19 38 1460 440 64 43
+test only	word	UNIVERSITY	rasmusen-stuffing-box 1930 1693 2261 1735 0 37 43 0 492 337 48
+test only	word	above.	rasmusen-stuffing-box 1500 1748 1691 1796 0 45 49 337 492 197 54
+test only	word	an	rasmusen-stuffing-box 370 1770 446 1798 0 45 29 534 492 82 34
+test only	word	drawing	rasmusen-stuffing-box 805 1757 1076 1810 0 45 54 616 492 277 59
+test only	word	drill	rasmusen-stuffing-box 1408 1124 1468 1151 0 18 28 893 492 66 33
+test only	word	hole	rasmusen-stuffing-box 2102 69 2190 98 0 19 30 959 492 94 35
+test only	word	isometric	rasmusen-stuffing-box 469 1758 768 1798 0 45 41 1053 492 305 46
+test only	word	of	rasmusen-stuffing-box 1279 1748 1356 1795 0 45 48 1358 492 83 53
+test only	word	only,	rasmusen-stuffing-box 1116 1755 1251 1811 0 45 57 0 551 141 62
+test only	word	stud.	rasmusen-stuffing-box 2336 70 2437 97 0 19 28 141 551 107 33
+test only	word	the	rasmusen-stuffing-box 1371 1750 1471 1795 0 45 46 248 551 106 51
+test only	row	MECHANICAL DRAWIN	rasmusen-stuffing-box 1907 1466 2558 1528 0 55 63 354 551 657 68
+test only	row	Make an isometric drawing only, of the above.	rasmusen-stuffing-box 171 1748 1691 1811 0 45 64 0 619 1526 69
+test only	row	STUFFING BOX. C.I	rasmusen-stuffing-box 1988 1641 2424 1677 0 33 37 0 688 442 42
+test only	row	UNIVERSITY OF NEBRASKA	rasmusen-stuffing-box 1930 1693 2585 1738 0 37 46 442 688 661 51
+test only	number	5/8" stud.	rasmusen-stuffing-box 2284 62 2437 112 0 19 51 1103 688 159 56
+test only	number	9/16" drill	rasmusen-stuffing-box 1379 1113 1468 1162 0 18 50 1262 688 95 55
+test only	number	PLATE-ISOMETRIC NO. 3.	rasmusen-stuffing-box 1928 1565 2573 1615 0 44 51 0 744 651 56
+test only	size	1 1/16"	rasmusen-collar-bushing 61 693 113 763 90 31 52 651 744 76 58
+test only	size	1 1/2"	rasmusen-stuffing-box 2353 658 2398 704 90 32 45 727 744 52 51
+test only	size	1 1/4"	rasmusen-collar-bushing 2 683 54 739 90 32 52 779 744 62 58; rasmusen-collar-bushing 238 440 305 492 0 34 53 841 744 73 58
+test only	size	1/2"	rasmusen-collar-bushing 241 29 285 77 0 18 49 914 744 50 54; rasmusen-stuffing-box 1020 1318 1052 1372 0 22 55 964 744 38 60
+test only	size	1/4"	rasmusen-stuffing-box 348 574 379 627 0 40 54 1002 744 37 59
+test only	size	1/4" R	rasmusen-stuffing-box 353 291 398 343 40 27 51 1039 744 54 57
+test only	size	3 5/8"	rasmusen-stuffing-box 2513 650 2560 712 90 35 47 1093 744 68 53
+test only	size	3"	rasmusen-stuffing-box 746 572 800 617 0 38 46 1161 744 60 51
+test only	size	45°	rasmusen-stuffing-box 1561 70 1622 130 8 44 56 1221 744 73 63
+test only	size	9/16"	rasmusen-stuffing-box 206 1320 241 1362 0 27 43 1294 744 41 48

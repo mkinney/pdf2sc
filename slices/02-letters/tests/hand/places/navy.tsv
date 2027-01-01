@@ -1,0 +1,169 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+clevis	721 214 810 250	0	20	size		1/16 x 45°
+clevis	977 212 1022 248	0	18	size		1/16 R
+clevis	1389 328 1435 412	90	20	size		7/8-DIA.
+clevis	1182 478 1206 521	0	18	size		3/32
+clevis	989 523 1042 564	0	18	size		1 3/4
+clevis	688 573 765 609	0	20	size		1/2-DIA
+clevis	952 589 976 628	0	20	size	signs,-8	7/8
+clevis	1164 587 1189 627	0	18	size	left:read	15/32
+clevis	1506 582 1541 628	0	36	size	whole	19/32
+clevis	1320 624 1354 666	0	33	size	left:read	19/64
+clevis	793 889 962 915	0	20	size		.665 ±.001 DIA
+clevis	1078 930 1123 965	0	18	size	signs	1/16 R
+clevis	1129 978 1288 1018	0	24	note		R S{PHE}RICAL
+clevis	1266 186 1311 203	0	18	number	signs	.{31}25
+clevis	1314 175 1396 192	0	18	number		+.0005
+clevis	1317 201 1400 217	0	18	number		-.0000
+clevis	1406 187 1446 204	0	18	number		DIA.
+clevis	1439 510 1548 541	0	20	number	signs	.221 ±.003
+clevis	793 889 962 915	0	20	number	signs	.665 ±.001 DIA
+clevis	1366 885 1468 914	0	20	number		.110 ±.001
+clevis	355 174 426 191	0	18	note	signs	NOTES:
+clevis	1705 110 1821 127	0	18	note		REVISIONS
+clevis	1643 134 1790 154	0	0	note	left:line	DESCRIPTION
+clevis	1922 134 1978 154	0	0	note	left:line	DATE
+clevis	1992 134 2100 156	0	0	note	left:line	APPROVAL
+clevis	1541 159 1909 178	0	14	note	left:broken	REPLACES REV C WITHOUT CHANGE
+clevis	1578 1169 1717 1202	0	33	note		CLEVIS
+clevis	2051 1268 2080 1283	0	16	note		NO
+clevis	1169 124 1366 155	0	33	number		0980000
+clevis	1763 1295 1836 1325	0	18	number	signs	066
+clevis	1873 1291 2074 1325	0	33	number		0000860
+pivot	769 827 821 845	0	20	size		.250
+pivot	989 946 1023 963	0	18	size	left:read	.25
+pivot	771 1089 819 1106	0	18	size		.375
+pivot	546 1087 655 1104	0	18	size		1.750 DIA
+pivot	685 1147 777 1164	0	18	size		1.43 DIA
+pivot	1108 1092 1208 1108	0	18	size		.750 DIA
+pivot	946 1272 999 1290	0	18	size		.625
+pivot	959 1333 1023 1351	0	20	size		1.000
+pivot	919 1484 981 1503	0	20	size		1.625
+pivot	953 1414 1003 1432	0	20	size		.12 R
+pivot	1628 1391 1686 1410	0	20	size		2.25
+pivot	1631 1476 1691 1495	0	20	size		4.00
+pivot	1172 431 1214 450	0	20	number		.312
+pivot	1224 426 1287 442	0	16	number	signs,-8	+.008
+pivot	1225 444 1289 458	0	14	number		-.000
+pivot	1307 429 1459 448	0	16	number		DIA 6 {HO}{LE}S
+pivot	1838 849 1968 867	0	20	number		3.375 DIA
+pivot	1848 878 1915 896	0	20	note		BASIC
+pivot	1245 1098 1356 1116	0	20	number		1.250 DIA
+pivot	1192 723 1342 761	0	20	number	left:broken	1 9/16-16 UN-2A
+pivot	183 112 261 132	0	20	note		NOTES:
+pivot	214 142 614 162	0	20	note		UNLESS OTHERWISE SPECIFIED:
+pivot	311 175 452 193	0	20	note		ALL OVER
+pivot	245 206 521 224	0	18	note		BREAK SHARP EDGES
+pivot	543 205 674 221	0	16	number		.015 R MAX
+pivot	245 237 455 256	0	20	note		INSIDE CORNERS
+pivot	543 235 675 254	0	18	number		.010 R MAX
+pivot	245 269 352 286	0	18	note		FILLETS
+pivot	217 322 714 344	0	20	note		PAINT AS INDICATED IN ACCORDANCE
+pivot	218 354 737 376	0	20	note		WITH NAVORD OSTD 52, SYSTEM NO. 22
+pivot	217 408 782 431	0	22	note		INTERPRET DIMENSIONS, SYMBOLS, ETC, IN
+pivot	218 439 917 461	0	20	note		ACCORDANCE WITH LISTED DOCUMENTS, AS FOLLOWS:
+pivot	248 472 633 492	0	20	note		DIMENSIONS AND TOLERANCES
+pivot	761 469 917 491	0	24	note		MIL-STD-8B
+pivot	248 505 587 525	0	14	note	left:broken	SCREW THREAD DESIGNATIONS
+pivot	762 501 915 522	0	22	note		MIL-STD-9A
+pivot	250 534 736 557	0	20	note		T{HR}EAD DIMEN{SIO}NS AND TOLERA{NC}ES
+pivot	641 566 900 583	0	18	note		NBS {HAND}B{OOK} H28
+pivot	251 598 650 619	0	20	note		SURFACE ROUGHNESS SYMBOLS
+pivot	762 596 920 618	0	22	note		MIL-STD-10A
+pivot	252 631 443 650	0	20	note		ABBREVIATIONS
+pivot	764 627 918 647	0	20	note		MIL-STD-12B
+pivot	1212 466 1444 486	0	20	note		EQUALLY SPACED
+pivot	1287 503 1432 520	0	18	number		B .004 DIA
+pivot	845 746 921 763	0	18	number		A .002
+pivot	964 729 1058 746	0	18	note		NOTE 2
+pivot	1265 788 1408 806	0	20	number		B .004 TIR
+pivot	642 935 759 953	0	16	number		B .{00}4 TIR
+pivot	1153 959 1284 979	0	18	number		B .004 TIR
+pivot	804 1391 847 1408	0	16	number		.001
+pivot	1962 1412 2127 1432	0	18	note		STEEL STAMP,
+pivot	2278 1412 2374 1429	0	18	note		ENGRAVE
+pivot	2255 1439 2399 1456	0	18	note		CHARACTERS
+pivot	1962 1472 2223 1491	0	20	note		IN POSITION SHOWN.
+pivot	1891 1715 2094 1742	0	24	note		BASE, PIVOT
+pivot	1381 1779 1525 1798	0	20	note		STEEL BAR
+pivot	1269 1805 1530 1825	0	20	note		QQ-S-633, FS 1020
+pivot	1269 1834 1461 1853	0	20	note		ALT: SAE 1020
+pivot	1741 1658 1783 1672	0	16	note		DATE
+pivot	1544 1718 1617 1732	0	14	note		CHECKED
+pivot	1546 1745 1601 1757	0	14	note		DRAWN
+pivot	2224 1676 2377 1690	0	14	note		{WE}A{PO}NS PLANT
+pivot	2205 1816 2395 1847	0	30	number		0000754
+pivot	1946 1823 2034 1841	0	18	number		1.4 LB
+pivot	1060 1846 1179 1858	0	14	note		APPLICATION
+pivot	119 326 134 348	0	24	note		C
+pivot	125 954 139 975	0	22	note		B
+pivot	128 1590 144 1610	0	22	note		A
+pivot	2427 301 2443 323	0	24	note		C
+pivot	2443 1570 2460 1589	0	20	note		A
+pivot	2435 939 2451 962	0	24	note		B
+pivot	408 29 425 49	0	22	number		3
+pivot	1225 24 1240 43	0	20	number		2
+pivot	1237 1876 1252 1898	0	24	number		2
+pivot	419 1877 441 1902	0	0	number	left:line	3
+pivot	2389 994 2417 1184	90	27	number		0000754
+navy-step	202 323 278 349	0	27	size		2 1|8
+navy-step	121 388 127 413	0	27	size		1
+navy-step	693 384 761 410	0	27	size		1 1|2
+navy-step	451 574 477 631	90	24	size		7|8
+navy-step	535 519 562 592	90	27	size		1 3|8
+navy-hex	694 44 816 102	0	24	size		DRILL 5/16
+navy-hex	31 196 55 284	90	24	number		1.374
+navy-hex	71 195 94 288	90	22	number		-.002
+navy-hex	577 15 642 39	0	24	number		.375
+navy-hex	557 50 639 73	0	24	number		+.010
+navy-hex	643 201 666 278	90	22	number		1.374
+navy-hex	683 190 706 285	90	24	number		-.002
+navy-hex	504 360 564 384	0	24	number	signs	.70
+navy-hex	482 402 567 426	0	24	number		+.005
+navy-hex	55 435 128 457	0	24	number		.250
+navy-hex	21 468 127 500	0	24	number		±.005
+navy-hex	272 423 313 446	0	24	number		.75
+navy-hex	260 475 329 498	0	24	note		REF.
+navy-hex	408 429 487 451	0	24	number		1.500
+navy-hex	400 465 502 491	0	24	number		±.005
+navy-hex	347 529 445 554	0	24	number		2.500
+navy-hex	347 568 443 597	0	27	number		±.010
+navy-hex	877 438 917 462	0	24	number	signs	.75
+navy-hex	862 479 951 502	0	24	number		-.003
+navy-hex	873 519 926 576	0	24	number		1 3/4
+navy-hex	839 581 983 606	0	24	note		HEX BAR
+navy-hex	808 612 865 635	0	24	number		250
+navy-hex	127 61 159 84	0	24	number		32
+navy-hex	375 63 390 84	0	22	number	signs	3
+navy-hex	321 647 639 673	0	24	note		SURFACES MARKED
+navy-hex	700 645 830 669	0	24	note		TO HAVE
+navy-shank	93 227 150 290	90	24	size		1/16 R.
+navy-shank	440 179 465 252	90	22	number		.875
+navy-shank	475 180 497 248	90	16	number	signs	.02
+navy-shank	197 344 264 366	0	24	number		.750
+navy-shank	180 399 268 422	0	24	number		-.005
+navy-shank	308 343 375 366	0	24	number		.750
+navy-shank	321 396 380 418	0	24	note		REF.
+navy-shank	105 440 154 463	0	24	number		.50
+navy-shank	102 473 160 495	0	24	note		REF.
+navy-shank	245 430 329 454	0	24	number		1.500
+navy-shank	220 467 322 498	0	24	number		±.005
+navy-shank	198 514 300 539	0	24	number		2.000
+navy-shank	187 554 287 585	0	24	number		±.010
+navy-shank	604 356 679 379	0	24	number	signs	.85
+navy-shank	581 396 675 418	0	24	number		-.002
+navy-shank	598 450 668 472	0	24	number		1.123
+navy-shank	585 487 678 509	0	24	number		-.002
+navy-shank	599 514 685 537	0	24	number		1.500
+navy-shank	584 547 679 581	0	24	number		±.010
+navy-shank	239 631 727 660	0	24	note		ALL OVER EXCEPT AS NOTED
+navy-shank	101 30 137 53	0	24	number		63
+navy-shank	323 168 345 212	90	22	number		125
+navy-shank	446 326 469 369	90	24	number		125
+navy-shank	36 248 57 286	90	22	number		63
+navy-shank	181 605 221 627	0	24	number		32

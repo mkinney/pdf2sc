@@ -1,0 +1,60 @@
+use	level	says	each one: drawing, its box there (left top right bottom), turn, height of a capital, own height, x y wide high on the sheet; ...
+test only	sign	"	griffin-link-stud 3 95 17 111 90 25 14 0 0 22 20; griffin-link-stud 68 238 82 249 0 22 12 22 0 20 17; griffin-link-stud 192 248 209 258 0 25 11 42 0 23 16; griffin-link-stud 330 11 343 22 0 27 12 65 0 19 17; griffin-link-stud 420 310 436 321 0 28 12 84 0 22 17; griffin-link-stud 468 250 485 262 0 26 13 106 0 23 18; griffin-link-stud 678 248 692 258 0 26 11 129 0 20 16
+test only	sign	-	griffin-link-stud 387 425 403 431 0 35 7 149 0 22 12
+test only	sign	1	griffin-link-stud 6 114 23 123 90 17 17 171 0 15 23; griffin-link-stud 17 132 42 146 90 25 25 186 0 20 31; griffin-link-stud 32 271 44 291 0 22 21 206 0 18 26; griffin-link-stud 148 261 165 285 0 25 25 224 0 23 30
+test only	sign	2	griffin-link-stud 301 17 325 44 0 27 28 247 0 30 33
+test only	sign	3	griffin-link-stud 44 240 66 260 0 22 21 277 0 28 26; griffin-link-stud 445 252 464 269 0 18 18 305 0 25 23
+test only	sign	4	griffin-link-stud 413 262 436 287 0 26 26 330 0 29 31
+test only	sign	6	griffin-link-stud 43 270 63 291 0 22 22 359 0 26 27
+test only	sign	7	griffin-link-stud 390 314 416 341 0 28 28 385 0 32 33; griffin-link-stud 657 251 675 272 0 22 22 417 0 24 27
+test only	sign	8	griffin-link-stud 436 275 459 295 0 21 21 441 0 29 26; griffin-link-stud 643 278 667 303 0 26 26 470 0 30 31
+test only	sign	9	griffin-link-stud 170 252 188 273 0 22 22 500 0 24 27
+test only	sign	A	griffin-link-stud 337 18 364 43 0 27 26 524 0 33 31; griffin-link-stud 536 19 562 45 0 27 27 557 0 32 32
+test only	sign	C	griffin-link-stud 366 18 388 43 0 27 26 589 0 28 31
+test only	sign	D	griffin-link-stud 512 369 547 402 0 34 34 617 0 41 39
+test only	sign	E	griffin-link-stud 456 415 487 447 0 35 33 658 0 37 38; griffin-link-stud 481 416 511 447 0 35 32 695 0 36 37
+test only	sign	F	griffin-link-stud 489 19 517 44 0 27 26 731 0 34 31
+test only	sign	I	griffin-link-stud 295 367 313 399 0 33 33 765 0 24 38
+test only	sign	K	griffin-link-stud 343 368 384 399 0 33 32 789 0 47 37
+test only	sign	L	griffin-link-stud 263 367 291 399 0 33 33 836 0 34 38; griffin-link-stud 507 416 531 448 0 35 33 870 0 30 38; griffin-link-stud 513 19 534 45 0 27 27 0 39 27 32
+test only	sign	N	griffin-link-stud 311 367 347 399 0 33 33 27 39 42 38
+test only	sign	O	griffin-link-stud 351 413 381 447 0 35 35 69 39 36 40; griffin-link-stud 409 19 429 43 0 27 25 105 39 26 30
+test only	sign	R	griffin-link-stud 386 17 409 43 0 27 27 131 39 29 32
+test only	sign	S	griffin-link-stud 400 414 433 447 0 35 34 160 39 39 39; griffin-link-stud 413 367 444 399 0 34 33 199 39 37 38; griffin-link-stud 430 19 453 43 0 27 25 236 39 29 30; griffin-link-stud 452 19 478 43 0 27 25 265 39 32 30; griffin-link-stud 587 19 615 44 0 27 26 297 39 34 31
+test only	sign	T	griffin-link-stud 274 413 304 446 0 35 34 331 39 36 39; griffin-link-stud 435 415 463 447 0 35 33 367 39 34 38; griffin-link-stud 449 368 482 399 0 34 32 401 39 39 37; griffin-link-stud 570 19 592 44 0 27 26 440 39 28 31
+test only	sign	U	griffin-link-stud 483 368 518 401 0 34 34 468 39 41 39
+test only	sign	W	griffin-link-stud 304 413 355 447 0 35 35 509 39 57 40
+test only	near	16	griffin-link-stud 32 270 63 291 0 22 22 566 39 37 27
+test only	near	AC	griffin-link-stud 337 18 388 43 0 27 26 603 39 57 31
+test only	near	CR	griffin-link-stud 366 17 409 43 0 27 27 660 39 49 32
+test only	near	EE	griffin-link-stud 456 415 511 447 0 35 33 709 39 61 38
+test only	near	EL	griffin-link-stud 481 416 531 448 0 35 33 770 39 56 38
+test only	near	FL	griffin-link-stud 489 19 534 45 0 27 27 826 39 51 32
+test only	near	IN	griffin-link-stud 295 367 347 399 0 33 33 0 79 58 38
+test only	near	LA	griffin-link-stud 513 19 562 45 0 27 27 58 79 55 32
+test only	near	NK	griffin-link-stud 311 367 384 399 0 33 33 113 79 79 38
+test only	near	OS	griffin-link-stud 409 19 453 43 0 27 25 192 79 50 30
+test only	near	RO	griffin-link-stud 386 17 429 43 0 27 27 242 79 49 32
+test only	near	SS	griffin-link-stud 430 19 478 43 0 27 25 291 79 54 30
+test only	near	ST	griffin-link-stud 400 414 463 447 0 35 34 345 79 69 39
+test only	near	TE	griffin-link-stud 435 415 487 447 0 35 33 414 79 58 38
+test only	near	TS	griffin-link-stud 570 19 615 44 0 27 26 472 79 51 31
+test only	near	TU	griffin-link-stud 449 368 518 401 0 34 34 523 79 75 39
+test only	near	TW	griffin-link-stud 274 413 355 447 0 35 35 598 79 87 40
+test only	near	UD	griffin-link-stud 483 368 547 402 0 34 35 685 79 70 40
+test only	near	WO	griffin-link-stud 304 413 381 447 0 35 35 755 79 83 40
+test only	fraction	3/16	griffin-link-stud 32 240 66 291 0 22 52 838 79 40 57
+test only	fraction	3/8	griffin-link-stud 436 252 464 295 0 26 44 0 136 34 49
+test only	fraction	7/8	griffin-link-stud 643 251 675 303 0 26 53 34 136 38 58
+test only	word	ACROSS	griffin-link-stud 337 17 478 43 0 27 27 72 136 147 32
+test only	word	FLATS	griffin-link-stud 489 19 615 45 0 27 27 219 136 132 32
+test only	word	LINK	griffin-link-stud 263 367 384 399 0 33 33 351 136 127 38
+test only	word	STUD	griffin-link-stud 413 367 547 402 0 34 36 478 136 140 41
+test only	word	TWO-STEEL	griffin-link-stud 274 413 531 448 0 35 36 618 136 263 41
+test only	size	1 1/4"	griffin-link-stud 3 95 55 146 90 25 52 0 194 57 58
+test only	size	1 9/16"	griffin-link-stud 148 248 209 299 0 25 52 57 194 67 57
+test only	size	2" ACROSS FLATS	griffin-link-stud 301 11 615 45 0 27 35 124 194 320 40
+test only	size	3/16"	griffin-link-stud 32 238 82 291 0 22 54 444 194 56 59
+test only	size	4 3/8"	griffin-link-stud 413 250 485 295 0 26 46 500 194 78 51
+test only	size	7"	griffin-link-stud 390 310 436 341 0 28 32 578 194 52 37
+test only	size	7/8"	griffin-link-stud 643 248 692 303 0 26 56 630 194 55 61

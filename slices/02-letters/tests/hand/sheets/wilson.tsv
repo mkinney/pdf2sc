@@ -1,0 +1,30 @@
+use	level	says	each one: drawing, its box there (left top right bottom), turn, height of a capital, own height, x y wide high on the sheet; ...
+open	sign	"	wilson-flange-plate 310 978 324 998 90 33 14 0 0 26 20; wilson-flange-plate 528 239 542 262 90 30 14 26 0 29 20; wilson-flange-plate 530 464 547 483 90 33 17 55 0 25 23; wilson-flange-plate 570 765 590 780 0 35 16 80 0 26 21; wilson-flange-plate 704 254 720 275 90 39 16 106 0 27 22; wilson-flange-plate 856 301 877 315 0 32 15 133 0 27 20; wilson-flange-plate 1024 497 1050 512 0 36 16 160 0 32 21
+open	sign	1	wilson-flange-plate 327 934 349 941 90 22 22 192 0 13 28; wilson-flange-plate 516 801 523 835 0 35 35 205 0 13 40; wilson-flange-plate 534 822 541 845 0 24 24 218 0 13 29; wilson-flange-plate 555 513 588 519 90 33 33 231 0 12 39; wilson-flange-plate 558 297 588 303 90 30 30 243 0 12 36; wilson-flange-plate 601 695 619 711 27 25 23 255 0 17 29; wilson-flange-plate 724 289 750 297 90 26 26 272 0 14 32; wilson-flange-plate 773 805 779 835 0 31 31 286 0 12 36; wilson-flange-plate 791 822 797 849 0 31 28 298 0 12 33; wilson-flange-plate 820 341 827 372 0 32 32 310 0 13 37; wilson-flange-plate 838 315 845 341 0 27 27 323 0 13 32
+open	sign	2	wilson-flange-plate 961 536 984 571 0 36 36 336 0 29 41
+open	sign	3	wilson-flange-plate 547 268 569 288 90 22 22 365 0 26 28
+open	sign	4	wilson-flange-plate 357 926 383 952 90 26 26 391 0 32 32; wilson-flange-plate 741 310 780 342 90 39 39 423 0 38 45; wilson-flange-plate 759 277 788 306 90 29 29 461 0 35 35; wilson-flange-plate 832 352 863 382 0 32 31 496 0 37 36
+open	sign	6	wilson-flange-plate 549 820 568 847 0 28 28 533 0 25 33; wilson-flange-plate 609 683 631 704 27 25 25 558 0 27 32; wilson-flange-plate 802 820 823 849 0 31 30 585 0 27 35
+open	sign	7	wilson-flange-plate 538 785 560 809 0 25 25 612 0 28 30; wilson-flange-plate 794 789 815 812 0 24 24 640 0 27 29; wilson-flange-plate 997 519 1018 545 0 27 27 667 0 27 32
+open	sign	8	wilson-flange-plate 576 264 602 289 90 26 26 694 0 31 32; wilson-flange-plate 576 481 602 505 90 26 26 725 0 30 32; wilson-flange-plate 993 553 1017 582 0 30 30 755 0 30 35
+open	sign	a	wilson-flange-plate 949 415 969 436 0 18 22 785 0 26 27
+open	sign	e	wilson-flange-plate 303 267 323 290 0 33 24 811 0 26 29
+open	sign	h	wilson-flange-plate 254 255 273 291 0 33 37 837 0 25 42
+open	sign	l	wilson-flange-plate 293 250 302 292 0 33 43 862 0 15 48
+open	sign	o	wilson-flange-plate 274 268 292 291 0 33 24 0 48 24 29
+open	sign	p	wilson-flange-plate 977 415 999 448 0 18 34 24 48 28 39
+open	near	16	wilson-flange-plate 601 683 631 711 27 25 29 52 48 36 35
+open	near	ho	wilson-flange-plate 254 255 292 291 0 33 37 88 48 44 42
+open	near	le	wilson-flange-plate 293 250 323 292 0 33 43 132 48 36 48
+open	near	ol	wilson-flange-plate 274 250 302 292 0 33 43 168 48 34 48
+open	fraction	1/4	wilson-flange-plate 327 926 383 952 90 26 56 202 48 32 62; wilson-flange-plate 724 277 788 306 90 39 64 234 48 35 70; wilson-flange-plate 832 315 863 382 0 32 68 269 48 37 73
+open	fraction	3/8	wilson-flange-plate 547 263 602 290 90 30 55 306 48 33 61
+open	fraction	7/16	wilson-flange-plate 534 785 568 847 0 35 63 339 48 40 68
+open	fraction	7/8	wilson-flange-plate 990 519 1020 582 0 36 64 379 48 36 69
+open	word	hole	wilson-flange-plate 254 250 323 292 0 33 43 415 48 75 48
+open	number	1 1/4"	wilson-flange-plate 820 301 877 382 0 32 82 490 48 63 87
+open	size	1 3/8"	wilson-flange-plate 528 239 602 303 90 30 74 553 48 70 80; wilson-flange-plate 530 464 602 519 90 33 72 623 48 61 78
+open	size	1 7/16"	wilson-flange-plate 516 765 590 847 0 35 83 684 48 80 88
+open	size	2 7/8"	wilson-flange-plate 961 497 1050 582 0 36 86 764 48 95 91
+open	size	4 1/4"	wilson-flange-plate 704 254 788 342 90 39 84 0 139 94 90
+open	size	5/8"	wilson-flange-plate 310 978 384 1029 90 33 74 94 139 57 80

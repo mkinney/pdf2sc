@@ -1,0 +1,28 @@
+# The places of the hand letters that cut.py cuts out (#477), marked by eye on the plates. One line for each text:
+# drawing, its box in pixels (left top right bottom), its turn in degrees against the clock, how high a capital is, kind, flags, text.
+# Kind: `size` a size of truth.json, `number` a part of one that stands in a row of its own or a number in a note, `note` words.
+# Flags: `left:line` left out, its ink hangs together with a line of the drawing; `left:broken` left out, the print is broken; `left:read` the two reads differ;
+# `signs` only single signs are cut, `whole` only the whole text; `-x` the sign x is not cut (broken, or half of it is lost).
+# In a text `1/2` has a level bar, `1|2` a stroke. Spaces part words.
+longfield-cleat	504 224 524 253	90	20	size		5"
+longfield-cleat	486 567 523 630	90	20	size	left:line	11/16"
+longfield-cleat	51 637 82 677	0	14	size	left:line	13/16"
+longfield-cleat	204 643 253 679	0	24	size		2 1/8"
+longfield-cleat	420 642 452 677	0	14	size		13/16"
+longfield-cleat	593 486 630 520	0	18	size		13/16"
+longfield-cleat	681 487 706 518	0	18	size		11/16"
+longfield-cleat	867 486 910 519	0	20	size	whole	2 1/8"
+longfield-cleat	1038 488 1066 518	0	18	size		11/16"
+longfield-cleat	1124 487 1156 518	0	20	size	left:line	13/16"
+longfield-cleat	167 230 337 254	0	24	note		ELEVATION
+longfield-cleat	198 269 314 301	0	33	note		FIG. 18
+longfield-cleat	167 566 299 588	0	22	note		PROFILE
+longfield-cleat	184 595 297 626	0	30	note		FIG. 19
+longfield-cleat	799 281 932 301	0	22	note		PATTERN
+longfield-cleat	816 556 941 586	0	30	note		FIG. 20
+longfield-cleat	754 225 938 244	0	14	note	left:line	Line of stretchout
+longfield-cleat	563 249 578 272	0	0	number	left:line	1
+longfield-cleat	656 250 670 269	0	20	number		2
+longfield-cleat	78 543 95 563	0	22	number		3
+longfield-cleat	110 621 125 641	0	22	number		2
+longfield-cleat	367 622 383 640	0	20	number		5

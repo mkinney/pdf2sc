@@ -1,0 +1,11 @@
+use	level	says	each one: drawing, its box there (left top right bottom), turn, height of a capital, own height, x y wide high on the sheet; ...
+open	sign	"	smith-slant-block 422 675 443 690 0 47 16 0 0 27 21; smith-slant-block 500 515 515 534 90 44 15 27 0 25 21; smith-slant-block 732 127 747 150 90 50 15 52 0 29 21; smith-slant-block 1039 145 1059 159 0 42 15 81 0 26 20; smith-slant-block 1043 458 1058 475 90 46 15 107 0 23 21
+open	sign	2	smith-slant-block 358 690 407 736 0 47 47 130 0 55 52
+open	sign	3	smith-slant-block 516 546 555 584 90 39 39 185 0 44 45; smith-slant-block 739 172 786 217 90 50 47 229 0 51 53; smith-slant-block 978 156 1019 197 0 42 42 280 0 47 47; smith-slant-block 1047 489 1090 531 90 46 43 327 0 48 49
+open	sign	4	smith-slant-block 798 180 848 232 90 50 50 375 0 58 56; smith-slant-block 967 206 1011 247 0 42 42 433 0 50 47; smith-slant-block 1106 493 1152 544 90 46 46 483 0 57 52
+open	sign	8	smith-slant-block 567 555 611 597 90 44 44 540 0 48 50
+open	fraction	3/4	smith-slant-block 739 168 848 235 90 50 109 588 0 73 115; smith-slant-block 966 156 1027 247 0 42 92 661 0 67 97; smith-slant-block 1047 481 1152 545 90 46 105 728 0 70 111
+open	fraction	3/8	smith-slant-block 516 536 611 602 90 44 95 798 0 72 101
+open	size	2"	smith-slant-block 358 675 443 736 0 47 62 0 115 91 67
+open	size	3/4"	smith-slant-block 732 127 848 235 90 50 116 91 115 114 122; smith-slant-block 966 145 1059 247 0 42 103 205 115 99 108; smith-slant-block 1043 458 1152 545 90 46 109 304 115 93 115
+open	size	3/8"	smith-slant-block 500 515 611 602 90 44 111 397 115 93 117

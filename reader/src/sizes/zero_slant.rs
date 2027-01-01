@@ -118,13 +118,45 @@ fn aimed(ground: &Ground, arrows: &Arrows, end: Point, way: Point, em: f64) -> O
         .min_by(nearest)
 }
 
-/// The place that a line leads to by a slant that begins at its bend. An error when an arrow stands there: then it is no line of a row.
+/// Does one more piece of the line go on from the end of a slant that runs this way? One thing alone begins there then. At a corner of the
+/// part there are two, its edges. In the middle of a hole a line has arrived. An edge that only runs through does not count.
+fn is_knee(ground: &Ground, arrows: &Arrows, end: Point, way: Point) -> bool {
+    if is_middle(&middles_at(ground, end, MEET), end) {
+        return false;
+    }
+    let is_at = |e: Point| distance(e, end) <= MEET;
+    let lines = arrows.ends.within(around(end, MEET)).into_iter();
+    let lines = lines.map(|l| ground.lines[l].ends);
+    let arcs = ground.arcs_in(around(end, MEET)).into_iter();
+    let pieces = lines.chain(arcs.map(|(_, a)| a.ends));
+    let mut ways: Vec<Point> = Vec::new();
+    for ends in pieces.filter(|[a, b]| is_at(*a) != is_at(*b)) {
+        let on = minus(far_end(ends, end), end);
+        // The slant itself, or what goes on from it in the same way.
+        let is_own = cross(way, on).abs() <= AIM;
+        // Drawn twice is one.
+        if !is_own && ways.iter().all(|w| dot(*w, unit(on)) < 0.999) {
+            ways.push(unit(on));
+        }
+    }
+    ways.len() == 1
+}
+
+/// Where a slant ends.
+pub struct Foot {
+    pub at: Point,
+    /// Another piece goes on from there, so the line only bends once more.
+    pub bend: bool,
+}
+
+/// The place that a line leads to by a slant that begins at its bend, or the next bend: what follows that one is not looked for.
+/// An error when an arrow stands there: then it is no line of a row.
 pub fn slant(
     ground: &Ground,
     arrows: &Arrows,
     line: &Straight,
     em: f64,
-) -> Result<Option<Point>, ()> {
+) -> Result<Option<Foot>, ()> {
     // In the middle of a hole the line has arrived. The slant that begins there is that of a number in the other row.
     if is_middle(&middles_at(ground, line.bend, MEET), line.bend) {
         return Ok(None);
@@ -148,6 +180,13 @@ pub fn slant(
     if has_arrow(arrows, end, way) {
         return Err(());
     }
-    let place = aimed(ground, arrows, end, way, em).unwrap_or(end);
-    Ok(Some(place).filter(|p| (p[k] - bend[k]).abs() > MEET))
+    if is_knee(ground, arrows, end, way) {
+        return Ok(Some(Foot {
+            at: end,
+            bend: true,
+        }));
+    }
+    let at = aimed(ground, arrows, end, way, em).unwrap_or(end);
+    let foot = Foot { at, bend: false };
+    Ok(Some(foot).filter(|f| (f.at[k] - bend[k]).abs() > MEET))
 }

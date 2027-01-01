@@ -5,7 +5,7 @@ mod common;
 
 use common::drawn::{one, round};
 use common::zero::{LEFT, LOW, above, at, left, plate, read_in, row, side};
-use pdf2sc_reader::sizes::{Doubt, Sizes, Unit};
+use pdf2sc_reader::sizes::{Doubt, Size, Sizes, Unit};
 
 /// The hole of 6 points that is 60 from the left end and 40 above the lower edge.
 const HOLE: [f64; 2] = [60.0, 40.0];
@@ -228,6 +228,87 @@ fn a_number_that_fits_either_bend_of_a_line_with_two_asks() {
         let all = sheet(&ROW, &SIDE, &left("20", &line));
         assert!(at(&all, "20", 1, [DOWN, DOWN - 40.0]).sure(), "{all:#?}");
     }
+}
+
+/// The size of this number, whose line begins in the middle of a hole.
+fn bent(said: &str, line: &[[f64; 2]]) -> Size {
+    let [x, y] = line[0];
+    let view = plate(LEFT, LOW, 200.0, 100.0) + &round(LEFT + x, LOW + y, 4.0);
+    let numbers = row(&ROW) + &side(&SIDE) + &left(said, line);
+    one(&read_in(Unit::Mm, &(view + &numbers)), said).clone()
+}
+
+#[test]
+fn a_number_that_fits_only_the_knee_between_two_slants_asks() {
+    for [hole, knee, last] in [
+        [[50.0, 39.0], [-8.0, 30.0], [-20.0, 22.0]],
+        [[53.0, 28.0], [-7.0, 12.0], [-20.0, 4.0]],
+        [[60.0, 40.0], [20.0, 48.0], [-10.0, 60.0]],
+        [[60.0, 40.0], [-6.0, 56.0], [-18.0, 50.0]],
+        [[60.0, 40.0], [-6.0, 44.0], [-18.0, 56.0]],
+    ] {
+        let line = [hole, knee, last, [-36.0, last[1]]];
+        for at in [knee, last] {
+            let size = bent(&format!("{}", at[1] / 2.0), &line);
+            assert!(size.doubts.contains(&Doubt::OnlyBend), "{line:?}: {size:?}");
+            assert!(!size.sure(), "{size:?}");
+        }
+    }
+}
+
+/// Whole numbers by chance, the same in each run (the linear congruential generator of the example in the C standard).
+struct Luck(u32);
+
+impl Luck {
+    fn pick(&mut self, low: u32, high: u32) -> f64 {
+        self.0 = self.0.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+        f64::from(low + (self.0 >> 16) % (high - low + 1))
+    }
+}
+
+#[test]
+fn of_a_line_with_slants_one_after_another_only_the_place_at_the_part_can_be_sure() {
+    let mut luck = Luck(533);
+    let (mut lines, mut wrong) = (0, Vec::new());
+    while lines < 120 {
+        let mut height = || 2.0 * luck.pick(3, 47);
+        let heights = [height(), height(), height(), height()];
+        let [hole, first, second, last] = heights;
+        let three = [
+            [luck.pick(54, 90), hole],
+            [luck.pick(25, 42), first],
+            [luck.pick(0, 20) - 4.0, second],
+            [-14.0, last],
+            [-36.0, last],
+        ];
+        // Every second line has only two slants.
+        let from = lines % 2;
+        let line = &[&three[..1], &three[1 + from..]].concat();
+        let is_apart = |w: &[f64]| (w[0] - w[1]).abs() >= 4.0;
+        let pairs = [[hole, first], [hole, second], [hole, last]];
+        let more = [[first, second], [first, last], [second, last]];
+        let all_apart = pairs.iter().chain(&more).all(|w| is_apart(w));
+        // Its number has room between the others, and none of them says the same.
+        let has_room = SIDE.iter().all(|(_, y)| (last - y).abs() >= 12.0);
+        let bends = line.windows(3).all(|w| {
+            let steep = |a: [f64; 2], b: [f64; 2]| (b[1] - a[1]) / (b[0] - a[0]);
+            (steep(w[0], w[1]) - steep(w[1], w[2])).abs() > 0.1
+        });
+        let is_new = !heights.contains(&70.0);
+        if !(all_apart && has_room && is_new && bends) {
+            continue;
+        }
+        lines += 1;
+        for [_, y] in &line[..line.len() - 1] {
+            let size = bent(&format!("{}", y / 2.0), line);
+            let ends = size.points.iter().map(|p| (p[1] - DOWN).abs());
+            let place = ends.fold(0.0, f64::max);
+            if size.sure() && (*y != hole || (place - hole).abs() > 0.3) {
+                wrong.push(format!("{} at {line:?}", y / 2.0));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} sure: {wrong:#?}", wrong.len());
 }
 
 #[test]

@@ -185,20 +185,21 @@ pub fn stubs_at(id: usize, r: &Run, ground: &Ground, arrows: &Arrows) -> Vec<Stu
             Err(()) => return Vec::new(),
             Ok(None) if !is_own => break,
             Ok(None) => {
-                let Ok(place) = slant(ground, arrows, &straight, r.size) else {
+                let Ok(found) = slant(ground, arrows, &straight, r.size) else {
                     return Vec::new();
                 };
-                let Some((place, last)) = place.zip(out.last().copied()) else {
+                let Some((end, last)) = found.zip(out.last().copied()) else {
                     break;
                 };
                 out.iter_mut().for_each(|s| s.bend = true);
-                let (a, b) = (foot[1 - k], place[1 - k]);
-                long += distance(foot, place);
+                let (a, b) = (foot[1 - k], end.at[1 - k]);
+                long += distance(foot, end.at);
                 out.push(Stub {
-                    at: place[k],
+                    at: end.at[k],
                     piece: [a.min(b), a.max(b)],
                     long,
                     short: long < LEAST * r.size,
+                    bend: end.bend,
                     ..last
                 });
                 break;

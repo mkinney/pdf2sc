@@ -135,6 +135,8 @@ pub struct Sight<'a> {
 pub struct Found {
     pub strokes: Vec<Stroke>,
     pub bows: Vec<Bow>,
+    /// The middles of pieces that are too short for a line: a dot of a centre line is one (rhythm.rs).
+    pub dots: Vec<Point>,
     /// So many pieces were left out, as there were too many.
     pub left: usize,
     /// Among them is all that lies outside of the frame of the sheet.
@@ -287,13 +289,19 @@ impl Sight<'_> {
         absorbed(&mut strokes, &mut bows, slip);
         closed(&mut strokes, &mut bows, self.ink, slip);
         squared(&mut strokes, &mut bows, self);
-        strokes.retain(|s| s.long() > 0.2 * cap);
+        let is_line = |s: &Stroke| s.long() > 0.2 * cap;
+        let short = strokes.iter().filter(|s| !is_line(s));
+        let dots = short
+            .map(|s| [0, 1].map(|k| (s.a[k] + s.b[k]) / 2.0))
+            .collect();
+        strokes.retain(is_line);
         for s in &mut strokes {
             s.weight = self.weigh_line(s.a, s.b).or(s.weight);
         }
         Found {
             strokes,
             bows,
+            dots,
             left,
             margin: margin.is_some(),
         }

@@ -130,6 +130,16 @@ impl Thin {
         path
     }
 
+    /// The pixels that stand alone. No chain has them: a dot of a centre line is thinned to one.
+    pub fn alone(&self) -> Vec<Point> {
+        let alone = self.list.iter().filter(|i| self.next(**i).count() == 0);
+        alone.map(|i| self.place(*i)).collect()
+    }
+
+    fn place(&self, i: u32) -> Point {
+        [i as usize % self.w, i as usize / self.w].map(|n| n as f64)
+    }
+
     pub fn chains(&self) -> Vec<Chain> {
         let mut seen = HashSet::new();
         let mut pairs = HashSet::new();
@@ -156,12 +166,11 @@ impl Thin {
                 }
             }
         }
-        let at = |i: &u32| [*i as usize % self.w, *i as usize / self.w].map(|n| n as f64);
         let open = |i: Option<&u32>| i.is_some_and(|i| self.next(*i).count() == 1);
         out.into_iter()
             .map(|path| Chain {
                 open: [open(path.first()), open(path.last())],
-                points: path.iter().map(at).collect(),
+                points: path.iter().map(|i| self.place(*i)).collect(),
             })
             .collect()
     }

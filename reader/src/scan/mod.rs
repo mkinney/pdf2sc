@@ -40,6 +40,7 @@ mod pens;
 mod points;
 mod profile;
 mod rejoined;
+mod rhythm;
 mod round_arrows;
 mod rounds;
 mod second;
@@ -255,8 +256,9 @@ fn traced(
         frame,
     };
     let follow = |ink: &Ink| {
-        let chains = thin::thinned(ink, is_line).chains();
-        let mut found = look.at(ink).lines_of(chains);
+        let thin = thin::thinned(ink, is_line);
+        let mut found = look.at(ink).lines_of(thin.chains());
+        found.dots.extend(thin.alone());
         continued::completed(&mut found, look.at(ink).slip());
         found
     };
@@ -293,6 +295,7 @@ fn traced(
     if let Some(p) = part {
         found.strokes.extend(p.strokes);
         found.bows.extend(p.bows);
+        found.dots.extend(p.dots);
     }
     leader::unweighed(&mut found.strokes, &arrows);
     let unread = unread::places(&unread, &found.strokes, &found.bows, &arrows, cap);
@@ -307,7 +310,7 @@ fn traced(
     let of_head = |s: &lines::Stroke| arrows.iter().any(|a| a.has_barb([s.a, s.b]));
     found.strokes.retain(|s| !of_head(s));
     let pens = pens::Pens::of(&found);
-    let mut lines = pens::drawn(&found.strokes, &pens, cap);
+    let mut lines = pens::drawn(&found.strokes, &found.dots, &pens, cap);
     axes::centered(&mut lines, &found.bows, cap);
     walls::walls(&mut lines, cap);
     let mut tips = marks::slashed(&mut lines, &mut found.bows, &mut arrows, &said, ink, cap);

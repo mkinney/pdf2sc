@@ -5,11 +5,14 @@
 use super::fit::{Circle, dot, minus};
 use super::lines::Bow;
 use super::pens::Drawn;
-use crate::shapes::Point;
+use super::rhythm::DASH;
+use crate::shapes::{Point, distance};
 
 /// Heights of a capital: so far a center line goes out of its circle, and so far a dash lies beside it.
 const OUT: f64 = 1.6;
 const OFF: f64 = 0.12;
+/// So much one of two dashes can be longer than the other, when the middle of both is that of the circle.
+const UNEVEN: f64 = 0.2;
 
 /// The dashes on each axis of each whole circle become one center line, when they reach the circle at both sides.
 pub fn centered(lines: &mut Vec<Drawn>, bows: &[Bow], cap: f64) {
@@ -17,11 +20,13 @@ pub fn centered(lines: &mut Vec<Drawn>, bows: &[Bow], cap: f64) {
         for way in [[1.0, 0.0], [0.0, 1.0]] {
             let on = |p: Point| dot(minus(p, c.centre), way);
             parted(lines, c, way, cap);
+            let out =
+                paired(lines, c, way, cap).map_or(c.radius + OUT * cap, |far| far + OFF * cap);
             let is_dash = |l: &Drawn| {
                 l.ends.iter().all(|p| {
                     let [x, y] = minus(*p, c.centre);
                     let beside = (x * way[1] - y * way[0]).abs();
-                    beside < OFF * cap && on(*p).abs() < c.radius + OUT * cap
+                    beside < OFF * cap && on(*p).abs() < out
                 })
             };
             let mine = lines.iter().filter(|l| is_dash(l));
@@ -45,6 +50,32 @@ pub fn centered(lines: &mut Vec<Drawn>, bows: &[Bow], cap: f64) {
             });
         }
     }
+}
+
+/// How far two dashes go out of a circle that they cross from both sides, each as far as the other: also long ones are its center line then.
+/// They are the only two on this axis, and each ends inside: an edge of the part ends at the rim.
+fn paired(lines: &[Drawn], c: Circle, way: Point, cap: f64) -> Option<f64> {
+    let is_on = |p: &Point| {
+        let [x, y] = minus(*p, c.centre);
+        (x * way[1] - y * way[0]).abs() < OFF * cap
+    };
+    let ends = |l: &Drawn| {
+        let [a, b] = l.ends.map(|p| dot(minus(p, c.centre), way));
+        if a.abs() < b.abs() { [a, b] } else { [b, a] }
+    };
+    let crosses = |[inner, outer]: &[f64; 2]| {
+        inner.abs() < c.radius - OFF * cap && outer.abs() > c.radius && inner * outer > 0.0
+    };
+    let on = lines.iter().filter(|l| {
+        let long = distance(l.ends[0], l.ends[1]);
+        l.dash == "none" && long < DASH * cap && l.ends.iter().all(is_on)
+    });
+    let all: Vec<[f64; 2]> = on.map(ends).filter(crosses).collect();
+    let [[p, a], [q, b]] = all[..] else {
+        return None;
+    };
+    let is_even = |v: f64, w: f64| v * w < 0.0 && (v + w).abs() < UNEVEN * cap;
+    (is_even(a, b) && is_even(p, q)).then_some(a.abs().max(b.abs()))
 }
 
 /// The center line of the next hole in the row can have taken the last dash of this one: it is cut between them.
@@ -88,6 +119,29 @@ mod tests {
             width: 1.0,
             dash: "none",
         }
+    }
+
+    /// Two long dashes cross the rim from both sides. Edges end at the rim, and what goes out farther at one side is no center line.
+    #[test]
+    fn two_long_dashes_are_a_center_line_when_their_middle_is_that_of_the_circle() {
+        let hole = Bow {
+            circle: Circle {
+                centre: [200.0, 100.0],
+                radius: 20.0,
+            },
+            from: 0.0,
+            sweep: TAU,
+            weight: None,
+        };
+        let dashes = |[a, b, c, d]: [f64; 4]| {
+            let mut all = vec![line([a, 100.0], [b, 100.0]), line([c, 100.0], [d, 100.0])];
+            centered(&mut all, std::slice::from_ref(&hole), 24.0);
+            all.iter().map(|l| (l.ends, l.dash)).collect::<Vec<_>>()
+        };
+        let one = [([[100.0, 100.0], [301.0, 100.0]], "chain")];
+        assert_eq!(dashes([100.0, 190.0, 211.0, 301.0]), one);
+        assert_eq!(dashes([100.0, 180.0, 220.0, 300.0]).len(), 2);
+        assert_eq!(dashes([100.0, 190.0, 210.0, 330.0]).len(), 2);
     }
 
     #[test]

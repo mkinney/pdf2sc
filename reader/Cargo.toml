@@ -37,6 +37,11 @@ ab_glyph_rasterizer = "0.1"
 name = "worn"
 required-features = ["picture"]
 
+# The same for the lines of the sheets, by their kind (#565).
+[[example]]
+name = "lines"
+required-features = ["picture"]
+
 [features]
 # Paints the page as a PNG picture.
 picture = ["dep:hayro"]

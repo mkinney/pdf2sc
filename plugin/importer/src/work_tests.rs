@@ -20,6 +20,7 @@ fn work(sheet: &str) -> Work {
         compared: after.compared - before.compared,
         grouped: after.grouped - before.grouped,
         planned: after.planned - before.planned,
+        mouths: after.mouths - before.mouths,
     }
 }
 
@@ -28,7 +29,8 @@ fn holds(sheet: &str, most: Work) {
     let work = work(sheet);
     let all = work.compared <= most.compared
         && work.grouped <= most.grouped
-        && work.planned <= most.planned;
+        && work.planned <= most.planned
+        && work.mouths <= most.mouths;
     assert!(all, "{sheet} takes {work:?}, and may take {most:?}");
 }
 
@@ -38,6 +40,7 @@ fn a_full_sheet_is_looked_through_once() {
         compared: 160_000,
         grouped: 1,
         planned: 1,
+        mouths: 3,
     };
     holds("full-14-0-0.pdf", most);
 }
@@ -49,6 +52,7 @@ fn what_is_missing_is_looked_for_once() {
         compared: 70_000,
         grouped: 1,
         planned: 28,
+        mouths: 3,
     };
     holds("full-6-2-0.pdf", most);
 }

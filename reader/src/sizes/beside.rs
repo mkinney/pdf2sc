@@ -13,6 +13,7 @@ use super::near::Near;
 use super::one_side::one_side;
 use super::pattern::patterns;
 use super::reading::Sort;
+use super::rings::holes_above;
 use super::run::Run;
 use super::title::is_label;
 use super::unclear::is_of_second;
@@ -276,6 +277,10 @@ pub fn beside(items: &mut [Item], stray: &[bool], others: &mut [Option<Why>], te
                 && o.r.same_way(own[*i].r)
                 && item.main.name_with(&text) <= NAME
         });
+        // A count below a bolt circle is for the holes above it.
+        let counts = matches!(mark, Some(Mark::Count(_)));
+        let holes = taker.filter(|_| counts);
+        let taker = holes.and_then(|i| holes_above(sizes.items, i)).or(taker);
         if let (Some(i), Some(run)) = (taker, run) {
             join(&mut sizes.items[i], &text, mark.as_ref(), texts.unit);
             // A number that only the second reader of a picture saw takes no field from the title block: MATERIAL: 1018 near it is

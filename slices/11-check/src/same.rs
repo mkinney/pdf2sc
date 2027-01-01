@@ -69,11 +69,11 @@ fn bodies_same(a: &Solid, b: &Solid, near: f64) -> bool {
     if a.lumps.len() != b.lumps.len() {
         return false;
     }
-    let mut left: Vec<_> = b.lumps.iter().map(|l| (l.cut, numbers(&l.made))).collect();
+    let mut left: Vec<_> = b.lumps.iter().map(|l| (l.does, numbers(&l.made))).collect();
     for lump in &a.lumps {
         let (kind, ns, joints) = numbers(&lump.made);
-        let found = left.iter().position(|(cut, (k, m, j))| {
-            *cut == lump.cut
+        let found = left.iter().position(|(does, (k, m, j))| {
+            *does == lump.does
                 && *k == kind
                 && m.len() == ns.len()
                 && j.len() == joints.len()

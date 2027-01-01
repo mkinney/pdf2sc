@@ -77,6 +77,7 @@ impl Part {
 }
 
 /// One letter with its place, as the page draws it.
+#[derive(Clone)]
 pub struct Letter {
     pub text: String,
     pub at: Point,
@@ -126,6 +127,7 @@ impl Letter {
 }
 
 /// Letters that follow each other in one row, with those that nobody sees.
+#[derive(Clone)]
 struct Row {
     seen: Text,
     start: Point,
@@ -152,7 +154,7 @@ impl Row {
     }
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Rows {
     rows: Vec<Row>,
     letters: usize,

@@ -122,7 +122,8 @@ pub fn of(given: &Given, mm: f64) -> Option<(Sheet, Vec<Value>)> {
             continue;
         };
         match (size.kind, size.place) {
-            (Kind::Depth, _) => {}
+            // Main's rule has these too, and no case has one.
+            (Kind::Depth, _) | (_, Place::Thick | Place::NoWord) => {}
             (_, Place::Between { from, to, line }) => {
                 // Along the paper's x or y, as its dimension line runs.
                 let k = usize::from((line[0][1] - line[1][1]).abs() > 0.3);

@@ -11,6 +11,3 @@ publish = false
 # One dependency: the crate of the seams, which depends on nothing. Its `Claim` carries the doubts that come in and go on.
 [dependencies]
 pdf2sc-sheet = { path = "../../sheet" }
-
-# Nobody uses the crate yet (#319), so it is a workspace of its own, and the Cargo.toml above stays as it is.
-[workspace]

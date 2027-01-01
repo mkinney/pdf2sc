@@ -113,6 +113,9 @@ pub struct File {
     /// All whole lines are equally wide on the sheet, and the importer has made some thinner for their color alone. Never in a file.
     #[serde(skip)]
     pub by_color: bool,
+    /// What the sheet says about how many parts it shows (build/together.rs). Never in a file.
+    #[serde(skip)]
+    pub how_many: crate::build::together::Signs,
     /// Which part of those with places of different height is asked for, from 0 (build/levels/). Never in a file.
     #[serde(skip)]
     pub levels: Option<usize>,

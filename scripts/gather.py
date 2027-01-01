@@ -7,7 +7,7 @@ docs/decisions/301-slices.md). Two pull requests that each add a file do not mee
 
 A change is `<folder>/<name>.md` with one or more rows that begin with "- ". A known sheet `block/tidy` is
 `<folder>/block/tidy.json`; a `*`, as in `*/lines` for each part in that style, is the name `all`: `<folder>/all/lines.json`.
-Nothing reads what this prints yet: the lists of today stay until the open pull requests are in. Original code."""
+plugin/ci/release.py gathers plugin/changes/ with it (#600). Nothing reads `known` yet. Original code."""
 import json, pathlib, re, sys
 
 NAME = r"[a-z0-9][a-z0-9-]*"

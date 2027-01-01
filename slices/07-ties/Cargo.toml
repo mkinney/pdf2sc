@@ -12,7 +12,7 @@ publish = false
 [dependencies]
 pdf2sc-sheet = { path = "../../sheet" }
 
-# Nobody uses the crate yet (#314), so it is a workspace of its own, as `slices/11-check` is, and the list of members in the Cargo.toml
+# Nobody uses the crate yet (#314), so it is a workspace of its own, and the list of members in the Cargo.toml
 # above stays as it is. The pull request that gives it its first user makes it a member there and takes this table and
 # slices/07-ties/Cargo.lock away.
 [workspace]

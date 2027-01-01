@@ -15,6 +15,10 @@ pub struct Kept {
     /// How many views are sketches, and at how many of them the scale is not sure.
     pub views: usize,
     pub unsure: usize,
+    /// What was found out about the views: which are of one part, and from where they are seen.
+    pub of_views: Vec<[String; 2]>,
+    /// What was closed or assumed for the whole sheet: the sketches and the reason rest on it.
+    pub assumed: Vec<[String; 2]>,
     /// When the unit is not known: the row about it, and what stands behind it.
     pub unit: Option<[String; 2]>,
     /// Each size says "?? check this:" because of the unit, so their number says nothing more.
@@ -98,6 +102,9 @@ impl Kept {
         let mut add = |code, row, more: &'a str| out.push((code, row, more));
         if let Some([row, more]) = &self.unit {
             add("unit", row.clone(), more);
+        }
+        for [row, more] in &self.of_views {
+            add("drawing", row.clone(), more);
         }
         if let Some([row, more]) = &self.circles {
             add("about", row.clone(), more);

@@ -26,6 +26,8 @@ pub enum Tie {
     NoNumber,
     /// Its dimension line runs aslant: not counted yet.
     Aslant,
+    /// The check has no word for what it stands at.
+    NoWord,
     /// Its view was not laid, or is a detail: not counted.
     NoView,
 }
@@ -158,6 +160,17 @@ pub fn tie(
             best.map_or(Tie::NoPlace, |(_, _, form)| {
                 Tie::Rows(vec![row(form, said)])
             })
+        }
+        Place::NoWord => Tie::NoWord,
+        Place::Thick => {
+            let eye = axes(look).1;
+            let along = model.stations.iter().filter(|s| s.axis == eye);
+            let mut all: Vec<&Form> = along.map(|s| &s.form).collect();
+            all.sort_by(|a, b| value(a, x).total_cmp(&value(b, x)));
+            match (all.first(), all.last()) {
+                (Some(low), Some(high)) => Tie::Rows(vec![row(minus(high, low), said)]),
+                _ => Tie::NoPlace,
+            }
         }
         Place::Round { middle: m, radius } => {
             let found = round_at(model, x, look, at, m, radius, near);

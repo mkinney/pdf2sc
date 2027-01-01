@@ -29,6 +29,7 @@ on:
       - "scripts/daily.py"
       - "scripts/daily_plan.py"
       - "scripts/groups.py"
+      - "slices/02-letters/tests/own/**"
       - "tests/bars/**"
       - "tests/groups.json"
       - "tests/sheets/aged.py"
@@ -49,6 +50,10 @@ on:
       - "tests/signs/known-large.json"
       - "tests/signs/text_fuzz.py"
       - "tests/sure/**"
+      - "tools/roundtrip/look*"
+      - "tools/roundtrip/sheet.py"
+      - "tools/roundtrip/sheet_look.py"
+      - "tools/roundtrip/test_looks.py"
 permissions: {contents: read}
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('sheets-pull-{0}', github.event.pull_request.number) || format('sheets-run-{0}', github.run_id) }}

@@ -1,6 +1,6 @@
 # Slice 2 of #301, the letters (#309): the crate slices/02-letters, alone. Its gate is its two judges, which share no code with it:
 # no single sign of tests/signs is wrong without a mark, and on the made-up sheets, whole and damaged on purpose, only those texts
-# are that slices/02-letters/tests/known.txt names. The aim is that this list is empty.
+# are that slices/02-letters/tests/known.txt names. The aim is that this list is empty. Our own values (tests/own, #529) are read as its fixed.tsv says.
 # The network of the crate is not made again here: that takes some minutes, and its README says how.
 # Its format, clippy and tests are in ci.yml with those of the workspace.
 # No required check: it starts only for a change of these files.
@@ -8,9 +8,9 @@ name: Letters slice
 on:
   push:
     branches: [main]
-    paths: ["slices/02-letters/**", "sheet/**", "Cargo.toml", "tests/sheets/**", "tests/signs/**", "tests/drawings/pen.py", ".github/workflows/letters-slice.yml"]
+    paths: ["slices/02-letters/**", "sheet/**", "Cargo.toml", "tests/sheets/**", "tests/signs/**", "tests/charts/**", "tests/drawings/pen.py", ".github/workflows/letters-slice.yml"]
   pull_request:
-    paths: ["slices/02-letters/**", "sheet/**", "Cargo.toml", "tests/sheets/**", "tests/signs/**", "tests/drawings/pen.py", ".github/workflows/letters-slice.yml"]
+    paths: ["slices/02-letters/**", "sheet/**", "Cargo.toml", "tests/sheets/**", "tests/signs/**", "tests/charts/**", "tests/drawings/pen.py", ".github/workflows/letters-slice.yml"]
 permissions: {contents: read}
 jobs:
   letters-slice:
@@ -23,8 +23,11 @@ jobs:
         run: |
           rustup toolchain install 1.99.1 --profile minimal
           rustup default 1.99.1
-      - run: cargo build --locked --release -p pdf2sc-letters --example ask
+      - run: cargo build --locked --release -p pdf2sc-letters --example ask --example catalogue --example read_file
       - run: python3 -I slices/02-letters/tests/test_score.py
+      - name: The catalogue of shapes, on drawn sheets with the signs that are missing most, against the list of them (#493)
+        run: python3 -I slices/02-letters/tests/test_catalogue.py
+      - run: cargo test --locked --release -p pdf2sc-letters --example catalogue
       - name: The letters cut out of the old plates are what the script makes
         run: python3 -I slices/02-letters/tests/hand/cut.py --check
       - name: The open fonts, each at a fixed commit, kept between runs
@@ -37,6 +40,10 @@ jobs:
           python3 -I slices/02-letters/tests/run.py doors
       - name: No word with letters and digits that look alike is wrong without a mark
         run: python3 -I slices/02-letters/tests/alike.py
+      - name: Our own values in the patterns of real sheets, against the list of what is read today
+        run: |
+          python3 -I slices/02-letters/tests/own/test_own.py
+          python3 -I slices/02-letters/tests/own/run.py
       - name: Made-up sheets, whole, against the list of known faults
         run: |
           python3 -I slices/02-letters/tests/sheets.py pack

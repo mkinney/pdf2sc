@@ -74,6 +74,10 @@ pub struct View {
     /// The two middle lines across all of it, which a sheet can measure from (axes.rs).
     pub axes: Vec<Line>,
     pub role: Role,
+    /// The bites at its rim are whole circles here, which cross it (rims.rs).
+    pub bitten: bool,
+    /// The hidden lines of such bites were taken out of it: it is no view that was drawn without any.
+    pub had_hidden: bool,
 }
 
 pub fn near(a: f64, b: f64, by: f64) -> bool {
@@ -214,6 +218,8 @@ impl View {
             middles: Vec::new(),
             axes: Vec::new(),
             role: Role::Front,
+            bitten: false,
+            had_hidden: false,
         }
     }
 
@@ -224,7 +230,7 @@ impl View {
     /// Whether it shows hidden lines of its own. A view without any can lack them while the others have theirs (#188): then it is no
     /// proof that something is not there, unless that would have to be seen in full lines.
     pub fn shows_hidden(&self) -> bool {
-        !self.dashed.is_empty() || !self.dashed_arcs.is_empty()
+        self.had_hidden || !self.dashed.is_empty() || !self.dashed_arcs.is_empty()
     }
 
     /// Three marks on a short arc say little about its circle when they are a little off: the only arc that carries them all.

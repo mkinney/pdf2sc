@@ -7,6 +7,7 @@
 //! #301 and the idea of `sane.rs` on the branch issue-301-sanity; the slack of 0.2 points for a sheet with too few sizes
 //! to say how exact it is, is the one that `sane.rs` uses for a found line. Nothing else is taken from there.
 
+use crate::compare::Fine;
 use crate::flat::Path;
 use crate::geo::P2;
 use crate::given::{Given, Kind, Look, Place, Size};
@@ -39,7 +40,7 @@ fn off(size: &Size, look: &Look) -> Option<(f64, f64)> {
         }
         (Place::Round { radius, .. }, Kind::Diameter) => 2.0 * radius,
         (Place::Round { radius, .. }, Kind::Radius) => radius,
-        (Place::Round { .. }, _) => return None,
+        (Place::Round { .. } | Place::Thick | Place::NoWord, _) => return None,
     };
     Some(((long - said * look.scale).abs(), long / look.scale))
 }
@@ -107,7 +108,7 @@ pub fn exact(
     views: &[(Look, Option<P2>, Ink)],
     circles: &[Option<usize>],
     witnessed: &[bool],
-    near: f64,
+    fine: &Fine,
 ) -> (Vec<Finding>, f64) {
     let mut out = Vec::new();
     let mut found: Vec<(usize, f64, f64, f64)> = Vec::new(); // (the size, how far off, what the line says, points for one unit)
@@ -116,19 +117,26 @@ pub fn exact(
         let (Some(look), Some(said)) = (given.views.get(size.view), size.value) else {
             continue;
         };
+        if size.place == Place::NoWord {
+            continue;
+        }
         let measured = match size.kind {
             _ if size.not_to_scale => None,
             Kind::Depth => circles
                 .get(n)
                 .copied()
                 .flatten()
-                .and_then(|c| deep(model, x, c, said, views, near)),
+                .and_then(|c| deep(model, x, c, said, views, fine.near)),
             _ => off(size, look),
         };
         match measured {
             Some((far, line)) => found.push((n, far, line, look.scale)),
             // No line can speak for it: a broken view, a depth that no view shows. Then other sizes must, or it is marked.
-            None if alone(n) && (size.not_to_scale || size.kind == Kind::Depth) => {
+            None if alone(n)
+                && (size.not_to_scale
+                    || size.kind == Kind::Depth
+                    || size.place == Place::Thick) =>
+            {
                 out.push(Finding::Unproved { size: n })
             }
             None => {}
@@ -143,7 +151,12 @@ pub fn exact(
     };
     for (n, far, line, scale) in found {
         let step = given.sizes[n].step;
-        if far > exact {
+        let exact = match given.sizes[n].kind {
+            Kind::Diameter | Kind::Radius => exact + fine.round * line * scale,
+            _ => exact,
+        };
+        // A line that rounds to the number itself speaks for it.
+        if far > exact && far > 0.5 * step * scale + GRAIN {
             out.push(Finding::Off {
                 size: n,
                 line: (line / step).round() * step,

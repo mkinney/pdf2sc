@@ -2,11 +2,37 @@
 //! Provenance: port of `web/page/content.js` (arcOf, flatsOf, cutAt, split, runs, filled) and of `circle` in
 //! `web/page/geometry.js`, both of this repository.
 
+use crate::scan::CAPITAL_HIGH;
 use crate::stairs;
 use hayro_interpret::kurbo::{Affine, BezPath, PathEl};
 use std::f64::consts::{PI, TAU};
 
 pub type Point = [f64; 2];
+
+/// Heights of a capital: what is not higher can be a letter, and a row of letters is not longer.
+pub const LETTER: f64 = 1.35;
+const ROW: f64 = 14.0;
+/// Points: two views begin and end at one place.
+const IN_LINE: f64 = 1.5;
+
+/// The shorter and the longer side of a box.
+pub fn sides(b: &[f64; 4]) -> [f64; 2] {
+    let [w, h] = [b[2] - b[0], b[3] - b[1]];
+    [w.min(h), w.max(h)]
+}
+
+/// Two boxes stand beside each other and begin and end at one place, as two views do.
+pub fn line_up(a: &[f64; 4], b: &[f64; 4]) -> bool {
+    let same = |k: usize| (a[k] - b[k]).abs() < IN_LINE && (a[k + 2] - b[k + 2]).abs() < IN_LINE;
+    let beside = |k: usize| a[k + 2] < b[k] || b[k + 2] < a[k];
+    (0..2).any(|k| same(k) && beside(1 - k))
+}
+
+/// As small as a letter, or as a row of letters.
+pub fn is_letter(b: &[f64; 4]) -> bool {
+    let [short, long] = sides(b);
+    short <= LETTER * CAPITAL_HIGH && long <= ROW * CAPITAL_HIGH
+}
 
 #[derive(Clone, Debug)]
 pub struct Arc {

@@ -160,12 +160,13 @@ pub fn on_middle(
     }
 }
 
-/// Do two holes or more of this view of an end have their middles so many mm from the axis, which is the middle of the view?
+/// Do two holes or more of this view of an end have their middles so many mm from the axis? That is the middle of the widest
+/// round: with bites at its rim (rims.rs) the view has its own middle elsewhere.
 pub fn ring(part: &Built, radius: f64) -> bool {
-    let v = &part.view;
-    let axis = [(v.x0 + v.x1) / 2.0, (v.y0 + v.y1) / 2.0];
-    let is =
-        |(c, _): &&(P, f64)| near(dist(part.place(*c), axis) / part.scale, radius, 1.5 * AGREE);
+    let Some((axis, _)) = part.rounds.iter().max_by(|a, b| a.1.total_cmp(&b.1)) else {
+        return false;
+    };
+    let is = |(c, _): &&(P, f64)| near(dist(*c, *axis), radius, 1.5 * AGREE);
     let mut on = part.rounds.iter().filter(is).map(|r| r.0);
     let first = on.next();
     first.is_some_and(|a| on.any(|b| dist(a, b) > 0.01))

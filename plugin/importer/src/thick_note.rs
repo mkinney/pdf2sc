@@ -6,14 +6,14 @@
 //! in mm a fraction without a unit is inch stock (`1/4 PLATE`), and `.25 STOCK` is as open as a bare whole number.
 //! Provenance: original code; the rule is docs/decisions/301-plain-parts.md.
 
-use crate::thick::is_thickness;
+use crate::thick::{in_order, is_thickness};
 use pdf2sc_plugin::file::{File, Unit};
 use pdf2sc_reader::sizes::{Aside, Topic};
 
 /// Words that say it for sure beside a number.
 const SURE: [&str; 5] = ["THK", "THICK", "THICKNESS", "DICKE", "DICK"];
 /// Words that go with the thickness of the stock: `1/4 PLATE`, `MATL .25 ALUM`.
-const STOCK: [&str; 11] = [
+pub const STOCK: [&str; 11] = [
     "PLATE",
     "PL",
     "STOCK",
@@ -68,7 +68,7 @@ struct Said {
 }
 
 /// 1/4, .25, 0.25, 6 or 2,5. Both parts of a fraction are whole numbers: in 1.1/4 nobody knows what the 1 is.
-fn number(text: &str) -> Option<f64> {
+pub fn number(text: &str) -> Option<f64> {
     if let Some((over, under)) = text.split_once('/') {
         let (over, under) = (over.parse::<u32>().ok()?, under.parse::<u32>().ok()?);
         return (under > 0).then(|| f64::from(over) / f64::from(under));
@@ -195,6 +195,21 @@ fn texts(material: Option<&String>, asides: &[Aside]) -> Vec<(String, String)> {
         }
     }
     out
+}
+
+/// Whether any words of the sheet speak of a thickness, also when nobody can tell which: those that are named to the person
+/// (thick.rs), and those of which `said` knows a number, also one that is never taken (`5 PLATE`).
+pub fn speaks(file: &File, asides: &[Aside]) -> bool {
+    let material = file.drawing.title_block.material.as_ref();
+    is_heard(file.drawing.unit, material, asides)
+}
+
+fn is_heard(unit: Option<Unit>, material: Option<&String>, asides: &[Aside]) -> bool {
+    let has_number = |(text, read): &(String, String)| {
+        let sheet = unit.or(Some(Unit::Mm));
+        said(read, sheet).or_else(|| said(text, sheet)).is_some()
+    };
+    !in_order(material, asides).is_empty() || texts(material, asides).iter().any(has_number)
 }
 
 /// The one thickness that the notes of the sheet say. None when a note that speaks of a thickness for sure cannot be read so,

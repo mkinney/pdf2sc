@@ -5,6 +5,7 @@
 use crate::build::flat;
 use crate::build::look;
 use crate::build::look_ask::{Place, questions};
+use crate::build::look_chain::strays;
 use crate::build::look_hidden::left_off;
 use crate::build::num::named;
 use crate::build::own::{asked, is_saved, unit_of};
@@ -256,6 +257,18 @@ pub fn build() -> Done<Value> {
     }
     for view in left_off(&sheet, &shots) {
         let_pass += &format!(" Assumed: {view}.");
+    }
+    for stray in strays(&sheet, &shots, (1.0, "mm")) {
+        let at = stray.sizes.iter().filter_map(|i| rows.get(*i));
+        let at: Vec<String> = at.map(|row| row.size.clone()).collect();
+        let_pass += &match at.as_slice() {
+            [] => format!(" Not in the part: {}.", stray.text),
+            all => format!(
+                " Check {}: {}. Is a hole missing?",
+                all.join(", "),
+                stray.text
+            ),
+        };
     }
     if let Part::Can(plan) = &mut kept.part {
         plan.tolerated.retain(|i| !refused.contains(i));

@@ -17,7 +17,9 @@ def fields(part, look, scale, luck):
         return wording.fields(part, look, scale, luck)
     out = [("TITLE", part.title), ("DWG NO", f"{luck.pick('ABCDEFGH')}{int(luck.between(1000, 9999))}"), ("REV", luck.pick("ABCD")), ("SCALE", scale),
            ("MATERIAL", part.material)]
-    unit, tolerance = luck.pick(UNITS[part.unit]), luck.pick(TOLERANCES[part.unit])
+    # "other": the words and the tolerance are left over from the template for the other unit.
+    named = {"mm": "inch", "inch": "mm"}[part.unit] if look["names_unit"] == "other" else part.unit
+    unit, tolerance = luck.pick(UNITS[named]), luck.pick(TOLERANCES[named])
     if look["names_unit"]:
         out.append(("UNITS", unit.removeprefix("UNITS: ")))
     if look["tolerance"]:

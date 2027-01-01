@@ -1,13 +1,24 @@
 //! Dashed and middle lines that are only partly inside of a view (#78). The look afterwards compares those that lie inside; the
-//! others would be left out in silence. The two axes of a sheet, which cross a whole view, are named and passed over (#201).
+//! others would be left out in silence. The two axes that a sheet measures from are named and passed over (#201); each other middle line
+//! is handed on to the look (look_chain.rs, #384).
 //! Provenance: original code; plane geometry.
 
-use super::axes::{are_axes, is_measured_from};
+use super::axes::is_measured_from;
 use super::frame::place;
 use super::page::{Group, Line, P, TOUCH, View, bounds, dist, near};
 use super::side_drill::SideHole;
 use super::sides::place_on;
 use super::{Given, Res, stop};
+use serde::{Deserialize, Serialize};
+
+/// A chain line that goes on beyond its view.
+#[derive(Serialize, Deserialize, Clone)]
+pub struct Across {
+    pub view: usize,
+    pub line: Line,
+    /// No round that the views show lies on it, and it is not the middle of its view.
+    pub loose: bool,
+}
 
 /// Points: a line that is less inside of a view only ends at it.
 pub const INSIDE: f64 = 2.0;
@@ -58,8 +69,9 @@ fn has_round((a, b): Line, own: usize, views: &[View], side: &[SideHole]) -> boo
     on_side || near(a[k], middle, 1.0) || views.iter().any(elsewhere)
 }
 
-/// The question about the first line that goes on beyond a view and has no reason to. `cut`: a view is a section, and the line
-/// where it is cut runs across another one. `sizes`: those of the part. Comes back with what is passed over.
+/// The question about the first hidden line that goes on beyond a view. `cut`: a view is a section, and the line
+/// where it is cut runs across another one. `sizes`: those of the part. Comes back with what is passed over, and
+/// the middle lines that the finished part is compared with.
 pub fn no_line_beyond(
     groups: &[Group],
     views: &[View],
@@ -67,14 +79,13 @@ pub fn no_line_beyond(
     side: &[SideHole],
     page: [f64; 4],
     cut: bool,
-) -> Res<Vec<String>> {
+) -> Res<(Vec<String>, Vec<Across>)> {
     let edges = groups.iter().filter(|g| !g.dash).map(|g| g.width);
     let edges = edges.fold(0.0, f64::max);
     let spot = |l: &Line| place(bounds(&[l.0, l.1]), page);
-    let mut over = Vec::new();
+    let (mut over, mut across) = (Vec::new(), Vec::new());
     for (i, v) in views.iter().enumerate() {
-        // The middle lines that have no round and are not the middle of the view.
-        let mut loose: Vec<Line> = Vec::new();
+        let mut own: Vec<Across> = Vec::new();
         for group in groups.iter().filter(|g| g.dash) {
             for line in &group.lines {
                 let out = [line.0, line.1].map(|p| !v.holds(&p));
@@ -86,22 +97,26 @@ pub fn no_line_beyond(
                     return Err(stop(rule, &spot(line)));
                 }
                 let is_cut = cut && out == [true, true];
-                if group.chain && !is_cut && !has_round(*line, i, views, side) {
-                    loose.push(*line);
+                if group.chain && !is_cut {
+                    own.push(Across {
+                        view: i,
+                        line: *line,
+                        loose: !has_round(*line, i, views, side),
+                    });
                 }
             }
         }
-        if let Some(first) = loose.first() {
-            // One of them through the middle of the view has its reason, and what sizes are measured from has one too.
-            let known = |l: &Line| v.axes.contains(l) && is_measured_from(*l, sizes);
-            if !are_axes(&loose, v) && !loose.iter().all(known) {
-                return Err(stop("a middle line where no round is", &spot(first)));
-            }
+        // What sizes are measured from has its reason.
+        let measured = |l: &Line| v.axes.contains(l) && is_measured_from(*l, sizes);
+        let is_axis = |a: &Across| a.loose && measured(&a.line);
+        if own.iter().any(|a| a.loose) && own.iter().filter(|a| a.loose).all(is_axis) {
+            own.retain(|a| !a.loose);
             over.push(format!(
                 "the two middle lines across the whole of {}, where no round is (if a hole belongs there, this is not the whole part)",
                 v.called()
             ));
         }
+        across.extend(own);
     }
-    Ok(over)
+    Ok((over, across))
 }

@@ -18,10 +18,10 @@ const PLATE: &str = "100 150 200 100 re S\n380 150 20 100 re S\n[6 3] 0 d 380 18
 pub const VOLUME: f64 = 100.0 * 50.0 * 10.0 - PI * 100.0 * 10.0;
 
 /// With round corners, a gap in its lower side, and the lower right corner cut out.
-const FRAME: &str = "150 6 m 14 6 l 9 6 6 9 6 14 c 6 386 l 6 391 9 394 14 394 c 586 394 l 591 394 594 391 594 386 c 594 68 l
+pub const FRAME: &str = "150 6 m 14 6 l 9 6 6 9 6 14 c 6 386 l 6 391 9 394 14 394 c 586 394 l 591 394 594 391 594 386 c 594 68 l
 594 63 591 60 586 60 c 428 60 l 423 60 420 57 420 52 c 420 14 l 420 9 417 6 412 6 c 300 6 l S\n";
 
-fn head([x, y]: [f64; 2], [u, v]: [f64; 2]) -> String {
+pub fn head([x, y]: [f64; 2], [u, v]: [f64; 2]) -> String {
     let corner = |side: f64| (x - 7.0 * u - side * v, y - 7.0 * v + side * u);
     let ((a, b), (c, d)) = (corner(1.2), corner(-1.2));
     format!("{x} {y} m {a} {b} l {c} {d} l f\n")
@@ -30,7 +30,7 @@ fn head([x, y]: [f64; 2], [u, v]: [f64; 2]) -> String {
 /// How the lines that lead to a size are drawn. `Closed`: they begin at the corners of the view and end at the dimension line, so
 /// that they close a shape with it. `Loose`: with a gap at the view, and a little beyond the dimension line, as is usual.
 #[derive(Clone, Copy, PartialEq)]
-enum Leads {
+pub enum Leads {
     Closed,
     Loose,
 }
@@ -48,7 +48,7 @@ fn led([x, y]: [f64; 2], to: [f64; 2], leads: Leads) -> String {
 }
 
 /// From a to b with the number in a gap. `from`: where the lines that lead to it begin.
-fn size(number: &str, [a, b]: [[f64; 2]; 2], from: [[f64; 2]; 2], leads: Leads) -> String {
+pub fn size(number: &str, [a, b]: [[f64; 2]; 2], from: [[f64; 2]; 2], leads: Leads) -> String {
     let long = (b[0] - a[0]).hypot(b[1] - a[1]);
     let way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
     let middle = [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0];
@@ -66,7 +66,7 @@ fn size(number: &str, [a, b]: [[f64; 2]; 2], from: [[f64; 2]; 2], leads: Leads) 
 }
 
 /// The 10 of the side view, the narrow one: its arrows stand outside, and the number behind the right one.
-fn thickness(leads: Leads) -> String {
+pub fn thickness(leads: Leads) -> String {
     let mut out = led([380.0, 150.0], [380.0, 120.0], leads);
     out += &led([400.0, 150.0], [400.0, 120.0], leads);
     out += "355 120 m 380 120 l S 400 120 m 440 120 l S\n";
@@ -111,7 +111,7 @@ fn sizes_at(leads: Leads, upright: f64) -> String {
     out + &head([tip, tip], [-s, -s]) + &sheet::text("\\33020 THRU", 283.0, 266.5)
 }
 
-fn bytes(content: &str) -> Vec<u8> {
+pub fn bytes(content: &str) -> Vec<u8> {
     let notes = sheet::text("ALL DIMENSIONS IN MM", 30.0, 40.0)
         + &sheet::text("THIRD ANGLE PROJECTION", 30.0, 25.0);
     let sheet = Sheet {
@@ -228,14 +228,19 @@ fn rows_by_color(bytes: Vec<u8>, volume: f64) -> Vec<String> {
     titles
 }
 
-const ONE_LINE: &str = "Assumed: 1 line in the front view is no edge by color";
+pub const ONE_LINE: &str = "Assumed: 1 line in the front view is no edge by color";
 
 /// A plate of 100 by 50 by 10 with its upper right corner cut out and a hole of 10.
-const STEP_VOLUME: f64 = (100.0 * 50.0 - 50.0 * 25.0 - PI * 25.0) * 10.0;
+pub const STEP_VOLUME: f64 = (100.0 * 50.0 - 50.0 * 25.0 - PI * 25.0) * 10.0;
 
 /// That plate in black, and lines in red as the sizes are. `step`: where the upright length of the lower step is marked. The hole is
 /// dashed from the side: a sheet without any dashed line has a guess of its own.
-fn with_a_step(step: f64, more: &str) -> Vec<u8> {
+pub fn with_a_step(step: f64, more: &str) -> Vec<u8> {
+    with_a_step_in("0.6 0 0 RG 0.6 0 0 rg", step, more)
+}
+
+/// `own`: the pen and the color of the sizes.
+pub fn with_a_step_in(own: &str, step: f64, more: &str) -> Vec<u8> {
     let plate = "100 150 m 300 150 l 300 200 l 200 200 l 200 250 l 100 250 l h S 380 150 20 100 re S 380 200 m 400 200 l S\n[6 3] 0 d 380 165 m 400 165 l S 380 185 m 400 185 l S [] 0 d\n";
     let hole = round(250.0, 175.0, 10.0);
     let leads = Leads::Closed;
@@ -279,8 +284,7 @@ fn with_a_step(step: f64, more: &str) -> Vec<u8> {
     let [x, y] = [250.0 + 10.0 * s, 175.0 - 10.0 * s];
     sizes += &format!("{x} {y} m 335 90 l 345 90 l S\n");
     sizes += &(head([x, y], [-s, s]) + &sheet::text("\\33010 THRU", 348.0, 86.5));
-    let red = "0.6 0 0 RG 0.6 0 0 rg";
-    bytes(&format!("{FRAME}{plate}{hole}{red} {sizes}{more}"))
+    bytes(&format!("{FRAME}{plate}{hole}{own} {sizes}{more}"))
 }
 
 /// A length across the cut is marked at the wall itself, and the edge of a step goes on from there, with a gap at its end.

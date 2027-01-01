@@ -1,0 +1,1 @@
+- Builds a sheet that is drawn with one width also when its file holds each dash as a line of its own ([#582](https://github.com/mkinney/pdf2sc/issues/582)): the strokes of hidden lines and middle lines are no edges. The name of the design begins with `CHECK: `, as for each such sheet.

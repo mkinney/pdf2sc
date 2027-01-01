@@ -5,6 +5,7 @@
 use super::arrows::Arrow;
 use super::grey::Piece;
 use super::lines::{Bow, Stroke};
+use super::sheet::Slanted;
 use crate::shapes::Point;
 
 /// Left, top, right and bottom, in pixels.
@@ -93,6 +94,17 @@ pub fn places(
     out
 }
 
+/// The places without those whose pieces were all read along a line aslant (aslant.rs). `pieces`: those that the places were made of.
+pub fn not_aslant(mut places: Vec<Place>, pieces: &[Place], rows: &[Slanted]) -> Vec<Place> {
+    let middle = |p: &Place| [0, 1].map(|k| (p[k] + p[k + 2]) / 2.0);
+    let is_read = |p: &Place| rows.iter().any(|r| r.holds(middle(p), 0.0));
+    places.retain(|place| {
+        let mut its = pieces.iter().filter(|p| holds(*place, middle(p), 0.0));
+        !its.all(is_read)
+    });
+    places
+}
+
 fn are_near(a: Place, b: Place, gap: f64) -> bool {
     (0..2).all(|k| a[k] - b[k + 2] < gap && b[k] - a[k + 2] < gap)
 }
@@ -111,6 +123,26 @@ mod tests {
             weight: None,
             sums: Sums::default(),
         }
+    }
+
+    #[test]
+    fn what_was_read_aslant_is_not_unread_and_a_letter_beside_it_is() {
+        // A row that rises to the right, with two signs on it, and a third piece beside it.
+        let row = Slanted {
+            text: "60".into(),
+            at: [0.0, 100.0],
+            along: [0.8, -0.6],
+            long: 40.0,
+            cap: CAP,
+            unsure: Vec::new(),
+        };
+        let signs = [[-8.0, 72.0, 12.0, 92.0], [8.0, 60.0, 28.0, 80.0]];
+        let place = [-8.0, 60.0, 28.0, 92.0];
+        let rows = [row];
+        assert!(not_aslant(vec![place], &signs, &rows).is_empty());
+        let beside = [signs[0], signs[1], [14.0, 82.0, 28.0, 92.0]];
+        assert_eq!(not_aslant(vec![place], &beside, &rows), [place]);
+        assert_eq!(not_aslant(vec![place], &signs, &[]), [place]);
     }
 
     #[test]

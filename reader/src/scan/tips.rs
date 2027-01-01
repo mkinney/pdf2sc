@@ -21,7 +21,7 @@ fn trace(shapes: Vec<(Shape, f64)>) -> Trace {
         specked: false,
     };
     let seen = super::letters::lettered(&pic, inked, 255, &mut Default::default()).unwrap();
-    super::traced(&pic, seen, 255, (&pic, 1.0), 1.0).unwrap()
+    super::traced(&pic, seen, 255, (&pic, 1.0), false, 1.0).unwrap()
 }
 
 /// A dimension line from x 300 to its head, whose tip is at [`x`, 100]; each step of the head is so much wider than the one before.

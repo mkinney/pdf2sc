@@ -168,6 +168,8 @@ pub enum Doubt {
     Comment(String),
     /// The page is a picture: its letters and lines were recognized.
     Picture,
+    /// Its letters are drawn as shapes, and were recognized.
+    DrawnLetters,
     /// A sign of it that was not clear on the picture, and what else it can be.
     Sign(char, Option<char>),
     /// Two digits of it stand so far apart on the picture that a decimal point can be lost between them.

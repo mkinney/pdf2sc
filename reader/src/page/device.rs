@@ -27,13 +27,24 @@ impl<'a> Device<'a> for Page {
             return;
         }
         let sight = self.sight(&props);
-        for run in shapes::runs(path, props.transform) {
+        let runs = shapes::runs(path, props.transform);
+        let letters = self.shapes_of(&runs, &props, mode);
+        let is_outlined = fill && stroke.is_some();
+        let mut marks = Vec::new();
+        for run in runs {
+            if !letters.is_empty() {
+                marks.push(self.mark(is_outlined));
+            }
             self.draw(
                 run,
                 fill,
                 stroke.map(|s| Pen::of(s, props.transform, &props.paint)),
                 sight,
             );
+        }
+        if !letters.is_empty() {
+            marks.push(self.mark(is_outlined));
+            self.keep(letters, &marks);
         }
         self.too_much = self.is_too_much();
     }
@@ -97,10 +108,7 @@ impl<'a> Device<'a> for Page {
                 em: wide * 1000.0,
                 by_shape,
             };
-            // Too small or too large to be read, or at no place at all.
-            if !(wide > 0.0 && letter.height > 0.5 && letter.height < 500.0)
-                || ![x, y, letter.width].iter().all(|n| n.is_finite())
-            {
+            if !letter.is_readable() {
                 self.unseen += 1;
                 continue;
             }

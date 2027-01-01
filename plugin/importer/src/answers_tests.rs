@@ -46,7 +46,7 @@ fn as_read_with(change: impl FnOnce(&mut Sizes)) -> Read {
     read.expect("read")
 }
 
-fn as_read() -> Read {
+pub fn as_read() -> Read {
     as_read_with(|_| ())
 }
 

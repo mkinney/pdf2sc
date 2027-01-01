@@ -4,7 +4,7 @@
 
 import { chosen } from "./assumed.js";
 import { write } from "./check.js";
-import { setUnit } from "./filled-in.js";
+import { unitByPerson } from "./filled-in.js";
 import { agrees, doubt } from "./judge.js";
 import { canGoBack, goBack, nothingSaid, orPause, remember as keepAnswer, showQuestion, sizeThatIsNew, takeMeasured, typedHere } from "./make-ask.js";
 import { showStep2 } from "./mark.js";
@@ -58,7 +58,7 @@ function question() {
     if (reading?.counted.has(id)) counted.push(i);
   });
   const texts = app.result?.others ?? [];
-  return JSON.stringify({ ...told, file, doubts, counted, no_sign: withoutSign(file.dimensions, reading), not_in_the_middle: notInTheMiddle, against_unit: isAgainst(work.drawing, app.result), texts: texts.map((o) => o.text), boxes: texts.map((o) => o.box), unread: withoutNumber(app.result) });
+  return JSON.stringify({ ...told, file, doubts, counted, no_sign: withoutSign(file.dimensions, reading), not_in_the_middle: notInTheMiddle, against_unit: isAgainst(work.drawing, app.result), texts: texts.map((o) => o.text), boxes: texts.map((o) => o.box), of_the_sheet: texts.flatMap((o, i) => (o.own ? [i] : [])), unread: withoutNumber(app.result) });
 }
 
 function button(text, press) {
@@ -146,10 +146,8 @@ async function choose({ say: said, words, projection, unit, plate, take, despite
     if (round) mine().told.round = round;
     if (take) takeMeasured(items);
     if (unit) {
-      const kept = setUnit(work, unit);
+      const kept = unitByPerson(work, unit);
       if (kept) say(kept.trim());
-      work.drawing.unit_from = "person";
-      chosen(work, "unit");
       remember(unit);
     }
     if (projection) {

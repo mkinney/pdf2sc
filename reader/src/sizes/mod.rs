@@ -61,6 +61,7 @@ mod inspected;
 mod inspection;
 mod join;
 mod kinds;
+mod languages;
 mod leaders;
 mod left_out;
 mod letters;
@@ -88,12 +89,14 @@ mod note_places;
 mod note_units;
 mod notes;
 mod odd;
+mod of_sheet;
 mod one_side;
 mod order;
 mod other_words;
 mod own;
 mod own_line;
 mod pairs;
+mod parted;
 mod parts;
 mod pattern;
 mod phrases;
@@ -106,6 +109,7 @@ mod read_steps;
 mod read_texts;
 mod reading;
 mod rings;
+mod round_ends;
 mod round_or_flat;
 mod rows;
 mod run;
@@ -122,6 +126,7 @@ mod sound;
 mod speaks;
 mod square;
 mod stack;
+mod stated;
 mod statement;
 mod stepped;
 mod steps;
@@ -186,6 +191,7 @@ pub use main_unit::Sign as MainSign;
 pub use meaning::{Meaning, meaning};
 pub use no_sizes::NoSizes;
 pub use odd::Odd;
+pub use of_sheet::counts_sheets;
 pub use read::{places_of, sizes_of, ties_of};
 pub use read_texts::{statements_of, texts_of};
 pub use reading::About;
@@ -314,12 +320,8 @@ pub struct Left {
     /// This very text was taken, or is asked, as the general tolerance or as a field of the title block. Another text with the
     /// same letters is not.
     pub used: bool,
-}
-
-impl Left {
-    pub fn middle(&self) -> Point {
-        [0, 1].map(|k| self.corners.iter().map(|p| p[k]).sum::<f64>() / 4.0)
-    }
+    /// The lines of the title block go around it.
+    pub lined: bool,
 }
 
 /// One size of the sheet in both units, as it is written there.

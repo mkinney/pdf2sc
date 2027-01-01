@@ -57,8 +57,8 @@ pub enum Finding {
     NotLaid { size: usize },
     /// A section has dashes that the part does not have.
     Dashes { view: usize, round: bool },
-    /// The size stands at something that the check has no word for: nothing was asked about it, and the look of the builder
-    /// answers for it.
+    /// The size stands at something that the check has no word for, or begins where the part has nothing: whether the part goes by it was
+    /// not asked, and the look of the builder answers for that. Its number has its own findings.
     NoWord { size: usize },
     /// The hidden lines of this view were not compared: it draws none, or it is a section.
     HiddenNotCompared { view: usize },

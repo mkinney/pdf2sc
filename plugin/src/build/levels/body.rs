@@ -69,6 +69,8 @@ pub struct Body<'a> {
     pub net: &'a Net,
     pub part: &'a Prism<'a>,
     pub rounds: &'a [Vec<Round>],
+    /// The boxes of this part.
+    pub full: &'a Boxes,
 }
 
 /// Counts the features of each kind.
@@ -329,7 +331,9 @@ impl Body<'_> {
                 let told = through(&part.solver, &part.loops, None, view, round)?;
                 draft.takes(given.noted, told);
             }
-            Cut::Through(self.reach(view)?)
+            let cut = Cut::Through(self.reach(view)?);
+            self.says_walls(act, round, &cut, draft);
+            cut
         } else {
             if given.is_through() {
                 let about = given.name();

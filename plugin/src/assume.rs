@@ -14,6 +14,8 @@ use crate::neat::{number, places};
 
 /// Who has read a size that no text gives. By this the page knows it too (web/page/judge.js).
 pub const MEASURED: &str = "measured from the lines";
+/// How the sentence about such a length, diameter or radius begins: "No size was read for this length, ...".
+pub const NO_SIZE: &str = "No size was read for this";
 /// What stands for the word CENTERED at a hole that was put into the middle without one. No word of a drawing becomes this: those
 /// that the builder takes for CENTERED are in capital letters (given.rs).
 pub const AS_DRAWN: &str = "drawn in the middle";
@@ -67,9 +69,10 @@ fn measured(file: &mut File, kind: Kind, lines: Lines, from: Option<&str>) -> Ta
         _ => "length",
     };
     let whole = format!(
-        "No size was read for this {what}, {place}. The lines measure {} \u{b1} {} {sign}, and {taken} {sign} was taken.",
+        "{NO_SIZE} {what}, {place}. The lines measure {} \u{b1} {} {sign}, and {taken} {sign} was taken.{}",
         tidy(value, digits),
         tidy(off, digits),
+        lines.more,
     );
     let d = add(file, kind, &taken.to_string());
     d.points = lines.points;

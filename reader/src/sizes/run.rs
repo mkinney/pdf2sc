@@ -75,6 +75,8 @@ pub struct Run {
     pub pieces: Vec<Piece>,
     /// The row that it was cut from.
     pub whole: Option<String>,
+    /// As the sheet has it, when its words are put into English (languages.rs).
+    pub written: Option<String>,
     /// A 0 at a limit: never a size.
     pub nil: bool,
     /// It begins with the letter n, and no number near it makes it a fit.
@@ -109,6 +111,7 @@ impl Run {
             vague: Vec::new(),
             pieces: Vec::new(),
             whole: None,
+            written: None,
             nil: false,
             lone: false,
             second: None,

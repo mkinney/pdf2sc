@@ -70,7 +70,8 @@ fn says(m: &Reading) -> Vec<String> {
 pub fn unsaid(item: &Item, ground: &Ground, own: impl Fn(usize) -> bool) -> Vec<String> {
     let r = &item.run;
     // Before it was cut (level.rs). A sign for degrees can be drawn in the middle of a text: (70 ).
-    let all = [Some(text_of(r)), r.whole.clone()];
+    // And as the sheet has it, in its own language.
+    let all = [Some(text_of(r)), r.whole.clone(), r.written.clone()];
     let mut whole = NO_SPACE.without(&all.into_iter().flatten().collect::<Vec<_>>().join("|"));
     let mut gone: Vec<&str> = r
         .from

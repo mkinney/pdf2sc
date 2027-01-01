@@ -4,15 +4,16 @@
 use crate::color_tests::{VOLUME, alone, built, drawn};
 use crate::not_to_scale::part;
 use crate::one_pen::{ROW, mark, may};
-use crate::sizes::{Source, read};
+use crate::sizes::{Read, Source, read};
 use crate::tests::{MODEL, REVIEW, StandIn};
-use crate::tried::{Answers, Doubt};
+use crate::tried::{Answers, Doubt, tried};
 use crate::{Opened, Want, open};
 use pdf2sc_reader::Drawing;
 use serde_json::Value;
+use std::f64::consts::PI;
 
-/// The second way alone: the volume of the part, and whether its name will say `CHECK:`.
-fn by_arrows(bytes: Vec<u8>) -> Result<(f64, bool), String> {
+/// What the second way alone reads.
+fn read_by_arrows(bytes: Vec<u8>) -> Result<Read, String> {
     let drawing = Drawing::open(bytes).expect("a PDF");
     let mut page = drawing.read(0).expect("a page");
     let taken = page.thin_by_one_pen();
@@ -31,6 +32,12 @@ fn by_arrows(bytes: Vec<u8>) -> Result<(f64, bool), String> {
         mark(&mut read, taken, false);
         assert_eq!(read.about[0].row[0], ROW);
     }
+    Ok(read)
+}
+
+/// The volume of the part from it, and whether its name will say `CHECK:`.
+fn by_arrows(bytes: Vec<u8>) -> Result<(f64, bool), String> {
+    let read = read_by_arrows(bytes)?;
     let marked = read.guesses.of_the_sheet;
     let built = part(read).map_err(|w| format!("{}: {}", w.rule, w.more))?;
     Ok((built.solid.volume(), marked))
@@ -44,6 +51,22 @@ fn black_sizes_of_one_pen_give_a_marked_part() {
     assert!((volume / VOLUME - 1.0).abs() < 1e-3, "{volume}");
     assert!(marked);
     assert!(ROW.chars().count() <= crate::points::ROW);
+}
+
+/// Each dash is a line of its own there, and the line of `Ø12 THRU` runs through the hole and its middle lines (#582): the plate of
+/// 60 by 40 by 10 with its hole, to check.
+#[test]
+fn strokes_of_one_pen_give_a_marked_part() {
+    let plate = include_bytes!("../../../tests/cadcraft/plain-one-pen.pdf");
+    let read = read_by_arrows(plate.to_vec()).expect("its sizes");
+    let went = tried(read, Answers::default(), &[]).1;
+    let solid = went.map_err(|w| w.rule).expect("a part").built.solid;
+    let (volume, truth) = (solid.volume(), (60.0 * 40.0 - PI * 36.0) * 10.0);
+    assert!((volume / truth - 1.0).abs() < 1e-3, "{volume}");
+    let mut host = StandIn::new(&solid);
+    let Opened { design, .. } = open(plate.to_vec(), "x.pdf", MODEL, &mut host).expect("open");
+    let design: Value = serde_json::from_str(&design).expect("a design");
+    assert_eq!(design["name"], "CHECK: x");
 }
 
 /// From the file to the design: a part that is marked, by whichever way.

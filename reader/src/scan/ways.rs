@@ -10,8 +10,8 @@ use super::words::Word;
 use crate::Refusal;
 
 /// The worst sign of a row that can be read is at least so sure, and that of one that cannot is less sure than the second.
-const GOOD: f32 = 0.9;
-const BAD: f32 = 0.6;
+pub(super) const GOOD: f32 = 0.9;
+pub(super) const BAD: f32 = 0.6;
 /// Signs: with fewer of them a sheet does not say that it is turned.
 const FEW: usize = 3;
 /// Letters of words: with fewer, a sheet whose words stand on their side does not lie on its side.
@@ -25,7 +25,8 @@ fn is_number_on_its_head(text: &str) -> bool {
     all.next() == Some('0') && text.len() > 1 && all.all(|c| c.is_ascii_digit())
 }
 
-fn sure(seen: &Seen) -> f32 {
+/// How sure a row is that is read from one side.
+pub(super) fn sure(seen: &Seen) -> f32 {
     match seen {
         Some((said, _)) if is_number_on_its_head(&said.text) => 0.0,
         Some((_, sure)) => *sure,

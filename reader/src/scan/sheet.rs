@@ -4,20 +4,21 @@
 
 use super::arrows::Arrow;
 use super::dots::Dot;
-use super::fit::{Circle, minus};
+use super::fit::{Circle, cross, dot, minus};
 use super::grey::Grey;
 use super::light::Light;
 use super::lines::{Bow, Stroke};
 use super::pens::{Drawn, Pens};
 use super::text::Said;
-use crate::pen::Pen;
+use crate::pen::{Color, Pen};
 use crate::shapes::{Arc, Point, distance};
 use crate::{Page, Text};
 use std::f64::consts::{FRAC_PI_2, TAU};
+use std::sync::Arc as Shared;
 
 /// Points: the letters of a drawing are about this large, with the part of it that a capital is high.
 const EM: f64 = 9.0;
-const CAPITAL: f64 = 0.72;
+pub const CAPITAL: f64 = 0.72;
 /// Points: so high a capital is on each page that was a picture.
 pub const CAPITAL_HIGH: f64 = EM * CAPITAL;
 
@@ -53,6 +54,34 @@ impl Doubtful {
     }
 }
 
+/// A row that stands aslant.
+#[derive(Clone, Debug)]
+pub struct Slanted {
+    pub text: String,
+    /// Where its foot begins, and the way in which it goes on.
+    pub at: Point,
+    pub along: Point,
+    pub long: f64,
+    pub cap: f64,
+    pub unsure: Vec<Doubtful>,
+}
+
+impl Slanted {
+    /// Is this place in its box, or so many heights of a capital beside it?
+    pub fn holds(&self, p: Point, beside: f64) -> bool {
+        let d = minus(p, self.at);
+        let (u, v) = (dot(d, self.along), cross(d, self.along));
+        let more = beside * self.cap;
+        (-more..=self.long + more).contains(&u) && (-more..=self.cap + more).contains(&v)
+    }
+
+    pub fn middle(&self) -> Point {
+        let [a, b] = self.along;
+        let (u, v) = (self.long / 2.0, self.cap / 2.0);
+        [self.at[0] + a * u + b * v, self.at[1] + b * u - a * v]
+    }
+}
+
 /// All that was found on a picture, in its own pixels.
 pub struct Trace {
     pub size: [usize; 2],
@@ -68,17 +97,24 @@ pub struct Trace {
     pub skew: f64,
     pub lines: Vec<Drawn>,
     pub bows: Vec<Bow>,
+    /// The color of each (tint.rs), None where nobody can say it.
+    pub line_colors: Vec<Option<Color>>,
+    pub bow_colors: Vec<Option<Color>>,
     pub arrows: Vec<Arrow>,
     /// Small filled rounds on the lines: a dimension line can end in one.
     pub dots: Vec<Dot>,
     /// The ends of dimension lines that have no arrows.
     pub bare: Vec<[Point; 2]>,
     pub said: Vec<Said>,
+    /// The rows along a dimension line aslant.
+    pub slanted: Vec<Slanted>,
     /// Those outside of the frame of a crowded sheet.
     pub outside: Vec<Said>,
     pub pens: Pens,
     /// The boxes of shaded pictures of the part.
     pub shaded: Vec<[usize; 4]>,
+    /// The boxes of the ink that belongs to nothing here (leftover.rs).
+    pub unexplained: Vec<[f64; 4]>,
     /// So many short pieces of lines were left out, as the sheet has too many.
     pub left: usize,
     /// The boxes of what is as large as letters, and that nobody read.
@@ -148,6 +184,12 @@ fn in_word(l: &Drawn, said: &[Said]) -> bool {
     })
 }
 
+/// Is this a stroke of a row aslant? Its letters were followed as lines before they were read.
+fn in_slanted(places: &[Point], rows: &[Slanted]) -> bool {
+    rows.iter()
+        .any(|r| places.iter().all(|p| r.holds(*p, 0.15)))
+}
+
 impl Trace {
     /// How many points a pixel is.
     fn scale(&self) -> f64 {
@@ -160,20 +202,23 @@ impl Trace {
         let to = |p: Point| p.map(|v| (v + 0.5) * q);
         let [w, h] = self.size.map(|n| n as f64 * q);
         let mut page = Page::new(w, h, false);
-        let pen = |width: f64, dash| Pen {
+        let pen = |width: f64, dash, color| Pen {
             width: (width * q * 100.0).round() / 100.0,
             dash,
-            // A picture is read in grey.
-            color: None,
+            color,
         };
-        let lines = self.lines.iter().filter(|l| !in_word(l, &self.said));
+        let lines = self.lines.iter().zip(&self.line_colors);
+        let lines =
+            lines.filter(|(l, _)| !in_word(l, &self.said) && !in_slanted(&l.ends, &self.slanted));
         page.lines = lines
-            .map(|l| (l.ends.map(to), Some(pen(l.width, l.dash))))
+            .map(|(l, color)| (l.ends.map(to), Some(pen(l.width, l.dash, *color))))
             .collect();
         page.arcs = self
             .bows
             .iter()
-            .map(|b| {
+            .zip(&self.bow_colors)
+            .filter(|(b, _)| !in_slanted(&[0.0, 0.3, 0.6, 1.0].map(|s| b.at(s)), &self.slanted))
+            .map(|(b, color)| {
                 let Circle { centre, radius } = b.circle;
                 let arc = Arc {
                     centre: to(centre),
@@ -182,7 +227,7 @@ impl Trace {
                     sweep: b.sweep,
                     off: 0.0,
                 };
-                (arc, pen(self.pens.width(b.weight), "none"))
+                (arc, pen(self.pens.width(b.weight), "none", *color))
             })
             .collect();
         page.fills = self
@@ -199,6 +244,13 @@ impl Trace {
             };
             (0..12).map(corner).collect()
         }));
+        let unclear = |signs: &[Doubtful]| {
+            let on_page = signs.iter().map(|d| Doubtful {
+                at: to(d.at),
+                ..d.clone()
+            });
+            on_page.collect()
+        };
         let text = |s: &Said| Text {
             text: s.text.clone(),
             at: to(s.at),
@@ -208,14 +260,20 @@ impl Trace {
             height: s.cap * q / CAPITAL,
             unsure: false,
             parts: Vec::new(),
-            unclear: (s.unsure.iter())
-                .map(|d| Doubtful {
-                    at: to(d.at),
-                    ..d.clone()
-                })
-                .collect(),
+            unclear: unclear(&s.unsure),
         };
         page.texts.extend(self.said.iter().map(text));
+        page.texts.extend(self.slanted.iter().map(|s| Text {
+            text: s.text.clone(),
+            at: to(s.at),
+            along: s.along,
+            width: s.long * q,
+            by_shape: Vec::new(),
+            height: s.cap * q / CAPITAL,
+            unsure: false,
+            parts: Vec::new(),
+            unclear: unclear(&s.unsure),
+        }));
         page.outside = self.outside.iter().map(text).collect();
         page.scanned = true;
         page.bare = self.bare.iter().map(|ends| ends.map(to)).collect();
@@ -224,6 +282,14 @@ impl Trace {
             let (a, b) = (to([x0 - 0.5, y0 - 0.5]), to([x1 + 0.5, y1 + 0.5]));
             [a[0], a[1], b[0], b[1]]
         }));
+        page.unexplained = self
+            .unexplained
+            .iter()
+            .map(|b| {
+                let (a, b) = (to([b[0], b[1]]), to([b[2], b[3]]));
+                [a[0], a[1], b[0], b[1]]
+            })
+            .collect();
         page.images = self.shaded.len();
         page.lines_left = self.left;
         let weighed = self.arrows.iter().filter(|a| a.weighed);
@@ -240,106 +306,18 @@ impl Trace {
             fit: self.fit_px * q,
             skew: self.skew,
         });
-        page.light = Some(Light {
+        page.light = Some(Shared::new(Light {
             pic,
             paper,
             scale: q,
             edge: self.edge_blur,
             blur: self.edge_blur * pixel,
             no_grey,
-        });
+        }));
         page
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::scan::fit::Sums;
-    use crate::scan::grey::Grey;
-
-    fn stroke(a: Point, b: Point, pts: &[Point]) -> Stroke {
-        Stroke {
-            a,
-            b,
-            weight: Some(2.0),
-            sums: Sums::of(pts),
-        }
-    }
-
-    #[test]
-    fn line_fit_residual_and_sheet_skew_are_measured() {
-        let upright = [
-            stroke(
-                [20.0, 20.0],
-                [320.0, 20.0],
-                &[[20.0, 20.0], [170.0, 20.0], [320.0, 20.0]],
-            ),
-            stroke(
-                [20.0, 220.0],
-                [320.0, 220.0],
-                &[[20.0, 220.0], [170.0, 220.0], [320.0, 220.0]],
-            ),
-            stroke(
-                [20.0, 20.0],
-                [20.0, 220.0],
-                &[[20.0, 20.0], [20.0, 120.0], [20.0, 220.0]],
-            ),
-        ];
-        let (fit, skew) = measure_strokes(&upright, [400, 300], 24.0);
-        assert!(fit < 1e-9 && skew == 0.0, "{fit} {skew}");
-
-        let ang = 1.0_f64.to_radians();
-        let (s, c) = ang.sin_cos();
-        let rot = |p: Point| [p[0] * c - p[1] * s, p[0] * s + p[1] * c];
-        let tilted: Vec<Stroke> = upright
-            .iter()
-            .map(|st| {
-                let (a, b) = (rot(st.a), rot(st.b));
-                let mid = [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0 + 0.5];
-                stroke(a, b, &[a, mid, b])
-            })
-            .collect();
-        let (fit, skew) = measure_strokes(&tilted, [400, 300], 24.0);
-        assert!(fit > 0.1 && (skew - ang).abs() < 1e-3, "{fit} {skew}");
-    }
-
-    #[test]
-    fn edge_blur_distinguishes_sharp_and_soft_lines() {
-        let (w, h) = (60, 40);
-        let mut sharp = vec![255_u8; w * h];
-        for y in 10..30 {
-            for x in 15..45 {
-                if y == 10 || y == 11 || y == 28 || y == 29 {
-                    sharp[y * w + x] = 0;
-                }
-            }
-        }
-        let pic_sharp = Grey {
-            w,
-            h,
-            g: sharp.clone(),
-        };
-        let b_sharp = pic_sharp.edge_blur(&pic_sharp.ink(255, 3), 255);
-        // Apply 3x3 Gaussian blur.
-        let mut soft = vec![255_u8; w * h];
-        for y in 1..h - 1 {
-            for x in 1..w - 1 {
-                let at = |u: usize, v: usize| u16::from(sharp[v * w + u]);
-                let sum = at(x - 1, y - 1)
-                    + 2 * at(x, y - 1)
-                    + at(x + 1, y - 1)
-                    + 2 * at(x - 1, y)
-                    + 4 * at(x, y)
-                    + 2 * at(x + 1, y)
-                    + at(x - 1, y + 1)
-                    + 2 * at(x, y + 1)
-                    + at(x + 1, y + 1);
-                soft[y * w + x] = ((sum + 8) / 16) as u8;
-            }
-        }
-        let pic_soft = Grey { w, h, g: soft };
-        let b_soft = pic_soft.edge_blur(&pic_soft.ink(255, 3), 255);
-        assert!(b_soft > b_sharp + 0.4, "sharp={b_sharp}, soft={b_soft}");
-    }
-}
+#[path = "sheet_tests.rs"]
+mod tests;

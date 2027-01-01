@@ -8,6 +8,7 @@ use crate::read::Reader;
 use crate::rows::Row;
 use crate::settle::settle;
 use crate::sheet::Sheet;
+use crate::stroke::strokes;
 
 /// A point at the end of a row stands at most this far behind the sign before it, in heights of a capital.
 const APART: f64 = 0.25;
@@ -37,7 +38,8 @@ impl Line {
 }
 
 impl Reader {
-    pub(crate) fn line(&self, sheet: &Sheet, row: &Row) -> Line {
+    /// `asked`: the one who asks says that this is writing, and how high.
+    pub(crate) fn line(&self, sheet: &Sheet, row: &Row, asked: bool) -> Line {
         let mut pixels: Option<f64> = None;
         let unknown = Sign {
             letter: NONE,
@@ -48,12 +50,14 @@ impl Reader {
             nothing: false,
         };
         let (mut signs, mut thin): (Vec<Sign>, Vec<bool>) = (Vec::new(), Vec::new());
+        let mut inputs = Vec::new();
         for which in &row.signs {
             let seen = sheet.seen(which, &row.frame, &row.lines);
             let high = seen.and_then(|(_, high)| high);
             pixels = high.map(|h| pixels.map_or(h, |p| p.min(h))).or(pixels);
             thin.push(seen.is_some_and(|(input, _)| slim(&input)));
             signs.push(seen.map_or(unknown.clone(), |(input, _)| self.judge.sign(&input)));
+            inputs.push(seen.map(|(input, _)| input));
         }
         // A point that is smaller than the points of this writing can be is dust as likely as a point.
         let cap = row.lines.cap().max(f64::MIN_POSITIVE);
@@ -76,10 +80,12 @@ impl Reader {
             sign.bare = false;
         }
         let breaks = breaks(&row.spans, &row.lines);
-        let tall: Vec<f64> = match row.lines.placed {
+        // For a sign alone, the one who asks or a text near it says how high a capital is.
+        let tall: Vec<f64> = match row.lines.placed || row.led {
             true => row.spans.iter().map(|s| s.high() / cap).collect(),
             false => Vec::new(),
         };
+        strokes(&mut signs, &inputs, &tall, asked);
         settle(&mut signs, &breaks, &tall);
         // A dash behind the last digit of a row is what is left of a dimension line: no number ends so. In a picture a
         // dash before the first digit can be the same, and a minus is too much worth to guess it.

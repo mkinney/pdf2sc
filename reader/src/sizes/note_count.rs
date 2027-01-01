@@ -7,8 +7,9 @@
 
 use super::Unit;
 use super::doubt::{Doubt, Taken};
-use super::join::{Item, Leader, leaders_at};
+use super::join::{Item, Leader};
 use super::letters::{tidy, upper};
+use super::parted::leaders_at;
 use super::pattern::patterns;
 use super::pitches::{Width, width};
 use super::reading::{About, Reading, Sort};
@@ -225,7 +226,13 @@ pub type Callout = Vec<(usize, bool)>;
 
 /// The notes with more than one row. `tops`: for each item, which text its note begins with. A row with another leader than the rows
 /// above it can begin another note, as in a list of holes. The only leader of a note is that of all its rows, at whichever it ends.
-pub fn callouts(items: &[Item], tops: &[usize], leaders: &[Leader]) -> Vec<Callout> {
+/// `parted`: the rows with limits that have a line of their own (parted.rs).
+pub fn callouts(
+    items: &[Item],
+    tops: &[usize],
+    leaders: &[Leader],
+    parted: &HashSet<usize>,
+) -> Vec<Callout> {
     let mut order: Vec<usize> = (0..items.len()).collect();
     order.sort_by(|a, b| items[*b].run.y.total_cmp(&items[*a].run.y));
     let mut all: Vec<(Callout, HashSet<usize>)> = Vec::new();
@@ -237,7 +244,8 @@ pub fn callouts(items: &[Item], tops: &[usize], leaders: &[Leader]) -> Vec<Callo
             all.push((Vec::new(), HashSet::new()));
         }
         let (rows, above) = &mut all[at];
-        let is_other = !own.is_empty() && !above.is_empty() && own.is_disjoint(above);
+        let has_another = !own.is_empty() && !above.is_empty() && own.is_disjoint(above);
+        let is_other = has_another || parted.contains(&i);
         if is_other {
             above.clear();
         }

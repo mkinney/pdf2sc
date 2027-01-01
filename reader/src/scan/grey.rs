@@ -50,7 +50,7 @@ const MOST_PIECES: usize = 60_000;
 /// In each tile ink is what is so far from the most of it.
 const FAR: usize = 30;
 /// What is hardly darker than the paper, such as a grid or the shadow of a line in a packed picture, is none.
-const FAINT: u8 = 30;
+pub const FAINT: u8 = 30;
 /// How dark ink is, in hundredths of the darkest place beside it.
 const SHARE: u16 = 45;
 
@@ -152,11 +152,16 @@ impl Grey {
         (0..40).find(|far| 10 * of(*far) >= 9 * all).unwrap_or(40) as u8
     }
 
+    /// What is less dark than this is none for sure.
+    pub fn least(&self, paper: u8) -> u8 {
+        FAINT.max(self.noise(paper).saturating_mul(4))
+    }
+
     /// Ink is what is nearly as dark as the darkest place beside it, up to `reach` pixels away: so a pale line counts like a black
     /// one, and a black one is not wider than it is.
     pub fn ink(&self, paper: u8, reach: usize) -> Ink {
         let (w, h) = (self.w, self.h);
-        let least = FAINT.max(self.noise(paper).saturating_mul(4));
+        let least = self.least(paper);
         let dark = |g: u8| paper.saturating_sub(g);
         // The darkest of the places around, first along the rows, then along the columns.
         let mut row = vec![0_u8; w];
@@ -185,71 +190,6 @@ impl Grey {
             }
         }
         Ink { w, h, b }
-    }
-
-    /// Median transition width across ink edges, in pixels: about 1 on a sharp picture and larger when blurred.
-    pub fn edge_blur(&self, ink: &Ink, paper: u8) -> f64 {
-        let (w, h) = (self.w, self.h);
-        if w < 5 || h < 5 {
-            return 1.0;
-        }
-        let mut widths: Vec<f64> = Vec::new();
-        let dark = |i: usize| paper.saturating_sub(self.g[i]);
-        let step_of = |a: usize, b: usize| self.g[a].abs_diff(self.g[b]);
-        for y in 2..h - 2 {
-            let row = y * w;
-            for x in 2..w - 2 {
-                let i = row + x;
-                if ink.b[i] == 0 {
-                    continue;
-                }
-                let border = ink.b[i - 1] == 0
-                    || ink.b[i + 1] == 0
-                    || ink.b[i - w] == 0
-                    || ink.b[i + w] == 0;
-                if !border {
-                    continue;
-                }
-                let peak = [
-                    i - 2,
-                    i - 1,
-                    i,
-                    i + 1,
-                    i + 2,
-                    i - 2 * w,
-                    i - w,
-                    i + w,
-                    i + 2 * w,
-                ]
-                .into_iter()
-                .map(dark)
-                .max()
-                .unwrap_or(0);
-                if peak < FAINT {
-                    continue;
-                }
-                let step = [
-                    step_of(i - 2, i - 1),
-                    step_of(i - 1, i),
-                    step_of(i, i + 1),
-                    step_of(i + 1, i + 2),
-                    step_of(i - 2 * w, i - w),
-                    step_of(i - w, i),
-                    step_of(i, i + w),
-                    step_of(i + w, i + 2 * w),
-                ]
-                .into_iter()
-                .max()
-                .unwrap_or(1)
-                .max(1);
-                widths.push((f64::from(peak) / f64::from(step)).clamp(0.5, 5.0));
-            }
-        }
-        if widths.is_empty() {
-            return 1.0;
-        }
-        widths.sort_by(f64::total_cmp);
-        widths[widths.len() / 2]
     }
 }
 

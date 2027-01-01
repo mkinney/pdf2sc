@@ -1,5 +1,5 @@
 """Draws sheets whose letters are outlines or strokes, as a drawing program writes them that names no letter: one sheet for each of the
-ten signs and words that real sheets use and that were missing most when they were counted (#493).
+ten signs and words that real sheets use and that were missing most when they were counted (#493), and one for ± (#519).
 
     python3 -I slices/02-letters/tests/drawn.py OUT          writes OUT/SHEET.pdf
 
@@ -50,6 +50,7 @@ SHEETS = {
     "zero": ("0", [(ROUND, 10, "100"), (ROUND, 10, "250"), (NARROW, 10, "100"), (TYPED, 10, "100"), (EVEN, 10, "200")]),
     "through": ("贯穿", [(EVEN, 10, "Ø8 贯穿"), (BOOK, 10, "4-Ø5.5 贯穿"), (WIDE, 10, "M5-6H 贯穿")]),
     "dash": ("-", [(ROUND, 10, "0-30"), (ROUND, 10, ">30-120"), (NARROW, 10, "0-30"), (EVEN, 10, "M5-6H 完全贯穿"), (EVEN, 10, "0-30")]),
+    "plus-minus": ("±", [(ROUND, 10, "±0.3"), (ROUND, 14, "25 ±0.05"), (NARROW, 10, "±0.1"), (EVEN, 10, "±0.3"), (BOOK, 10, "8 ±0.2")]),
     "colon": (":", [(EVEN, 10, "其余:"), (BOOK, 10, "面:"), (TYPED, 10, "A:B"), (EVEN, 10, "A:B")])}
 
 
@@ -107,7 +108,11 @@ def pdf(rows, upright=()):
         body += row(name, size, LEFT, HEIGHT - height(n), words)
     for n, (name, size, words) in enumerate(upright):
         body += [f"q 0 1 -1 0 {WIDTH / 2 + STEP * n} 100 cm", *row(name, size, 0, 0, words), "Q"]
-    body = "\n".join(body)
+    return page("\n".join(body))
+
+
+def page(body):
+    """One page with these commands."""
     objects = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
                f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {WIDTH} {HEIGHT}] /Resources << >> /Contents 4 0 R >>",
                f"<< /Length {len(body)} >>\nstream\n{body}\nendstream"]

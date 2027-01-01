@@ -2,6 +2,7 @@
 //! names them, so that the person who types the thickness finds it. One text too many costs a look.
 //! Provenance: original code.
 
+use crate::thick_note::{STOCK, number};
 use pdf2sc_reader::sizes::{Aside, Topic};
 
 /// How reasons.txt says it. It stays true when a text says it in a way that is not known here.
@@ -15,13 +16,30 @@ const PLATE: [&str; 3] = ["PLATE", "PL", "BLECH"];
 /// These have other numbers too (SHEET 1 OF 2), so only one with a unit counts.
 const STUFF: [&str; 3] = ["MATERIAL", "SHEET", "STOCK"];
 const UNITS: [&str; 5] = ["MM", "IN", "INCH", "INCHES", "\""];
+/// The word before the material, and the stock that a bare number behind it can be for.
+const OF_MATERIAL: [&str; 3] = ["MATERIAL", "MATL", "MAT'L"];
+const BARE: [&str; 2] = ["SHEET", "STOCK"];
+/// A bare number that is so large names an alloy.
+const ALLOY: f64 = 100.0;
+/// Metal with a temper: T6 behind it is no thickness.
+const LIGHT: [&str; 5] = ["AL", "ALU", "ALUM", "ALUMINUM", "ALUMINIUM"];
 
 fn has_digit(text: &str) -> bool {
     text.contains(|c: char| c.is_ascii_digit())
 }
 
+/// A number, but not only that of the note itself (2. PAINT GRAY). No word in it is known, so it can be a size of anything.
+pub fn has_a_number(text: &str) -> bool {
+    let digit = |c: char| c.is_ascii_digit();
+    let behind = text.trim_start_matches(digit);
+    let own = behind
+        .strip_prefix(['.', ')'])
+        .filter(|t| t.starts_with(' '));
+    own.unwrap_or(text).contains(digit)
+}
+
 /// Does it say how thick something is?
-fn says_how_thick(text: &str) -> bool {
+pub fn says_how_thick(text: &str) -> bool {
     let text = text.to_uppercase();
     has_digit(&text) && SAYS.iter().any(|w| text.contains(w))
 }
@@ -33,7 +51,7 @@ pub fn is_thickness(text: &str) -> bool {
 }
 
 /// Its words, numbers and signs, without the blanks. A number can touch its word: 8MM.
-fn pieces(text: &str) -> Vec<String> {
+pub fn pieces(text: &str) -> Vec<String> {
     let sort = |c: char| match c {
         '0'..='9' | '.' | ',' | '/' => 0,
         c if c.is_alphabetic() => 1,
@@ -53,18 +71,60 @@ fn pieces(text: &str) -> Vec<String> {
     out
 }
 
+/// PLATE 4711 is the number of a drawing.
+pub fn is_size(text: &str) -> bool {
+    has_digit(text) && text.chars().take_while(char::is_ascii_digit).count() < 4
+}
+
+/// Has it a word for the stock? It only decides which text is named first.
+pub fn names_stock(text: &str) -> bool {
+    let all = pieces(&text.to_uppercase());
+    let is = |w: &&str| PLATE.contains(w) || STUFF.contains(w) || STOCK.contains(w);
+    all.iter().any(|w| is(&w.as_str()))
+}
+
+/// T=8, T: 8, T 8 or t8. In 6061-T6 and ALUMINUM T6 it is the temper of the metal, which has a capital letter.
+fn has_letter(text: &str) -> bool {
+    let all = pieces(text);
+    let is_light = all
+        .iter()
+        .any(|w| LIGHT.contains(&w.to_uppercase().as_str()));
+    let of_metal = |before: &str| before == "-" || has_digit(before) && !is_size(before);
+    let letters = (0..all.len()).filter(|i| ["T", "t"].contains(&all[*i].as_str()));
+    letters.into_iter().any(|i| {
+        let is = |n: usize| all.get(i + n).is_some_and(|w| is_size(w));
+        let has_sign = all.get(i + 1).is_some_and(|w| w == "=" || w == ":");
+        let can_be_temper = is_light && all[i] == "T" || i > 0 && of_metal(&all[i - 1]);
+        has_sign && is(2) || is(1) && !can_be_temper
+    })
+}
+
+/// What stands behind the word MATERIAL can give the stock by a bare number: 3 SHEET STEEL. A large one is an alloy (304 PLATE), and
+/// so is one that touches a letter (A36 PLATE).
+fn has_bare_stock(upper: &str, all: &[&str]) -> bool {
+    let Some(behind) = OF_MATERIAL.iter().find_map(|w| upper.split_once(w)) else {
+        return false;
+    };
+    let words = behind
+        .1
+        .split(|c: char| c.is_whitespace() || ":;()".contains(c));
+    let mut numbers = words.filter_map(|w| number(w.trim_end_matches(['.', ','])));
+    let is_bare = |n: f64| n > 0.0 && n < ALLOY;
+    let is_stock = |w: &&str| PLATE.contains(w) || BARE.contains(w);
+    all.iter().any(is_stock) && numbers.any(is_bare)
+}
+
 /// Can it say that: T=8, PL 8, 8 MM STEEL PLATE?
 fn can_be_thickness(text: &str) -> bool {
-    let all = pieces(&text.to_uppercase());
+    let upper = text.to_uppercase();
+    let all = pieces(&upper);
     let all: Vec<&str> = all.iter().map(String::as_str).collect();
-    // PLATE 4711 is the number of a drawing.
-    let is_size = |t: &str| has_digit(t) && t.chars().take_while(char::is_ascii_digit).count() < 4;
     let is_plate = |w: &&str| PLATE.contains(w);
     let with_unit = |w: &[&str]| is_size(w[0]) && UNITS.contains(&w[1]);
-    all.windows(3)
-        .any(|w| w[0] == "T" && w[1] == "=" && is_size(w[2]))
+    has_letter(text)
         || all.windows(2).any(|w| is_plate(&w[0]) && is_size(w[1]))
         || all.iter().any(|w| is_plate(w) || STUFF.contains(w)) && all.windows(2).any(with_unit)
+        || has_bare_stock(&upper, &all)
 }
 
 /// One of the two.
@@ -134,6 +194,11 @@ mod tests {
             "T=8",
             "t = 8",
             "2. T = .25",
+            "t8",
+            "T: 8",
+            "S235 T 8",
+            "MATERIAL: 8 PLATE",
+            "MATL 3 SHEET STEEL",
             "PLATE 8 MM",
             "PL 8",
             "PL 3/8",
@@ -163,6 +228,10 @@ mod tests {
             "PLATE 4711",
             "MATERIAL 1.4301",
             "6061-T6",
+            "7075 T651",
+            "ALUMINUM T6",
+            "MATERIAL: A36 STEEL PLATE",
+            "MATERIAL: 304 SHEET",
             "PLATING .0002",
             "ISO 2768-m",
             "",

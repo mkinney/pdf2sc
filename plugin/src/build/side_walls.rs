@@ -9,13 +9,49 @@ use super::side_drill::SideWall;
 use super::sides::{place_on, runs, toward};
 use super::unplaced::ROUNDED;
 use super::windows::{covered, crossings};
+use super::work;
+use std::cell::OnceCell;
 
 /// Drawing views, loops, line groups, and used sizes passed together.
 pub(super) struct Ctx<'a> {
     pub views: &'a [View],
     pub loops: &'a [Loop],
-    pub groups: &'a [Group],
-    pub used: &'a [Given],
+    groups: &'a [Group],
+    used: &'a [Given],
+    leaders: OnceCell<Vec<Line>>,
+}
+
+impl<'a> Ctx<'a> {
+    pub fn new(
+        views: &'a [View],
+        loops: &'a [Loop],
+        groups: &'a [Group],
+        used: &'a [Given],
+    ) -> Self {
+        Ctx {
+            views,
+            loops,
+            groups,
+            used,
+            leaders: OnceCell::new(),
+        }
+    }
+
+    /// The full lines of no view and of no size. Each line is compared with each size, so they are looked for once, and not again for
+    /// each note and each two dashed lines (#492).
+    fn leaders(&self) -> &[Line] {
+        self.leaders.get_or_init(|| {
+            let all = self.groups.iter().filter(|g| !g.dash);
+            all.flat_map(|g| &g.lines)
+                .inspect(|_| work::compared(self.used.len()))
+                .filter(|l| {
+                    !self.views.iter().any(|vw| vw.lines.contains(l))
+                        && !self.used.iter().any(|s| drawn_for(s, **l))
+                })
+                .copied()
+                .collect()
+        })
+    }
 }
 
 fn walls_in(v: &View, of: &Loop, k: usize) -> Vec<f64> {
@@ -179,17 +215,7 @@ pub(super) fn resolve_pairs<'a>(list: &[&'a Vec<SideWall>]) -> Vec<&'a Vec<SideW
 /// Where a note stands, and where its leaders end: one line, or a level one and the next.
 pub(super) fn tips(ctx: &Ctx, points: &[P]) -> Vec<P> {
     let &[pt] = points else { return Vec::new() };
-    let leaders: Vec<Line> = ctx
-        .groups
-        .iter()
-        .filter(|g| !g.dash)
-        .flat_map(|g| &g.lines)
-        .filter(|l| {
-            !ctx.views.iter().any(|vw| vw.lines.contains(l))
-                && !ctx.used.iter().any(|s| drawn_for(s, **l))
-        })
-        .copied()
-        .collect();
+    let leaders = ctx.leaders();
     let near_pt = |q: P| dist(q, pt) < 80.0;
     let others = |from: &dyn Fn(P) -> bool| -> Vec<P> {
         let both = leaders.iter().flat_map(|&(a, b)| [(a, b), (b, a)]);
@@ -204,17 +230,20 @@ pub(super) fn tips(ctx: &Ctx, points: &[P]) -> Vec<P> {
     out
 }
 
-/// Whether a note stands at such a place, or its leader ends there.
-fn points_at(ctx: &Ctx, points: &[P], there: impl Fn(P) -> bool) -> bool {
-    tips(ctx, points).into_iter().any(there)
+pub(super) fn side_pointed(ctx: &Ctx, points: &[P], p: &SideWall) -> bool {
+    is_between(ctx, &tips(ctx, points), p)
 }
 
-pub(super) fn side_pointed(ctx: &Ctx, points: &[P], p: &SideWall) -> bool {
+/// Whether one of these tips is between the two walls.
+fn is_between(ctx: &Ctx, tips: &[P], p: &SideWall) -> bool {
+    let there = |q: &&P| (q[p.across_k] - p.middle).abs() < p.outer + TOUCH;
+    let mut there = tips.iter().filter(there).peekable();
+    if there.peek().is_none() {
+        return false;
+    }
     let faces = crossings(&ctx.loops[p.view], p.across_k, p.middle);
-    points_at(ctx, points, |q| {
-        (q[p.across_k] - p.middle).abs() < p.outer + TOUCH
-            && (faces.iter().any(|f| near(q[1 - p.across_k], *f, 2.0))
-                || ctx.views[p.view].holds(&q))
+    there.any(|q| {
+        faces.iter().any(|f| near(q[1 - p.across_k], *f, 2.0)) || ctx.views[p.view].holds(q)
     })
 }
 
@@ -231,13 +260,14 @@ pub(super) fn near_circle(views: &[View], points: &[P]) -> bool {
 
 /// The same, or its leader ends at a circle.
 pub(super) fn leads_to_circle(ctx: &Ctx, points: &[P]) -> bool {
-    points_at(ctx, points, |q| in_circle(ctx.views, q))
+    tips(ctx, points).iter().any(|q| in_circle(ctx.views, *q))
 }
 
 /// Whether a note points between two dashed lines along which no view looks, and whether between two along which one does:
 /// that view shows the hole as a circle.
 pub(super) fn points_to_dashed(ctx: &Ctx, points: &[P]) -> [bool; 2] {
     let mut out = [false; 2];
+    let tips = tips(ctx, points);
     for (i, v) in ctx.views.iter().enumerate() {
         for k in 0..2 {
             let along = runs(v.role)[1 - k].0;
@@ -260,9 +290,42 @@ pub(super) fn points_to_dashed(ctx: &Ctx, points: &[P]) -> [bool; 2] {
                     outer: (w[1] - w[0]) / 2.0,
                     edge: 0.0,
                 };
-                side_pointed(ctx, points, &wall)
+                is_between(ctx, &tips, &wall)
             });
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::outer::outer_loop;
+    use super::*;
+    use crate::file::Kind;
+
+    /// A plate with 39 dashed lines, a size, and a note whose leader ends between two of them.
+    #[test]
+    fn the_leaders_of_a_sheet_are_looked_for_once() {
+        let sides = vec![
+            ([0.0, 0.0], [400.0, 0.0]),
+            ([400.0, 0.0], [400.0, 90.0]),
+            ([400.0, 90.0], [0.0, 90.0]),
+            ([0.0, 90.0], [0.0, 0.0]),
+        ];
+        let mut view = View::new(sides.clone(), &[]);
+        let at = (1..40).map(|i| 10.0 * f64::from(i));
+        view.dashed = at.map(|x| ([x, 0.0], [x, 90.0])).collect();
+        let loops = [outer_loop(&view).expect("a loop")];
+        let groups = [Group {
+            lines: [sides, vec![([205.0, -90.0], [205.0, 45.0])]].concat(),
+            ..Group::default()
+        }];
+        let (views, used) = ([view], [Given::new(1, Kind::Length)]);
+        let ctx = Ctx::new(&views, &loops, &groups, &used);
+        let before = work::done().compared;
+        assert_eq!(points_to_dashed(&ctx, &[[205.0, -100.0]]), [true, false]);
+        assert_eq!(points_to_dashed(&ctx, &[[205.0, -300.0]]), [false, false]);
+        // Five lines and one size, for two notes and 38 places between two dashed lines.
+        assert_eq!(work::done().compared - before, 5);
+    }
 }

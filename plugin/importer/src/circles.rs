@@ -4,6 +4,7 @@
 //! Provenance: original code; where the views are, `plugin/src/sketches.rs` says.
 
 use crate::part::Why;
+use crate::tried::{BUILD, Tried};
 use pdf2sc_plugin::file::File;
 use pdf2sc_plugin::short;
 use pdf2sc_plugin::sketches::{Hole, Sketches, can_be_hole};
@@ -12,6 +13,8 @@ use std::collections::BTreeSet;
 
 /// The reason of the importer itself (reasons.txt).
 pub const CAN_BE_A_HOLE: &str = "a circle with a number in it that can be a hole";
+/// The same for a cross of chain lines (#384).
+pub const NO_ROUND: &str = "a middle line where no round is";
 /// So many are told one by one behind the row.
 const MOST: usize = 12;
 /// Letters: so long are the names of the sizes in the row about the signs. The row is cut off after 68 (points.rs).
@@ -179,4 +182,25 @@ pub fn unread(sizes: &Sizes) -> Option<[String; 2]> {
         "{n} signs in circles are drawn as lines, and nobody has read them. They were taken as the numbers of an inspection. A letter in a circle, such as M or L, changes what the size beside it means. {sizes}"
     );
     Some([row, more])
+}
+
+/// The part, or why there is none when a hole can be missing in it and nothing may be guessed. For each way that builds one.
+pub fn with_all_holes(made: Tried) -> Result<Tried, Why> {
+    let Some(its) = made.built.missing.first() else {
+        return Ok(made);
+    };
+    Err(Why {
+        about: format!(
+            "On the drawing {its}. With \"{BUILD}\" you get the part, and the sizes near it are marked."
+        ),
+        ..Why::new(NO_ROUND)
+    })
+}
+
+/// The same for "Stop and tell me" and circles in its views that were left out: each can be a hole.
+pub fn has_all_circles(made: Tried) -> Result<Tried, Why> {
+    match &made.guesses.circles {
+        Some(circles) => Err(asked(circles)),
+        None => Ok(made),
+    }
 }

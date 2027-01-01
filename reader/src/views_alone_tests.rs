@@ -218,3 +218,17 @@ fn two_pens_stay_two_when_the_wide_one_alone_draws_three_views_in_line() {
     assert!(left.len() >= before);
     assert!(size.iter().all(|l| !left.contains(l)), "{left:?}");
 }
+
+/// On a picture in color the part of this look has to say which ink nobody could read.
+#[test]
+fn the_page_knows_that_its_picture_was_in_color() {
+    let mut all = plate(PLATE);
+    all[0] = [[85.0, 100.0], [300.0, 100.0]];
+    let mut black = picture(&all, &[]);
+    let mut page = picture(&all, &[]);
+    if let Some(pen) = page.lines[1].1.as_mut() {
+        pen.color = Some([200, 0, 0]);
+    }
+    assert!(black.views_alone() > 0 && !black.alone_in_color);
+    assert!(page.views_alone() > 0 && page.alone_in_color);
+}

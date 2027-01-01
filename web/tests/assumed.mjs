@@ -12,8 +12,11 @@ import { app, from, newWork, propose } from "./sheet.mjs";
 const dir = process.argv[2];
 const read = await pageReader(dir);
 const { chosen } = await from("assumed.js");
-const { why } = await from("unit.js");
-const { problems } = await from("check.js");
+const { unitByPerson } = await from("filled-in.js");
+const { unitLine, why } = await from("unit.js");
+const { question } = await from("proposals.js");
+const { goBack, nothingSaid, remember } = await from("make-ask.js");
+const { newest, problems, read: parse, write } = await from("check.js");
 const { default: schemas } = await from("schema.js");
 const module = await WebAssembly.compile(await readFile(join(dir, "rules.bin")));
 
@@ -53,14 +56,15 @@ function plate({ without = "", symbol = "" } = {}) {
   return `1.6 w 120 80 240 160 re S\n1.2 w ${drawn}${axes}${sizes}${text("ALL DIMENSIONS IN MM", 400, 60)}1.2 w ${round(200, 160, 2)}0.5 w ${text("REF \\(0,0\\)", 206, 163)}${cells}${symbol}`;
 }
 
-// The work as the page has it for this sheet, with a thickness that the person has typed.
-async function work(content) {
+// The work as the page has it for this sheet, with a thickness that the person has typed. `number`: its page in a PDF of three, `before`:
+// the drawing on the page that was open before, as changePage (app.js) hands it over.
+async function work(content, number = 1, before = undefined) {
   const font = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
   const result = await read(pages(1, Buffer.from(`10 10 m 200 10 l S\n${content}`, "latin1"), { resources: "/Font << /F1 4 0 R >>", more: [font] }));
   assert.equal(result.state, "read");
-  const own = newWork({ sha256: "0".repeat(64), kind: "pdf", pages: 1 }, 1, { width: 600, height: 400, unit: "pt" });
+  const own = newWork({ sha256: "0".repeat(64), kind: "pdf", pages: 3 }, number, { width: 600, height: 400, unit: "pt" });
+  propose(own, result, true, null, before);
   app.work = own;
-  propose(own, result);
   own.dimensions.push({ id: "d900", kind: "length", about: null, name: "thickness", text: "5", words: null, belongs_to: null, value: 5, unit: own.drawing.unit, tolerance: null, count: 1, points: [], view: null, read_by: { who: "person", name: null }, confidence: null, doubtful: false, other_readings: [], corrected_from: null, confirmed: true });
   assert.deepEqual(problems(own, schemas), []);
   return { result, own };
@@ -121,4 +125,128 @@ const MARK = "?? check this: ";
   chosen(own, "unit");
   assert.match(await unit(), /^A person chose this unit\./);
 }
+
+// The words name inches, and the scale fits the lines only in mm (#421). The page says so and asks for a look, and the file and the design
+// carry the sentence of the importer. First a sheet in inches with an inch drawn as a mm, then one in mm with the words of a template.
+const sheet = (numbers, point, size) => numbers.map((n, i) => `q ${size} 0 0 ${size} 100 ${340 - 60 * i} cm\n${level(n, 0, 0, (n * point) / size)}Q\n`).join("") + text("ALL DIMENSIONS ARE IN INCHES", 60, 80) + text("SCALE 1:1", 60, 60);
+const unitOf = async (own) => parameters(await rules("save", { file: own }))[0].comment;
+const failed = [];
+for (const [name, numbers, size] of [["an inch drawn as a mm", ["3.50", "2.25", "1.50"], 0.3], ["a true scale", ["90", "55", "40"], 1]]) {
+  try {
+    const { own, result } = await work(sheet(numbers, 72 / 25.4, size));
+    assert.deepEqual([own.drawing.unit, own.drawing.unit_from, topics(own)], ["mm", "drawing", ["unit"]]);
+    const says = "The sheet says inches, and its scale fits only mm: it is taken as mm.";
+    assert.ok(own.drawing.assumed[0].text.startsWith(says), own.drawing.assumed[0].text);
+    assert.ok(result.lost.some((t) => t.startsWith(`Assumed: ${says}`)), "also beside the button of the part");
+    const { text: said, check } = why(own.drawing, result);
+    assert.deepEqual([said, check], ["From the drawing: only with it the lengths fit the scale. But the words of the drawing say inches, please check.", true]);
+    assert.match(question({ result })[0], /3 lengths fit that in millimeters: the scale is set\. But the words of the drawing say inches, please check\.$/);
+    assert.ok((await unitOf(own)).startsWith(`${MARK}${says}`), await unitOf(own));
+    // The person has said it: the entry goes, and what speaks against each of the two stays in sight.
+    unitByPerson(own, own.drawing.unit);
+    assert.deepEqual([own.drawing.unit_from, topics(own)], ["person", []]);
+    for (const [unit, warning] of [["mm", "But the words of the drawing say inches, please check."], ["inch", "The lengths fit the scale only in millimeters, please check."]]) {
+      assert.equal(why({ unit, unit_from: "person" }, result).text, `You chose it. ${warning}`);
+    }
+  } catch (e) {
+    failed.push(`${name}: ${e.message}`);
+  }
+}
+assert.deepEqual(failed, []);
+
+// Where the words are right too, nothing is said.
+{
+  const { own, result } = await work(sheet(["3.50", "2.25", "1.50"], 72, 1));
+  assert.deepEqual([own.drawing.unit, own.drawing.unit_from, topics(own)], ["inch", "drawing", []]);
+  assert.deepEqual(why(own.drawing, result), { text: "From the drawing.", warning: "", check: false });
+  assert.match(question({ result })[0], /The title block says 1:1 and inches, and 3 of 3 lengths fit that: the scale is set\.$/);
+  assert.ok(!(await unitOf(own)).includes(MARK), await unitOf(own));
+}
+// A unit that goes to another page takes its doubt along (#421): in the work, at the unit, at the scale, before the save and in the design.
+const INCHES = text("ALL DIMENSIONS ARE IN INCHES", 60, 80);
+const MM = text("ALL DIMENSIONS ARE IN MM", 60, 80);
+const only = (numbers, point, size, words = "") => sheet(numbers, point, size).replace(INCHES, words).replace(text("SCALE 1:1", 60, 60), "");
+const [THREE, AS_MM] = [["3.50", "2.25", "1.50"], 72 / 25.4];
+const against = sheet(THREE, AS_MM, 0.3); // the first sheet of above
+const bare = only(THREE, AS_MM, 0.3);
+const both = level('.39"', 60, 340, 144, "10 mm") + level('3.00"', 60, 250, 216, "76.20 mm");
+async function carries({ own, result }, unit, says) {
+  assert.deepEqual([own.drawing.unit, own.drawing.unit_from, topics(own)], [unit, "drawing", ["unit"]]);
+  const { text: entry } = own.drawing.assumed[0];
+  assert.ok(entry.startsWith(`The unit is from page 1. ${says}`), entry);
+  const { text: said, warning, check } = why(own.drawing, result);
+  assert.ok(check && said.startsWith("From the drawing, but not from this page. ") && said.includes(entry) && /check[^.]*\.$/i.test(said), said);
+  assert.ok(unitLine(own.drawing, "", warning).includes(entry), "before the save");
+  if (own.drawing.scale) assert.ok(question({ result })[0].includes(entry), question({ result })[0]);
+  assert.ok((await unitOf(own)).startsWith(`${MARK}${entry}`), await unitOf(own));
+}
+const SAYS = "The sheet says inches, and its scale fits only mm: it is taken as mm.";
+async function test(name, body) {
+  try {
+    await body();
+  } catch (e) {
+    failed.push(`${name}: ${e.message}`);
+  }
+}
+await test("two pages, and the press of the person", async () => {
+  const one = await work(against);
+  const two = await work(bare, 2, one.own.drawing);
+  await carries(two, "mm", SAYS);
+  // A press takes it away, also on the page after it. "Back" gives the unit from before, and its doubt with it.
+  const answers = { ...nothingSaid(), before: new Map(), notInTheMiddle: false };
+  remember(answers, "", "");
+  unitByPerson(two.own, "inch");
+  assert.deepEqual(topics(two.own), []);
+  goBack(answers);
+  await carries(two, "mm", SAYS);
+  unitByPerson(two.own, "inch");
+  assert.deepEqual([two.own.drawing.unit, two.own.drawing.unit_from, topics(two.own)], ["inch", "person", []]);
+  assert.match(await unitOf(two.own), /^A person chose this unit\./);
+  const three = await work(bare, 3, two.own.drawing);
+  assert.deepEqual([three.own.drawing.unit, three.own.drawing.unit_from, topics(three.own)], ["inch", "person", []]);
+  assert.equal(why(three.own.drawing, three.result).check, false);
+});
+await test("three pages, and back to the first", async () => {
+  const one = await work(against);
+  const two = await work(bare, 2, one.own.drawing);
+  const three = await work(bare, 3, two.own.drawing);
+  await carries(three, "mm", SAYS);
+  const again = await work(against, 1, three.own.drawing);
+  assert.deepEqual(again.own.drawing.assumed, one.own.drawing.assumed, "the page with the words has its own entry, once");
+});
+await test("a sheet in both units, then one without a unit", async () => {
+  const one = await work(both);
+  await carries(await work(bare, 2, one.own.drawing), "inch", "The sheet gives sizes in both units, up to 0.094 mm apart");
+});
+await test("a size in the other unit on the page before", async () => {
+  const one = await work(only(THREE, 72, 1, INCHES) + level("12 mm", 100, 150, 12 * AS_MM));
+  assert.deepEqual([one.own.drawing.unit, topics(one.own), why(one.own.drawing, one.result).warning], ["inch", [], "But 1 size says millimeters, please check."]);
+  await carries(await work(bare, 2, one.own.drawing), "inch", "But 1 size says millimeters, please check.");
+});
+await test("a work that is saved on the second page and opened again", async () => {
+  const one = await work(against);
+  const { own, result } = await work(bare, 2, one.own.drawing);
+  const { file, problems: wrong } = parse(new TextEncoder().encode(write(own)), schemas);
+  assert.equal(wrong, undefined, JSON.stringify(wrong));
+  const opened = newest(file);
+  app.result = null; // a new tab
+  propose(opened, result, false);
+  await carries({ own: opened, result }, "mm", SAYS);
+  await carries(await work(bare, 3, opened.drawing), "mm", SAYS);
+});
+await test("a page that names its own unit", async () => {
+  const one = await work(against);
+  for (const [name, content, unit] of [["inches", only(THREE, 72, 1, INCHES), "inch"], ["mm", only(["90", "55", "40"], AS_MM, 1, MM), "mm"]]) {
+    const { own, result } = await work(content, 2, one.own.drawing);
+    assert.deepEqual([own.drawing.unit, own.drawing.unit_from, topics(own)], [unit, "drawing", []], name);
+    assert.deepEqual(why(own.drawing, result), { text: "From the drawing.", warning: "", check: false }, name);
+  }
+});
+await test("a unit without a doubt", async () => {
+  const one = await work(only(THREE, 72, 1, INCHES));
+  const { own, result } = await work(bare, 2, one.own.drawing);
+  assert.deepEqual([own.drawing.unit, topics(own)], ["inch", []]);
+  assert.deepEqual(why(own.drawing, result), { text: "From the drawing, but not from this page.", warning: "", check: false });
+});
+assert.deepEqual(failed, []);
 console.log("What was assumed about the whole sheet: ok, on the page, in the file and in the design.");

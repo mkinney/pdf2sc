@@ -7,7 +7,10 @@ use crate::file::File;
 
 /// One sign for all hyphens and dashes.
 pub fn hyphens(text: &str) -> String {
-    text.replace(['\u{2010}', '\u{2011}', '\u{2012}', '\u{2013}'], "-")
+    text.replace(
+        ['\u{2010}', '\u{2011}', '\u{2012}', '\u{2013}', '\u{2212}'],
+        "-",
+    )
 }
 
 /// `4-M6`, `4-#4-40`, `4-1/4-20`: the count and the thread. `4-40` is a thread, and `1-1/4-7` may be one of 1 1/4 inches.

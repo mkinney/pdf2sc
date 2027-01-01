@@ -164,14 +164,20 @@ impl Said {
         self.ends.truncate(n);
     }
 
-    pub fn doubt_at(&mut self, n: usize) {
-        let (Some(sign), Some(end)) = (self.text.chars().nth(n), self.ends.get(n)) else {
-            return;
-        };
+    /// Where its sign with this number stands.
+    pub fn place_of(&self, n: usize) -> [f64; 2] {
+        let end = self.ends.get(n).copied().unwrap_or(self.long);
         let (u, v) = (end - 0.2 * self.cap, -self.cap / 2.0);
         let [a, b] = self.way.map(|n| n as f64);
+        [self.at[0] + a * u - b * v, self.at[1] + b * u + a * v]
+    }
+
+    pub fn doubt_at(&mut self, n: usize) {
+        let Some(sign) = self.text.chars().nth(n).filter(|_| n < self.ends.len()) else {
+            return;
+        };
         self.unsure.push(Doubtful {
-            at: [self.at[0] + a * u - b * v, self.at[1] + b * u + a * v],
+            at: self.place_of(n),
             sign,
             other: None,
             lost: false,

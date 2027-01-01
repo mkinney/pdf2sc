@@ -76,6 +76,8 @@ class Form:
     outside: float = 0  # of the thread, in mm
     asks: str = "part"  # "depth": only how deep it goes is not sure
     times: int = 1  # the same stands at so many places
+    views: tuple = ("front", "side", "above")
+    paper: tuple = PAPER
 
 
 BIG = f"{CBORE} {DIA}"
@@ -143,7 +145,7 @@ def parts_of(form):
         sizes += [Note(rods[len(form.first)], f"{DIA}{form.second[0][0]:g}", form.second[0][0])]
     sizes += [Note(rods[n], words, value, count=form.times, **(more[0] if more else {})) for words, value, n, *more in form.notes]
     block = Bar(((0, 0), (wide, 0), (wide, high), (0, high)), deep)
-    part = lambda some: Part("BLOCK", form.unit, "STEEL", ("front", "side", "above"), (block,), tuple(some), tuple(sizes), form.about)
+    part = lambda some: Part("BLOCK", form.unit, "STEEL", form.views, (block,), tuple(some), tuple(sizes), form.about)
     true = list(rods)
     if form.cone:
         n, small = form.cone
@@ -182,12 +184,12 @@ def views_of(s, part, k, form, view):
     return {n: view(s, part, n, [one for one in part.sizes if one.view == v], k, form) for n, v in zip(names, part.views)}
 
 
-def sheet(name, seed=0, form=None, view=Noted):
-    """(the sheet, the truth of its part, the part as it is drawn). `form`, `view`: those of dual.py, which has its own."""
+def sheet(name, seed=0, form=None, view=Noted, paper=Paper):
+    """(the sheet, the truth of its part, the part as it is drawn). `form`, `view`, `paper`: those of dual.py and tongues.py, which have their own."""
     form, luck = form or FORMS[name], Luck(f"note/{name}/{seed}")
     look, (part, true) = looks("tidy", luck), parts_of(form)
     k = {"mm": pen.MM, "inch": pen.INCH}[form.unit]
-    scratch, s = Paper(*PAPER, look), Paper(*PAPER, look)
+    scratch, s = paper(*form.paper, look), paper(*form.paper, look)
     reach = {}
     for n, one in views_of(scratch, part, k, form, view).items():
         scratch.measure()

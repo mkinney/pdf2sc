@@ -8,7 +8,10 @@ mod by_color;
 mod clip;
 mod closed_views;
 mod comments;
+mod drawn_sheet;
 mod enlarge;
+mod in_rows;
+mod line_colors;
 mod linework;
 mod loose;
 mod net_of_lines;
@@ -16,6 +19,7 @@ mod numbered;
 mod on_picture;
 mod one_pen;
 mod one_pen_heads;
+mod one_pen_rows;
 mod opaque;
 mod own_letters;
 mod packed;
@@ -24,10 +28,16 @@ mod page_sizes;
 mod pen;
 #[cfg(feature = "picture")]
 pub mod picture;
+mod runs_on;
 pub mod scan;
+mod shape;
+mod shape_parts;
 pub mod shapes;
 mod sight;
 mod sign_shape;
+mod size_lines;
+#[cfg(test)]
+mod size_lines_tests;
 pub mod sizes;
 mod stairs;
 mod unpack;
@@ -41,6 +51,7 @@ pub use comments::Comment;
 pub use linework::LineKind;
 pub use opaque::Opaque;
 pub use page::Page;
+pub use pen::OfSizes;
 pub use pen::Pen;
 pub use sight::{Part, Text};
 pub use upright::Turn;
@@ -222,7 +233,7 @@ impl Drawing {
 
     /// All that a person sees on page `number` (from 0), or why it is no drawing that can be read.
     pub fn read(&self, number: usize) -> Result<Page, Refusal> {
-        let (out, found) = self.interpret(number, false)?;
+        let (mut out, found) = self.interpret(number, false)?;
         if out.lines.is_empty() && out.arcs.is_empty() {
             return Err(if out.images > 0 {
                 Refusal::Picture
@@ -234,6 +245,7 @@ impl Drawing {
         if found.large_picture {
             return Err(Refusal::PictureOnPage);
         }
+        out.read_drawn();
         Ok(out)
     }
 

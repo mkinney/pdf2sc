@@ -257,6 +257,12 @@ SHEETS = {
     "forms-word-alone": (METRIC, lambda: draw(METRIC, notes=("METRIC", "THREADS OF THE MATING PART: 1/4-20 UNC"), **SMALLER)),
     # In the title block with its label it is said for the sheet: it wins, and the numbers are told.
     "forms-stated-against-numbers": (SMALL, lambda: draw(SMALL, DECIMAL, pen.INCH, rows=[("DIMENSIONS IN", "MILLIMETERS")], **SMALLER)),
+    # The title block states a unit, and its scale is that of the lines only in the other one (#421).
+    "stated-inch-mm-lines": (METRIC, lambda: draw(METRIC, rows=[("DIMENSIONS ARE IN", "INCHES"), ("SCALE", "1:1")])),
+    "stated-inch-mm-lines-half": (METRIC, lambda: draw(METRIC, MM2, pen.MM / 2, rows=[("DIMENSIONS ARE IN", "INCHES"), *LIMIT, ("SCALE", "1:2")])),
+    "stated-mm-inch-lines": (HALF, lambda: draw(HALF, NEUTRAL, rows=[("DIMENSIONS ARE IN", "MILLIMETERS"), ("SCALE", "1:1")])),
+    "stated-mm-inch-lines-half": (ZEROS, lambda: draw(ZEROS, {n: f"{n:.2f}" for n in (8, 6, 1.5, 1.25, 1.75, 4.5, 2.5)}, pen.INCH / 2,
+                                                      rows=[("DIMENSIONS ARE IN", "MILLIMETERS"), ("SCALE", "1:2")])),
     # Really nothing: no whole number, none below one, no zero at the end.
     "no-sign-at-all": (UNEVEN, lambda: draw(UNEVEN, **SMALLER)),
     # No size is found.

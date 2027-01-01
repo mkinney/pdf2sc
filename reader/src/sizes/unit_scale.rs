@@ -2,7 +2,8 @@
 //! Provenance: original code; the rules are in docs/decisions/187-unit-from-the-sheet.md.
 
 use super::Unit;
-use super::scale::Scale;
+use super::main_unit::other;
+use super::scale::{Scale, State};
 
 /// The true length for one on the paper, of 1:1, 1:2 and so on; the other way round for 2:1. No two of them are 25.4 times
 /// apart, by far.
@@ -70,10 +71,56 @@ pub fn is_clear(unit: Unit, is_strong: bool, scale: &Scale) -> bool {
     its.is_some_and(|(its, _)| its == unit)
 }
 
+/// So many lengths have to have the scale that the title block states, and more than half of all.
+const LINES: usize = 2;
+
+/// The other unit, when the words name one and the scale of the title block is that of the lines only in the other (#421): SCALE 1:1,
+/// INCHES, and a line of 90 mm with the number 90. A sheet in inches that is drawn at 1:25 and says 1:1 is not meant: 25 is not 25.4.
+pub fn stated_in_other(scale: &Scale) -> Option<Unit> {
+    let (unit, lines, words) = (scale.unit?, scale.per_point?, scale.per_words?);
+    let (is_known, is_most) = (scale.fit >= LINES, 2 * scale.fit > scale.of);
+    let inch = 25.4;
+    let in_other = words * if unit == Unit::Inch { inch } else { 1.0 / inch };
+    let is_it = scale.state == State::Differ && is_known && is_most && near(lines, in_other);
+    is_it.then(|| other(unit))
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::scale::State;
-    use super::{Scale, Unit, is_clear, only_in, usual};
+    use super::{Scale, Unit, is_clear, only_in, stated_in_other, usual};
+
+    #[test]
+    fn the_stated_scale_can_fit_the_other_unit_exactly() {
+        let inch = 1.0 / 72.0;
+        // At 1:2. `times`: how far the lines are from the words.
+        let scale = |unit, times: f64, fit, of| Scale {
+            state: State::Differ,
+            unit: Some(unit),
+            per_point: Some(2.0 * inch * times),
+            per_words: Some(2.0 * inch),
+            said: Some("1:2".into()),
+            unsure: Vec::new(),
+            views: Vec::new(),
+            fit,
+            of,
+            ratio: Some([1.0, 2.0]),
+            not: Vec::new(),
+        };
+        let is = |unit, times, fit, of| stated_in_other(&scale(unit, times, fit, of));
+        assert_eq!(is(Unit::Inch, 25.4, 3, 3), Some(Unit::Mm));
+        assert_eq!(is(Unit::Mm, 1.0 / 25.4, 3, 5), Some(Unit::Inch));
+        for (unit, times, fit, of, why) in [
+            (Unit::Mm, 25.4, 3, 3, "the wrong way"),
+            (Unit::Inch, 25.0, 3, 3, "drawn at 25 times that scale"),
+            (Unit::Inch, 24.0, 3, 3, "drawn at 24 times that scale"),
+            (Unit::Inch, 25.4 * 0.94, 3, 3, "printed smaller"),
+            (Unit::Inch, 25.4, 1, 1, "one length alone"),
+            (Unit::Inch, 25.4, 3, 6, "half of them"),
+        ] {
+            assert_eq!(is(unit, times, fit, of), None, "{why}");
+        }
+    }
 
     #[test]
     fn numbers_that_can_be_mm_too_need_all_lines() {

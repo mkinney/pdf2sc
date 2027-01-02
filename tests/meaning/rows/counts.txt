@@ -78,3 +78,24 @@ QTY 4 | inch | none | - | ignored | how many parts to make
 QTY: 2 | mm | none | - | ignored | how many parts to make
 4 OFF | mm | none | - | ignored | how many parts to make, in Great Britain
 MAKE 2 | inch | none | - | ignored | how many parts to make
+
+# --- a count or a times sign: the blank before the X tells it
+6X 14 | mm | count | len 14 x6 | taken | the X touches the number before it: six times 14
+6 X 14 | mm | size | ? | asked | look-alike: a blank on both sides of the X is a times sign, one piece of 6 by 14
+
+# --- the count behind a comma
+Ø11, 5 HOLES | mm | count | dia 11 x5 | taken | the size, and behind the comma how many
+Ø11, 5 DEEP | mm | size | dia 11 deep 5 | taken | look-alike: behind the comma how deep
+
+# --- holes on a circle: the second number is the circle through their middles, and no hole
+7X Ø5 EQL SP ON Ø72 | mm | count | dia 5 x7 | asked | the holes and their circle in one text, as with B.C. above
+7X Ø5 // below EQL SP ON Ø72 | mm | count | dia 5 x7 + dia 72 | marked | in two rows; the circle has its mark, or it becomes a hole of 72
+8X Ø3 EQUALLY SPACED ON 44 | mm | count | dia 3 x8 | asked | the sign at the circle was forgotten: 44 is its diameter all the same
+EQL SP ON Ø72 | mm | size | dia 72 | marked | the circle alone is no hole
+
+# --- slots by their count
+12 WIDE, 4 SLOTS | mm | count | len 12 x4 | taken | four slots, each 12 wide
+3X Ø13 SLOTS | mm | count | dia 13 x3 | marked | the ends of three slots: without a mark it becomes three round holes
+
+# --- a word that is a unit too
+4 FEET | mm | count | ? | asked | four feet under a block, and no length

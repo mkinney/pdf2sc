@@ -1,0 +1,4 @@
+# The number of the sheet, turned by 180 degrees: it is 6019 and not 6109.
+pdf 0.5 w 20 20 m 60 20 l S
+pdf BT /F1 10 Tf -1 0 0 -1 200 300 Tm (6019) Tj ET
+= text 200 100 6019

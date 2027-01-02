@@ -17,3 +17,8 @@ asked | thickness.txt | 6 THK ¦ ALL DIMENSIONS IN MM ¦ 80
 asked | thickness.txt | MATERIAL: 6 MM STEEL PLATE
 asked | thickness.txt | MATL: 1018 CRS .125
 asked | thickness.txt | STOCK: 1/2 X 2 X 6
+
+== NTS at one size
+why: NTS above one number is for this size alone. The reader takes it for the whole sheet, against the scale of the title.
+repair: said.rs: NTS right above, below or behind a size belongs to that size.
+asked | scale.txt | SCALE 1:2 ¦ 120 // above NTS ¦ 40

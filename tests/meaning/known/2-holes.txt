@@ -129,3 +129,18 @@ why: M10 x 18/Ø8,5 x 24 is the short form for a thread 18 deep in a hole 24 dee
 repair: threads.rs: a form for thread, depth, stroke, drill and depth; it gives a thread and a hole.
 asked | mm | M5x10/Ø4.2x13
 marked | mm | M10 x 18/Ø8,5 x 24 ¦ M10 x 18/24 ¦ M6 x 11/15
+
+== Drilled, then reamed
+why: The larger of the two sizes is the finished hole. In one row the 7.8 of the drill is taken, with a mark; in two rows both are taken, each with a mark.
+repair: words.rs: a DRILL size beside a slightly larger REAM size of the same hole is no size.
+marked | mm | DRILL Ø7.8, REAM Ø8 ¦ DRILL Ø7.8 // below REAM Ø8 ¦ Ø7.8 DRILL, Ø8 REAM
+
+== A hole and its counterbore with a comma between them
+why: DRILL Ø9, C'BORE Ø15 X 6 DEEP gives all its sizes, each with a mark, and asks for a number that is there.
+repair: two_lines.rs cuts the text at the word of the bore: the comma before it belongs to neither part.
+marked | mm | DRILL Ø9, C'BORE Ø15 X 6 DEEP
+
+== A depth on both sides
+why: 3.5 DEEP BOTH SIDES becomes a length of 3.5, with a mark: the words behind DEEP hide the depth.
+repair: words.rs: DEPTH takes BOTH SIDES behind it, with a doubt.
+marked | mm | 3.5 DEEP BOTH SIDES

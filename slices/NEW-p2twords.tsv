@@ -1,0 +1,81 @@
+# The new cases for pages, texts and statements (#301): case, right answer in short, what the program says today.
+01-page/askew-ellipse	none round	right
+01-page/blank-in-a-decimal	text 100 100 2.062 5	right
+01-page/circle-on-a-turned-page	round 300 200 50 360 none	right
+01-page/count-and-times	text 100 100 6X 14; text 100 160 6 X 14	right
+01-page/feet-mark	text 100 100 5'-8	right
+01-page/number-between-two-lines	text 150 103.5 27; line 100 100 147 100 0.5 none; line 164 100 211 100 0.5 none	right
+01-page/number-upside-down	text 200 100 6019	right
+01-page/plus-in-a-circle	round 300 200 50 360 none; none text	right
+01-page/two-limits	text 100 94 16.04; text 100 103 15.98	right
+03-texts/balloon-with-a-letter	text letter H; none with	right
+03-texts/blank-behind-the-point	text free 2.062 5	right
+03-texts/boxed-size-beside-a-frame	with 65	right
+03-texts/boxed-size	with 65	right
+03-texts/change-mark-at-a-size	with 56	right
+03-texts/changes-beside-the-title	none with	right
+03-texts/dash-in-a-title-cell	none with	right
+03-texts/feet-and-inches	text free 5'-8	right
+03-texts/finish-beside-a-size	with 2.500	right
+03-texts/finish-without-ra	text finish 125; none with	right
+03-texts/general-tolerance-cell	with 52	right
+03-texts/line-below-a-size	with 84	right
+03-texts/nts-above-a-size	with 120 NTS	WRONG
+03-texts/number-in-a-corner-box	none with	WRONG
+03-texts/parts-list-over-the-title	none with	right
+03-texts/ref-below-in-a-chain	with 25; with 14 REF; with 39	right
+03-texts/size-above-a-title-strip	with 64	right
+03-texts/title-strip	text title SCALE; text title 1:5; text title COVER; text title DWG NO; text title 30418; text title SHEET 1	right
+03-texts/wave-below-a-size	with 84	right
+tests/meaning/rows/counts.txt: 6X 14	len 14 x6 (taken)	marked
+tests/meaning/rows/counts.txt: 6 X 14	? (asked)	right
+tests/meaning/rows/counts.txt: Ø11, 5 HOLES	dia 11 x5 (taken)	wrong, marked
+tests/meaning/rows/counts.txt: Ø11, 5 DEEP	dia 11 deep 5 (taken)	right
+tests/meaning/rows/counts.txt: 7X Ø5 EQL SP ON Ø72	dia 5 x7 (asked)	right
+tests/meaning/rows/counts.txt: 7X Ø5 // below EQL SP ON Ø72	dia 5 x7 + dia 72 (marked)	marked
+tests/meaning/rows/counts.txt: 8X Ø3 EQUALLY SPACED ON 44	dia 3 x8 (asked)	right
+tests/meaning/rows/counts.txt: EQL SP ON Ø72	dia 72 (marked)	right
+tests/meaning/rows/counts.txt: 12 WIDE, 4 SLOTS	len 12 x4 (taken)	wrong, marked
+tests/meaning/rows/counts.txt: 3X Ø13 SLOTS	dia 13 x3 (marked)	right
+tests/meaning/rows/counts.txt: 4 FEET	? (asked)	right
+tests/meaning/rows/general.txt: SCALE- 2:1	scale 2:1 (taken)	asked
+tests/meaning/rows/holes.txt: DRILL Ø7.8, REAM Ø8	dia 8 (taken)	wrong, marked
+tests/meaning/rows/holes.txt: DRILL Ø7.8 // below REAM Ø8	dia 8 (taken)	wrong, marked
+tests/meaning/rows/holes.txt: Ø7.8 DRILL, Ø8 REAM	dia 8 (taken)	wrong, marked
+tests/meaning/rows/holes.txt: DRILL Ø9, C'BORE Ø15 X 6 DEEP	dia 9 + cbore dia 15 deep 6 (taken)	marked
+tests/meaning/rows/none.txt: NO. REQD- 12	- (ignored)	right
+tests/meaning/rows/none.txt: DWG NO- 20655	- (ignored)	right
+tests/meaning/rows/none.txt: WAS 32	- (ignored)	right
+tests/meaning/rows/none.txt: ITEM 12	- (ignored)	right
+tests/meaning/rows/sizes.txt: 3/13	? (asked)	right
+tests/meaning/rows/sizes.txt: 5/24	? (asked)	right
+tests/meaning/rows/sizes.txt: 11/16	len 0.6875 (taken)	right
+tests/meaning/rows/sizes.txt: R	? (asked)	WRONG: lost, nothing says so
+tests/meaning/rows/sizes.txt: 2X R	? (asked)	right
+tests/meaning/rows/sizes.txt: 120 // above NTS	len 120 (marked)	right
+tests/meaning/rows/sizes.txt: 120 NTS	len 120 (marked)	right
+tests/meaning/rows/sizes.txt: GRIND Ø22	dia 22 (taken)	marked
+tests/meaning/rows/sizes.txt: Ø22 GRIND	dia 22 (taken)	marked
+tests/meaning/rows/sizes.txt: TURN Ø34	dia 34 (taken)	marked
+tests/meaning/rows/std-numbers.txt: 2.062 5	len 2.0625 (marked)	wrong, marked
+tests/meaning/rows/std-stock.txt: WALLS 2.5 THK	len 2.5 (taken)	marked
+tests/meaning/rows/std-stock.txt: ALL WALLS .06	len 0.06 (taken)	marked
+tests/meaning/rows/std-stock.txt: BOARD SIZES ARE NOMINAL	- (ignored)	right
+tests/meaning/rows/std-stock.txt: MATERIAL 6 mm RUBBER	len 6 mm (marked)	asked
+tests/meaning/rows/std-tolerances.txt: 3.5 DEEP BOTH SIDES	deep 3.5 (marked)	wrong, marked
+tests/meaning/rows/units.txt: 5'-8	len 68 (marked)	asked
+tests/meaning/rows/units.txt: 3'-0	len 36 (marked)	asked
+tests/meaning/rows/units.txt: 2'-9 1/2	len 33.5 (marked)	asked
+tests/meaning/sheets/rows/counts.txt: Ø11, 5 HOLES	count 5 11 (sure)	wrong, marked
+tests/meaning/sheets/rows/counts.txt: 6X 14	count 6 14 (sure)	marked
+tests/meaning/sheets/rows/finish-material.txt: 52 ¦ NO. REQD- 12	sizes 52 (sure)	right
+tests/meaning/sheets/rows/finish-material.txt: 52 ¦ A // behind WAS 32	sizes 52 (sure)	right
+tests/meaning/sheets/rows/finish-material.txt: 52 ¦ TOLERANCES ±0.4	sizes 52 (sure)	right
+tests/meaning/sheets/rows/scale.txt: SCALE- 2:1 ¦ 40	scale 2:1 (sure)	WRONG: lost, nothing says so
+tests/meaning/sheets/rows/scale.txt: SCALE 1:2 ¦ 120 // above NTS ¦ 40	scale 1:2 (sure)	asked
+tests/meaning/sheets/rows/thickness.txt: WALLS 2.5 THK	thick - (sure)	right
+tests/meaning/sheets/rows/thickness.txt: ALL WALLS .06 THK	thick - (sure)	right
+tests/meaning/sheets/rows/thickness.txt: MATERIAL // below 5 mm STEEL PLATE	thick 5 (marked)	right
+tests/meaning/sheets/rows/thickness.txt: MATERIAL: 1018 STEEL	thick - (sure)	right
+tests/meaning/sheets/rows/thickness.txt: BOARD SIZES ARE NOMINAL ¦ 2 X 8	thick ? (asked)	right
+tests/meaning/sheets/rows/unit-mixed.txt: DIMENSIONS ARE IN INCHES ¦ MATERIAL 6 mm RUBBER ¦ 2.50	unit inch (sure)	right

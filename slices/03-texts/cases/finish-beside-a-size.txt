@@ -1,0 +1,7 @@
+# The size 2.500, and the finish 63 over its tick at the same edge: one size.
+edge 150 120 300 120
+thin 200 112 206 120
+thin 206 120 216 98
+text 200 102 63
+dim 150 120 300 120 40 2.500
+= with 2.500

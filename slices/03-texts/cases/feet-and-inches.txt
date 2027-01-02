@@ -1,0 +1,3 @@
+# 5 feet and 8 inches at one line, without the mark for inches: one text, and not 5 and 8.
+dim 150 150 300 150 30 5'-8
+= text free 5'-8

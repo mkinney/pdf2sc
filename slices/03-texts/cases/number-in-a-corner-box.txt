@@ -1,0 +1,5 @@
+# The number of the sheet a second time, upright in a box in the upper left corner: no size.
+box 20 20 580 380 thin
+box 20 20 40 90 thin
+upright 30 55 6019
+= none with

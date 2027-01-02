@@ -163,3 +163,9 @@ FLAT WITHIN .002 | inch | none | ? | asked | how flat, no size
 12 DP GEAR | inch | none | ? | asked | of a gear: here DP is a pitch and no depth
 KNURL 30 TPI | inch | none | - | ignored | how fine a knurl is
 MODEL 350 | inch | none | - | ignored | a name
+
+# --- a word and its value in one cell, a dash between them: no minus
+NO. REQD- 12 | mm | none | - | ignored | how many parts to make
+DWG NO- 20655 | mm | none | - | ignored | the number of the drawing
+WAS 32 | mm | none | - | ignored | the size before a change: it does not count any more
+ITEM 12 | mm | none | - | ignored | a row in the list of parts

@@ -9,15 +9,15 @@
   },
   "plain-tick": {
    "number": -1,
-   "is": "no part",
-   "issue": "#577",
-   "why": "thick slashes, each drawn as two filled triangles"
+   "is": "marked",
+   "issue": "#640",
+   "why": "thick slashes, each drawn as two filled triangles: its sizes are read, and the marks are those of plain-usual"
   },
   "plain-open-90": {
    "number": -1,
-   "is": "no part",
-   "issue": "#578",
-   "why": "open arrows of 90 degrees"
+   "is": "marked",
+   "issue": "#626",
+   "why": "open arrows of 90 degrees: its sizes are read, and the arrow close to the 10 is taken for a sign that cannot be read"
   },
   "plain-origin": {
    "number": -1,
@@ -39,9 +39,9 @@
   },
   "plain-stroke": {
    "number": -1,
-   "is": "no part",
+   "is": "marked",
    "issue": "#492",
-   "why": "the letters of CADCraft's own font are strokes, as in each new drawing. The five lengths are read, each with a mark; of Ø12 THRU the 1 is not, so the hole has no size"
+   "why": "the letters of CADCraft's own font are strokes, as in each new drawing. The five lengths are read, each with a mark; of Ø12 THRU the 1 is not, so the hole is measured from its circle and asks"
   },
   "009-flat-inch-feet": {
    "number": 9,

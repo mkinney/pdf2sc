@@ -251,7 +251,7 @@ Real sheets of single parts, for all to use (#4). [public/SHA256SUMS](public/SHA
 
 [one-or-several/README.md](one-or-several/README.md), [one-or-several/truth.json](one-or-several/truth.json), and [one-or-several/known.json](one-or-several/known.json) test the one question "one part with several views, or several parts?" ([#360](https://github.com/mkinney/pdf2sc/issues/360)) via [one_or_several/main.rs](../plugin/importer/tests/one_or_several/main.rs).
 
-[cadcraft/known.json](cadcraft/known.json) says what the importer gives for each sheet of `cadcraft/` today, and the issue; [test_cadcraft.py](../tools/roundtrip/test_cadcraft.py) holds it. Each DXF is the same drawing, kept for the DXF input ([#552](https://github.com/mkinney/pdf2sc/issues/552)); nothing reads it yet.
+[cadcraft/known.json](cadcraft/known.json) says what the importer gives for each sheet of `cadcraft/` today, and the issue; [test_cadcraft.py](../tools/roundtrip/test_cadcraft.py) holds it. Each DXF is the same drawing, kept for the DXF input ([#552](https://github.com/mkinney/pdf2sc/issues/552)); of two of them [cadcraft/sizes.json](cadcraft/sizes.json) is made, and nothing else reads them yet. It has the sizes that CADCraft wrote into `plain-tick.dxf` and `plain-open-90.dxf`, with the places of their texts and lines, by [cadcraft_places.py](../tools/roundtrip/cadcraft_places.py). No reader had a part in it. [tip.mjs](../web/tests/tip.mjs) asks it whether a size may be sure whose end the old reader of the page does not know (#577, #578).
 
 [bars/README.md](bars/README.md) and [sure/README.md](sure/README.md) say how the thin bars and the crowded sheets are scored; most of them are not stored.
 

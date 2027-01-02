@@ -1,0 +1,1 @@
+- Reads sizes whose lines end in a thick slash that the file draws as a filled shape ([#577](https://github.com/mkinney/pdf2sc/issues/577)), or in an open arrow of 90 degrees ([#578](https://github.com/mkinney/pdf2sc/issues/578)), as CADCraft can draw them. Before, a sheet with such ends gave no part.

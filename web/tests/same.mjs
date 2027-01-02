@@ -3,14 +3,14 @@
 // about still. What only asks more, or says it in other words, is printed and does not fail. sizes.mjs compares the doubts one by one.
 // Where the Rust reader reads a first page otherwise on purpose, the difference stands with its reason in the list of sizes.mjs
 // (reader/tests/differences.json): with --list such a difference is printed and does not fail here either. No other one passes.
-// That a size asks no more, which no list can allow, passes only for a slanted leader that the truth of the sheet proves: tip.mjs (#501).
+// That a size asks no more, which no list can allow, passes only for a size that the truth of the sheet proves: tip.mjs.
 // Usage: node web/tests/same.mjs <built page> [--list <differences.json>] <file.pdf or folder>... Original code, no packages.
 
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { oldReader, pageReader } from "./pdf.mjs";
-import { isByTip, truthOf } from "./tip.mjs";
+import { isProven, truthOf } from "./tip.mjs";
 
 const args = process.argv.slice(2);
 const at = args.indexOf("--list");
@@ -89,8 +89,8 @@ for (const file of files) {
         continue;
       }
       const rows = number === 1 ? (known.files[placeOf(file)] ?? []).filter((d) => d.size === tidy(own(s))) : [];
-      const byTip = isByTip(s, t, rows, truthOf(file));
-      for (const what of other(s, t)) (byTip && what.startsWith("no doubt, ") ? told : faults).push(`${own(s)}: ${what}`);
+      const proven = isProven(s, t, rows, truthOf(file));
+      for (const what of other(s, t)) (proven && what.startsWith("no doubt, ") ? told : faults).push(`${own(s)}: ${what}`);
       // Another line is no other size, when it is asked about.
       if (!sameLine(s, t)) (t.look ? told : faults).push(`${own(s)}: at another line`);
       if ((t.words || null) !== (s.words || null)) (t.look ? told : faults).push(`${own(s)}: with the words ${t.words}, not ${s.words}`);

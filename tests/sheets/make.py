@@ -130,7 +130,7 @@ def attempt(part, look, words, paper, scale, name):
     at = placed(names, reach, look["space"], look["angle"])
     whole = around(*(moved(reach[n], *at[n]) for n in names))
     title = Title(look, fields(part, look, scale, luck), s.width)
-    some = [luck.pick((wording.NOTES if look["by_hand"] else NOTES)[i::2]) for i in range(int(luck.between(0, 2.99)))]
+    some = [luck.pick((wording.NOTES if look["by_hand"] else NOTES)[i::2]) for i in range(int(luck.between(0, 2.99)))] + list(part.notes)
     changes = wording.was(sorted(c for n in names for c in views[n].changes()), look, luck)
     lines = note_lines(look, some, changes)[1]
     low = MARGIN + (title.high + lines if title.form == "strip" else max(title.high, lines)) + 10
@@ -176,10 +176,10 @@ def clear(labels):
     return all(apart(a, b) for i, a in enumerate(sizes) for b in sizes[i + 1:] + others) and all(apart(a, b) for a in views for b in others)
 
 
-def sheet(part, style, seed=0):
-    """(the sheet, the truth of its part)"""
+def sheet(part, style, seed=0, other=None):
+    """(the sheet, the truth of its part). `other`: what of its look is not as the style has it (pairs.py)."""
     words = sheet_name(part, style, seed)
-    look, made = looks(style, Luck(words)), PARTS[part]()
+    look, made = {**looks(style, Luck(words)), **(other or {})}, PARTS[part]()
     look["sheet"] = words
     if not fits(part, style):
         raise ValueError(f"{part}: this part has nothing for the style {style}")

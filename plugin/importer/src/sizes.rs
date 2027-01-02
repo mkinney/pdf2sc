@@ -326,7 +326,11 @@ pub fn read_in(
     // NTS near a size is about that size, and not about the whole sheet. Another one can still be.
     let its = not_to_scale_alone(sizes);
     let left = sizes.left.iter().enumerate();
-    let left = left.filter(|(i, _)| !its.contains(i)).map(|(_, l)| &l.text);
+    let left = left.filter(|(i, _)| !its.contains(i)).map(|(_, l)| l);
+    let left: Vec<_> = left.collect();
+    let own = |i: &usize| left[*i].is_of_the_sheet();
+    file.of_the_sheet = (0..left.len()).filter(own).collect();
+    let left = left.iter().map(|l| &l.text);
     let comments = page.comments.iter().map(|c| &c.text);
     file.texts = left.chain(comments).chain(&list.lost).cloned().collect();
     let places = sizes.left.iter().map(|l| (l.text.as_str(), &l.corners[..]));

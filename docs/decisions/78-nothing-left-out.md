@@ -12,6 +12,7 @@
 | A small closed shape that lines up with none | A question |
 | A small group with loose ends, such as an arrow or a letter; lines that enclose nothing | Counted and named |
 | A shape as wide as the page that is not the frame | A question |
+| The same, closed and with sizes from one end to the other, when each shape inside that has a size of its own is tied to it by a size ([#385](https://github.com/mkinney/pdf2sc/issues/385), `wide_view.rs`) | It is a view: a frame has no sizes on it (plugin only, the test builder asks) |
 | A closed shape in other kinds of lines, in line with a view and outside of all, also with edges inside of it, and when the lines of a size touch it | A question |
 | A closed shape in other kinds of lines, in line with no view, such as a table or the sign of the projection | Counted and named, with the place of the largest one |
 | The frame of the sheet in another kind of line, with what stands on it, such as a title block, also when other shapes are there, which are counted by themselves. It runs along all four edges of the page, around every view and every mark of a size | From a saved file: named as the frame in a sentence of its own, which says that a view hanging on it would be missing. From a PDF: no word when each face between its lines is known ([358-quiet-report.md](358-quiet-report.md)), else counted and named as the row above. In line with a view it is a question, as above |
@@ -19,7 +20,7 @@
 | More lines close to each other than the plugin can look through | A question (plugin only) |
 | The same, when it hangs on the frame of the sheet | A question (plugin only, the test builder knows no frame) |
 | A dashed line that goes on beyond its view | A question |
-| A middle line that goes on beyond its view, where no round is | A question. The plugin passes over and names [the two axes of a sheet](201-drawn-holes.md); the test builder still asks |
+| A middle line where no round is | [Said, or marked where a hole can be missing](201-asked.md#a-middle-line-without-a-round); a question with "Stop and tell me", and when the part could be round about it. The plugin passes over and names [the two axes of a sheet](201-drawn-holes.md); the test builder still asks |
 | A length that no other size ties to the part | A question |
 | An edge that is drawn and would not be in the part, because its two ends or two places of the outline fall together: a slightly slanted side, a small step, a small chamfer, also a hidden one of a turned part | From a PDF whose lines meet exactly: it is built, or a slanted side is built straight and a row says which one. Else a question (plugin only) |
 | A hole that would get the place of another hole, or of an edge, that is drawn beside its middle and not at it | A question (plugin only) |

@@ -9,6 +9,8 @@ use super::geometry::{
 use super::ground::{Ground, Shape};
 use super::half_heads::halves;
 use super::near::Near;
+use super::round_ends::more_dots;
+use super::wide_ends::wide_ends;
 use crate::shapes::{Point, distance};
 use std::f64::consts::FRAC_1_SQRT_2;
 
@@ -159,16 +161,16 @@ fn filled(ground: &Ground) -> Vec<Arrow> {
 }
 
 /// The end of a line or of an arc at which an arrow can stand, with how long that is.
-struct End {
-    tip: Point,
-    way: Point,
-    long: f64,
+pub(super) struct End {
+    pub tip: Point,
+    pub way: Point,
+    pub long: f64,
     line: Option<usize>,
 }
 
 /// The ends of arcs that can be the round line of an angle. An arrow there is straight, so its way is the one a little before
 /// the end.
-fn round_ends(ground: &Ground) -> Vec<End> {
+pub(super) fn round_ends(ground: &Ground) -> Vec<End> {
     let mut out = Vec::new();
     for arc in &ground.arcs {
         let long = arc.sweep * arc.radius;
@@ -325,6 +327,8 @@ pub fn arrows_of(ground: &Ground) -> Arrows {
     keep(beyond(ground, &ends, &tips), &mut tips);
     keep(slashes(ground, &ends), &mut tips);
     keep(dots(ground, &ends), &mut tips);
+    keep(more_dots(ground, &ends), &mut tips);
+    keep(wide_ends(ground, &ends, &tips), &mut tips);
     keep(without(ground), &mut tips);
     Arrows { all, tips, ends }
 }

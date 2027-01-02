@@ -39,6 +39,8 @@ impl Page {
             }
             pen.width *= by;
         }
+        let letters = self.shapes.all.iter_mut().flat_map(|s| &mut s.rings);
+        letters.flatten().for_each(on);
         let shapes = self.fills.iter_mut().chain(&mut self.blot_shapes);
         shapes.flatten().for_each(on);
         let opaque = self.opaque.0.iter_mut().chain(&mut self.picture_boxes.0);

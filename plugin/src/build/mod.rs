@@ -64,6 +64,7 @@ pub mod harmless;
 pub mod hatched;
 mod heads;
 pub mod heaps;
+pub mod heard;
 pub mod hole_edges;
 mod hole_ends;
 mod hollows;
@@ -80,6 +81,7 @@ pub mod levels;
 pub mod look;
 pub mod look_ask;
 mod look_bend;
+pub mod look_chain;
 mod look_curve;
 pub mod look_hidden;
 pub mod look_middle;
@@ -89,6 +91,7 @@ pub mod look_thread;
 pub mod looked;
 pub mod lost;
 pub mod meets;
+mod middle_line;
 mod mouth_cuts;
 mod mouths;
 pub mod net;
@@ -99,8 +102,10 @@ pub mod not_to_scale;
 mod noted_turns;
 pub mod num;
 pub mod of_a_size;
+pub mod off_line;
 mod one_plate;
 pub mod one_width;
+pub mod open_notes;
 pub mod open_windows;
 mod other_scale;
 pub mod outer;
@@ -166,6 +171,7 @@ pub mod views;
 pub mod walls;
 pub mod which_end;
 mod which_side;
+mod wide_view;
 pub mod windows;
 pub mod witnesses;
 pub mod work;
@@ -173,6 +179,7 @@ mod zigzag;
 mod zigzag_index;
 
 use crate::file::{File, Kind};
+pub use num::Depth;
 use num::Num;
 use std::collections::{BTreeMap, BTreeSet};
 use stopped::measured;
@@ -184,20 +191,6 @@ pub fn gaps_closed(file: &mut File) -> Vec<String> {
     told.iter()
         .map(|t| scale::on_part(t, &file.drawing))
         .collect()
-}
-
-/// How deep a hole is.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Depth {
-    pub size: usize,
-    /// In mm.
-    pub value: f64,
-}
-
-impl Depth {
-    pub fn num(&self) -> Num {
-        Num::size(self.size, self.value)
-    }
 }
 
 /// A confirmed size of the drawing.
@@ -241,6 +234,8 @@ pub struct Given {
     pub measured: bool,
     /// Its text can be read in one way only.
     pub one_reading: bool,
+    /// The drawing has it for reference only. `own` can be taken off, and this stays.
+    pub reference: bool,
     /// It is the one of holes around the axis, or of the circle through their middles.
     pub bolt: Option<bolt_circle::Bolt>,
 }
@@ -269,6 +264,7 @@ impl Given {
             limits: None,
             measured: false,
             one_reading: true,
+            reference: false,
             bolt: None,
         }
     }
@@ -331,6 +327,8 @@ pub struct Draft {
     deep: Vec<(usize, f64)>,
     /// Which other parts these views fit too (levels/).
     levels: Option<levels::Fits>,
+    /// The sizes by which a place goes that only a middle line gives (middle_line.rs).
+    even: BTreeSet<usize>,
 }
 
 impl Draft {
@@ -354,6 +352,7 @@ impl Draft {
             asked: Vec::new(),
             deep: Vec::new(),
             levels: None,
+            even: BTreeSet::new(),
         }
     }
 

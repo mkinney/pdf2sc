@@ -1,0 +1,1 @@
+- A flat shape that fills its sheet or its picture is a view when it has sizes from one end to the other, and comes out as a sketch or a part ([#385](https://github.com/mkinney/pdf2sc/issues/385)). Before, the builder could not tell it from the frame of the sheet, and the report had only a grey copy of the lines.

@@ -81,19 +81,22 @@ fn is_free(text: &str, file: &File) -> bool {
     says_all_through(text) || is_harmless(text, &file.drawing.title_block)
 }
 
-/// Whether the builder knows all that this note of the file says. A depth that it can not use is a question of its own (given.rs).
-fn is_understood(d: &Dimension, file: &File) -> bool {
-    let Some(text) = d.text.as_deref() else {
-        return true;
-    };
-    match d.about {
-        Some(About::Depth) => true,
-        Some(About::Thread) => {
+/// Whether the builder has read this note of the file as a size. A depth that it can not use is a question of its own (given.rs).
+pub fn is_read(d: &Dimension, file: &File) -> bool {
+    match (d.about, d.text.as_deref()) {
+        (Some(About::Depth), _) | (_, None) => true,
+        (Some(About::Thread), Some(text)) => {
             let unit = file.drawing.unit.unwrap_or(Unit::Mm);
             matches!(thread(text, unit), Thread::Hole(_))
         }
-        _ => chamfer_note::note(d).is_some() || is_free(text, file),
+        _ => chamfer_note::note(d).is_some(),
     }
+}
+
+/// Whether it knows all that the note says.
+fn is_understood(d: &Dimension, file: &File) -> bool {
+    let is_free = |t: &str| d.about != Some(About::Thread) && is_free(t, file);
+    is_read(d, file) || d.text.as_deref().is_some_and(is_free)
 }
 
 /// The first text that is not understood: a note, a loose text or the words beside a size.

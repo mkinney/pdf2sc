@@ -38,7 +38,7 @@ plugin/src/build/corners.rs plugin/src/build/lost.rs 1
 plugin/src/build/cross_holes.rs plugin/src/build/far_wall.rs 1  # the words for a hole through one wall, which stand with the rule that says them (#378)
 plugin/src/build/cross_sizes.rs plugin/src/build/look_thread.rs 3  # how small and how large a drawing shows the hole of a thread, and whether the note of one can be for a hole with its size, in the same words as unplaced.rs asks it there (#378)
 plugin/src/build/cut.rs plugin/src/build/explain.rs 4
-plugin/src/build/cut.rs plugin/src/build/places.rs 2
+plugin/src/build/cut.rs plugin/src/build/places.rs 1
 plugin/src/build/cut.rs plugin/src/build/sheet.rs 1
 plugin/src/build/diameters.rs plugin/src/build/axis_holes.rs 1
 plugin/src/build/diameters.rs plugin/src/build/lack.rs 1
@@ -139,6 +139,8 @@ plugin/src/build/which_end.rs plugin/src/build/lack.rs 1
 plugin/src/build/which_end.rs plugin/src/build/look.rs 1
 plugin/src/build/which_side.rs plugin/src/build/explain.rs 1
 plugin/src/build/which_side.rs plugin/src/build/sheet.rs 1
+reader/src/drawn_sheet.rs reader/src/sizes/no_sizes.rs 1  # when a page can have drawn numbers is asked where the person is told that its numbers are lines: one rule for both (#492)
+reader/src/lib.rs reader/src/drawn_sheet.rs 1  # the one call that makes texts of drawn letters, before the page is handed on (#492)
 reader/src/lib.rs reader/src/linework.rs 1
 reader/src/page.rs reader/src/numbered.rs 1
 reader/src/page/device.rs reader/src/numbered.rs 1  # moved with its code out of page.rs, which was too long: the same use as before

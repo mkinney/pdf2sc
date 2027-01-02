@@ -14,6 +14,7 @@ mod continued;
 mod crowd;
 mod cut;
 mod dots;
+pub(crate) mod drawn;
 mod ends;
 mod fit;
 mod floors;

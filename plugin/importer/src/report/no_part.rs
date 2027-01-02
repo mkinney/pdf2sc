@@ -3,6 +3,7 @@
 
 use super::{From, Report, Said};
 use crate::brief::brief;
+use crate::doubts::FROM_DRAWN;
 use crate::kept::{self, Kept};
 use crate::one_or_several;
 use crate::part::Why;
@@ -49,6 +50,8 @@ impl Report {
             &format!("No part: {reason}."),
             &more.join(" "),
         );
+        // The first row says why there is no part.
+        self.points.last(FROM_DRAWN);
         self.aside(|topic| topic == Topic::Drawn);
         let (mut line, mut next) = (String::new(), next);
         if why.rule == several::SEVERAL {

@@ -15,7 +15,6 @@ use super::diameters::threads_inside;
 use super::drawn_holes::late_holes;
 use super::flat::{is_flat, no_thickness};
 use super::flat_plan::flat_plan;
-use super::follows::{COUNT, EITHER, MIDDLE, WHICH};
 use super::given::{Sizes, Turn, sizes_of};
 use super::hatched::HATCH;
 use super::hole_edges::Paper;
@@ -27,11 +26,12 @@ use super::lost::no_shared_width;
 use super::mouths::restored;
 use super::not_to_scale::by_sizes_alone;
 use super::noted_turns::strange;
+use super::off_line::held_to_its_line;
+use super::open_notes::marked;
 use super::over::{hidden_in_face, passed_over, unread_marks};
 use super::page::{P, Role, bounds, views_of};
-use super::places::NO_SIZE;
 use super::prism::prism;
-use super::reference::{by_reference, only_for_reference};
+use super::reference::{hint, noted, only_for_reference, or_by_reference, or_without};
 use super::rims::before_the_bites;
 use super::rounded::by_its_print;
 use super::rounding::with_rounding;
@@ -48,6 +48,7 @@ use super::unused::{Left, each_depth_used, left_out};
 use super::views::Chosen;
 use super::{Given, Res, Stop, fine_sides, known, stop, work};
 use crate::file::{File, Kind, Unit};
+use std::cell::RefCell;
 
 pub use super::plan_told::{Plan, Which};
 
@@ -91,28 +92,20 @@ fn with(file: &File, chosen: &Chosen, first: bool, which: Which) -> Res<Plan> {
     }
     no_thickness(file, &chosen.groups, &all)
         .or_else(|why| if other { Ok(()) } else { Err(why) })?;
-    let made = |all| with_rounding(file, all, |all| made(file, chosen, first, &turn, all));
-    if chosen.across {
-        return made(all);
-    }
-    match either(&all, made) {
-        // Without any size for reference it would be the same again, and a list of missing sizes asks many times.
-        Err(why) if all.aside.is_empty() => Err(why),
-        Err(why) if [NO_SIZE, COUNT, EITHER, MIDDLE, WHICH].contains(&why.rule.as_str()) => {
-            // What stops the part with them says more, unless it is about the lengths again.
-            let again = ["place", "add up", "length"];
-            by_reference(&all, made).map_err(|other| {
-                // A size for reference goes before one that is measured.
-                let same = again.iter().any(|words| other.rule.contains(words));
-                if same && other.rule != NO_SIZE {
-                    why
-                } else {
-                    other
-                }
-            })
-        }
-        out => out,
-    }
+    let heard = RefCell::new(None);
+    let one = |all| noted(&heard, made(file, chosen, first, &turn, all));
+    let made = |all| with_rounding(file, all, one);
+    let tried = |all: Sizes| match chosen.across {
+        true => made(all),
+        false => or_by_reference(&all, either(&all, made), made),
+    };
+    let plan = or_without(all.clone(), &heard, tried)?;
+    let alone = Sizes {
+        no_middle: true,
+        ..all
+    };
+    let plan = marked(file, plan, || tried(alone).ok());
+    Ok(held_to_its_line(file, plan))
 }
 
 fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) -> Res<Plan> {
@@ -176,19 +169,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
         (views, groups) = (clean.views.clone(), &clean.groups);
         assumed.extend(clean.told.iter().cloned());
     }
-    // What is for reference only is not used, but it may be what the person looks for.
-    let hint = |why: Stop| {
-        // A length is no help at a round.
-        let round = !why.rule.contains("place");
-        let is = |s: &&(Given, bool)| matches!(s.0.kind, Kind::Diameter | Kind::Radius) == round;
-        match all.aside.iter().find(is) {
-            Some((s, _)) if why.rule.contains("without a size") => Stop {
-                about: format!("{}; {} is only for reference", why.about, s.name()),
-                ..why
-            },
-            _ => why,
-        }
-    };
+    let hint = |why: Stop| hint(why, &all.aside);
     // A plate that is cut right through has slanted edges, and no section.
     let is_section = |i: &usize| file.plate.is_none() && hatching(groups, &views[*i]) >= HATCH;
     let hatched = (0..views.len()).find(is_section);
@@ -245,6 +226,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
             let told = level(&mut views, &all, file);
             assumed.extend(told.iter().map(|t| on_part(t, &file.drawing)));
             across(&views, groups, &mut all.used);
+            super::middle_line::unread_lengths(&mut views, file, turn, &all)?;
             let found = side_holes::place(&mut views, groups, &all, first, by, &mut assumed);
             let lacks = |why| with_lack(why, file, turn, &views, &all, None);
             (side_found, sizes) = found.map_err(lacks)?;
@@ -288,7 +270,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let threads = all_threads(&views, &sizes, &side_found.holes);
     let cut = section.map(|s| s.view).or(hatched);
     let holes = &side_found.holes;
-    let mut over = no_line_beyond(groups, &views, &sizes, holes, page, cut.is_some())?;
+    let (mut over, across) = no_line_beyond(groups, &views, &sizes, holes, page, cut.is_some())?;
     if side.is_none() {
         each_depth_used(&sizes, &draft.steps)?;
     }
@@ -334,6 +316,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let thick = all.thick.iter().map(|s| Marked::Thick(s.size, s.value));
     sheet.sizes.extend(thick);
     (sheet.asked, sheet.noted, sheet.cut) = (draft.asked, draft.deep, cut.is_some());
+    sheet.across = across;
     sheet.rounded = by_its_print(file, &sizes);
     sheet.beyond = super::look_middle::beyond(d);
     // Of a plate the other views are left out, with their dashed lines.
@@ -353,6 +336,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
         chamfers: edges.said,
         ends: draft.ends,
         rounded: Vec::new(),
+        even: draft.even,
         levels: draft.levels.map(|fits| fits.on_part(d)),
         sheet,
         kind: draft.kind.into(),

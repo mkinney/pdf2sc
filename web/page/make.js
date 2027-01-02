@@ -58,7 +58,7 @@ function question() {
     if (reading?.counted.has(id)) counted.push(i);
   });
   const texts = app.result?.others ?? [];
-  return JSON.stringify({ ...told, file, doubts, counted, no_sign: withoutSign(file.dimensions, reading), not_in_the_middle: notInTheMiddle, against_unit: isAgainst(work.drawing, app.result), texts: texts.map((o) => o.text), boxes: texts.map((o) => o.box), unread: withoutNumber(app.result) });
+  return JSON.stringify({ ...told, file, doubts, counted, no_sign: withoutSign(file.dimensions, reading), not_in_the_middle: notInTheMiddle, against_unit: isAgainst(work.drawing, app.result), texts: texts.map((o) => o.text), boxes: texts.map((o) => o.box), of_the_sheet: texts.flatMap((o, i) => (o.own ? [i] : [])), unread: withoutNumber(app.result) });
 }
 
 function button(text, press) {

@@ -58,6 +58,9 @@ pub struct File {
     /// What else stands on the sheet and is in no size, as the importer or the page has read it. Never in a file.
     #[serde(skip)]
     pub texts: Vec<String>,
+    /// Those of them that are marks by their place, such as the 3 at the edge of the sheet or in a circle. Never in a file.
+    #[serde(skip)]
+    pub of_the_sheet: BTreeSet<usize>,
     /// The ends of dimension lines whose number nobody could read. None: the sheet is not there, as with a saved file.
     #[serde(skip)]
     pub unread: Option<Vec<[[f64; 2]; 2]>>,

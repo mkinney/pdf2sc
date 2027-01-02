@@ -10,6 +10,7 @@ use crate::numbered::Numbered;
 use crate::opaque::Opaque;
 use crate::own_letters::OwnLetters;
 use crate::pen::Pen;
+use crate::shape::Shapes;
 use crate::shapes::{self, Arc, Found, Point, Run, distance};
 use crate::sight::{Rows, Sight, Text, is_clear};
 use hayro_interpret::DrawProps;
@@ -101,6 +102,10 @@ pub struct Page {
     /// Of each marked content: does it stand on a layer whose rule hayro may not know?
     layers: Vec<bool>,
     row: Option<(Run, Pen)>,
+    /// The small filled paths, each of which can be a letter that is drawn (shape.rs).
+    pub(crate) shapes: Shapes,
+    /// So many texts were read from such letters (drawn_sheet.rs).
+    pub drawn_letters: Option<usize>,
     /// Where the first letter of the last text that was filled stands, and how it is seen: its outline follows as a second text.
     filled: Option<(Affine, usize, Sight)>,
 }
@@ -139,7 +144,7 @@ impl Page {
             .extend(found.arcs.into_iter().map(|a| (a, pen.clone())));
     }
 
-    fn flush(&mut self) {
+    pub(crate) fn flush(&mut self) {
         if let Some((run, pen)) = self.row.take() {
             self.stroked(&run, &pen);
         }
@@ -168,12 +173,12 @@ impl Page {
         }
     }
 
-    fn clip(&self) -> Rect {
+    pub(crate) fn clip(&self) -> Rect {
         self.clips.last().copied().unwrap_or(Rect::ZERO)
     }
 
     /// Can a person see what is painted like this, wherever it is? What a soft mask leaves of it is not worked out.
-    fn sight(&self, props: &DrawProps<'_>) -> Sight {
+    pub(crate) fn sight(&self, props: &DrawProps<'_>) -> Sight {
         if is_clear(&props.paint) || self.groups.contains(&Sight::Hidden) {
             Sight::Hidden
         } else if props.soft_mask.is_some()

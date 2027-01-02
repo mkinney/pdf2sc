@@ -3,14 +3,14 @@
 //! Nothing is built here: `assume.rs` puts it into the sizes, where each one says "?? check this:".
 //! Provenance: original code; plane geometry. The rules are docs/decisions/201-assumed.md.
 
-use super::about::{About, Run, SAME, at_round, can_be_about, ends, is_about, middle};
+use super::about::{About, Run, SAME, at_round, can_be_about, ends, is_about, middle, too_large};
 use super::alike::in_two_widths;
 use super::counts::is_counted;
 use super::diameters::from_edge_to_edge;
 use super::from_lines::{length, round};
 use super::given::{Sizes, Turn};
 use super::other_scale::{InLine, lent};
-use super::page::{Arc, P, View, circle, dist, near};
+use super::page::{Arc, P, View, circle, near};
 use super::places::Solver;
 use super::sides::{page_at, place_on, runs};
 use super::sure_scale::{Scale, Sure, borrowed, can_be_stretched, scale_with, stated};
@@ -380,12 +380,7 @@ impl Sheet<'_> {
     /// neither a place nor a round in it.
     fn can_be_about(&self, about: &About, v: &View) -> Option<&Unusable> {
         let by = mm_per_point(v, &self.sizes);
-        let whole = by.map(|by| by * dist([v.x0, v.y0], [v.x1, v.y1]));
-        let too_large = |u: &Unusable| {
-            let larger = u.value.zip(whole).is_some_and(|(mm, all)| mm > all);
-            u.points.is_empty() && larger
-        };
         let mut all = self.unusable.iter();
-        all.find(|u| !too_large(u) && can_be_about(u, about, v, by))
+        all.find(|u| !too_large(u, v, &self.sizes) && can_be_about(u, about, v, by))
     }
 }

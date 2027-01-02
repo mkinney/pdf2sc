@@ -70,7 +70,7 @@ pub fn prism<'a>(
         loops,
         follows,
         bent,
-    } = ready(views, sizes, side, chamfers, paper)?;
+    } = ready(views, sizes, side, chamfers, hatched.is_some(), paper)?;
     no_shared_middle(&solver, side)?;
     // Two posts seen from two sides look like four: only a view of the third direction says which places
     // belong together.
@@ -117,6 +117,7 @@ pub fn prism<'a>(
     };
     let mut draft = Draft::new(kind);
     (draft.assumed, draft.not) = follows;
+    draft.even.clone_from(&part.solver.even);
     draft.assumed.extend(bent.into_iter().chain(divided));
     part.told(&mut draft, front, stepped)?;
     let (mut floors, mut open, mut inner) = (Vec::new(), Vec::new(), Vec::new());

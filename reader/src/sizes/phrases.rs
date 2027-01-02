@@ -117,7 +117,9 @@ pub fn sheet_number(ground: &Ground, runs: &[Run], sheet: &Sheet, at: Point, far
         && words
             .iter()
             .any(|t| has_phrase(t, "SHEET") || has_phrase(t, "PAGE"))
-        && !words
-            .iter()
-            .any(|t| t.contains(digit) || is_title(&t.replace("SHEET", "")))
+        && !words.iter().any(|t| {
+            t.contains(digit)
+                || has_phrase(t, "SCALE")
+                || is_title(&t.replace("SHEET", "").replace("REV", ""))
+        })
 }

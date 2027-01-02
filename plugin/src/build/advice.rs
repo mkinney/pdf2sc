@@ -84,9 +84,6 @@ pub fn advice(rule: &str) -> &'static str {
         "a dashed line that goes on beyond its view" => {
             "A hidden edge ends inside of its view. The builder does not know what this line is."
         }
-        "a middle line where no round is" => {
-            "A hole or a round may belong to it that the builder does not see."
-        }
         "a size that no place of the part goes by" => {
             "It says how far two places are apart, and no other size ties them to the rest of the part. Is a size missing? If it is only for reference, say so on the web page."
         }

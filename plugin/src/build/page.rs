@@ -73,6 +73,12 @@ pub struct View {
     pub middles: Vec<Line>,
     /// The two middle lines across all of it, which a sheet can measure from (axes.rs).
     pub axes: Vec<Line>,
+    /// Whether the sheet has a length along the paper's x or y of it that could not be read (middle_line.rs).
+    pub unread: [bool; 2],
+    /// Whether the sheet has a length whose line was not found and that has room in it (middle_line.rs).
+    pub lost: bool,
+    /// The lengths for reference about it (heard.rs).
+    pub heard: Vec<Heard>,
     pub role: Role,
     /// The bites at its rim are whole circles here, which cross it (rims.rs).
     pub bitten: bool,
@@ -81,6 +87,20 @@ pub struct View {
     /// The rounds that were taken out of it before its places are looked for, such as the mouth of a chamfer (mouths.rs). A length can
     /// still be about one of them.
     pub taken_out: Vec<Arc>,
+}
+
+/// A length for reference with both ends at places of its view (heard.rs).
+#[derive(Clone)]
+pub struct Heard {
+    pub size: usize,
+    pub ends: [P; 2],
+    /// The paper's way that it runs along. None: aslant.
+    pub k: Option<usize>,
+    pub mm: f64,
+    /// How far it can be off, as it is rounded.
+    pub slack: f64,
+    /// It can be read as another number too, so the line does not prove it.
+    pub unsure: bool,
 }
 
 pub fn near(a: f64, b: f64, by: f64) -> bool {
@@ -96,8 +116,9 @@ pub fn way_of(p: P, q: P) -> usize {
     usize::from(!level)
 }
 
+/// Not `hypot`: in WebAssembly that is worked out in many steps, and a sheet asks for millions of distances (#492).
 pub fn dist(a: P, b: P) -> f64 {
-    (a[0] - b[0]).hypot(a[1] - b[1])
+    ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2)).sqrt()
 }
 
 impl Arc {
@@ -220,6 +241,9 @@ impl View {
             dashed_arcs: Vec::new(),
             middles: Vec::new(),
             axes: Vec::new(),
+            unread: [false; 2],
+            lost: false,
+            heard: Vec::new(),
             role: Role::Front,
             bitten: false,
             had_hidden: false,
@@ -310,7 +334,7 @@ pub fn views_of(
         turns: groups.iter().map(|g| g.turns).sum(),
         ..Left::default()
     };
-    let found = views_among(heaps(&outline), page, &mut left)?;
+    let found = views_among(heaps(&outline), sizes, page, &mut left)?;
     let mut views: Vec<View> = found
         .into_iter()
         .map(|h| View::new(h.lines, &h.arcs))

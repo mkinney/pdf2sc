@@ -175,6 +175,7 @@ fn read(reader: &Reader, strip: &Strip, (paper, specked): (u8, bool), cap: f64) 
         pic: &strip.pic,
         id: &all.id,
         paper,
+        known: None,
         specked,
     };
     let words = words_of(&all.list, cap, None).words;

@@ -108,7 +108,7 @@ fn rays(solid: &Solid, way: usize) -> Vec<(P3, f64, Vec<Span>)> {
 /// farthest is looked for in smaller and smaller steps.
 fn reach(solid: &Solid) -> [P3; 2] {
     let mut out = [[0.0; 3]; 2];
-    for way in 0..3 {
+    for way in [0, 1, 2] {
         let all = rays(solid, way);
         for (i, sign) in [-1.0, 1.0].into_iter().enumerate() {
             let far = |spans: &[Span]| {

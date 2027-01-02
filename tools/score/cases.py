@@ -24,7 +24,8 @@ STATES = ("right", "right, marked", "asked", "wrong, marked", "WRONG WITHOUT A M
 NEAR = {"line": 0.6, "round": 1, "text": 2, "view": 1.5, "length": 2, "tie": 2, "angle": 3, "box": 0.05, "hole": 0.05, "deep": 0.05, "says": 1e-6}
 # The program has one word for the three lines of a size.
 OF_A_SIZE = {"dimension", "extension", "leader"}
-PLACES = {"length", "round", "angle"}
+PLACES = {"length": 5, "round": 4, "angle": 3}  # slice 6, and how many words such a line has: a round of slice 1 has more
+OWN_MARK = {"tie", "unit", "scale", "projection"}  # a mark of these stands right behind its line
 SHARE = {"volume": 0.005, "scale": 0.01}
 
 
@@ -57,22 +58,52 @@ def same(right, said):
     return any(all(same_word(a[0], x, y) for x, y in zip(a, one)) for one in turned)
 
 
-def pairs(right, said, whole=True):
-    """Has each line of the case one of the answer, and (with `whole`) the other way round?"""
-    left = list(said)
+def unpaired(right, said):
+    """The lines of the case that the answer has not, and the (place, line) of the answer that the case has not."""
+    missing, left = [], list(said)
     for one in right:
-        found = next((s for s in left if same(one, s)), None)
-        if found is None:
-            return False
-        left.remove(found)
-    return not left or not whole
+        fits = next((s for s in left if same(one, s[1])), None)
+        if fits is None:
+            missing.append(one)
+        else:
+            left.remove(fits)
+    return missing, left
+
+
+def of_kind(kind, lines, said):
+    """What is not right in the answer of one kind, as a list of STATES. A question excuses only what it asks for, and a mark only what it
+    stands at: behind its own line for a tie, a unit, a scale and a projection, anywhere for what is said of the whole part."""
+    _, _, asked, marked_wrong, silent = STATES
+    is_mark = lambda n: n < len(said) and said[n].split()[0] == "marked"
+    any_mark = any(map(is_mark, range(len(said))))
+    missing, more = unpaired(lines, [(n, s) for n, s in enumerate(said) if s.split()[0] == kind])
+    # The list of places is what a number can choose from: one more in it is no answer yet, and one that is not in it leaves its number
+    # without a place, and that is asked. Only a place where nobody measures anything is wrong here.
+    if lines and len(lines[0].split()) == PLACES.get(kind):
+        return [asked] * bool(missing)
+    false = [n for n, s in more if s.split() != [kind, "?"]]  # with `?` it says that this one thing is open
+    out = [marked_wrong if (is_mark(n + 1) if kind in OWN_MARK else any_mark) else silent for n in false]
+    questions = [s.split() for s in said if s.split()[0] == "asked"]
+    of_ties = [q[2] for q in questions if q[1:2] == ["where"] and q[3:] == ["belongs"]]
+    if len(of_ties) < len(questions) or len(false) < len(more):
+        return [*out, asked]
+    lost = []
+    for line in missing:
+        text = line.split()[1]
+        if kind == "tie" and text in of_ties:
+            of_ties.remove(text)
+            out.append(asked)
+        else:
+            lost.append(line)
+    if len(lost) > len(false):  # a false line stands for one that is missing; what is lost beyond that is said nowhere
+        out.append(marked_wrong if any_mark and kind not in OWN_MARK else silent)
+    return out
 
 
 def judged(text, said):
-    """One of STATES. `text`: the case; `said`: the lines of the program."""
+    """One of STATES, by the worst thing in the answer. `text`: the case; `said`: the lines of the program."""
     want = [line[1:].strip() for line in text.splitlines() if line.startswith("=")]
     marked, asked = (any(s.split()[0] == word for s in said) for word in ("marked", "asked"))
-    asked_it = lambda kind: any(s.split() == [kind, "?"] for s in said)  # it says that this one thing is open
     if "asked" in want:  # nobody can know it: a question is right, and a mark at a guess is the next best
         return "right" if asked else "right, marked" if marked else STATES[4]
     kinds = collections.defaultdict(list)
@@ -86,18 +117,17 @@ def judged(text, said):
         else:
             kinds[kind].append(line)
     rows = " ¦ ".join(s for s in said if s.split()[0] == "row").lower()
-    told = all((words in rows) == is_there for is_there, words in kinds.pop("rows", []))
-    said_of = lambda kind: [s for s in said if s.split()[0] == kind]
-    # The list of places is what a number can choose from: one more in it is no answer yet, and one that is not in it leaves its number
-    # without a place, and that is asked. Only a place where nobody measures anything is wrong here.
-    places, asked = set(kinds) <= PLACES, asked or any(map(asked_it, kinds))
-    is_false = any(said_of(kind) and not lines for kind, lines in kinds.items())
-    if told and all(pairs(lines, said_of(kind), whole=not (places and lines)) for kind, lines in kinds.items()):
-        return "right, marked" if marked else "right"
-    if "name" in kinds and told:  # slice 12: CHECK in a name that needs none is too careful, and no part is a question
-        want, name = kinds["name"][0].split()[1], said_of("name")[0].split()[1]
-        return {"none": "asked", "check": "right, marked"}.get(name if want != "none" else "", STATES[4])
-    return "asked" if asked or told and places and not is_false else "wrong, marked" if marked else STATES[4]
+    states = ["right, marked" if marked else "right", *["asked"] * asked]
+    if not all((words in rows) == is_there for is_there, words in kinds.pop("rows", [])):
+        states.append("wrong, marked" if marked else STATES[4])
+    for kind, lines in kinds.items():
+        name = [s.split()[1] for s in said if s.startswith("name ")]
+        if kind == "name" and lines[0].split()[1] != "none" and name and not same(lines[0], f"name {name[0]}"):
+            # slice 12: CHECK in a name that needs none is too careful, and no part is a question
+            states.append({"none": "asked", "check": "right, marked"}.get(name[0], STATES[4]))
+        else:
+            states += of_kind(kind, lines, said)
+    return max(states, key=STATES.index)
 
 
 def found(only=""):

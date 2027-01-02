@@ -76,7 +76,7 @@ The next steps are in [the decision](decisions/301-slices.md#the-way-there).
 
 | Slice | Small cases | Right | Right, marked | Asked | Wrong, marked | WRONG without a mark | Gained, made-up | Gained, real |
 |---|---|---|---|---|---|---|---|---|
-| 1 Page | 117 | 66 | 3 | 0 | 2 | **46** | 0 | not tried |
+| 1 Page | 117 | 65 | 3 | 1 | 2 | **46** | 0 | not tried |
 | 2 Letters | 352 | 141 | 46 | 0 | 126 | **39** | 13 | not tried |
 | 3 Texts | 35 | 33 | 0 | 0 | 0 | **2** | 0 | not tried |
 | 4 Statements | 6236 | 5549 | 444 | 243 | 0 | 0 | 4 | not tried |
@@ -93,7 +93,7 @@ The next steps are in [the decision](decisions/301-slices.md#the-way-there).
 - **Slices 1, 5, 6, 9, 10 and 10b** have the cases for [the kinds of lines](https://github.com/mkinney/pdf2sc/issues/658) too, 115 of them. 45 of the 46 in slice 1 that are wrong without a mark are theirs: the program has words for whole, dashed and chain lines, and none for a phantom line, a stitch line, a break, a cutting plane or a line of symmetry. `python3 -I tools/score/kinds.py` counts them by kind.
 - **Slices 5, 9, 10 and 10b** have 46 cases for [holes and key slots](https://github.com/mkinney/pdf2sc/issues/660). None is wrong without a mark. 18 end with a question where the drawing says all: countersinks, the word SF of a spotface, slots in a shaft, and some views in section. `python3 -I tools/score/shapes.py` counts them by shape.
 - **Slice 2** gains on the 13 made-up sheets whose letters are strokes without a name. That says how many such sheets are in the mix, not how common they are.
-- **Slice 4** is the table of [what a text means](../tests/meaning/README.md), which holds slices 3 and 4 together. Its marks may stand at a right value or at a wrong one.
+- **Slice 4** is the table of [what a text means](../tests/meaning/README.md), which holds slices 3 and 4 together. Its marks may stand at a right value or at a wrong one. "Asked" holds 46 texts there of which the reader says nothing, or that it only lists as a note.
 - **Not tried** on real drawings: nobody has written down the true answer of that slice for them. For the set of 35 that is so for slices 9 and 10b too.
 - Two true answers together gain most with 2 + 6 (22), 2 + 9 (20), 2 + 4 (17) and 2 + 10b (14); without slice 2 with 4 + 6 (13) and 6 + 9 (12). On real drawings with 10b + 8 (9).
 - No single answer is enough for most of the set of 35: with the best one 26 of them still do not come out right.

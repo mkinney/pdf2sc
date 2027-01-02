@@ -67,7 +67,7 @@ The first line says what it tries. Lines with `=` are the right answer: they com
 | What is right | |
 |---|---|
 | `= none KIND` | nothing of this kind |
-| `= asked unit`, `= asked tie 35`, `= asked box 60 30 ?` | nobody can know this one thing: a question about it is right, a guess whose mark names it is right with a mark, a sure answer is WRONG. Open is each `?`, and all behind the last word: `= asked hole 8 y` leaves the place open. `= asked hidden` (slice 1): something may be hidden. Without a word for what is open the case is refused |
+| `= asked unit`, `= asked tie 35`, `= asked box 60 30 ?` | nobody can know this one thing: a question about it is right, a guess whose mark names it is right with a mark, a sure answer is WRONG. Open is each `?`, and all behind the last word: `= asked hole 8 y` leaves the place open. `= asked hidden` (slice 1): something may be hidden. Without a word for what is open the case is refused. What is known can stand beside it, also of the same kind: `= hole 6 y 15 10` |
 | `*` in the place of a word | whatever it is |
 | 1 | `line x1 y1 x2 y2 WIDTH DASH`, `round x y r SWEEP DASH`, `text x y WORDS`, `filled N` |
 | 3 | `text KIND WORDS`, `with TEXT WORDS`, `note WORDS` |
@@ -89,7 +89,7 @@ A mark covers only the thing that it names, in each slice:
 |---|---|
 | a tie | its number, right behind it |
 | the unit, the scale, the projection, how many parts, the kind of part | that, in words |
-| a view | the views or the projection |
+| a view | the views. The projection names only from where a view is seen: never its outline, and no view too many |
 | a length of the box | that length |
 | a hole, a depth | its diameter and what is wrong of it (the place, the depth), or the wrong number itself |
 | `check` | that the part was not held against the sheet, or is not the whole part |

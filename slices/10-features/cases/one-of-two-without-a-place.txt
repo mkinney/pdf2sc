@@ -16,4 +16,5 @@ round 182 224 10
 dashed 260 214 270 214
 dashed 260 234 270 234
 size diameter 10 at 182 224 10 THRU
+= hole 6 y 15 10
 = asked hole 10 y

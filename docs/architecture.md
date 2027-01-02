@@ -70,7 +70,7 @@ The next steps are in [the decision](decisions/301-slices.md#the-way-there).
 
 ## The score of each slice
 
-`python3 -I tools/score/board.py` prints this table in less than a minute ([how it counts](../tools/score/README.md)). Counted on 2027-01-01 at `c99ae3d2`. Each slice gets the true answer of the slices before it, and what is scored is the program of today; only for slice 2 it is the crate that reads drawn letters.
+`python3 -I tools/score/board.py` prints this table in less than a minute ([how it counts](../tools/score/README.md)). Counted on 2027-01-01 at `c99ae3d2`; the small cases and the made-up sheets again on 2027-01-02, with the judge that is here now. Each slice gets the true answer of the slices before it, and what is scored is the program of today; only for slice 2 it is the crate that reads drawn letters.
 
 **Parts gained**: how many more parts come out right when this one slice gives the true answer and all else stays as it is. *Made-up* are the 236 sheets of the command, of which 202 give the right part today (159 of them with a mark), 34 end with a question and none is wrong. *Real* are three private sets of CAD drawings, where 75 of 126 parts are right today (7 of 35, 63 of 80, 5 of 11). There the true answer is one that a person could give in the dialog.
 

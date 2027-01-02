@@ -15,6 +15,9 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from named import WORDS, named, names_a_size  # noqa: E402
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TOOL = HERE / "target" / "release" / "pdf2sc-score"
@@ -23,7 +26,7 @@ STATES = ("right", "right, marked", "asked", "wrong, marked", "WRONG WITHOUT A M
 # How far a number may be off: points of the page where a case has points, mm where it has a part, and a share of a volume.
 NEAR = {"line": 0.6, "round": 1, "text": 2, "view": 1.5, "length": 2, "tie": 2, "angle": 3, "box": 0.05, "hole": 0.05, "deep": 0.05, "says": 1e-6}
 PLACES = {"length": 5, "round": 4, "angle": 3}  # slice 6, and how many words such a line has: a round of slice 1 has more
-OWN_MARK = {"tie", "unit", "scale", "projection"}  # a mark of these stands right behind its line
+HEAD = {"tie": 1, "hole": 1, "deep": 1, "view": 4, "line": 4, "round": 3, "text": 2, "length": 4}  # so many words say which one it is
 SHARE = {"volume": 0.005, "scale": 0.01}
 
 
@@ -68,63 +71,158 @@ def unpaired(right, said):
     return missing, left
 
 
-def of_kind(kind, lines, said):
-    """What is not right in the answer of one kind, as a list of STATES. A question excuses only what it asks for, and a mark only what it
-    stands at: behind its own line for a tie, a unit, a scale and a projection, anywhere for what is said of the whole part."""
+def stands_for(said, right):
+    """Is this false line an answer to that line of the case? Yes with the same number, or at the same place."""
+    a, b = right.split(), said.split()
+    head = HEAD.get(a[0])
+    if not head:  # a part has one box, and a sheet one unit
+        return True
+    one = all(x == y if a[0] == "tie" else same_word(a[0], x, y) for x, y in zip(a[1:head + 1], b[1:head + 1]))
+    return one or same(" ".join([a[0], *"*" * head, *a[head + 1:]]), said)
+
+
+def partners(false, missing):
+    """{place of a false line: the line that it stands for}: as many as there can be, each once."""
+    of = {}
+
+    def finds(n, seen):
+        for m, line in enumerate(missing):
+            if m not in seen and stands_for(false[n][1], line):
+                seen.add(m)
+                if m not in of or finds(of[m], seen):
+                    of[m] = n
+                    return True
+        return False
+
+    for n in range(len(false)):
+        finds(n, set())
+    return {false[n][0]: missing[m] for m, n in of.items()}
+
+
+def wrong_words(said, right):
+    """Which words of a false line are not as in the line that it stands for; the first one when it stands for none."""
+    a, b = (right or "").split(), said.split()
+    if len(a) != len(b):
+        return {1}
+    if a[0] != "box":
+        return {n for n in range(1, len(b)) if not same_word(a[0], a[n], b[n])}
+    left, out = a[1:], set()  # the longest stands first, so one wrong length moves the others
+    for n, word in enumerate(b[1:], 1):
+        fits = next((x for x in left if same_word("box", x, word)), None)
+        if fits is None:
+            out.add(n)
+        else:
+            left.remove(fits)
+    return out
+
+
+def marks(said, behind=None):
+    """What the marks say, one thing each. `behind`: only the mark right behind this line."""
+    lines = said if behind is None else said[behind + 1:behind + 2]
+    return [one for s in lines if s.startswith("marked ") for one in s[7:].split(" | ")]
+
+
+def lengths(said):
+    return next(([float(x) for x in s.split()[1:]] for s in said if s.startswith("long ")), ())
+
+
+def is_marked(said, n, words):
+    """Do the marks name each of these words of line n? Two ties can have one number, so the mark of a tie has to stand right behind it too."""
+    at = marks(said, n if said[n].startswith("tie ") else None)
+    return bool(words) and words <= set().union(*(named(mark, said[n], lengths(said)) for mark in at))
+
+
+def volume_is_marked(said, want):
+    """A volume follows from all sizes. So a mark at a size counts for it, but not one at a thing that is right by another line of the case."""
+    right = [s for s in said if any(same(line, s) for line in want)]
+    return any(names_a_size(mark) and not any(named(mark, line, lengths(said)) for line in right) for mark in marks(said))
+
+
+def of_a_tie(question):
+    """The number that it asks a place for, or None: then it asks for the whole answer."""
+    words = question.split()
+    return words[2] if words[1:2] == ["where"] and words[3:] == ["belongs"] else None
+
+
+def of_kind(kind, want, said):
+    """What is not right in the answer of one kind, as a list of STATES. A question excuses only what it asks for, and a mark covers only
+    what it names."""
     _, _, asked, marked_wrong, silent = STATES
-    is_mark = lambda n: n < len(said) and said[n].split()[0] == "marked"
-    any_mark = any(map(is_mark, range(len(said))))
+    lines = [line for line in want if line.split()[0] == kind]
     missing, more = unpaired(lines, [(n, s) for n, s in enumerate(said) if s.split()[0] == kind])
     # The list of places is what a number can choose from: one more in it is no answer yet, and one that is not in it leaves its number
     # without a place, and that is asked. Only a place where nobody measures anything is wrong here.
     if lines and len(lines[0].split()) == PLACES.get(kind):
         return [asked] * bool(missing)
-    false = [n for n, s in more if s.split() != [kind, "?"]]  # with `?` it says that this one thing is open
-    out = [marked_wrong if (is_mark(n + 1) if kind in OWN_MARK else any_mark) else silent for n in false]
-    questions = [s.split() for s in said if s.split()[0] == "asked"]
-    of_ties = [q[2] for q in questions if q[1:2] == ["where"] and q[3:] == ["belongs"]]
-    if len(of_ties) < len(questions) or len(false) < len(more):
+    false = [(n, s) for n, s in more if s.split() != [kind, "?"]]  # with `?` it says that this one thing is open
+    of = partners(false, missing)
+    out = []
+    for n, s in false:
+        is_told = volume_is_marked(said, want) if kind == "volume" else is_marked(said, n, wrong_words(s, of.get(n)))
+        out.append(marked_wrong if is_told else silent)
+    of_ties = [of_a_tie(s) for s in said if s.startswith("asked")]
+    if None in of_ties or len(false) < len(more):
         return [*out, asked]
-    lost = []
-    for line in missing:
+    lost = list(missing)
+    for line in of.values():
+        lost.remove(line)
+    for line in lost:  # no false line stands for it, so only a question can say that it is lost
         text = line.split()[1]
         if kind == "tie" and text in of_ties:
             of_ties.remove(text)
             out.append(asked)
         else:
-            lost.append(line)
-    if len(lost) > len(false):  # a false line stands for one that is missing; what is lost beyond that is said nowhere
-        out.append(marked_wrong if any_mark and kind not in OWN_MARK else silent)
+            out.append(silent)
     return out
+
+
+def of_open(line, said):
+    """What `= asked` says behind it nobody can know: `unit`, `tie 35`, `box 60 30 ?`. What is open is `?`, and all behind the last word.
+    The state, and the questions that are right here."""
+    kind, *words = line.split()
+    guesses = []
+    for n, s in enumerate(said):
+        its = s.split()[1:]
+        if s.split()[0] == kind and its != ["?"] and len(words) <= len(its):
+            if all(w == "?" or (w == x if kind == "tie" else same_word(kind, w, x)) for w, x in zip(words, its)):
+                guesses.append((n, {i for i in range(1, len(its) + 1) if words[i - 1:i] in ([], ["?"])}))
+    right = [s for s in said if s.startswith("asked") and of_a_tie(s) == (words[0] if kind == "tie" else None)]
+    if guesses:
+        return STATES[1] if all(is_marked(said, *guess) for guess in guesses) else STATES[4], right
+    if right or f"{kind} ?" in said:
+        return STATES[0], right
+    # `hidden` is no line of an answer, only a mark
+    is_told = kind in WORDS and not any(s.split()[0] == kind for s in said) and any(named(mark, line + " ?") for mark in marks(said))
+    return STATES[1] if is_told else STATES[4], right
 
 
 def judged(text, said):
     """One of STATES, by the worst thing in the answer. `text`: the case; `said`: the lines of the program."""
     want = [line[1:].strip() for line in text.splitlines() if line.startswith("=")]
-    marked, asked = (any(s.split()[0] == word for s in said) for word in ("marked", "asked"))
-    if "asked" in want:  # nobody can know it: a question is right, and a mark at a guess is the next best
-        return "right" if asked else "right, marked" if marked else STATES[4]
-    kinds = collections.defaultdict(list)
-    for line in want:
-        kind = line.split()[0]
-        if kind == "none":
-            kinds[line.split()[1]] = []
-        elif kind in ("row", "no"):
-            words = line.split(None, 1)[1].removeprefix("row ").lower()
-            kinds.setdefault("rows", []).append((kind == "row", words))
-        else:
-            kinds[kind].append(line)
+    if "asked" in want:
+        raise ValueError("`= asked` has to say what is open, as in `= asked unit`")
     rows = " ¦ ".join(s for s in said if s.split()[0] == "row").lower()
-    states = ["right, marked" if marked else "right", *["asked"] * asked]
-    if not all((words in rows) == is_there for is_there, words in kinds.pop("rows", [])):
-        states.append("wrong, marked" if marked else STATES[4])
-    for kind, lines in kinds.items():
+    states, kinds, right = ["right, marked" if marks(said) else "right"], {}, []
+    for line in want:
+        kind, _, words = line.partition(" ")
+        if kind == "asked":
+            state, questions = of_open(words, said)
+            states.append(state)
+            right += questions
+        elif kind in ("row", "no"):  # slice 12: no mark names a row
+            if (words.removeprefix("row ").lower() in rows) != (kind == "row"):
+                states.append(STATES[4])
+        else:
+            kinds[words if kind == "none" else kind] = line
+    if any(s.startswith("asked") and s not in right for s in said):
+        states.append("asked")
+    for kind, line in kinds.items():
         name = [s.split()[1] for s in said if s.startswith("name ")]
-        if kind == "name" and lines[0].split()[1] != "none" and name and not same(lines[0], f"name {name[0]}"):
+        if kind == "name" and line != "name none" and name and not same(line, f"name {name[0]}"):
             # slice 12: CHECK in a name that needs none is too careful, and no part is a question
             states.append({"none": "asked", "check": "right, marked"}.get(name[0], STATES[4]))
         else:
-            states += of_kind(kind, lines, said)
+            states += of_kind(kind, want, said)
     return max(states, key=STATES.index)
 
 

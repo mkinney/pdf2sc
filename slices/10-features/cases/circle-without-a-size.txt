@@ -11,4 +11,4 @@ dashed 260 232 270 232
 dashed 260 248 270 248
 size length 20 100 240 140 240
 size length 10 140 240 140 260
-= asked
+= asked hole ? y 20 10

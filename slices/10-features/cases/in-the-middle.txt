@@ -10,4 +10,4 @@ round 160 230 8
 dashed 260 222 270 222
 dashed 260 238 270 238
 size diameter 8 at 160 230 8 THRU
-= asked
+= asked hole 8 y

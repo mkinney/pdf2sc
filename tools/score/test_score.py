@@ -33,13 +33,15 @@ class Cases(unittest.TestCase):
 
     def test_another_answer_is_wrong_and_without_a_mark_it_is_the_worst(self):
         self.assertEqual(cases.judged("= box 60 30 5", ["box 60 30 6"]), SILENT)
-        self.assertEqual(cases.judged("= box 60 30 5", ["box 60 30 6", "marked the height"]), WRONG)
+        self.assertEqual(cases.judged("= box 60 30 5", ["box 60 30 6", "marked Check 6 mm: is it how thick the plate is?"]), WRONG)
 
     def test_a_question_is_asked_and_right_only_where_nobody_can_know(self):
         self.assertEqual(cases.judged("= box 60 30 5", ["asked how thick"]), ASKED)
-        self.assertEqual(cases.judged("= asked", ["asked how thick"]), RIGHT)
-        self.assertEqual(cases.judged("= asked", ["box 60 30 5", "marked the height"]), MARKED)
-        self.assertEqual(cases.judged("= asked", ["box 60 30 5"]), SILENT)
+        self.assertEqual(cases.judged("= asked box 60 30 ?", ["asked how thick"]), RIGHT)
+        self.assertEqual(cases.judged("= asked box 60 30 ?", ["box 60 30 5", "marked Check 5 mm: is it how thick the plate is?"]), MARKED)
+        self.assertEqual(cases.judged("= asked box 60 30 ?", ["box 60 30 5"]), SILENT)
+        with self.assertRaises(ValueError):
+            cases.judged("= asked", ["asked how thick"])
 
     def test_one_thing_too_many_or_too_few_is_wrong(self):
         two = "= view 0 0 9 9 front\n= view 20 0 29 9 right"
@@ -68,6 +70,62 @@ class Cases(unittest.TestCase):
         self.assertEqual(cases.judged(case, [wrong, "marked 60: [OnlyFits]", right]), WRONG)
         self.assertEqual(cases.judged("= scale 2", ["unit mm", "marked the unit is a guess", "scale 3"]), SILENT)
         self.assertEqual(cases.judged("= scale 2", ["unit mm", "scale 3", "marked the scale"]), WRONG)
+
+    def test_a_mark_elsewhere_is_none_at_what_is_open(self):
+        unit, other = "marked the unit is a guess", ["scale 2", "marked the scale", "projection ?"]
+        self.assertEqual(cases.judged("= asked unit", ["unit mm", *other]), SILENT)
+        self.assertEqual(cases.judged("= asked unit", ["unit mm", unit, *other]), MARKED)
+        self.assertEqual(cases.judged("= asked scale", ["unit mm", unit, "scale 2"]), SILENT)
+        self.assertEqual(cases.judged("= asked tie 35", ["tie 35 0 0 9 0", "tie 8 0 9 9 9", "marked 8: [OnlyFits]"]), SILENT)
+        self.assertEqual(cases.judged("= asked tie 35", ["asked where 8 belongs"]), SILENT, "the 35 is lost")
+        place, through = "marked Check Ø8 mm: is it in the middle?", "marked Check Ø8 mm: does it go through?"
+        self.assertEqual(cases.judged("= asked hole 8 y", ["hole 8 y 30 15", place]), MARKED)
+        self.assertEqual(cases.judged("= asked hole 8 y", ["hole 8 y 30 15", through]), SILENT)
+        self.assertEqual(cases.judged("= asked hole 8 y", ["volume 9000", "marked Check 5 mm: is it how thick the plate is?"]), SILENT)
+        self.assertEqual(cases.judged("= asked deep 8", ["deep 8 through", through]), MARKED)
+        self.assertEqual(cases.judged("= asked deep 8", ["deep 8 through", place]), SILENT)
+
+    def test_a_question_of_one_thing_is_right_where_that_is_open(self):
+        self.assertEqual(cases.judged("= asked projection", ["projection ?"]), RIGHT)
+        self.assertEqual(cases.judged("= asked scale", ["unit mm", "scale ?"]), RIGHT)
+        self.assertEqual(cases.judged("= asked unit", ["unit mm", "scale ?", "projection ?"]), SILENT)
+
+    def test_a_mark_covers_only_what_it_names(self):
+        several = "marked several parts"
+        self.assertEqual(cases.judged("= projection third", ["projection first", several]), SILENT)
+        self.assertEqual(cases.judged("= projection third", ["projection first", "marked the projection is a guess"]), WRONG)
+        thick, through = "marked Check 5 mm: is it how thick the plate is?", "marked Check Ø8 mm: does it go through?"
+        self.assertEqual(cases.judged("= box 60 30 5", ["box 65 30 5", thick]), SILENT)
+        self.assertEqual(cases.judged("= hole 8 y 20 10", ["hole 8 y 25 10", through]), SILENT)
+        self.assertEqual(cases.judged("= hole 8 y 20 10", ["hole 8 y 25 10", "marked Check 25 mm: measured from the left edge"]), WRONG)
+        far = ["hole 8 y 41 10", "long 60 5 30", "marked Check 19 mm: measured from the right edge of the front view"]
+        self.assertEqual(cases.judged("= hole 8 y 20 10", far), WRONG)
+        self.assertEqual(cases.judged("= deep 8 12", ["deep 8 through", through]), WRONG)
+        self.assertEqual(cases.judged("= deep 8 12\n= deep 6 9", ["deep 8 12", "deep 6 through", through]), SILENT)
+        self.assertEqual(cases.judged("= check differs", ["check fits", thick]), SILENT)
+        self.assertEqual(cases.judged("= check differs", ["check fits", f"{thick} | It was not drawn again and held against the sheet"]), WRONG)
+        self.assertEqual(cases.judged("= row 60", ["row all is well", several]), SILENT)
+
+    def test_a_volume_is_marked_by_a_size_that_is_not_right(self):
+        case, through = "= deep 8 through\n= volume 8749", "marked Check Ø8 mm: does it go through?"
+        self.assertEqual(cases.judged(case, ["deep 8 through", "volume 9500", through]), SILENT, "the depth is right, so it is something else")
+        self.assertEqual(cases.judged(case, ["deep 8 3", "volume 8850", through]), WRONG)
+        self.assertEqual(cases.judged("= volume 8749", ["volume 9500", "marked Check 25 mm: measured from the left edge"]), WRONG)
+
+    def test_a_false_line_stands_only_for_its_own(self):
+        case, good = "= tie 60 100 290 160 290\n= tie 8 160 290 168 290", "tie 60 100 290 160 290"
+        self.assertEqual(cases.judged(case, [good, "tie 5 300 90 310 90", "marked 5: [OnlyFits]"]), SILENT, "nothing says that the 8 is lost")
+        self.assertEqual(cases.judged(case, [good, "tie 8 300 90 310 90", "marked 8: [OnlyFits]"]), WRONG)
+        self.assertEqual(cases.judged(case, [good, "tie 5 168 290 160 290", "marked 5: [OnlyFits]"]), WRONG)
+        self.assertEqual(cases.judged(case, ["tie 60 160 290 168 290", "marked 60: [OnlyFits]"]), SILENT, "one line stands for one")
+        two, hole = "= hole 8 y 20 10\n= hole 6 y 50 5", "marked Check Ø4 mm: measured in the front view"
+        self.assertEqual(cases.judged(two, ["hole 8 y 20 10", "hole 4 y 9 25", hole]), SILENT)
+        self.assertEqual(cases.judged(two, ["hole 8 y 20 10", "hole 4 y 50 5", hole]), WRONG)
+
+    def test_a_number_counts_with_its_sign_or_its_unit(self):
+        self.assertEqual(cases.names_a_size("2 in the front view, about 60 mm wide"), False)
+        self.assertEqual(cases.named("Check 0.787 in: is it right?", "box 60 30 20"), {3})
+        self.assertEqual(cases.named('"THRU" beside R4 mm.', "deep 8 through"), {2})
 
     def test_two_equal_lines_need_two_answers(self):
         self.assertEqual(cases.judged("= deep 8 12\n= deep 8 12", ["deep 8 12"]), SILENT)
@@ -105,6 +163,7 @@ class Cases(unittest.TestCase):
             with self.subTest(case=f"{folder}/{name}"):
                 self.assertTrue(text.startswith("# "), "its first line says in words what it tries")
                 self.assertIn("\n= ", text)
+                self.assertNotRegex(text, r"(?m)^= asked\s*$", "it says what is open")
                 self.assertLess(len(text.splitlines()), 45, "a person reads it in ten seconds")
         self.assertGreater(len(names), 250)
 

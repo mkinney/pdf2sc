@@ -299,13 +299,15 @@ fn outline(made: &Made) -> Vec<String> {
 }
 
 /// Slice 10: which holes, and where. Each by the axis that it runs along, and its place in the two others from the lowest corner.
+/// Behind them how long the part is along x, y and z: a mark can name a place from the far edge.
 fn features(made: &Made) -> Vec<String> {
     let one = |h: &pdf2sc_importer::score::Hole| {
         let axis = ["x", "y", "z"][h.axis];
         format!("hole {} {axis} {}", n(h.wide), all(&h.at))
     };
     let volume = format!("volume {}", made.volume.round());
-    made.holes.iter().map(one).chain([volume]).collect()
+    let long = format!("long {}", all(&made.long));
+    made.holes.iter().map(one).chain([volume, long]).collect()
 }
 
 /// Slice 10b: how deep each hole is.

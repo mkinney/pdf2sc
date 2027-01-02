@@ -87,7 +87,7 @@ The next steps are in [the decision](decisions/301-slices.md#the-way-there).
 | 9 Outline | 26 | 19 | 7 | 0 | 0 | 0 | 7 | 0 |
 | 10 Features | 22 | 17 | 5 | 0 | 0 | 0 | 0 | not tried |
 | 10b Depth | 21 | 15 | 3 | 3 | 0 | 0 | 1 | 8 |
-| 11 Check | 23 | 17 | 2 | 1 | 3 | 0 | 0 | not tried |
+| 11 Check | 23 | 17 | 2 | 1 | 2 | **1** | 0 | not tried |
 | 12 Report | 21 | 17 | 4 | 0 | 0 | 0 | 0 | 0 |
 
 - **Slice 2** gains on the 13 made-up sheets whose letters are strokes without a name. That says how many such sheets are in the mix, not how common they are.
@@ -108,4 +108,4 @@ By parts gained, real drawings before made-up ones:
 6. **4 Statements**: 4 on made-up sheets
 7. **2 Letters**: 13 on made-up sheets, once drawings with such letters count
 
-What is WRONG without a mark (slices 1, 2, 3 and 5) has to go whatever it gains.
+What is WRONG without a mark (slices 1, 2, 3, 5 and 11) has to go whatever it gains.

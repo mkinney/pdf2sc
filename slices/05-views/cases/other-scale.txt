@@ -4,4 +4,4 @@ box 100 200 220 260
 box 300 170 380 290
 text 340 310 SCALE 2:1
 note SCALE 2:1
-= asked
+= asked parts

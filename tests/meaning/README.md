@@ -36,7 +36,7 @@ A finish, a hardness, a torque, a coat or a weight is never a size, and never a 
 
 ## What the texts say about the sheet
 
-A second table, in `sheets/` ([#311](https://github.com/mkinney/pdf2sc/issues/311)): the texts of one sheet, and what is known about the sheet from them. No drawing is needed here either. Run it: `cargo test -p pdf2sc-reader --test sheets -- --nocapture`, 281 rows in less than a second.
+A second table, in `sheets/` ([#311](https://github.com/mkinney/pdf2sc/issues/311)): the texts of one sheet, and what is known about the sheet from them. No drawing is needed here either. Run it: `cargo test -p pdf2sc-reader --test sheets -- --nocapture`, 294 rows in less than a second.
 
 A line of `sheets/rows/*.txt`, one file for each kind: `texts | what is known | how sure | why`, for example
 

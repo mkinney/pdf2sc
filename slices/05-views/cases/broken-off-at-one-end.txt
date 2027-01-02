@@ -1,4 +1,0 @@
-# The wave at the right says that the bar goes on, and no second half follows: the wave is no end face.
-path 220,200 100,200 100,240 220,240
-path 220,200 216,210 224,220 216,230 220,240
-= asked

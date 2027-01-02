@@ -1,4 +1,4 @@
-# The same gap in a bar that stands.
+# A piece of a standing bar is left out, and both ends at the gap are thick waves: one view.
 path 200,140 200,60 240,60 240,140
 path 200,140 210,136 220,144 230,136 240,140
 path 200,160 200,240 240,240 240,160

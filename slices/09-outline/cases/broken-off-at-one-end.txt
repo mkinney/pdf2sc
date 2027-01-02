@@ -1,0 +1,9 @@
+# The wave at the right says that the bar goes on, and no second half follows. Nobody says how long it is, and the lines can not tell.
+scale 2
+projection third
+path 220,200 100,200 100,240 220,240
+path 220,200 216,210 224,220 216,230 220,240
+box 40 200 70 240
+size length 20 100 200 100 240
+size length 15 40 200 70 200
+= asked

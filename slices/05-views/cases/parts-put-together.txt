@@ -13,4 +13,4 @@ text 480 360 2 PIN 1
 note ITEM PART QTY
 note 1 BODY 1
 note 2 PIN 1
-= asked
+= parts several

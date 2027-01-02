@@ -49,10 +49,24 @@
 01-page/pair-long-break-outline	WRONG WITHOUT A MARK
 01-page/white-line	WRONG WITHOUT A MARK
 03-texts/material-note	WRONG WITHOUT A MARK
+03-texts/nts-above-a-size	WRONG WITHOUT A MARK
+03-texts/number-in-a-corner-box	WRONG WITHOUT A MARK
 03-texts/parts-list	WRONG WITHOUT A MARK
+05-views/behind-at-the-far-left	WRONG WITHOUT A MARK
+05-views/broken-round-bar	wrong, marked
 05-views/broken-view	WRONG WITHOUT A MARK
 05-views/detail-is-no-view	wrong, marked
+05-views/larger-picture-with-its-words	wrong, marked
+05-views/parts-put-together	WRONG WITHOUT A MARK
+05-views/picture-alone	WRONG WITHOUT A MARK
 05-views/round-with-flat	asked
+05-views/row-of-four-first	WRONG WITHOUT A MARK
+05-views/row-of-four-third	WRONG WITHOUT A MARK
+05-views/strokes-of-symmetry	asked
+05-views/thick-sign-first-angle	wrong, marked
+05-views/thick-sign-third-angle	wrong, marked
+05-views/two-names-two-parts	WRONG WITHOUT A MARK
+05-views/upright-bar-between-two-waves	wrong, marked
 05-views/use-cutting-even-strokes	WRONG WITHOUT A MARK
 05-views/use-cutting-long-strokes	WRONG WITHOUT A MARK
 05-views/use-freehand-break	WRONG WITHOUT A MARK
@@ -62,16 +76,31 @@
 06-places/one-from-outside	asked
 06-places/slashes-for-arrows	asked
 07-ties/aslant-number	asked
+07-ties/bent-line-to-a-short-line	asked
+07-ties/longer-line-smaller-number	WRONG WITHOUT A MARK
 07-ties/short-one-in-a-chain	asked
+08-settle/arrows-of-the-cut-first	asked
+08-settle/arrows-of-the-cut-third	asked
+08-settle/inch-projection-not-said	asked
+08-settle/inch-two-holes-two-parts	asked
 08-settle/one-hole-beside-the-middle	asked
 08-settle/scale-of-one-size	asked
+09-outline/broken-rod	asked
 09-outline/built-cutting-long-strokes	asked
 09-outline/built-symmetry-half-closed	wrong, marked
 09-outline/built-symmetry-half	asked
+09-outline/square-by-a-word	asked
+10-features/ball	asked
+10-features/boss-from-the-middle-line	asked
 10-features/built-chain-round	asked
 10-features/built-phantom-round	asked
 10-features/built-stitch	asked
+10-features/fillet-and-rounds	asked
+10-features/holes-in-the-left-out-piece	asked
+10-features/inches-without-a-projection	asked
 10-features/near-keyslot-flat	asked
+10-features/ring-with-eql-sp	asked
+10-features/round-into-round	asked
 10-features/shape-countersink-leader-outer	asked
 10-features/shape-keyslot-inch-front	asked
 10-features/shape-keyslot-mm	asked
@@ -80,9 +109,17 @@
 10-features/shape-roundslot-mm-front	asked
 10-features/shape-woodruff-inch-front	asked
 10-features/shape-woodruff-mm	asked
+10-features/square-body-with-round-ends	asked
+10-features/three-equal-notches	asked
+10b-depth/boss-beside-a-counterbore	asked
 10b-depth/counterbore-with-a-length	asked
 10b-depth/depth-as-a-length	asked
+10b-depth/do-not-break-through	asked
 10b-depth/flat-bottom-and-point	asked
+10b-depth/hole-in-one-leg	asked
+10b-depth/hole-through-both-walls-of-a-tube	asked
+10b-depth/hole-through-one-wall-of-a-tube	asked
+10b-depth/one-flange-only	asked
 10b-depth/shape-countersink-from-behind	asked
 10b-depth/shape-countersink-inch-side	asked
 10b-depth/shape-countersink-mm	asked
@@ -92,7 +129,17 @@
 10b-depth/shape-spotface-depth-mm	asked
 10b-depth/shape-spotface-left-inch-side	asked
 10b-depth/shape-spotface-left-mm	asked
+10b-depth/small-hole-into-a-bore	asked
+10b-depth/what-is-left-below-the-hole	asked
+10b-depth/wider-from-behind	asked
+11-check/boss-higher-in-one-view	asked
+11-check/boss-in-three-views	asked
+11-check/broken-rod	asked
 11-check/dashes-of-a-hole-at-another-height	wrong, marked
 11-check/edge-at-another-height	wrong, marked
 11-check/edge-that-the-part-has-not	asked
 11-check/lost-decimal-point	wrong, marked
+11-check/two-depths-of-one-hole	asked
+12-report/bare-number-in-the-material-box	asked
+12-report/depth-of-the-block-is-missing	asked
+12-report/inches-without-a-projection	asked

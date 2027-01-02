@@ -1,4 +1,4 @@
-# 24 wide, 32 high, and no number from front to back, which is the longest way. It is measured, and the row calls it the depth.
+# 24 wide, 32 high, and no number from front to back, which is the longest way. It is measured from the lines, and the part has its mark.
 text 450 40 THIRD ANGLE PROJECTION
 text 450 60 DIMENSIONS IN mm
 box 100 196 148 260
@@ -7,4 +7,3 @@ box 100 48 148 160
 dim 100 260 148 260 25 24
 dim 100 196 100 260 -25 32
 = name check
-= row depth

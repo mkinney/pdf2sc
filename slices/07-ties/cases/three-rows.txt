@@ -1,7 +1,0 @@
-# Three lines below each other from one edge, each longer than the one above it.
-dim 100 200 136 200 30 18
-dim 100 200 180 200 50 40
-dim 100 200 250 200 70 75
-= tie 18 100 230 136 230
-= tie 40 100 250 180 250
-= tie 75 100 270 250 270

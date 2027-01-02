@@ -76,7 +76,7 @@ The next steps are in [the decision](decisions/301-slices.md#the-way-there).
 
 | Slice | Small cases | Right | Right, marked | Asked | Wrong, marked | WRONG without a mark | Gained, made-up | Gained, real |
 |---|---|---|---|---|---|---|---|---|
-| 1 Page | 35 | 33 | 1 | 0 | 0 | **1** | 0 | not tried |
+| 1 Page | 35 | 32 | 1 | 1 | 0 | **1** | 0 | not tried |
 | 2 Letters | 352 | 141 | 46 | 0 | 126 | **39** | 13 | not tried |
 | 3 Texts | 35 | 33 | 0 | 0 | 0 | **2** | 0 | not tried |
 | 4 Statements | 6236 | 5549 | 444 | 243 | 0 | 0 | 4 | not tried |
@@ -91,7 +91,7 @@ The next steps are in [the decision](decisions/301-slices.md#the-way-there).
 | 12 Report | 21 | 17 | 4 | 0 | 0 | 0 | 0 | 0 |
 
 - **Slice 2** gains on the 13 made-up sheets whose letters are strokes without a name. That says how many such sheets are in the mix, not how common they are.
-- **Slice 4** is the table of [what a text means](../tests/meaning/README.md), which holds slices 3 and 4 together. Its marks may stand at a right value or at a wrong one.
+- **Slice 4** is the table of [what a text means](../tests/meaning/README.md), which holds slices 3 and 4 together. Its marks may stand at a right value or at a wrong one. "Asked" holds 46 texts there of which the reader says nothing, or that it only lists as a note.
 - **Not tried** on real drawings: nobody has written down the true answer of that slice for them. For the set of 35 that is so for slices 9 and 10b too.
 - Two true answers together gain most with 2 + 6 (22), 2 + 9 (20), 2 + 4 (17) and 2 + 10b (14); without slice 2 with 4 + 6 (13) and 6 + 9 (12). On real drawings with 10b + 8 (9).
 - No single answer is enough for most of the set of 35: with the best one 26 of them still do not come out right.

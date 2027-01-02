@@ -14,7 +14,7 @@ python3 -I tools/score/cases.py two-parts     one case, with what came out
 
 ## The columns
 
-- **right**, **right, marked**, **asked**, **wrong, marked**, **WRONG without a mark**. The last one has to be 0 in every slice.
+- **right**, **right, marked**, **asked**, **wrong, marked**, **WRONG without a mark**. The last one has to be 0 in every slice. The worst thing in a case decides: WRONG without a mark, then wrong with a mark, asked, right with a mark, right. A question excuses only what it asks for, and a mark at one tie, unit or scale says nothing about another.
 - **parts gained**: 236 made-up sheets go through the program of today. Then once more, with the true answer of this one slice put in its place and all else as it is. So many more parts come out right. This says what to repair first; the columns before it say what is broken.
 
 Each slice gets the true answer of the slices before it. So a fault counts where it happens.
@@ -24,7 +24,7 @@ Each slice gets the true answer of the slices before it. So a fault counts where
 | File | What it does |
 |---|---|
 | `slices/<slice>/cases/*.txt` | The small cases. |
-| `cases.py`, `cases.tsv` | Judges them. The list has those that are not right today: a new one is red, and so is one that is right now and still stands there (`--write` brings it up to date). |
+| `cases.py`, `cases.tsv` | Judges them. The list has those that are not right today: a new one is red, and so is one that is right now and still stands there (`--write` brings it up to date). "Right, marked" counts as right there: from right to right with a mark is not red. |
 | `mix.py` | The fixed mix of whole sheets, from the makers in [tests/sheets](../../tests/sheets/README.md): plates, blocks and turned parts; inch and mm; first and third angle and sheets that do not say it; a picture, a detail, a section. Always the same seeds. |
 | `worth.py` | Judges the parts, and counts what each true answer gains. |
 | `board.py` | Runs all of it and the lists that slices have already, and prints the one table. |

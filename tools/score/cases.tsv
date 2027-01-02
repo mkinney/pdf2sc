@@ -1,4 +1,5 @@
 # What a small case gives today where it is not right (#301): its slice and its name, and the verdict. cases.py --write makes it.
+01-page/clipped-away	asked
 01-page/white-line	WRONG WITHOUT A MARK
 03-texts/material-note	WRONG WITHOUT A MARK
 03-texts/parts-list	WRONG WITHOUT A MARK

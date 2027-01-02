@@ -48,6 +48,27 @@ class Cases(unittest.TestCase):
         self.assertEqual(cases.judged("= none hole", ["volume 9000", "hole 8 y 20 10"]), SILENT)
         self.assertEqual(cases.judged("= none hole", ["volume 9000"]), RIGHT)
 
+    def test_the_worst_thing_in_a_case_decides(self):
+        case = "= tie 60 100 290 160 290\n= tie 8 160 290 168 290"
+        right, other, open_ = "tie 60 100 290 160 290", "tie 60 168 290 228 290", "asked where 8 belongs"
+        self.assertEqual(cases.judged(case, [right, open_]), ASKED)
+        self.assertEqual(cases.judged(case, [right, "marked 60: [OnlyFits]", open_]), ASKED)
+        self.assertEqual(cases.judged(case, [other, open_]), SILENT)
+        self.assertEqual(cases.judged(case, [open_, other, "marked 60: [OnlyFits]"]), WRONG)
+        self.assertEqual(cases.judged(case, [open_]), SILENT, "nothing says that the 60 is lost")
+        self.assertEqual(cases.judged("= unit mm\n= scale 2", ["unit ?", "scale 3"]), SILENT)
+        self.assertEqual(cases.judged("= unit mm\n= scale 2", ["unit ?", "scale 2"]), ASKED)
+        self.assertEqual(cases.judged("= box 60 30 5", ["box 60 30 6", "asked how thick"]), SILENT)
+        self.assertEqual(cases.judged("= box 60 30 5", ["box 60 30 5", "asked how thick"]), ASKED)
+
+    def test_a_mark_at_another_tie_unit_or_scale_is_none(self):
+        case = "= tie 60 100 290 160 290\n= tie 8 160 290 168 290"
+        wrong, right = "tie 60 168 290 228 290", "tie 8 160 290 168 290"
+        self.assertEqual(cases.judged(case, [wrong, right, "marked 8: [OnlyFits]"]), SILENT)
+        self.assertEqual(cases.judged(case, [wrong, "marked 60: [OnlyFits]", right]), WRONG)
+        self.assertEqual(cases.judged("= scale 2", ["unit mm", "marked the unit is a guess", "scale 3"]), SILENT)
+        self.assertEqual(cases.judged("= scale 2", ["unit mm", "scale 3", "marked the scale"]), WRONG)
+
     def test_two_equal_lines_need_two_answers(self):
         self.assertEqual(cases.judged("= deep 8 12\n= deep 8 12", ["deep 8 12"]), SILENT)
 
@@ -60,6 +81,12 @@ class Cases(unittest.TestCase):
         self.assertEqual(cases.judged("= length 0 0 50 0", ["length 0 0 50 0", "round 9 9 5"]), RIGHT)
         self.assertEqual(cases.judged("= length 0 0 50 0", []), ASKED)
         self.assertEqual(cases.judged("= none length", ["length 0 0 50 0"]), SILENT)
+        self.assertEqual(cases.judged("= none round\n= length 0 0 50 0", ["round 9 9 5"]), SILENT)
+
+    def test_a_round_that_is_drawn_is_no_place(self):
+        drawn = "= round 300 200 50 360 none"
+        self.assertEqual(cases.judged(drawn, ["filled 0"]), SILENT)
+        self.assertEqual(cases.judged(drawn, ["round 300 200 50 360 none", "round 9 9 5 360 none"]), SILENT)
 
     def test_the_report(self):
         case = "= name check\n= row 60\n= no row 80"

@@ -1,0 +1,5 @@
+# Dashed lines on pictures, counted
+
+How many lines of a picture are found as one piece, by their kind: `cargo run --release -p pdf2sc-reader --features picture --example lines` ([#565](https://github.com/mkinney/pdf2sc/issues/565)). It paints 20 sheets at 150 dots per inch in four looks; `-- --full` takes 110 sheets in four resolutions and eight looks, and `-- --least 65` fails when fewer of 100 dashed lines are whole.
+
+Whether edges in a row, such as the lands between slots or the parting line of a collar, come out as a dashed line: `--example edges`, with the rest as above, in three looks at 150 dots per inch, and with `-- --full` in seven looks and four resolutions. `-- --write FILE` writes down the wrong pictures of one version, and `-- --against FILE` fails when another version has a wrong one that is not among them. A version that is older than this program needs a copy of `reader/examples/edges`, of `parts.rs` and `lower.rs` in `reader/tests/common`, and of the lines for it in `reader/Cargo.toml`.

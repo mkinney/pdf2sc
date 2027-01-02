@@ -11,7 +11,7 @@ use pdf2sc_reader::sizes::{Doubt, Says, Sizes, Topic, Unit};
 use pdf2sc_reader::{Drawing, Page, Text};
 
 /// As a picture shows it, and nothing on it was unclear.
-fn page(name: &str) -> Page {
+pub fn page(name: &str) -> Page {
     let path = format!("{}/../../tests/{name}.pdf", env!("CARGO_MANIFEST_DIR"));
     let drawing = Drawing::open(std::fs::read(path).expect("a file")).expect("a PDF");
     let mut page = drawing.read(0).expect("a page");
@@ -37,7 +37,7 @@ fn as_read(page: &Page, unit: Unit) -> Read {
     read.map_err(|w| w.rule).expect("read")
 }
 
-fn built(page: &Page, unit: Unit) -> Result<Built, Why> {
+pub fn built(page: &Page, unit: Unit) -> Result<Built, Why> {
     let answers = Answers {
         thickness: None,
         doubt: AT_FIRST,

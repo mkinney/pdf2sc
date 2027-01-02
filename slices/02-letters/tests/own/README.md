@@ -10,6 +10,7 @@ Real sheets write their sizes in a few hundred patterns: `##.#`, `#-M#`, `Ø## �
     python3 -I slices/02-letters/tests/own/run.py --new 3000 --start 1              new seeds
     python3 -I slices/02-letters/tests/own/run.py --seed 1676                       one seed again; `--keep` takes it into the fixed set
     python3 -I slices/02-letters/tests/own/run.py --eye FOLDER                      sheets for the eye
+    python3 -I slices/02-letters/tests/own/crossed.py                               what a line through a number costs, 500 seeds
     python3 -I slices/02-letters/tests/own/test_own.py                              the generator and the judge, without a reader
 
 ## The patterns
@@ -31,7 +32,7 @@ Three patterns get no value, as no thread or limit is written so; they stay in t
 | font | 27: the free fonts of `tests/signs` and five of `tests/charts` (narrow, wide, serif, typewriter, stencil, like a hand), three faces of single strokes, and strokes of an unsteady hand |
 | size | a capital of 4.3 to 19 points, from the smallest to the largest of the private sheets; limits 0.5 to 0.85 as high as their size |
 | quality | clean, gray, thin pen, thick pen, coarse pixels, JPEG, scan with specks, slight turn, copy of a copy. A thin pen leaves at least a third of the ink |
-| done to it | underlined; a line through it; an arrow or an extension line touches it; a surface sign, a limit of 0, or another number over it |
+| done to it | underlined; a line through it; an arrow or an extension line touches it; a surface sign, a limit of 0, or another number over it. And a short, a thick, a slanted line through it, and one along it: in the fixed set and in `crossed.py`, not in the new seeds, so that each seed stays the value that it was |
 | angle | each 5°, each degree from 85° to 95° on both sides, 180°, 1° to 3° |
 | door | a picture; the lines and filled shapes that slice 1 hands on; a PDF whose letters are drawn |
 
@@ -59,15 +60,15 @@ A blank is not judged, nor whether an x is small.
 
 | | right | right, marked | right, in pieces | wrong, marked | WRONG | nothing | all |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| each by itself | 668 | 299 | 73 | 373 | 28 | 20 | 1461 |
-| all mixed, seeds 1 to 3000 | 311 | 581 | 63 | 1826 | 102 | 117 | 3000 |
+| each by itself | 666 | 356 | 73 | 381 | 25 | 20 | 1521 |
+| all mixed, seeds 1 to 3000 | 308 | 601 | 63 | 1827 | 89 | 112 | 3000 |
 
-The mixed ones are hard on purpose, most have several troubles at once; they are no measure of real sheets. 35 of them are in the fixed set too, those that were WRONG with no mark at any text when the set was made; 29 of these are WRONG today. So the set has 1,496 values, 57 of them WRONG. Before the repair of [#515](https://github.com/mkinney/pdf2sc/issues/515) it was 91, and 173 of the mixed ones.
+The mixed ones are hard on purpose, most have several troubles at once; they are no measure of real sheets. 35 of them are in the fixed set too, those that were WRONG with no mark at any text when the set was made; 27 of these are WRONG today. So the set has 1,556 values, 52 of them WRONG. Before the repair of [#515](https://github.com/mkinney/pdf2sc/issues/515) it was 91, and 173 of the mixed ones; before that of [#530](https://github.com/mkinney/pdf2sc/issues/530) 57 and 102.
 
 `run.py` prints a table for each font, size, quality, trouble, angle and door, and the patterns with the most faults. What they show today:
 
 - **An extension line that touches a number is read as a minus** (`9` as `-9`), often without a mark, above all from lines.
-- **Typewriter fonts are cut in the middle** (`26.84` as `26.` and `84`), one piece or both sure: 64 of the 102 are in the five fonts of this kind.
+- **Typewriter fonts are cut in the middle** (`26.84` as `26.` and `84`), one piece or both sure: 52 of the 89 are in the five fonts of this kind.
 - **A limit of 0 is read as the letter o**, marked. When it is nearly as high as its size, it is pulled into it: `89` with 0 as `890`, without a mark.
 - **A surface sign beside a number** is read as part of it: of 368 values five are right.
 - **Angles,** in the fixed set: up to 3° all 30 are right, and from 85° to 95° 114 of 116, half of them with a mark. At all others it is 158 of 320, and on its head (180°) 6 of 11 are WRONG.

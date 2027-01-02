@@ -63,6 +63,7 @@ def first_set():
     out += [c._replace(quality=quality) for quality in draw.QUALITY for c in few]
     numbers = [one(p) for p in ("##", "#", "##.#", "Ø##", "#.##")]
     out += [c._replace(done=done, door=door) for done in draw.DONE for door in DOORS for c in numbers]
+    out += [c._replace(done=done, door=door) for done in draw.CROSSED for door in DOORS for c in numbers]  # those of DONE are there once
     out += [c._replace(angle=a) for a in (*range(-175, 181, 5), *FLIPS) for c in few]
     out += [one("#" * len(v), v, angle=a) for v in ("6", "9", "66", "99", "68", "86") for a in (0, 90, 180)]
     return list(dict.fromkeys(out))

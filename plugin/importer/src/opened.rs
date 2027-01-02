@@ -100,10 +100,18 @@ impl Again {
     }
 }
 
-/// The same page once more, with the lines of its sizes told from the edges by their arrows, and how many they are (one_pen.rs).
-/// None when there are none.
-pub fn by_one_pen(drawing: &Drawing) -> Result<Option<(Seen, usize)>, Refusal> {
+/// The same page once more, each stroke of its dashed lines as the line that it is in the file.
+pub fn strokes_apart(drawing: &Drawing) -> Result<Seen, Refusal> {
     let (mut page, turn) = drawing.read_upright(0)?;
+    page.strokes_apart = true;
+    of_pdf(drawing, (page, turn))
+}
+
+/// The same page once more, with the lines of its sizes told from the edges by their arrows, and how many they are (one_pen.rs).
+/// None when there are none. `apart`: the strokes too, as above.
+pub fn by_one_pen(drawing: &Drawing, apart: bool) -> Result<Option<(Seen, usize)>, Refusal> {
+    let (mut page, turn) = drawing.read_upright(0)?;
+    page.strokes_apart = apart;
     let taken = page.thin_by_one_pen();
     if taken == 0 {
         return Ok(None);

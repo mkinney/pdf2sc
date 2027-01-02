@@ -49,7 +49,21 @@ impl Page {
                 distance(a.centre, h.origin) < 0.1 && (a.radius - h.radius).abs() < 0.1
             })
         };
-        for ([a, b], pen) in &self.lines {
+        // Strokes that are one dashed line are written as a file with a dash pattern has it.
+        let joined = self.joined_strokes();
+        let mut is_stroke = vec![false; self.lines.len()];
+        for row in &joined {
+            row.strokes.iter().for_each(|i| is_stroke[*i] = true);
+            let width = self.lines[row.strokes[0]]
+                .1
+                .as_ref()
+                .map_or(0.0, |p| p.width);
+            let [a, b] = row.line;
+            let line = [a[0], a[1], b[0], b[1]].map(|n| round(n, 3));
+            kind(&mut all, width, row.dash).lines.push(line);
+        }
+        let lines = self.lines.iter().zip(is_stroke);
+        for (([a, b], pen), _) in lines.filter(|(_, is_stroke)| !is_stroke) {
             // A line without a pen was drawn as a thin filled box.
             let (width, dash) = pen.as_ref().map_or((0.0, "none"), |p| (p.width, p.dash));
             let line = [a[0], a[1], b[0], b[1]].map(|n| round(n, 3));

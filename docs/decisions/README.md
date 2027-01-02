@@ -38,7 +38,7 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [201-more-sheets-read.md](201-more-sheets-read.md) | Sheets that lie, letters without a table, the projection symbol, and a chamfer around a hole |
 | [301-round-or-flat.md](301-round-or-flat.md) | When a number without the sign Ø is a diameter, a length or a question |
 | [370-zero-edge.md](370-zero-edge.md) | When a number in a row from a zero edge is sure |
-| [565-dashes-on-pictures.md](565-dashes-on-pictures.md) | Proposed: when a gap on a picture belongs to a dashed line |
+| [565-dashes-on-pictures.md](565-dashes-on-pictures.md) | When a gap on a picture belongs to a dashed line |
 | [572-hole-edges.md](572-hole-edges.md) | Proposed: when a size goes to the edge of a hole and not to its middle |
 | [303-assumed-about-the-sheet.md](303-assumed-about-the-sheet.md) | What was assumed about the whole sheet goes with the work |
 | [311-sheet-facts.md](311-sheet-facts.md) | What the texts say about the whole sheet, each fact with how sure it is |
@@ -63,7 +63,7 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [201-drawn-holes.md](201-drawn-holes.md) | Holes in another line, corners like holes, and the axes of a sheet |
 | [360-one-or-several.md](360-one-or-several.md) | Which lines are one view, which views are one part, and the sketches without a part |
 | [362-levels.md](362-levels.md) | Proposed: parts whose places have different heights, and when two of them fit |
-| [598-flat-rounds.md](598-flat-rounds.md) | Proposed: a ring that is drawn a little flatter than round |
+| [598-flat-rounds.md](598-flat-rounds.md) | A ring that is drawn a little flatter than round |
 
 ## SolidCraft: the plugin, the files, the release
 

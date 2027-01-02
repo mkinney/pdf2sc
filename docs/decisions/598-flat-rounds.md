@@ -1,6 +1,6 @@
 # 598: A ring that is drawn a little flatter than round
 
-**Status:** proposed in the pull request that adds this file, for [#598](https://github.com/mkinney/pdf2sc/issues/598).
+**Status:** [accepted by the owner](https://github.com/mkinney/pdf2sc/pull/622#issuecomment-8290989720), 2027-01-01, for [#598](https://github.com/mkinney/pdf2sc/issues/598).
 
 Some files draw a circle 1 to 4 % flatter than it is wide. By the rule for [a ring of short strokes](201-drawn-holes.md) it was no circle, so the Ø at it had no place.
 

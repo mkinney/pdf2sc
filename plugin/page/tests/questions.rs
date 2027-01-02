@@ -77,6 +77,7 @@ fn all_missing_sizes_are_one_list_and_a_no_asks_for_the_first() {
         let taken = format!("and {} mm was taken.", item["text"].as_str().unwrap());
         let is = whole.contains("The lines measure ") && whole.ends_with(&taken);
         assert!(is, "{item}");
+        assert_eq!(item["by"], "measured from the lines");
     }
     let one = said(&file, &json!({"plate": plate["plate"], "one_by_one": true}));
     // How large the hole is, the person marks on the drawing.

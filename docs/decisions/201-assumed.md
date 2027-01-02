@@ -11,6 +11,7 @@
 | The angle of a length between two equal holes that lies aslant, such as the diagonal of a square pattern (*proposed*, [below](#a-diagonal-between-two-holes)) | 45 degrees, when it is drawn so | "is it at 45 degrees?" |
 | For how many edges a note about a chamfer is | all that are drawn exactly that large ([below](#one-note-about-a-chamfer)) | "is it for all 4 chamfers that are drawn this large?" |
 | How deep the drill of a tapped hole goes behind its thread, and the angle of its point (*proposed*, [there](62-tap-drill.md#a-thread-that-is-drawn-shorter-than-its-drill)) | what the lines measure | "does the drill go this deep behind its thread?", "is this the angle of the drill's point?" |
+| The radius of a half circle whose two sides have a size between them, as in a slot that is open at one side (*proposed*, [there](301-slots.md)) | half of that size | "is it half of the width?" |
 | Any other length | what the lines measure, when their scale is sure | "measured from the left edge of the front view", with the number, its error, and the number that was taken |
 
 One rule, in Rust, for the importer and the page: [lack.rs](../../plugin/src/build/lack.rs) says what can be taken, [assume.rs](../../plugin/src/assume.rs) takes it. Nothing is taken as long as the drawing itself gives a part. When there is no part all the same, nothing of it stays, and the person reads the question with the reason why it was not taken.
@@ -21,7 +22,7 @@ Equal are also round corners that the file draws a hair apart, because it rounds
 
 Each of these makes it a question again:
 
-- **A text** anywhere on the sheet that says that it is not to scale, or that nobody shall measure on it: `NOT TO SCALE`, `NOT TO BE SCALED`, `DO NOT MEASURE`, `N.T.S.`, `SCALE: NONE`, and the same in the other languages of the sheets that were seen. Also when the label `SCALE` and its `NONE` are two texts, or when the scale in the title block is `NONE`.
+- **A text** anywhere on the sheet that says that it is not to scale, or that nobody shall measure on it: `NOT TO SCALE`, `NOT TO BE SCALED`, `DO NOT MEASURE`, `N.T.S.`, `SCALE: NONE`, and the same in the other languages of the sheets that were seen. Also when the label `SCALE` and its `NONE` are two texts, or when the scale in the title block is `NONE`. It does not stand against [half of a printed width](301-slots.md), because nothing is measured for that; neither does a size that does not fit its lines.
 - **A size that does not fit its lines** in that view. It stands against all three: in a view that is stretched, or that has a piece broken out, what looks even or equal proves nothing either.
 - **Another size.** A size of the drawing always wins, also one for reference. When one for reference does not fit the others, so that it cannot be used, and the missing place can follow from it, that is a question which names it. A round with a size of its own keeps it.
 - **Another width of line:** one of the equal rounds is drawn in another width than the others. It [can be only a mark](201-drawn-holes.md). For the same reason a round without a size that is drawn in another width than the edges is never measured.

@@ -1,11 +1,14 @@
 //! A slot with round ends (#301): two equal half circles that open towards each other, and the two straight sides between them. It is
 //! as wide as each of its ends, so its width says their radius, or the radius of one end says all the rest of it. A length can go to
-//! the outermost point of an end, where no line stands.
+//! the outermost point of an end, where no line stands. A slot that is open at one side has one such end, and its width says that
+//! radius too, but only with a mark (#420).
 //! Provenance: original code; plane geometry.
 
 use super::Given;
+use super::from_lines::on_round;
+use super::lack::{Lack, Lines};
 use super::num::Num;
-use super::page::{Arc, View, near};
+use super::page::{Arc, P, View, near};
 use super::places::{Round, Solver};
 use super::unplaced::EQUAL;
 use super::windows::covered;
@@ -80,6 +83,52 @@ pub fn slots(v: &View) -> Vec<Slot> {
 pub fn ends_at(v: &View, k: usize, value: f64) -> bool {
     let along = slots(v).into_iter().filter(|s| s.k != k);
     along.flat_map(|s| s.tips()).any(|t| near(t, value, SPOT))
+}
+
+/// The paper's way across a round end and where its two sides are: a half circle into which two straight sides run that lead away
+/// from it, as in a slot that is open on its other side.
+fn round_end(v: &View, arc: &Arc) -> Option<(usize, [f64; 2])> {
+    let (c, tip) = (arc.centre, arc.at(arc.sweep / 2.0));
+    let k = (0..2).find(|k| near(tip[*k], c[*k], SAME))?;
+    let j = 1 - k;
+    let away = (c[j] - tip[j]).signum();
+    let side = |s: f64| {
+        let begins = |p: &P, q: &P| {
+            let on = near(p[k], s, SAME) && near(q[k], s, SAME);
+            on && near(p[j], c[j], SAME) && (q[j] - p[j]) * away > SAME
+        };
+        v.lines.iter().any(|(a, b)| begins(a, b) || begins(b, a))
+    };
+    let sides = [c[k] - arc.radius, c[k] + arc.radius];
+    (near(arc.sweep, PI, HALF) && sides.into_iter().all(side)).then_some((k, sides))
+}
+
+/// The size that the drawing gives across a round end, in mm. One that could not be used with the others, `aside`, says nothing here.
+fn width_of_end(v: &View, arc: &Arc, sizes: &[&Given], aside: &[&Given]) -> Option<f64> {
+    let (k, [a, b]) = round_end(v, arc)?;
+    let is = |s: &&&Given| match s.points[..] {
+        [p, q] => {
+            let ends = |p: P, q: P| near(p[k], a, SPOT) && near(q[k], b, SPOT);
+            let level = near(p[1 - k], q[1 - k], SAME) && (ends(p, q) || ends(q, p));
+            level && s.kind == Kind::Length && !s.measured
+        }
+        _ => false,
+    };
+    let used = sizes
+        .iter()
+        .filter(|s| aside.iter().all(|a| a.size != s.size));
+    used.copied().find(|s| is(&s)).map(|s| s.value)
+}
+
+/// The radius of a round end whose sides have a size between them: half of it (#420). Nothing is measured for it, so neither the scale
+/// nor a text about it speaks against it.
+pub fn half(v: &View, arc: &Arc, sizes: &[&Given], aside: &[&Given]) -> Option<Lack> {
+    let width = width_of_end(v, arc, sizes, aside)?;
+    let lines = Lines {
+        width: Some(width),
+        ..on_round(v, arc, [width / 2.0, 0.0])
+    };
+    Some(Lack::Round(Kind::Radius, lines))
 }
 
 /// Whether a text only says that the end of a slot is a half circle, which its lines show.
@@ -165,6 +214,55 @@ impl Solver<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_round_end_has_two_sides_that_lead_away_from_it() {
+        // It opens to the right: 10 across, its middle at [20, 30].
+        let arc = Arc {
+            centre: [20.0, 30.0],
+            radius: 5.0,
+            from: PI / 2.0,
+            sweep: PI,
+            id: 0,
+            other: None,
+        };
+        let size = |measured: bool, at: [f64; 2]| Given {
+            value: 7.0,
+            points: at.map(|y| [60.0, y]).to_vec(),
+            measured,
+            ..Given::new(0, Kind::Length)
+        };
+        let sides = vec![
+            ([20.0, 25.0], [50.0, 25.0]),
+            ([50.0, 35.0], [20.0, 35.0]),
+            ([0.0, 0.0], [0.0, 60.0]),
+        ];
+        let width = |lines: &[super::super::page::Line], arc: Arc, size: &Given| {
+            width_of_end(&View::new(lines.to_vec(), &[arc]), &arc, &[size], &[])
+        };
+        let (given, across) = (size(false, [35.0, 25.0]), [25.0, 35.0]);
+        assert_eq!(width(&sides, arc, &given), Some(7.0));
+        assert_eq!(width(&sides, arc, &size(false, across)), Some(7.0));
+        // Only measured itself, or from another place.
+        assert_eq!(width(&sides, arc, &size(true, across)), None);
+        assert_eq!(width(&sides, arc, &size(false, [25.0, 36.0])), None);
+        // One side alone, sides on the other side of the round, and less than a half circle.
+        assert_eq!(width(&sides[1..], arc, &given), None);
+        let other_way = Arc {
+            from: -PI / 2.0,
+            ..arc
+        };
+        assert_eq!(width(&sides, other_way, &given), None);
+        let short = Arc {
+            from: PI / 2.0 + 0.2,
+            sweep: PI - 0.4,
+            ..arc
+        };
+        assert_eq!(width(&sides, short, &given), None);
+        // One for reference that could not be used with the others.
+        let v = View::new(sides, &[arc]);
+        assert_eq!(width_of_end(&v, &arc, &[&given], &[&given]), None);
+    }
 
     #[test]
     fn full_r_says_nothing_but_that_the_end_is_round() {

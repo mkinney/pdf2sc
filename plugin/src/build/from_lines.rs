@@ -40,6 +40,7 @@ pub fn length(v: &View, k: usize, part: Option<P>, scale: &Scale) -> Result<Lack
         mm,
         off,
         way: format!("{} {}", way[k], v.called()),
+        width: None,
         more: String::new(),
     }))
 }
@@ -56,15 +57,20 @@ pub fn round(v: &View, arc: &Arc, scale: &Scale, side: bool) -> Result<Lack, Str
     // The less of its circle an arc shows, the more its radius is off for the same slip of its ends, as in alike.rs.
     let shown = (arc.sweep.min(PI) / 2.0).sin();
     let [mm, off] = measured(v, k, long, scale).and_then(|[mm, off]| fine([mm, off / shown]))?;
+    Ok(Lack::Round(kind, on_round(v, arc, [mm, off])))
+}
+
+/// A round of this radius or diameter and its error, in mm, with no width and no more words.
+pub fn on_round(v: &View, arc: &Arc, [mm, off]: [f64; 2]) -> Lines {
     let mark = |share: f64| arc.at(arc.sweep * share);
-    let lines = Lines {
+    Lines {
         points: [0.1, 0.45, 0.8].map(mark).to_vec(),
         mm,
         off,
         way: format!("in {}", v.called()),
+        width: None,
         more: String::new(),
-    };
-    Ok(Lack::Round(kind, lines))
+    }
 }
 
 fn measured(v: &View, k: usize, points: f64, scale: &Scale) -> Result<[f64; 2], String> {

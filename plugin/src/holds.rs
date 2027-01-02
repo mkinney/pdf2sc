@@ -3,7 +3,7 @@
 //! Provenance: original code after docs/format.md, the same rules as web/page/general.js; format/general-cases.json
 //! holds both to the same answers.
 
-use crate::assume::is_measured;
+use crate::assume::{is_half, is_measured};
 use crate::build::given::{fit_beside, is_reference, pieces};
 use crate::comment;
 use crate::file::{Dimension, Drawing, Kind, Tolerance, Unit};
@@ -141,6 +141,9 @@ fn has_fit(words: &str) -> bool {
 
 /// Why a size gets no general tolerance, whatever the drawing says.
 fn without(d: &Dimension) -> Option<&'static str> {
+    if is_half(d) {
+        return Some("the drawing does not give this size, it was taken as half of a width");
+    }
     if is_measured(d) {
         return Some("the drawing does not give this size, it was measured from the lines");
     }

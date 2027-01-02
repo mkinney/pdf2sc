@@ -2,7 +2,7 @@
 //! gives a plugin 64 KiB for that, so only what the table needs is kept, with short keys.
 //! Provenance: original code; the limits are SolidCraft's (docs/plugins.md, user-storage, v0.68.0).
 
-use crate::assume::is_measured;
+use crate::assume::{is_half, is_measured};
 use crate::build::chamfer_note;
 use crate::build::deep::{Said, depth_of};
 use crate::build::plan::{Which, plan_with};
@@ -95,9 +95,11 @@ pub struct Size {
     /// It has marks on the drawing.
     #[serde(rename = "p", default, skip_serializing_if = "no")]
     pub placed: bool,
-    /// No text gives it.
+    /// No text gives it. `half`: it is half of a width, and nothing was measured for it.
     #[serde(rename = "z", default, skip_serializing_if = "no")]
     pub measured: bool,
+    #[serde(rename = "hw", default, skip_serializing_if = "no")]
+    pub half: bool,
     /// What its marks measure, when that does not fit.
     #[serde(rename = "m", default, skip_serializing_if = "Option::is_none")]
     pub misfit: Option<String>,
@@ -270,22 +272,20 @@ impl Size {
             .iter()
             .map(|o| format!("\"{o}\""))
             .collect();
+        let words = d.words.as_ref().map(|w| short(w, 80));
         Size {
             misfit: misfit(&d, drawing).map(|m| format!("{} {sign}", tidy(m, 2))),
             first: corrected(&d),
             others: (!others.is_empty()).then(|| short(&others.join(" or "), 100)),
             placed: !d.points.is_empty(),
             measured: is_measured(&d),
+            half: is_half(&d),
             id: d.id,
             key: d.key,
             kind: d.kind,
             about: d.about,
             words: d.name.map(|n| short(&n, 80)).filter(|n| !n.is_empty()),
-            beside: d
-                .words
-                .as_ref()
-                .map(|w| short(w, 80))
-                .filter(|w| !w.is_empty()),
+            beside: words.filter(|w| !w.is_empty()),
             deep,
             tap,
             name: None,

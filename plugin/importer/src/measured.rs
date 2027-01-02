@@ -10,7 +10,7 @@ use crate::sizes::Read;
 use crate::thoughts::listed;
 use crate::tried::Way;
 use pdf2sc_plugin::answers::{ONE_VIEW, has_thickness, missing, thick};
-use pdf2sc_plugin::assume::Taken;
+use pdf2sc_plugin::assume::{Taken, is_half};
 use pdf2sc_plugin::build::Stop;
 use pdf2sc_plugin::file::{File, Kind};
 use pdf2sc_plugin::first::largest;
@@ -126,7 +126,10 @@ pub fn measured(
         });
     }
     read.guesses.steps += usize::from(!new.is_empty());
-    read.guesses.measured += new.len();
+    let dims = &read.file.dimensions;
+    let half = new.iter().filter(|t| is_half(&dims[t.size])).count();
+    read.guesses.half += half;
+    read.guesses.measured += new.len() - half;
     for t in new {
         let ask = Question::new(t.ask, t.whole);
         read.doubts.entry(t.size).or_default().push(ask);

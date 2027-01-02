@@ -2,7 +2,7 @@
 // to the one before, where the answer that was given still stands. What to ask, only the rules say (plugin/page/src/questions.rs).
 // Original code.
 
-import { keepMeasured, MEASURED } from "./judge.js";
+import { keepMeasured } from "./judge.js";
 import { newKey } from "./mark.js";
 import { ofThickness } from "./unused.js";
 import { showShort, unitSign } from "./values.js";
@@ -25,9 +25,9 @@ export const sizeThatIsNew = (more) => ({ id: nextId("d", app.work.dimensions), 
 // The sizes of the list, as the lines of the drawing show them. Nobody has looked at one of them yet. What `says` something is of the
 // drill of a thread: the rules take it again by themselves, with its thread and its mark (questions.rs).
 export function takeMeasured(items) {
-  for (const { kind, text, value, points, whole, says } of items) {
+  for (const { kind, text, value, points, whole, by, says } of items) {
     if (says) continue;
-    const d = sizeThatIsNew({ kind, text, value, points, read_by: { who: "reader", name: MEASURED }, confirmed: false });
+    const d = sizeThatIsNew({ kind, text, value, points, read_by: { who: "reader", name: by }, confirmed: false });
     keepMeasured(d, whole);
     app.work.dimensions.push(d);
   }

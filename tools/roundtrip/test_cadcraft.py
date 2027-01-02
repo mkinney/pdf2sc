@@ -19,6 +19,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "plugin/importer/ci")]
 import cadcraft_dxf  # noqa: E402
+import cadcraft_places  # noqa: E402
 from cadcraft_look import IMPOSSIBLE, ROWS, choices, look, pairs, parts, singles  # noqa: E402
 from look_parts import is_inch, name_of  # noqa: E402
 from look_trip import Trip  # noqa: E402
@@ -54,6 +55,7 @@ def without_programs():
         (one,), (loose,) = cadcraft_dxf.sizes(file)
     assert (one["text"], one["value"], loose["text"]) == ("76 +0.2 -0.1", 76.0, "4X Ø7.5 THRU"), (one, loose)
     assert all(abs(x - 50) < 1.8 for x, _ in one["box"]), one
+    cadcraft_places.main(check=True)  # the truth of two sheets is still what their DXF files say
 
 
 def one_sheet(job):

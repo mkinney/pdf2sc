@@ -6,7 +6,8 @@
 mod strokes;
 
 use pdf2sc_letters::Found;
-use strokes::{Size, read, said};
+use pdf2sc_sheet::Point;
+use strokes::{Size, page_of, read, said};
 
 /// The clear space between the bar and the digits, in tenths: digits are 100 high, the pen is 9 wide.
 const GAPS: [u32; 10] = [3, 5, 8, 11, 14, 17, 20, 23, 30, 40];
@@ -82,6 +83,61 @@ fn a_fraction_without_such_a_mark_has_no_doubt() {
         if said(&found) != ["1 3/4 DRILL"] || !found.iter().all(is_sure) {
             let said = said(&found);
             wrong.push(format!("gap {gap} side {side}: {said:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}:\n{}", wrong.len(), wrong.join("\n"));
+}
+
+/// A 7 whose top stroke stands a little apart from the rest of it: `clear` is the space between the two.
+fn seven_apart(lines: Vec<Vec<Point>>, clear: f64, pen: f64) -> Vec<Vec<Point>> {
+    let mut out = Vec::new();
+    for line in lines {
+        match line[..] {
+            [a, b, c] if a[1] == b[1] => {
+                let down = (clear + pen) / (c[1] - b[1]);
+                let from = [0, 1].map(|i| b[i] + down * (c[i] - b[i]));
+                out.extend([vec![a, b], vec![from, c]]);
+            }
+            _ => out.push(line),
+        }
+    }
+    out
+}
+
+/// What is left of such a 7 is a 1, and its top stroke is in no text: `1 7/8` was a sure `1 1/8` (#620).
+#[test]
+fn a_stroke_above_or_below_the_numbers_gives_no_sure_wrong_fraction() {
+    let mut wrong = Vec::new();
+    for (before, numbers, behind, right) in [
+        ("1", ["7", "8"], "", "1 7/8"),
+        ("", ["7", "8"], " DRILL", "7/8 DRILL"),
+        ("2", ["7", "16"], "", "2 7/16"),
+        ("", ["27", "32"], "", "27/32"),
+        ("", ["3", "7"], "", "3/7"),
+    ] {
+        for (clear, gap) in [0.4, 0.6, 1.0, 2.0]
+            .iter()
+            .flat_map(|c| [1.0, 2.0, 3.0].map(|g| (*c, g)))
+        {
+            for (pen, side) in [(0.5, false), (0.5, true), (0.9, false), (0.9, true)] {
+                let size = Size {
+                    pen,
+                    gap,
+                    ..size(before, numbers, behind, 0)
+                };
+                let lines = seven_apart(size.lines(), clear, pen);
+                let found = read(&page_of(lines, pen, side));
+                let bad = |f: &&Found| {
+                    let said = &f.claim.value().letters;
+                    is_sure(f) && said.contains('/') && said != right
+                };
+                if found.iter().any(|f| bad(&f)) {
+                    let said = said(&found);
+                    wrong.push(format!(
+                        "{right} clear {clear} gap {gap} pen {pen} side {side}: {said:?}"
+                    ));
+                }
+            }
         }
     }
     assert!(wrong.is_empty(), "{}:\n{}", wrong.len(), wrong.join("\n"));

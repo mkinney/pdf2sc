@@ -15,6 +15,9 @@ use std::collections::BTreeSet;
 /// Ink that stands so far before or behind a fraction or its row is ink of that row, in heights of a digit: as far as a small
 /// mark stands from its row (`apart.rs`).
 const BESIDE: f64 = 0.75;
+/// Ink that stands so far above the upper number of a fraction or below its lower one can be a part of it, in heights of a digit:
+/// the top stroke of a 7 that stands a little apart, so that the rest of it is read as a 1.
+const OVER: f64 = 0.3;
 /// Two texts are read the same way when they are turned by less than this from each other, in degrees.
 const SAME_WAY: f64 = 45.0;
 
@@ -42,14 +45,21 @@ fn places(sheet: &Sheet, text: &Found) -> Vec<Span> {
     let mut out = Vec::new();
     for fraction in &text.fractions {
         let frame = fraction.frame;
-        let room = BESIDE * fraction.digit(&span);
+        let digit = fraction.digit(&span);
+        let room = BESIDE * digit;
+        let all = span(&fraction.pieces(), &frame);
+        let all = Span {
+            v0: all.v0 - OVER * digit,
+            v1: all.v1 + OVER * digit,
+            ..all
+        };
         let row = span(&text.pieces, &frame);
         let in_row = Span {
             u0: row.u0,
             u1: row.u1,
             ..fraction.in_row(&frame, &span)
         };
-        for s in [span(&fraction.pieces(), &frame), in_row] {
+        for s in [all, in_row] {
             out.push(frame.on_page(&Span {
                 u0: s.u0 - room,
                 u1: s.u1 + room,

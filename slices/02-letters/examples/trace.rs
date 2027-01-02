@@ -11,7 +11,7 @@ use pdf2sc_letters::frame::LEVEL;
 use pdf2sc_letters::judge::{Judge, Way};
 use pdf2sc_letters::kept::Kept;
 use pdf2sc_letters::net::Net;
-use pdf2sc_letters::read::lead;
+use pdf2sc_letters::row::lead;
 use pdf2sc_letters::rows::{Lead, rows};
 use pdf2sc_letters::sheet::Sheet;
 
@@ -32,8 +32,8 @@ fn main() -> Result<(), String> {
     };
     for case in &cases {
         println!("case {}", case.name);
-        let (sheet, large) = Sheet::of(&case.page).map_err(|e| format!("{e:?}"))?;
-        println!("  {} pieces, {large} too large", sheet.count());
+        let sheet = Sheet::of(&case.page).map_err(|e| format!("{e:?}"))?;
+        println!("  {} pieces, {} too large", sheet.count(), sheet.large);
         for i in 0..sheet.count() {
             let s = sheet.span(&[i], &LEVEL);
             println!(
@@ -50,8 +50,8 @@ fn main() -> Result<(), String> {
         }
         let leads: Vec<Lead> = case.page.named.iter().map(lead).collect();
         let span = |which: &[usize], frame: &_| sheet.span(which, frame);
-        let found =
-            rows(sheet.count(), &span, case.page.cap, &leads).map_err(|e| format!("{e:?}"))?;
+        let found = rows(sheet.count(), (&span, &|_| None), case.page.cap, &leads)
+            .map_err(|e| format!("{e:?}"))?;
         for row in &found {
             println!(
                 "  row turned {:.0} cap {:.1} placed {} led {} guests {:?}: {:?}",

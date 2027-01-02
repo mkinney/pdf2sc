@@ -3,6 +3,7 @@
 
 use crate::part::Params;
 use crate::points::ROW;
+use crate::usual_way::USUAL;
 use pdf2sc_plugin::build::alike::ONE_MIDDLE;
 use pdf2sc_plugin::build::all_through::HAS_FLOOR;
 use pdf2sc_plugin::build::hole_edges::SMALL;
@@ -183,8 +184,8 @@ pub fn assumed(text: &str, params: &Params) -> Option<String> {
             return None;
         }
     }
-    // Each of these sizes asks it itself (`rounded` of the plan).
-    if text.starts_with(CHECK_THESE) {
+    // Each of these sizes asks it itself (`rounded` of the plan). The usual projection is among the guesses (guesses.rs).
+    if text.starts_with(CHECK_THESE) || text.starts_with(USUAL) {
         return None;
     }
     // The hole itself asks whether it is in the middle, a slanted length whether it is at 45 degrees, and one across a round part

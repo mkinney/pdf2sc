@@ -7,6 +7,7 @@ use super::deep::depth_of;
 use super::flat::{is_thickness, slack};
 use super::not_to_scale::without_it;
 use super::num::plain;
+use super::one_scale::half;
 use super::own::{Own, fit};
 use super::page::{P, dist};
 use super::speaks::says_not_through;
@@ -188,6 +189,11 @@ impl Given {
         }
     }
 
+    /// Whether the sheet says that this hole goes through.
+    pub(super) fn is_through(&self) -> bool {
+        self.through || self.noted
+    }
+
     /// There a word that says that it stands in the middle places nothing: it is one of the other words.
     pub(super) fn on_a_turned_part(&mut self) {
         self.other = self.other.take().or(self.centered.take());
@@ -323,6 +329,7 @@ pub fn sizes_of(file: &File, turn: &Turn, skip: &BTreeSet<usize>, flat: bool) ->
             limits: limits(own.as_ref().filter(|_| !general)),
             own,
             general,
+            half: half(file, size),
             measured: is_measured(d),
             one_reading: d.other_readings.is_empty(),
             reference: matches!(role(d), Some(Role::Reference)),

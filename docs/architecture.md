@@ -70,7 +70,7 @@ The next steps are in [the decision](decisions/301-slices.md#the-way-there).
 
 ## The score of each slice
 
-`python3 -I tools/score/board.py` prints this table in less than a minute ([how it counts](../tools/score/README.md)). Counted on 2027-01-02, with `main` at `215eb209`; the real drawings on 2027-01-01 at `c99ae3d2`, and not again since. Each slice gets the true answer of the slices before it, and what is scored is the program of today; only for slice 2 it is the crate that reads drawn letters.
+`python3 -I tools/score/board.py` prints this table in less than a minute ([how it counts](../tools/score/README.md)). Counted on 2027-01-02, with the six pull requests of group 2 on `main` at `2d49b3fb`; the real drawings on 2027-01-01 at `c99ae3d2`, and not again since. Each slice gets the true answer of the slices before it, and what is scored is the program of today; only for slice 2 it is the crate that reads drawn letters.
 
 **Parts gained**: how many more parts come out right when this one slice gives the true answer and all else stays as it is. *Made-up* are the 236 sheets of the command, of which 202 give the right part today (159 of them with a mark), 34 end with a question and none is wrong. *Real* are three private sets of CAD drawings, where 75 of 126 parts are right today (7 of 35, 63 of 80, 5 of 11). There the true answer is one that a person could give in the dialog.
 
@@ -81,14 +81,14 @@ The next steps are in [the decision](decisions/301-slices.md#the-way-there).
 | 3 Texts | 54 | 50 | 0 | 0 | 0 | **4** | 0 | not tried |
 | 4 Statements | 6367 | 5665 | 454 | 248 | 0 | 0 | 4 | not tried |
 | 5 Views | 68 | 41 | 8 | 2 | 4 | **13** | 0 | 4 |
-| 6 Places | 35 | 31 | 0 | 4 | 0 | 0 | 9 | not tried |
+| 6 Places | 35 | 32 | 0 | 3 | 0 | 0 | 9 | not tried |
 | 7 Ties | 37 | 32 | 1 | 3 | 0 | **1** | 0 | not tried |
-| 8 Settle | 41 | 24 | 11 | 6 | 0 | 0 | 0 | 3 |
+| 8 Settle | 41 | 24 | 12 | 5 | 0 | 0 | 0 | 3 |
 | 9 Outline | 47 | 24 | 17 | 4 | 0 | **2** | 7 | 0 |
-| 10 Features | 80 | 34 | 25 | 21 | 0 | 0 | 0 | not tried |
+| 10 Features | 80 | 34 | 26 | 20 | 0 | 0 | 0 | not tried |
 | 10b Depth | 66 | 35 | 10 | 21 | 0 | 0 | 1 | 8 |
 | 11 Check | 31 | 19 | 4 | 5 | 2 | **1** | 0 | not tried |
-| 12 Report | 30 | 23 | 4 | 3 | 0 | 0 | 0 | 0 |
+| 12 Report | 30 | 24 | 4 | 2 | 0 | 0 | 0 | 0 |
 
 - **Slices 1, 5, 6, 9, 10 and 10b** have the cases for [the kinds of lines](https://github.com/mkinney/pdf2sc/issues/658) too, 115 of them. 45 of the 46 in slice 1 that are wrong without a mark are theirs: the program has words for whole, dashed and chain lines, and none for a phantom line, a stitch line, a break, a cutting plane or a line of symmetry. `python3 -I tools/score/kinds.py` counts them by kind.
 - **Slices 5, 9, 10 and 10b** have 46 cases for [holes and key slots](https://github.com/mkinney/pdf2sc/issues/660). None is wrong without a mark. 18 end with a question where the drawing says all: countersinks, the word SF of a spotface, slots in a shaft, and some views in section. `python3 -I tools/score/shapes.py` counts them by shape.

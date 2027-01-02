@@ -9,9 +9,9 @@ use super::heaps::{Heap, line_up};
 use super::in_pieces::NearLines;
 use super::outer::{Loop, outer_loop};
 use super::ovals::seen_aslant;
-use super::page::{Arc, Line, P, TOUCH, View, dist, near};
+use super::page::{Arc, Line, P, TOUCH, View, bounds, dist, near, way_of};
 use super::scale::on_part;
-use super::views::{Chosen, owners, parts};
+use super::views::{Chosen, at_places, gap, owners, parts};
 use crate::file::{File, Kind};
 
 pub const PICTURE: &str = "a picture of the part, seen aslant";
@@ -45,12 +45,46 @@ impl Chosen {
 /// shapes look like pictures, none is one. The builder and the sketches of a drawing without a part both go by it.
 pub fn pictures(shapes: &[Heap], sizes: &[Given]) -> Vec<usize> {
     let alone = parts(shapes).into_iter().filter(|p| p.len() == 1);
-    let mut out: Vec<usize> = alone.flatten().collect();
-    out.retain(|i| is_picture(&shapes[*i]));
-    if out.is_empty() || out.len() == shapes.len() {
+    let alone: Vec<usize> = alone.flatten().collect();
+    let in_line = |i: usize| {
+        let beside = |k: usize| k != i && line_up(&shapes[i].bounds, &shapes[k].bounds);
+        (0..shapes.len()).any(beside)
+    };
+    let (mut round, mut out) = (Vec::new(), Vec::new());
+    for (i, shape) in shapes.iter().enumerate() {
+        // With the same middle as a round view, and another width, it is in line by chance: a view would be as wide (#637).
+        if !in_line(i) && is_round_picture(shape) {
+            round.push(i);
+        } else if alone.contains(&i) && is_block_picture(shape) {
+            out.push(i);
+        }
+    }
+    if round.len() + out.len() == shapes.len() {
         return Vec::new();
     }
-    without_a_size(out, shapes, sizes)
+    // A curve in many steps has an end at nearly each place, so a size that fits a view too is none of a round picture (#637).
+    let is_view = |k: &usize| !round.contains(k) && !out.contains(k);
+    let views: Vec<usize> = (0..shapes.len()).filter(is_view).collect();
+    let of_a_view = |s: &Given| views.iter().any(|k| may_be_at(s, &shapes[*k]));
+    let rest: Vec<Given> = sizes.iter().filter(|s| !of_a_view(s)).cloned().collect();
+    out = without_a_size(out, shapes, sizes);
+    out.extend(without_a_size(round, shapes, &rest));
+    out.sort_unstable();
+    out
+}
+
+/// Whether a size can be one of this view: it is at its places, or beside it and no longer than it. It can go to a hidden line.
+fn may_be_at(s: &Given, shape: &Heap) -> bool {
+    let b = &shape.bounds;
+    let beside = match s.points.as_slice() {
+        &[p, q] => {
+            let k = way_of(p, q);
+            let within = |e: P| (b[k] - 0.5..b[k + 2] + 0.5).contains(&e[k]);
+            within(p) && within(q) && gap(&bounds(&s.points), b) < shape.size()
+        }
+        _ => false,
+    };
+    beside || at_places(s, shape)
 }
 
 /// Those of these shapes at which no size stands.
@@ -85,9 +119,14 @@ pub fn specks(shapes: &[Heap], sizes: &[Given]) -> Vec<usize> {
     without_a_size(all, shapes, sizes)
 }
 
-/// The edges run aslant, and the corner of the block that is nearest to the eye is there. Or its circles are ellipses.
-fn is_picture(shape: &Heap) -> bool {
-    aslant(shape) && front_corner(shape) || !has_square_edges(shape) && seen_aslant(shape)
+/// The edges run aslant, and the corner of the block that is nearest to the eye is there.
+fn is_block_picture(shape: &Heap) -> bool {
+    aslant(shape) && front_corner(shape)
+}
+
+/// Its circles are ellipses.
+fn is_round_picture(shape: &Heap) -> bool {
+    !has_square_edges(shape) && seen_aslant(shape)
 }
 
 /// Whether some edges run level and others upright, as in a view with two holes in a slanted face. In a picture of a round part at most
@@ -187,7 +226,6 @@ fn front_corner(shape: &Heap) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::super::page::bounds;
     use super::*;
 
     fn old_front_corner_on_rim(shape: &Heap, rim: &[Line]) -> bool {

@@ -1,0 +1,32 @@
+kind	wrong	not found	a circle where there is none
+circle, 4 curves	0	72	0
+circle, 8 curves	0	96	0
+circle, 2 curves	17	438	0
+circle, 4 curves, each by itself	71	62	0
+circle, two half arcs	0	152	0
+circle, 24 to 360 strokes	26	94	0
+circle, 24 to 360 single strokes	0	143	0
+circle, 13 to 23 strokes	3	232	0
+small circle, 7 to 12 strokes	1	235	0
+circle, strokes and curves	64	104	0
+circle, single strokes and curves	51	95	0
+circle, its ends miss each other	27	343	0
+circle, drawn twice	8	92	0
+circle, a dashed pen	16	94	0
+circle, a dash-dotted pen	8	84	0
+circle, each dash a curve	175	85	0
+circle, each dash a stroke	27	200	0
+circle with a gap	26	98	0
+circle with a centre mark	11	89	0
+circle that a leader touches	33	100	0
+circle that a hatch touches	55	119	0
+hole with its thread	21	83	0
+circles around one middle	80	74	0
+slot	39	149	0
+fillet	19	127	0
+keyhole	49	105	0
+none: oval, 1 to 4 % flat	0	0	22
+none: oval, 5 to 30 % flat	0	0	1
+none: 7 to 12 sides	0	0	88
+none: square with round corners	0	0	3
+none: round with flats	0	0	8

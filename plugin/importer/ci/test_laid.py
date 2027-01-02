@@ -2,8 +2,9 @@
 python3 test_laid.py <package folder> <empty folder> [solidcraft-cli] [--only meeting]
 
 A sheet whose part can be known gives that part, or a question. A sheet with a really wrong or missing edge gives a question, or a part
-with a mark. A wrong part without a mark always fails. How many sheets of each file become the right part stands in COUNT.
-Another number is red, also a larger one, so that the list stays true. Original code."""
+with a mark. A wrong part without a mark always fails, and one with a mark too, but where the file says `may_be_wrong` (usual.py).
+How many sheets of each file become the right part stands in COUNT. Another number is red, also a larger one, so that the list stays
+true. Original code."""
 
 import argparse
 import concurrent.futures
@@ -21,7 +22,7 @@ from told import told  # noqa: E402
 
 SEEDS = 2
 # File in tests/sheets: so many of its sheets become the right part.
-COUNT = {"meeting": 60, "leftout": 20, "eitherway": 17, "rims": 83}
+COUNT = {"meeting": 60, "leftout": 20, "eitherway": 20, "rims": 83, "round_pictures": 49, "usual": 19}
 # How the report asks for the projection. A file with `asks` says of which sheets it has to, and of no other one; None: either.
 PROJECTION = "first or third angle projection"
 
@@ -57,7 +58,9 @@ def main():
     for (file, name, seed), (now, why) in results.items():
         print(f"{file} {name} {seed}: {now}. {why}")
         asks = getattr(sys.modules[file], "asks", None)
-        if now.startswith("wrong") or asks and asks(name) not in (None, PROJECTION in why):
+        may = getattr(sys.modules[file], "may_be_wrong", None)
+        is_let = now == "wrong, marked" and may and may(name, seed)
+        if now.startswith("wrong") and not is_let or asks and asks(name) not in (None, PROJECTION in why):
             wrong.append(f"{file} {name} {seed}: {now}. {why}")
     for file in files:
         got = sum(now in ("right", "marked") for (f, *_), (now, _) in results.items() if f == file)

@@ -74,7 +74,6 @@
 06-places/dots-in-a-chain	asked
 06-places/half-of-a-diameter	asked
 06-places/one-from-outside	asked
-06-places/slashes-for-arrows	asked
 07-ties/aslant-number	asked
 07-ties/bent-line-to-a-short-line	asked
 07-ties/longer-line-smaller-number	WRONG WITHOUT A MARK
@@ -82,7 +81,6 @@
 08-settle/arrows-of-the-cut-first	asked
 08-settle/arrows-of-the-cut-third	asked
 08-settle/inch-projection-not-said	asked
-08-settle/inch-two-holes-two-parts	asked
 08-settle/one-hole-beside-the-middle	asked
 08-settle/scale-of-one-size	asked
 09-outline/bracket-against-the-chain	WRONG WITHOUT A MARK
@@ -98,7 +96,6 @@
 10-features/built-stitch	asked
 10-features/fillet-and-rounds	asked
 10-features/holes-in-the-left-out-piece	asked
-10-features/inches-without-a-projection	asked
 10-features/near-keyslot-flat	asked
 10-features/ring-with-eql-sp	asked
 10-features/round-into-round	asked
@@ -143,4 +140,3 @@
 11-check/two-depths-of-one-hole	asked
 12-report/bare-number-in-the-material-box	asked
 12-report/depth-of-the-block-is-missing	asked
-12-report/inches-without-a-projection	asked

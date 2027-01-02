@@ -146,6 +146,9 @@ pub struct Sheet {
     /// How far a length can be off by its last decimal, in mm, by its number in the file (rounded.rs).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rounded: Vec<(usize, f64)>,
+    /// How far each number can be off by its rounding, in mm, when that can be seen on the page (look_rounded.rs).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub prints: Vec<(usize, f64)>,
     /// How far a middle line goes on past its round (look_middle.rs).
     #[serde(default = "usual")]
     pub beyond: f64,
@@ -260,6 +263,7 @@ impl Sheet {
             asked: Vec::new(),
             noted: Vec::new(),
             rounded: Vec::new(),
+            prints: super::look_rounded::prints(sizes),
             beyond: usual(),
             no_witness: false,
             across: Vec::new(),

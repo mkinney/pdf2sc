@@ -14,6 +14,9 @@ pub const LONG: usize = 500;
 pub enum Topic {
     /// The way the views stand, from a drawn symbol.
     Projection,
+    /// The same with no sign of it: what is usual for the unit of the sheet (#636). Only the importer takes it, and no file has it.
+    #[serde(skip)]
+    Usual,
     /// One of the two units that the sheet has at its sizes, or the one that its scale fits against its words.
     Unit,
     /// A small circle is the origin of a table, and no hole.
@@ -29,6 +32,7 @@ impl Topic {
     pub fn named(self) -> Option<[&'static str; 2]> {
         match self {
             Topic::Projection => Some(["drawing_projection", "from the symbol"]),
+            Topic::Usual => Some(["drawing_projection", "third angle"]),
             Topic::Unit => None,
             Topic::Origin => Some(["table_origin", "no hole"]),
             Topic::Holes => Some(["table_of_holes", "not all fit"]),

@@ -54,37 +54,37 @@ Of the 426 sizes of `truth.json` with a place here, 84 are not cut because their
 
 ## The score on 2027-01-01
 
-After the rule for one stroke (#487), the height of a letter alone (#486) and the upright reading of a sign alone (#488). In brackets: right with and without a mark before that.
+After the rule for one stroke (#487), the height of a letter alone (#486), the upright reading of a sign alone (#488) and the fraction with a level bar as one text (#491).
 
 | open books | right | right, marked | wrong, marked | WRONG without a mark | nothing | all |
 |---|---|---|---|---|---|---|
-| sign (1,093) | 366 | 1,076 | 248 | 9 | 295 | 1,994 |
-| touch (0) | 0 | 0 | 11 | 0 | 42 | 53 |
-| near (145) | 36 | 142 | 193 | 1 | 32 | 404 |
-| fraction (3) | 0 | 7 | 113 | 0 | 9 | 129 |
-| word (38) | 7 | 38 | 120 | 0 | 6 | 171 |
-| row (2) | 0 | 2 | 24 | 0 | 1 | 27 |
-| number (40) | 4 | 38 | 44 | 0 | 3 | 89 |
-| size (19) | 5 | 33 | 200 | 0 | 8 | 246 |
+| sign | 366 | 1,076 | 248 | 9 | 295 | 1,994 |
+| touch | 0 | 0 | 11 | 0 | 42 | 53 |
+| near | 36 | 142 | 193 | 1 | 32 | 404 |
+| fraction | 0 | 104 | 24 | 0 | 1 | 129 |
+| word | 7 | 38 | 121 | 0 | 5 | 171 |
+| row | 0 | 2 | 24 | 0 | 1 | 27 |
+| number | 4 | 41 | 42 | 0 | 2 | 89 |
+| size | 5 | 113 | 120 | 0 | 8 | 246 |
 
 | books for the test only | right | right, marked | wrong, marked | WRONG without a mark | nothing | all |
 |---|---|---|---|---|---|---|
-| sign (329) | 113 | 271 | 80 | 1 | 52 | 517 |
-| touch (0) | 0 | 0 | 4 | 1 | 4 | 9 |
-| near (104) | 36 | 72 | 100 | 1 | 4 | 213 |
-| fraction (0) | 0 | 0 | 15 | 0 | 1 | 16 |
-| word (23) | 3 | 21 | 47 | 0 | 1 | 72 |
-| row (0) | 0 | 0 | 11 | 0 | 0 | 11 |
-| number (1) | 0 | 1 | 4 | 0 | 0 | 5 |
-| size (3) | 0 | 3 | 36 | 0 | 0 | 39 |
+| sign | 113 | 271 | 80 | 1 | 52 | 517 |
+| touch | 0 | 0 | 4 | 1 | 4 | 9 |
+| near | 36 | 72 | 100 | 1 | 4 | 213 |
+| fraction | 0 | 14 | 2 | 0 | 0 | 16 |
+| word | 3 | 21 | 47 | 0 | 1 | 72 |
+| row | 0 | 0 | 11 | 0 | 0 | 11 |
+| number | 0 | 1 | 4 | 0 | 0 | 5 |
+| size | 0 | 15 | 24 | 0 | 0 | 39 |
 
 - **Words, letter by letter:** 546 of 888 letters are right in the open books, 274 of 379 in the others. **The right word:** with the 195 words of the sheets (large and small letters told apart) as the list, the nearest word is the right one for 82 of 171 and 43 of 72, and another one for 1 and 0; for the rest no word is near enough. A list that has only words that occur is kinder than a real one. The reader has no such list; the test never offers a word for a number.
-- **Whole sizes, open books:** 75 have no fraction, and 33 of them are right; the 42 others are the most that better letters alone could repair. 171 have a fraction. The letters of 5 are right and 2 come out as one text; the other 169 stay wrong however well the letters are read, until the fraction is put together. That is a job of slice 3 ([decision](../../../../docs/decisions/309-letters-slice.md)).
+- **Whole sizes, open books:** 75 have no fraction, and 33 of them are right; the 42 others are the most that better letters alone could repair. 171 have a fraction; 85 of them are right, and 86 have all their signs in one text. Before a fraction with a level bar was put together ([#491](https://github.com/mkinney/pdf2sc/issues/491)) the letters of 5 were right and 2 came out as one text. What is left: ink that hangs together with the bar or a line, a bar nearly as thick as it is long, and the inch sign.
 
 ## How the judge counts
 
 - `sign`: 0/O/o are one answer, and so are 1/I/l: alone they are the same ink. A large and a small letter of one shape are two answers: the test gives the height of a capital.
-- A text with a fraction is right when its signs are all there, in any order and without its bar, as this slice hands the two numbers on as rows of their own.
+- A text with a fraction is right when its signs are all there, in any order and without its bar, when the two numbers come out as rows of their own. Where one text says a fraction, it has to say it in its order, and a whole number before it apart: `31/4` is no `3 1/4`.
 - A text is "marked" when one of its parts has a doubt.
 
 ## What the score does not say

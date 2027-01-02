@@ -67,33 +67,43 @@ fn a_note_that_is_left_out_is_looked_at_whole() {
     }
 }
 
-/// The symbol for the third angle in place of the words: two circles, and a cone at their right whose narrow end is near them.
-fn symbol() -> String {
-    let at = |[x, y]: [f64; 2]| format!("{:.3} {:.3}", 710.0 + x, 32.5 + y);
-    let circle = |r: f64| {
-        let k = 0.5523;
-        let ends = [[r, 0.0], [0.0, r], [-r, 0.0], [0.0, -r], [r, 0.0]];
-        let curves = ends.windows(2).map(|w| {
-            let ([a, b], [c, d]) = (w[0], w[1]);
-            let out = [[a + k * c, b + k * d], [c + k * a, d + k * b], w[1]].map(at);
-            format!("{} c", out.join(" "))
-        });
-        let curves: Vec<String> = curves.collect();
-        format!("\n0.5 w {} m {} S", at(ends[0]), curves.join(" "))
-    };
-    let [a, b, c, d] = [[12.0, -3.0], [27.0, -6.0], [27.0, 6.0], [12.0, 3.0]].map(at);
+pub fn circle(middle: [f64; 2], r: f64) -> String {
+    let at = |[x, y]: [f64; 2]| format!("{:.3} {:.3}", middle[0] + x, middle[1] + y);
+    let k = 0.5523;
+    let ends = [[r, 0.0], [0.0, r], [-r, 0.0], [0.0, -r], [r, 0.0]];
+    let curves = ends.windows(2).map(|w| {
+        let ([a, b], [c, d]) = (w[0], w[1]);
+        let out = [[a + k * c, b + k * d], [c + k * a, d + k * b], w[1]].map(at);
+        format!("{} c", out.join(" "))
+    });
+    let curves: Vec<String> = curves.collect();
+    format!("\n0.5 w {} m {} S", at(ends[0]), curves.join(" "))
+}
+
+/// The symbol in place of the words: two circles there, and a cone at their right. Third angle: its narrow end is near them.
+fn symbol(middle: [f64; 2], third: bool) -> String {
+    let at = |[x, y]: [f64; 2]| format!("{:.3} {:.3}", middle[0] + x, middle[1] + y);
+    let [narrow, wide] = if third { [12.0, 27.0] } else { [27.0, 12.0] };
+    let [a, b, c, d] = [[narrow, -3.0], [wide, -6.0], [wide, 6.0], [narrow, 3.0]].map(at);
     let cone = format!("\n0.5 w {a} m {b} l {c} l {d} l h S");
-    [circle(3.0), circle(6.0), cone].concat()
+    [circle(middle, 3.0), circle(middle, 6.0), cone].concat()
 }
 
 /// The sheet with the symbol, and no words for it.
 pub fn by_symbol() -> Vec<u8> {
+    by_symbols(&[([710.0, 32.5], true)], "")
+}
+
+/// The same with each of these symbols: where its circles are, and whether it is the one for the third angle.
+/// `more`: what else is drawn.
+pub fn by_symbols(all: &[([f64; 2], bool)], more: &str) -> Vec<u8> {
     let mut bytes = sheet("forms-fractions");
     let words = b"(THIRD ANGLE)";
     let at = bytes.windows(words.len()).position(|w| w == words);
     let at = at.expect("the words");
     bytes[at + 1..at + words.len() - 1].fill(b' ');
-    onto(bytes, &symbol())
+    let all: Vec<String> = all.iter().map(|(at, third)| symbol(*at, *third)).collect();
+    onto(bytes, &(all.concat() + more))
 }
 
 /// If the symbol is read wrong, the part is mirrored: a row says so, and the name too.

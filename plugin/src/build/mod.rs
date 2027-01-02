@@ -39,6 +39,7 @@ mod detail;
 mod diagonal;
 pub mod diameters;
 pub mod divided;
+mod draft_told;
 pub mod drawn_holes;
 mod drawn_turns;
 mod drill_points;
@@ -51,6 +52,7 @@ mod faces;
 pub mod far_side;
 pub mod far_wall;
 pub mod fine_sides;
+mod fine_steps;
 pub mod flat;
 pub mod flat_holes;
 pub mod flat_plan;
@@ -84,9 +86,11 @@ mod look_bend;
 pub mod look_chain;
 mod look_curve;
 pub mod look_hidden;
+mod look_lines;
 pub mod look_middle;
 mod look_mouth;
 pub mod look_odd;
+mod look_rounded;
 pub mod look_thread;
 pub mod looked;
 pub mod lost;
@@ -104,6 +108,7 @@ pub mod num;
 pub mod of_a_size;
 pub mod off_line;
 mod one_plate;
+pub mod one_scale;
 pub mod one_width;
 pub mod open_notes;
 pub mod open_windows;
@@ -230,6 +235,8 @@ pub struct Given {
     pub general: bool,
     /// Its two limits stand there, or it may be off one way only: so many mm it may be less, and more.
     pub limits: Option<[f64; 2]>,
+    /// How far its number can be rounded (one_scale.rs).
+    pub half: one_scale::Half,
     /// It was measured from the lines (assume.rs).
     pub measured: bool,
     /// Its text can be read in one way only.
@@ -262,6 +269,7 @@ impl Given {
             own: None,
             general: false,
             limits: None,
+            half: one_scale::Half::default(),
             measured: false,
             one_reading: true,
             reference: false,
@@ -279,11 +287,6 @@ impl Given {
         let point = self.drilled.as_ref().and_then(|d| d.point.as_ref());
         let of = |d: Option<&Depth>| d.map(|d| d.size);
         [Some(self.size), of(self.depth.as_ref()), of(point)]
-    }
-
-    /// Whether the sheet says that this hole goes through.
-    fn is_through(&self) -> bool {
-        self.through || self.noted
     }
 
     fn name(&self) -> String {
@@ -354,29 +357,6 @@ impl Draft {
             levels: None,
             even: BTreeSet::new(),
         }
-    }
-
-    /// A hole goes through, though nothing beside its size says so. `noted`: the note ALL HOLES THROUGH answers for it.
-    fn takes(&mut self, noted: bool, told: String) {
-        let all = if noted {
-            &mut self.noted
-        } else {
-            &mut self.assumed
-        };
-        if !all.contains(&told) {
-            all.push(told);
-        }
-    }
-
-    /// Keeps the last floor when it is that of a hole whose note says how deep it is: the axis, and how far along it on the page.
-    fn noted(&mut self, views: &[page::View], given: &Given, floors: &[explain::Floor]) {
-        let floor = floors.last().filter(|_| given.depth.is_some());
-        self.deep.extend(floor.and_then(|f| f.on_page(views)));
-    }
-
-    /// What was taken for the holes, asked about or not: unseen.rs looks for what speaks against each of them.
-    fn taken(&self) -> Vec<String> {
-        [self.assumed.as_slice(), &self.noted].concat()
     }
 
     /// The sizes that stand in a formula of the steps.

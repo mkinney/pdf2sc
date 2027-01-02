@@ -1,0 +1,1 @@
+- A picture of a round part beside its views is left out and named also when its ellipses are drawn in very short strokes, when a size of a view stands near it, or when it is in line with a view by chance ([#637](https://github.com/mkinney/pdf2sc/issues/637)); before, such a sheet was often a question, or its part began with `CHECK: `.

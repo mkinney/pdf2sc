@@ -5,6 +5,7 @@
 mod common;
 
 use common::sheet::{Drawing, across, box_of, down, ring};
+use pdf2sc_plugin::build::small_sides::small;
 use pdf2sc_plugin::file::read;
 use pdf2sc_plugin::kept::Kept;
 use pdf2sc_plugin::sketches::Sketches;
@@ -55,6 +56,69 @@ fn a_picture_of_a_round_part_is_left_out_and_named() {
     let alone = told(&ring(None));
     assert!(alone.starts_with("Will be built: "), "{alone}");
     let text = told(&with(&aslant()));
+    assert!(text.starts_with("Will be built: "), "{text}");
+    assert!(text.contains(LEFT_OUT), "{text}");
+}
+
+/// The same in so many steps, each rounded as a file has it, in the other order, and every third one the other way round.
+fn fine(x: f64, y: f64, long: f64, short: f64, turn: f64, many: u32) -> Vec<[f64; 4]> {
+    let at = |i: u32| {
+        let t = f64::from(i % many) * std::f64::consts::TAU / f64::from(many);
+        let (a, b) = (long * t.cos(), short * t.sin());
+        let (c, s) = (turn.cos(), turn.sin());
+        [x + a * c - b * s, y + a * s + b * c].map(|v| (v * 1000.0).round() / 1000.0)
+    };
+    let step = |i: u32| {
+        let (a, b) = if i.is_multiple_of(3) {
+            (at(i + 1), at(i))
+        } else {
+            (at(i), at(i + 1))
+        };
+        [a[0], a[1], b[0], b[1]]
+    };
+    (0..many).rev().map(step).collect()
+}
+
+#[test]
+fn a_picture_in_very_short_strokes_is_known_too() {
+    for (many, turn) in [(128, 0.5), (256, 0.0), (400, 2.1)] {
+        let [a, b] = [25.0 * f64::cos(turn), 25.0 * f64::sin(turn)];
+        let text = told(&with(&[
+            fine(300.0, 480.0, 50.0, 30.0, turn, many),
+            fine(300.0 - a, 480.0 - b, 5.0, 3.0, turn, many),
+            fine(300.0 + a, 480.0 + b, 5.0, 3.0, turn, many),
+        ]));
+        assert!(text.starts_with("Will be built: "), "{many}: {text}");
+        assert!(text.contains(LEFT_OUT), "{many}: {text}");
+    }
+    // One alone can still be the form of a part.
+    let text = told(&with(&[fine(300.0, 480.0, 50.0, 30.0, 0.5, 256)]));
+    assert!(text.starts_with("The part cannot be built: "), "{text}");
+    assert!(!text.contains(LEFT_OUT), "{text}");
+}
+
+#[test]
+fn the_steps_of_a_picture_are_no_small_sides() {
+    // A pin that stands, seen from above its end: each ellipse lies level, and its flattest steps rise by less than half a point.
+    let low = ellipse(300.0, 530.0, 40.0, 24.0, 0.0);
+    let mut pin = ellipse(300.0, 480.0, 40.0, 24.0, 0.0);
+    pin.extend(low.into_iter().filter(|l| l[1].min(l[3]) > 529.9));
+    pin.extend([260.0, 340.0].map(|x| [x, 480.0, x, 530.0]));
+    let d = with(&[pin]);
+    let text = told(&d);
+    assert!(text.contains(LEFT_OUT), "{text}");
+    let file = read(d.file().to_string().as_bytes()).ok().unwrap();
+    assert!(small(&file).is_none());
+}
+
+#[test]
+fn a_picture_in_line_with_the_middle_of_a_round_view_is_one() {
+    // Below the end view, whose middle is at 440, and much narrower than it.
+    let text = told(&with(&[
+        ellipse(440.0, 480.0, 50.0, 30.0, 0.5),
+        ellipse(415.0, 466.0, 5.0, 3.0, 0.5),
+        ellipse(465.0, 494.0, 5.0, 3.0, 0.5),
+    ]));
     assert!(text.starts_with("Will be built: "), "{text}");
     assert!(text.contains(LEFT_OUT), "{text}");
 }

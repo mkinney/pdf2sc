@@ -220,6 +220,9 @@ mod unit_tests;
 #[cfg(test)]
 mod unit_word_tests;
 mod unread;
+mod usual_way;
+#[cfg(test)]
+mod usual_way_tests;
 mod volume;
 mod want;
 #[cfg(test)]

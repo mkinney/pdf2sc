@@ -1,0 +1,1 @@
+- In a picture, a fraction with a level bar and the whole number before it are read as one number (`1 3/4`, `1-3/4`) where nothing was read, or only one digit of it. Each has a mark, as every number that is read that way (#491).

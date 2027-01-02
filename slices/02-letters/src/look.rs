@@ -32,9 +32,14 @@ impl Ink<'_> {
         corners.fold(all, |a, p| a.with(frame.of(*p), 0.0))
     }
 
-    /// Painted through `map`, which leads from the page into the picture.
+    /// Painted through `map`, which leads from the page into the picture of one sign.
     pub fn picture(&self, map: &Map) -> Grid {
-        let mut grid = Grid::new(SIDE, SIDE);
+        self.painted(map, SIDE, SIDE)
+    }
+
+    /// The same into a picture of another size.
+    pub fn painted(&self, map: &Map, w: usize, h: usize) -> Grid {
+        let mut grid = Grid::new(w, h);
         let on = |points: &[Point]| points.iter().map(|p| map.of(*p)).collect::<Vec<_>>();
         for s in &self.strokes {
             grid.stroke(&on(&s.points), (s.pen * map.scale() / 2.0).max(THINNEST));
@@ -42,7 +47,7 @@ impl Ink<'_> {
         // Each shape by itself: where two lie over each other there is ink, whichever way round they run.
         for shape in &self.shapes {
             let rings: Vec<Vec<Point>> = shape.iter().map(|ring| on(ring)).collect();
-            let mut one = Grid::new(SIDE, SIDE);
+            let mut one = Grid::new(w, h);
             one.fill(&rings);
             grid.v
                 .iter_mut()

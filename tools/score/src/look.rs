@@ -247,15 +247,22 @@ fn settle(case: &Case) -> Said {
 fn settled_by_lines(case: &Case) -> Said {
     Ok(match from_file(case.file()?) {
         Ok(made) => {
-            let named = |w: &&str| {
-                made.assumed
-                    .iter()
-                    .any(|t| t.contains(&format!("in {w}-angle")))
+            // What was assumed stands before the colon; what would be so in the other projection stands behind it.
+            let name = |w: &str| format!("{w}-angle projection, which the");
+            let its = |w: &str| {
+                let said = |t: &&String| t.split(':').next().is_some_and(|t| t.contains(&name(w)));
+                made.assumed.iter().find(said)
             };
             let said = case.projection.as_deref();
-            let by_lines = ["third", "first"].into_iter().find(|w| named(w));
+            let by_lines = ["third", "first"].into_iter().find(|w| its(w).is_some());
             match said.or(by_lines) {
-                Some(which) => vec![format!("projection {which}")],
+                Some(which) => {
+                    let mut out = vec![format!("projection {which}")];
+                    // Nothing on the sheet says it, and no line does: a guess (usual_way.rs).
+                    let guess = its(which).filter(|t| t.starts_with(&name(which)));
+                    out.extend(guess.map(|t| format!("marked {t}")));
+                    out
+                }
                 None => vec!["projection either".into()],
             }
         }

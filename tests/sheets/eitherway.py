@@ -104,6 +104,8 @@ def saddle(unit):
 SHAPES = {"groove": groove, "slanted": slanted, "even": even, "mirrored": mirrored, "beside": beside, "middle": middle, "cut": cut, "saddle": saddle}
 # Of these the report has to ask for the projection. Of a sheet with a section that is a rule: docs/decisions/201-always-a-file.md.
 ASKED = "mirrored", "beside", "cut", "saddle"
+# Without a section a sheet in inches is built as third angle, and says so (#636, usual.py).
+USUAL = "mirrored", "beside"
 # What the sheet does, and what has to come out.
 HOWS = {
     "fits": ("as it is drawn", "part"),
@@ -124,7 +126,9 @@ SHEETS = {f"{shape}-{unit}-{how}": (shape, unit, how) for shape in SHAPES for un
 
 
 def comes(name):
-    shape, _, how = SHEETS[name]
+    shape, unit, how = SHEETS[name]
+    if shape in USUAL and unit == "inch":
+        return "marked"
     return "question" if shape in ASKED and how != "uncut" else HOWS[how][1]
 
 
@@ -137,9 +141,16 @@ def asks(name):
     """Whether the question is the one about the projection. Of any other sheet the report has to name something else. None: it may be the one
     about the views, since a section in another scale has a size, or two of its ends are in line with another view."""
     shape, _, how = SHEETS[name]
+    if comes(name) == "marked":
+        return False
     if how.startswith("double-beside") or "-sized" in how:
         return None
     return shape in ASKED and how != "uncut"
+
+
+def may_be_wrong(name, seed):
+    """A sheet in first angle that is built as third angle: another part, and it has to be marked."""
+    return comes(name) == "marked" and seed % 2 == 1
 
 
 class Spoiled(View):

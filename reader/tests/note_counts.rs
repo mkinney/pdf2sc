@@ -59,6 +59,7 @@ fn the_count_of_the_hole_holds_for_each_row_that_says_more_about_it() {
         (vec![HOLE, "CSK \\33014 X 90\\260"], "Ø14"),
         (vec![HOLE, "\\33014 X 6 DEEP"], "Ø14"),
         (vec!["2X \\33014 X 6 DEEP", "\\3309 THRU"], "Ø9"),
+        (vec!["2X \\33014 X 6 DEEP", "\\3309 DURCH"], "Ø9"),
         (vec!["2X \\3309 REAM", "\\3308.7 DRILL"], "Ø8.7"),
         // A thread is the head.
         (vec!["2X M10X1.5 THRU", "C'BORE \\33014 X 6 DEEP"], "Ø14"),

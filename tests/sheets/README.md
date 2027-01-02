@@ -219,16 +219,7 @@ python3 -I tests/sheets/meeting.py slant-mm-drawn          # meeting-slant-mm-dr
 
 ## Sheets with a picture of a round part
 
-[round_pictures.py](round_pictures.py) makes sheets of a disc, a washer, a cap, a shaft and a bushing that have a picture of the part beside the views ([#637](https://github.com/mkinney/pdf2sc/issues/637)). Each circle is an ellipse there. The eye stands at a corner as most programs have it (`corner`), at a corner by chance (`aside`), or above the end, so that each ellipse lies level (`level`). Each ellipse is drawn as four curves (`curves`), as many short ones (`short`), as parts of circles (`arcs`), as one line of many steps (`steps`) or as single lines (`pieces`). The part has to come out, and the picture is named as left out.
-
-```sh
-python3 -I tests/sheets/round_pictures.py --list                  # the sheets, and what has to come out
-python3 -I tests/sheets/round_pictures.py cap-corner-short        # round-pictures-cap-corner-short-0.pdf and its two files, in target/sheets
-```
-
-The `shaft-round` sheets have no picture. The narrow end of the shaft is behind its flange, and its size stands at the dashed circle. That is a part when the circle has a dash pattern (`pattern`). When each dash is a line or a curve of its own in the pen of the sizes (`strokes`, `arcs`), most are still a question. In the two `-other` sheets the view from the side shows a wider step than the size says: always a question.
-
-[test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each of 30 sheets with SolidCraft: each part in each kind of line, from one of the three places.
+[round_pictures.py](round_pictures.py) makes sheets of round parts that have a picture of the part beside the views ([#637](https://github.com/mkinney/pdf2sc/issues/637)): [round-pictures.md](round-pictures.md) says which there are, and what has to come out.
 
 ## Sheets that leave hidden lines out
 
@@ -250,20 +241,7 @@ python3 -I tests/sheets/leftout.py plate-mm-none           # leftout-plate-mm-no
 
 ## Sheets with round bites at the rim
 
-[rims.py](rims.py) makes sheets of a turned part with a hub (`knob`) and of a round plate (`disc`) with 3, 4, 6 or 8 equal round bites around the rim, in mm and in inch ([#475](https://github.com/mkinney/pdf2sc/issues/475)). The note stands at one bite and says how many there are. The bites are arcs and no whole circles. `python3 -I tests/sheets/rims.py --list` names the sheets, and `rims.py knob-mm-8` makes one:
-
-| How | The sheet | What has to come out |
-|---|---|---|
-| none | as it is drawn | the part |
-| `rows` | the note has three rows, and its leader ends at the middle of a bite, beside the part | the part |
-| `behind` | one bite is not drawn in the view of the end | a question |
-| `larger` | one bite is a little larger | a question |
-| `off` | one bite stands a little off the circle | a question |
-| `aside` | one bite stands a little aside | a question |
-| `more` | the note says one more than there are | a question |
-| `ring` | as many holes as wide stand on a second circle | a question |
-
-Some `knob` sheets have as many whole holes between the bites and the hub: in one flange (`holes`, and `holes-bare` without any hidden line: the part), or before a second flange that the bites do not reach (`two`, with the walls of the holes drawn in both: the part; `two-bare`, where the holes can go through one flange or both: a question). [test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft. Of the 64 without whole holes that have to become a part, 4 are still a question: a short length between slashes, with its number in the line, is not read as one. Of the 24 with whole holes one is still a question: a round is not found where its size is marked.
+[rims.py](rims.py) makes sheets of a turned part and of a round plate with round bites at the rim ([#475](https://github.com/mkinney/pdf2sc/issues/475)): [rims.md](rims.md) says which there are, and what has to come out.
 
 ## Sheets that do not name their projection
 

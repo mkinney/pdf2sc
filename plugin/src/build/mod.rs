@@ -39,6 +39,7 @@ mod detail;
 mod diagonal;
 pub mod diameters;
 pub mod divided;
+mod draft_told;
 pub mod drawn_holes;
 mod drawn_turns;
 mod drill_points;
@@ -356,29 +357,6 @@ impl Draft {
             levels: None,
             even: BTreeSet::new(),
         }
-    }
-
-    /// A hole goes through, though nothing beside its size says so. `noted`: the note ALL HOLES THROUGH answers for it.
-    fn takes(&mut self, noted: bool, told: String) {
-        let all = if noted {
-            &mut self.noted
-        } else {
-            &mut self.assumed
-        };
-        if !all.contains(&told) {
-            all.push(told);
-        }
-    }
-
-    /// Keeps the last floor when it is that of a hole whose note says how deep it is: the axis, and how far along it on the page.
-    fn noted(&mut self, views: &[page::View], given: &Given, floors: &[explain::Floor]) {
-        let floor = floors.last().filter(|_| given.depth.is_some());
-        self.deep.extend(floor.and_then(|f| f.on_page(views)));
-    }
-
-    /// What was taken for the holes, asked about or not: unseen.rs looks for what speaks against each of them.
-    fn taken(&self) -> Vec<String> {
-        [self.assumed.as_slice(), &self.noted].concat()
     }
 
     /// The sizes that stand in a formula of the steps.

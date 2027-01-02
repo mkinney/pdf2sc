@@ -117,6 +117,7 @@ plugin/src/build/diagonal.rs	10
 plugin/src/build/diameters.rs	9
 plugin/src/build/divided.rs	5
 plugin/src/build/drawn_holes.rs	10
+plugin/src/build/draft_told.rs	road
 plugin/src/build/drawn_turns.rs	5
 plugin/src/build/drill_points.rs	9
 plugin/src/build/ends.rs	9
@@ -264,6 +265,7 @@ plugin/src/build/views.rs	5
 plugin/src/build/walls.rs	10b
 plugin/src/build/which_end.rs	8
 plugin/src/build/which_side.rs	8
+plugin/src/build/wide_view.rs	5
 plugin/src/build/windows.rs	10
 plugin/src/build/witnesses.rs	5
 plugin/src/build/work.rs	road
@@ -523,6 +525,7 @@ reader/src/sizes/sums.rs	4
 reader/src/sizes/swapped.rs	7
 reader/src/sizes/symbol.rs	5
 reader/src/sizes/symbol_alone.rs	5
+reader/src/sizes/symbol_limits.rs	5
 reader/src/sizes/symbol_pic.rs	5
 reader/src/sizes/synonyms.rs	4
 reader/src/sizes/threads.rs	4

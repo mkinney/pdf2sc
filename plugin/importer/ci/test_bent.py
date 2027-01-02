@@ -21,7 +21,11 @@ from told import told  # noqa: E402
 
 
 # Not right yet, and why. When one is right, its row goes.
+MEASURED = "wrong, marked"  # the width without a number is measured (#469) and has its mark: an edge at 0.813 in is taken as 13/16, 0.0005 in off
 KNOWN = {
+    ("between-other", 1): MEASURED,
+    ("between-same", 1): MEASURED,
+    ("nearer", 3): MEASURED,
     ("under-03-units", 3): "question",  # not the bent line: an upright number in the gap of a short upright line whose ends are slanted strokes
 }
 

@@ -1,0 +1,20 @@
+# The round is in the view from the right. Its centre lines are longer than the part.
+unit inch
+scale 80
+projection third
+box 100 200 120 260
+box 160 200 280 260
+round 200 240 8
+dashed 120 232 100 232
+dashed 120 248 100 248
+chain 88 240 132 240
+chain 148 240 292 240
+chain 200 188 200 272
+size length 1.5 160 200 280 200
+size length 0.75 160 200 160 260
+size length 0.25 100 200 120 200
+size diameter 0.2 at 200 240 8 THRU
+size length 0.5 160 240 200 240
+size length 0.25 200 240 200 260
+= kind block
+= box 38.1 19.05 6.35

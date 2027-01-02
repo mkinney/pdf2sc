@@ -1,0 +1,5 @@
+# Thin, short dashes of one length, as the file says it.
+box 100 100 300 220
+drawn thin 4,2 100 160 300 160
+which 198 160
+= kind 198 160 hidden

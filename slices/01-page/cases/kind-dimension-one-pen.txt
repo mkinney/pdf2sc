@@ -1,0 +1,6 @@
+# One pen for all, upright: its arrows say it.
+pens 0.7 0.7
+box 100 100 300 220
+dim 300 100 300 220 30 60
+which 330 130
+= kind 330 130 dimension

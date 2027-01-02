@@ -1,0 +1,5 @@
+# A thick whole line, beside a thin one.
+box 100 100 300 220
+thin 100 160 300 160
+which 200 100
+= kind 200 100 visible

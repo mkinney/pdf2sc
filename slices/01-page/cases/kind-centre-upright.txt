@@ -1,0 +1,5 @@
+# A centre line that stands: thin, long and short dashes by turns, longer than on a small sheet.
+box 100 100 300 220
+drawn thin 12,3,3,3 200 90 200 230
+which 200 159
+= kind 200 159 centre

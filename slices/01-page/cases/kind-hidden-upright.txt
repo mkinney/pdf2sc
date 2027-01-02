@@ -1,0 +1,5 @@
+# A hidden line that stands: thin, dashes of one length, longer than on a small sheet.
+box 100 100 300 220
+drawn thin 6,3 200 100 200 220
+which 200 157
+= kind 200 157 hidden

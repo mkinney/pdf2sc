@@ -1,0 +1,5 @@
+# Thin, with an arrow at each end and the number over it.
+box 100 100 300 220
+dim 100 220 300 220 30 100
+which 150 250
+= kind 150 250 dimension

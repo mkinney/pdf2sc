@@ -1,0 +1,7 @@
+# Strokes in the pen of the edges.
+pens 0.7 0.7
+box 100 100 300 220
+dim 100 220 300 220 30 100
+strokes edge 5,2.5 100 160 300 160
+which 200 160
+= kind 200 160 hidden

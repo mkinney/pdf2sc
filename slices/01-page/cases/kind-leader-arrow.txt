@@ -1,0 +1,9 @@
+# Thin and aslant, from the number to a hole, with an arrow.
+box 100 100 300 220
+round 200 160 15
+thin 210.6 149.4 250 110
+thin 250 110 262 110
+arrow 210.6 149.4 -1 1
+text 276 110 Ø30
+which 230 130
+= kind 230 130 leader

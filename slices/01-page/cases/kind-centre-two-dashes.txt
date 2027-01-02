@@ -1,0 +1,5 @@
+# A thin plate from its edge, and two strokes that run over it. The short one between them is not there: not sure.
+box 200 100 215 220
+strokes thin 12,3 194 160 221 160
+which 203 160
+= asked

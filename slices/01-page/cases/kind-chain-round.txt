@@ -1,0 +1,6 @@
+# Around a shaft, outside of its edge.
+round 200 160 30
+thin 200 120 200 200
+drawn edge 12,3,3,3 200 160 36
+which 235.5 165.97
+= kind 235.5 165.97 chain

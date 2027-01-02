@@ -1,0 +1,9 @@
+# It points at an edge from outside, for a round corner.
+path 285,100 100,100 100,220 300,220 300,115
+arc 285 115 15 270 90
+thin 295.6 104.4 320 80
+thin 320 80 332 80
+arrow 295.6 104.4 -1 1
+text 344 80 R15
+which 308 92
+= kind 308 92 leader

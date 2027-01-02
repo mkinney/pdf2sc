@@ -39,6 +39,8 @@ pub struct Page {
     pub alone_in_color: bool,
     /// How many lines of the sizes were told from the edges by their arrows, because one pen draws both (one_pen.rs).
     pub one_pen: usize,
+    /// Each stroke of a dashed line stays a line of its own: put together they gave no part (strokes.rs).
+    pub strokes_apart: bool,
     pub fills: Vec<Vec<Point>>,
     /// The boxes of small filled shapes with too many corners to be kept: a letter that is drawn is one.
     pub blots: Vec<[f64; 4]>,

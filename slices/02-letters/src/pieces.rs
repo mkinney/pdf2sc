@@ -8,7 +8,8 @@ use crate::blobs::Blobs;
 use crate::frame::{Frame, Span};
 use crate::heads::heads;
 use crate::ink::{Page, Refusal};
-use crate::through::{long, straight};
+use crate::short::among;
+use crate::through::{cap, long, straight};
 use pdf2sc_sheet::Point;
 
 /// Points: ink that is higher and wider than this is no letter (25 mm), unless the one who asks says that capitals are
@@ -46,17 +47,20 @@ pub struct Pieces {
     pub large: usize,
     /// The strokes that are lines of the drawing: too large for a letter, or straight and much longer than one.
     pub lines: Vec<usize>,
+    /// Those of them that are hardly longer than the signs that they cross.
+    pub short: Vec<usize>,
 }
 
-struct Mark {
+/// One stroke, or one outline of a filled shape. `reach`: half its pen.
+pub struct Mark {
     piece: Piece,
-    lines: Vec<Point>,
-    closed: bool,
-    reach: f64,
-    area: Span,
+    pub lines: Vec<Point>,
+    pub closed: bool,
+    pub reach: f64,
+    pub area: Span,
 }
 
-fn gap(a: &Span, b: &Span) -> f64 {
+pub fn gap(a: &Span, b: &Span) -> f64 {
     let [u, v] = a.shared(b);
     (-u).max(-v).max(0.0)
 }
@@ -94,8 +98,19 @@ fn sides(m: &Mark) -> impl Iterator<Item = [Point; 2]> + '_ {
     m.lines.windows(2).map(|w| [w[0], w[1]]).chain(last)
 }
 
+/// Does this stroke cross or touch the ink of the other mark?
+pub fn crosses(stroke: &Mark, other: &Mark) -> bool {
+    match other.closed {
+        true => {
+            sides(stroke).any(|s| sides(other).any(|t| cross(s, t)))
+                || inside(stroke.lines[0], &other.lines)
+        }
+        false => one(stroke, other),
+    }
+}
+
 /// Two marks are one piece: strokes that come near each other, outlines that cross or lie in each other.
-fn one(a: &Mark, b: &Mark) -> bool {
+pub fn one(a: &Mark, b: &Mark) -> bool {
     if a.closed != b.closed {
         return false;
     }
@@ -178,6 +193,19 @@ impl Pieces {
                 false => large += 1,
             }
         }
+        let mut short_lines: Vec<usize> = Vec::new();
+        if let Some(cap) = cap(page) {
+            let mut short = among(&marks, cap).into_iter();
+            marks.retain(|m| {
+                let line = short.next().unwrap_or(false);
+                if line {
+                    large += 1;
+                    lines.extend(&m.piece.strokes);
+                    short_lines.extend(&m.piece.strokes);
+                }
+                !line
+            });
+        }
         marks.sort_by(|a, b| a.area.u0.total_cmp(&b.area.u0));
         let mut parents: Vec<usize> = (0..marks.len()).collect();
         let (mut pairs, mut looks) = (0, 0);
@@ -247,6 +275,7 @@ impl Pieces {
             list: kept,
             large,
             lines,
+            short: short_lines,
         })
     }
 }

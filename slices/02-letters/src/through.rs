@@ -42,9 +42,14 @@ fn at_part(mut all: Vec<f64>, part: f64) -> Option<f64> {
     all.get((all.len() as f64 * part) as usize).copied()
 }
 
-/// Points: a straight stroke that is longer is a line of the drawing. From how high a capital is: the one who asks says
-/// so, or the texts that the file names, or the larger ones of the bent strokes that can be letters.
+/// Points: a straight stroke that is longer is a line of the drawing.
 pub fn long(page: &Page) -> f64 {
+    cap(page).map_or(f64::MAX, |cap| LONG * cap)
+}
+
+/// Points: how high a capital is. The one who asks says so, or the texts that the file names, or the larger ones of the
+/// bent strokes that can be letters.
+pub fn cap(page: &Page) -> Option<f64> {
     let named = || {
         let many = page.named.iter().filter(|n| n.letters.chars().count() > 1);
         let high = many.map(|n| (n.area.bottom - n.area.top).min(n.area.right - n.area.left));
@@ -65,8 +70,7 @@ pub fn long(page: &Page) -> f64 {
         (Some(a), Some(b)) => Some(a.max(b)),
         (a, b) => a.or(b),
     };
-    let cap = page.cap.or_else(larger);
-    cap.map_or(f64::MAX, |cap| LONG * cap)
+    page.cap.or_else(larger)
 }
 
 /// Does the line from `a` to `b` run through the box?

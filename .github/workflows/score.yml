@@ -5,9 +5,9 @@ name: Score
 on:
   push:
     branches: [main]
-    paths: &paths ["tools/score/**", "slices/**", "reader/**", "plugin/**", "sheet/**", "tests/sheets/**", "tests/meaning/**", ".github/workflows/score.yml"]
+    paths: ["tools/score/**", "slices/**", "reader/**", "plugin/**", "sheet/**", "tests/sheets/**", "tests/meaning/**", ".github/workflows/score.yml"]
   pull_request:
-    paths: *paths
+    paths: ["tools/score/**", "slices/**", "reader/**", "plugin/**", "sheet/**", "tests/sheets/**", "tests/meaning/**", ".github/workflows/score.yml"]
 permissions: {contents: read}
 concurrency:
   group: score-${{ github.event.pull_request.number || github.run_id }}

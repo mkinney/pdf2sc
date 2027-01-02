@@ -1,0 +1,6 @@
+# One pen for all: the two short dashes say it.
+pens 0.7 0.7
+box 100 100 300 220
+drawn edge 16,3,4,3,4,3 300 130 420 130
+which 374 130
+= kind 374 130 phantom

@@ -1,0 +1,6 @@
+# The arrows touch two edges of the view itself.
+box 100 200 220 260
+thin 100 230 220 230
+arrow 100 230 -1 0
+arrow 220 230 1 0
+= length 100 230 220 230

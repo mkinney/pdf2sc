@@ -2,7 +2,7 @@
 //! Provenance: port of `projection` in `web/page/linework.js`, of this repository; the symbol is new here, and so are the short
 //! forms 1ST ANGLE and 3RD ANGLE and the German name with its number (#311).
 
-use super::symbol::symbol;
+use super::symbol::{is_like_first, symbol};
 use crate::Page;
 
 const WAYS: [&str; 2] = ["third", "first"];
@@ -57,6 +57,16 @@ impl Page {
             [false, true] => Some("first"),
             [true, true] => None,
             [false, false] => symbol(self),
+        }
+    }
+
+    /// Can the sheet be in first angle, though `projection` gives no answer: its words name both, or no word names either and something
+    /// is drawn like the symbol for the first angle that `symbol` does not accept?
+    pub fn doubts_projection(&self) -> bool {
+        match self.projections().map(|texts| !texts.is_empty()) {
+            [true, true] => true,
+            [false, false] => symbol(self).is_none() && is_like_first(self),
+            _ => false,
         }
     }
 

@@ -1,0 +1,6 @@
+# One arrow that points at a face from outside marks no two places.
+box 100 200 220 260
+thin 220 230 260 190
+thin 260 190 280 190
+arrow 220 230 -1 1
+= none length

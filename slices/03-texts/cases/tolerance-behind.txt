@@ -1,0 +1,5 @@
+# The tolerance stands a little behind its number.
+text 200 100 25.4
+text 228 100 ±0.1
+thin 150 106 250 106
+= with 25.4 tolerance 0.1 -0.1

@@ -166,6 +166,8 @@ pub mod saved;
 mod saved_circles_tests;
 #[cfg(test)]
 mod saved_tests;
+#[cfg(feature = "score")]
+pub mod score;
 mod second;
 mod several;
 #[cfg(test)]
@@ -218,6 +220,9 @@ mod unit_tests;
 #[cfg(test)]
 mod unit_word_tests;
 mod unread;
+mod usual_way;
+#[cfg(test)]
+mod usual_way_tests;
 mod volume;
 mod want;
 #[cfg(test)]

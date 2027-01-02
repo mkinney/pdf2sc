@@ -1,0 +1,3 @@
+# Width 0 is the thinnest line that a printer can draw, and it is there.
+pdf 0 w 100 300 m 300 300 l S
+= line 100 100 300 100 * none

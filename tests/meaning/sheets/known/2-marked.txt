@@ -5,6 +5,7 @@
 why: 2X .500 alone. Only a drawing can show that it is a count and no slot of 2 by .500.
 repair: none in the reader: the check in times.rs stays (see ../../known/4-needless.txt). A person decides whether the table should want the mark.
 marked | counts.txt | 2X .500
+marked | counts.txt | 6X 14
 
 == A count as a text of its own
 why: 4X above its size, or 4 PLACES and 4 HOLES behind it: the count is taken, and marked as taken. With nothing else near there is one way to join them.
@@ -22,6 +23,7 @@ marked | counts.txt | Ø.250 // behind 4 PL
 marked | counts.txt | Ø8 // behind 3 HOLES EQ SP
 marked | counts.txt | Ø.250 // behind (4) HOLES
 marked | counts.txt | Ø.250 // behind (4)
+marked | counts.txt | Ø11, 5 HOLES
 
 == A thickness is only a number among words
 why: The reader has no thickness. 1/4 THK gives a length that is a size only at a line, and then with a mark.

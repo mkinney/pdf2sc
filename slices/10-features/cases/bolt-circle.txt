@@ -1,0 +1,21 @@
+# Four holes on a circle around the middle of a disc.
+scale 2
+projection third
+round 160 230 50
+round 195 230 5
+round 125 230 5
+round 160 265 5
+round 160 195 5
+round 160 230 35 chain
+box 260 180 270 280
+dashed 260 190 270 190
+dashed 260 200 270 200
+dashed 260 225 270 225
+dashed 260 235 270 235
+dashed 260 260 270 260
+dashed 260 270 270 270
+size diameter 50 at 160 230 50
+size diameter 35 at 160 230 35
+size diameter 5 at 195 230 5 x4 THRU
+size length 5 260 180 270 180
+= volume 9425

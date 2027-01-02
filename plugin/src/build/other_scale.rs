@@ -67,7 +67,8 @@ pub fn lent(
 mod tests {
     use super::*;
     use crate::build::Given;
-    use crate::build::page::Role;
+    use crate::build::one_scale::Half;
+    use crate::build::page::{Role, near};
     use crate::build::sure_scale::{borrowed, scale_of};
     use crate::build::true_scale::LIMIT;
     use crate::file::Kind;
@@ -103,6 +104,37 @@ mod tests {
         let wide = size(0, 100.0, [[x, y], [x + 100.0, y]]);
         let high = size(1, 50.0, [[x, y], [x, y + 50.0]]);
         scale_of(view, &[&wide, &high], LIMIT)
+    }
+
+    /// 1.008 mm for a point: 101, 71, 40, 60 and 50 fit one scale only when each can be off by half a mm.
+    #[test]
+    fn what_is_measured_by_rounded_whole_numbers_can_be_off_by_their_rounding() {
+        let lines = [0.0, 40.0, 70.0, 100.0].map(|x| ([x, 0.0], [x, 50.0]));
+        let ends = [0.0, 50.0].map(|y| ([0.0, y], [100.0, y]));
+        let v = View::new([&lines[..], &ends[..]].concat(), &[]);
+        let size = |mm: f64, a, b| Given {
+            value: mm,
+            points: vec![a, b],
+            half: Half {
+                sure: 0.0,
+                most: 0.5,
+            },
+            ..Given::new(mm as usize, Kind::Length)
+        };
+        let across = |mm, from, to| size(mm, [from, -5.0], [to, -5.0]);
+        let sizes = [
+            across(101.0, 0.0, 100.0),
+            across(71.0, 0.0, 70.0),
+            across(40.0, 0.0, 40.0),
+            across(60.0, 40.0, 100.0),
+            size(50.0, [-9.0, 0.0], [-9.0, 50.0]),
+        ];
+        let Scale::Sure(s) = scale_of(&v, &sizes.iter().collect::<Vec<_>>(), 0.2) else {
+            panic!("one scale fits all");
+        };
+        // 0.3 mm from the lines, and a quarter of a mm because 101 can be 100.5.
+        let [mm, off] = s.measure(0, 50.0);
+        assert!(near(mm, 50.4, off) && off > 0.5, "{mm} {off}");
     }
 
     #[test]

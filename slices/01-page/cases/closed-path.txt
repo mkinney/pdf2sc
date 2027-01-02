@@ -1,0 +1,5 @@
+# The path is closed by its last word, without a line to the start.
+pdf 1 w 100 100 m 200 100 l 200 200 l h S
+= line 100 300 200 300 1 none
+= line 200 300 200 200 1 none
+= line 200 200 100 300 1 none

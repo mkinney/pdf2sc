@@ -1,0 +1,11 @@
+# The two dashed lines of a hole, and the arrows at them.
+box 100 200 220 260
+dashed 100 220 220 220
+dashed 100 240 220 240
+thin 222 220 255 220
+thin 222 240 255 240
+thin 250 200 250 220
+thin 250 240 250 260
+arrow 250 220 0 1
+arrow 250 240 0 -1
+= length 250 220 250 240

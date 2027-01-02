@@ -1,0 +1,7 @@
+# The same, from below to above.
+thin 60 200 95 200
+thin 60 260 95 260
+thin 65 200 65 260
+arrow 65 200 0 -1
+arrow 65 260 0 1
+= length 65 200 65 260

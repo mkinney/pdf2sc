@@ -1,0 +1,10 @@
+# 45 from the flat end to the middle of the round one, and R12: 45 + 12 = 57 long, 2 x 12 wide.
+scale 2
+projection third
+path 190,206 100,206 100,254 190,254
+arc 190 230 24 270 180
+box 250 206 262 254
+size length 45 100 230 190 230
+size radius 12 at 190 230 24
+size length 6 250 206 262 206
+= box 57 24 6

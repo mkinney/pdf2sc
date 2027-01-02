@@ -1,0 +1,19 @@
+# The slot with round ends, and nobody says how deep it is: that has to be marked, or asked.
+scale 3
+projection third
+box 100 200 280 260
+edge 160 221 220 221
+edge 160 239 220 239
+arc 220 230 9 270 180
+arc 160 230 9 90 180
+round 350 230 30
+chain 90 230 290 230
+dashed 321.38 221 330.5 221
+dashed 321.38 239 330.5 239
+dashed 330.5 221 330.5 239
+size length 60 100 260 280 260
+size diameter 20 at 350 230 30
+size length 20 160 230 220 230
+size length 6 190 221 190 239
+size length 20 100 230 160 230
+= asked volume

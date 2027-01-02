@@ -166,3 +166,21 @@ L=120 | mm | size | len 120 | taken | a name and its value
 45° ±30' | mm | angle | ang 45 tol 0.5 -0.5 | taken | its tolerance in minutes
 120° INCL | inch | angle | ang 120 | marked | from side to side of a cone
 400° | mm | angle | ? | asked | more than a full turn
+
+# --- fractions that no inch scale has: the lower number is 2, 4, 8, 16, 32 or 64
+3/13 | inch | size | ? | asked | thirteenths: one of the digits was read wrong
+5/24 | inch | size | ? | asked | 24 is no half of a half
+11/16 | inch | size | len 0.6875 | taken | look-alike: sixteenths
+
+# --- an R without a number: a full half circle, half as large as the slot is wide
+R | mm | none | ? | asked | the end of a slot: the width says how large
+2X R | inch | none | ? | asked | both ends of a slot; the 2 is their count and no radius
+
+# --- a number that is not drawn to scale is true all the same
+120 // above NTS | mm | size | len 120 | marked | the word is for this size alone; its line has another length, so it needs a look
+120 NTS | mm | size | len 120 | marked | in one row
+
+# --- a word for the work at a size changes no shape
+GRIND Ø22 | mm | size | dia 22 | taken | how the face is made
+Ø22 GRIND | mm | size | dia 22 | taken | the word last
+TURN Ø34 | mm | size | dia 34 | taken | how the face is made

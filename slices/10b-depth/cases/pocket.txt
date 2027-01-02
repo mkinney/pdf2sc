@@ -1,0 +1,22 @@
+# A square pocket, 8 deep.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+box 120 220 180 250
+dashed 260 220 276 220
+dashed 260 250 276 250
+dashed 276 220 276 250
+dashed 120 160 120 144
+dashed 180 160 180 144
+dashed 120 144 180 144
+size length 30 120 220 180 220
+size length 15 120 220 120 250
+size length 10 100 250 120 250
+size length 5 120 250 120 260
+size length 8 260 250 276 250
+= volume 32400

@@ -1,0 +1,23 @@
+# A hole through, its wide end 4 deep. The depth is not that of the hole.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 280 260
+round 140 240 8
+round 140 240 14
+dashed 260 226 268 226
+dashed 260 254 268 254
+dashed 268 226 268 254
+dashed 268 232 280 232
+dashed 268 248 280 248
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 10 260 200 280 200
+size diameter 8 at 140 240 8 THRU
+size diameter 14 at 140 240 14 counterbore
+size depth 4 of 5
+size length 20 100 240 140 240
+size length 10 140 240 140 260
+= deep 8 through
+= deep 14 4
+= volume 17083

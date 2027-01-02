@@ -2,68 +2,14 @@
 //! arcs, acute cone corners trimmed by thinning, and tiny narrow ends split by a centre line or rounded into an arc.
 //! Provenance: original code; plane geometry.
 
-use super::symbol::{CROWD, Circle, ENDS, FAR, MOST, RADII, SLENDER, WIDE, cross, dot, sub};
+use super::symbol::{CROWD, Circle, ENDS, FAR, MOST, RADII, cross, dot, sub};
+use super::symbol_limits::Limits;
 use crate::Page;
 use crate::shapes::{Arc, Point, distance};
 use std::f64::consts::{PI, TAU};
 
 /// A circle with so many gaps is in dashes, or not whole: both are no symbol.
 const GAPS: usize = 1;
-
-/// Geometric limits derived from how sure the lines of the page are: exact PDF constants when `traced` is false,
-/// or scaled from `Page::quality` on a traced picture.
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct Limits {
-    pub traced: bool,
-    pub pos: f64,
-    pub circle: f64,
-    pub corner: f64,
-    pub skew: f64,
-    pub turn: f64,
-    pub pixel: f64,
-}
-
-impl Limits {
-    pub fn of(page: &Page) -> Self {
-        let Some(q) = page.quality else {
-            return Self {
-                traced: false,
-                pos: 0.3,
-                circle: 0.1,
-                corner: 0.3,
-                skew: 0.0,
-                turn: 0.0,
-                pixel: 0.0,
-            };
-        };
-        let unc = q.pixel.max(q.blur) + q.fit;
-        let skew = q.skew.clamp(-0.06, 0.06);
-        Self {
-            traced: true,
-            pos: (0.3 + 0.9 * unc).min(1.5),
-            circle: (0.1 + 0.8 * unc).min(1.1),
-            corner: (0.3 + 3.6 * unc).min(3.2),
-            skew,
-            turn: skew.abs() + (0.016 * unc).min(0.015),
-            pixel: q.pixel,
-        }
-    }
-
-    /// Two circles, or two of their middles, are one when they are nearer than this.
-    pub fn slip(self, radius: f64) -> f64 {
-        self.circle + 0.03 * radius
-    }
-
-    /// Unit vectors `(along, across)` for sheet axis `k` (0 = horizontal, 1 = vertical), rotated by `skew`.
-    pub fn frame(self, k: usize) -> (Point, Point) {
-        let (s, c) = self.skew.sin_cos();
-        if k == 0 {
-            ([c, s], [-s, c])
-        } else {
-            ([-s, c], [c, s])
-        }
-    }
-}
 
 /// Angular union (in radians) of intervals `[a, b]` on `[0, TAU)`.
 pub(super) fn covered(intervals: &[(f64, f64)]) -> f64 {
@@ -337,10 +283,10 @@ pub(super) fn tiny_narrow(
             let span_n = (v(hi) - v(lo)).abs();
             let mid = (v(lo) + v(hi)) / 2.0;
             if mid.abs() >= limits.pos + 0.05 * radii[1]
-                || (span_n - 2.0 * radii[0]).abs() >= limits.pos + WIDE * 2.0 * radii[0]
+                || (span_n - 2.0 * radii[0]).abs() >= limits.pos + limits.wide * 2.0 * radii[0]
                 || !(radii[1]..FAR * radii[1]).contains(&un.abs())
                 || span_n >= 0.95 * span_w
-                || len <= SLENDER * (span_w - span_n) / 2.0
+                || len <= limits.slender * (span_w - span_n) / 2.0
             {
                 continue;
             }

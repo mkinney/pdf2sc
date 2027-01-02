@@ -109,3 +109,11 @@ AS CAST 3 PLACES | mm | stock | - | ignored | where it stays raw
 CAST NO. 45 | mm | stock | - | ignored | look-alike: the number of a casting
 GRAIN DIRECTION // below 40 | mm | stock | len 40 | taken | a word above a size
 HEAT NO. 5512 | inch | stock | - | ignored | the number of a melt
+
+# --- the thickness of every wall
+WALLS 2.5 THK | mm | stock | len 2.5 | taken | each wall of a hollow part, and not the whole part
+ALL WALLS .06 | inch | stock | len 0.06 | taken | the same without THK
+
+# --- names of sizes and of materials
+BOARD SIZES ARE NOMINAL | inch | stock | - | ignored | the sizes of boards are names; there is no number in it
+MATERIAL 6 mm RUBBER | inch | stock | len 6 mm | marked | the thickness has its own unit: not 6 inches

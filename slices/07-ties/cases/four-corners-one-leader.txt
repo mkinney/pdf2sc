@@ -1,0 +1,14 @@
+# Four times: one line points to one of the four round corners.
+edge 112 200 208 200
+edge 220 212 220 248
+edge 208 260 112 260
+edge 100 248 100 212
+arc 112 212 12 180 90
+arc 208 212 12 270 90
+arc 208 248 12 0 90
+arc 112 248 12 90 90
+thin 216.5 203.5 250 170
+thin 250 170 270 170
+arrow 216.5 203.5 -1 1
+text 290 173 4X R8
+= tie R8 round 208 212 12

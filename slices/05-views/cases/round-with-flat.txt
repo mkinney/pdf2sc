@@ -1,0 +1,4 @@
+# An outline of an arc and a line is one view.
+arc 160 230 30 30 300
+edge 185.98 245 185.98 215
+= view 130 200 185.98 260 *

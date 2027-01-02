@@ -1,0 +1,8 @@
+# Short aslant strokes in place of arrows, as buildings are drawn.
+thin 100 260 100 295
+thin 220 260 220 295
+thin 96 290 224 290
+thin 96 294 104 286
+thin 216 294 224 286
+text 160 284 120
+= length 100 290 220 290

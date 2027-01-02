@@ -5,7 +5,7 @@
 use crate::blobs::{Blob, Run, hung};
 use crate::lines::{ACROSS, BACK, DOWN, INK, Plane, take_out};
 use crate::mend::{put_back, without_crumbs};
-use crate::short::{SHORT, Seen, aslant, is_line};
+use crate::short::{Bars, SHORT, Seen, aslant, is_bar, is_line};
 
 /// A line is thinner than this part of a capital.
 const THICK: f64 = 0.3;
@@ -16,6 +16,8 @@ const LEAST: f64 = 16.0;
 struct Rest {
     /// Each blob that is left, and whether the line was taken out of its ink. None: the blob was a bar.
     list: Vec<(Blob, bool)>,
+    /// The line has the form of the bar of a fraction.
+    bar: bool,
     /// The pixels of the line that were not put back, with the way in which it runs, as a flag of `lines`.
     gone: Vec<([usize; 2], u8)>,
 }
@@ -91,24 +93,27 @@ fn out_of(blob: &Blob, boxes: &[[u32; 4]], cap: f64) -> Option<Rest> {
     });
     let gone = gone.map(|i| ([i % w + x0 as usize, i / w + y0 as usize], flag));
     Some(Rest {
+        bar: is_bar(&line, &crossed, &others, cap),
         gone: gone.collect(),
         list: list.into_iter().map(moved).collect(),
     })
 }
 
-/// The blobs of a picture of `w` by `h` pixels without the short lines in them, and for each whether a line was taken out
-/// of its ink.
+/// The blobs of a picture of `w` by `h` pixels without the short lines in them, for each whether a line was taken out of its
+/// ink, and whether one of these lines has the form of the bar of a fraction. `bars`: what becomes of such a one.
 pub fn out_of_all(
     list: Vec<Blob>,
     torn: Vec<bool>,
     plane: &mut Plane,
     (w, h): (usize, usize),
-    cap: f64,
-) -> (Vec<Blob>, Vec<bool>) {
-    let (mut blobs, mut cut) = (Vec::new(), Vec::new());
+    (cap, bars): (f64, Bars),
+) -> (Vec<Blob>, Vec<bool>, bool) {
+    let (mut blobs, mut cut, mut bar) = (Vec::new(), Vec::new(), false);
     let boxes: Vec<[u32; 4]> = list.iter().map(Blob::sides).collect();
     for (blob, torn) in list.into_iter().zip(torn) {
-        let Some(rest) = out_of(&blob, &boxes, cap) else {
+        let rest = out_of(&blob, &boxes, cap);
+        bar |= rest.as_ref().is_some_and(|r| r.bar);
+        let Some(rest) = rest.filter(|r| !(r.bar && bars == Bars::Kept)) else {
             blobs.push(blob);
             cut.push(torn);
             continue;
@@ -124,7 +129,7 @@ pub fn out_of_all(
             cut.push(torn || by_line);
         }
     }
-    (blobs, cut)
+    (blobs, cut, bar)
 }
 
 #[cfg(test)]
@@ -146,7 +151,8 @@ mod tests {
         };
         let all = hung(160, 120, &is_ink);
         let (torn, mut plane) = (vec![false; all.len()], Plane::default());
-        let (list, torn) = out_of_all(all, torn, &mut plane, (160, 120), 40.0);
+        let by = (40.0, Bars::Out);
+        let (list, torn, _) = out_of_all(all, torn, &mut plane, (160, 120), by);
         (list, torn, plane)
     }
 

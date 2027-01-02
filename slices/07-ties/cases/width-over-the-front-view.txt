@@ -1,0 +1,10 @@
+# The width stands between two views: its helper lines come from the lower one.
+box 100 100 240 140
+box 100 200 240 260
+thin 100 198 100 165
+thin 240 198 240 165
+thin 100 170 240 170
+arrow 100 170 -1 0
+arrow 240 170 1 0
+text 170 165 70
+= tie 70 100 170 240 170

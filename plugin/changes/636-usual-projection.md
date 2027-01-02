@@ -1,0 +1,1 @@
+- Builds a PDF in inches that does not say first or third angle, and whose lines fit both, in third angle, as is usual in the US ([#636](https://github.com/mkinney/pdf2sc/issues/636)); before, there was no part. The name begins with `CHECK:`, and the report and the parameter `drawing_projection` say what was assumed.

@@ -1,0 +1,10 @@
+# The sign for third angle, drawn as thick as the part: no second part.
+projection third
+box 100 200 220 260
+box 260 200 300 260
+round 500 350 10
+round 500 350 5
+shape 520,345 545,340 545,360 520,355
+= view 100 200 220 260 front
+= view 260 200 300 260 right
+= parts one

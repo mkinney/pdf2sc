@@ -217,6 +217,10 @@ python3 -I tests/sheets/meeting.py slant-mm-drawn          # meeting-slant-mm-dr
 
 [test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft.
 
+## Sheets with a picture of a round part
+
+[round_pictures.py](round_pictures.py) makes sheets of round parts that have a picture of the part beside the views ([#637](https://github.com/mkinney/pdf2sc/issues/637)): [round-pictures.md](round-pictures.md) says which there are, and what has to come out.
+
 ## Sheets that leave hidden lines out
 
 [leftout.py](leftout.py) makes sheets of a turned part with a blind bore from the back (`shaft`) and of a plate with a blind threaded hole, whose outside is a dashed circle (`plate`), in mm and in inch ([#374](https://github.com/mkinney/pdf2sc/issues/374)):
@@ -237,20 +241,7 @@ python3 -I tests/sheets/leftout.py plate-mm-none           # leftout-plate-mm-no
 
 ## Sheets with round bites at the rim
 
-[rims.py](rims.py) makes sheets of a turned part with a hub (`knob`) and of a round plate (`disc`) with 3, 4, 6 or 8 equal round bites around the rim, in mm and in inch ([#475](https://github.com/mkinney/pdf2sc/issues/475)). The note stands at one bite and says how many there are. The bites are arcs and no whole circles. `python3 -I tests/sheets/rims.py --list` names the sheets, and `rims.py knob-mm-8` makes one:
-
-| How | The sheet | What has to come out |
-|---|---|---|
-| none | as it is drawn | the part |
-| `rows` | the note has three rows, and its leader ends at the middle of a bite, beside the part | the part |
-| `behind` | one bite is not drawn in the view of the end | a question |
-| `larger` | one bite is a little larger | a question |
-| `off` | one bite stands a little off the circle | a question |
-| `aside` | one bite stands a little aside | a question |
-| `more` | the note says one more than there are | a question |
-| `ring` | as many holes as wide stand on a second circle | a question |
-
-Some `knob` sheets have as many whole holes between the bites and the hub: in one flange (`holes`, and `holes-bare` without any hidden line: the part), or before a second flange that the bites do not reach (`two`, with the walls of the holes drawn in both: the part; `two-bare`, where the holes can go through one flange or both: a question). [test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft. Of the 64 without whole holes that have to become a part, 4 are still a question: a short length between slashes, with its number in the line, is not read as one. Of the 24 with whole holes one is still a question: a round is not found where its size is marked.
+[rims.py](rims.py) makes sheets of a turned part and of a round plate with round bites at the rim ([#475](https://github.com/mkinney/pdf2sc/issues/475)): [rims.md](rims.md) says which there are, and what has to come out.
 
 ## Sheets that do not name their projection
 
@@ -263,14 +254,14 @@ python3 -I tests/sheets/eitherway.py groove-mm-fits        # eitherway-groove-mm
 
 | How | The sheet | What has to come out |
 |---|---|---|
-| `fits` | as it is drawn | the part; of `mirrored`, `beside`, `cut` and `saddle` the question about the projection |
+| `fits` | as it is drawn | the part; of `cut` and `saddle`, and of `mirrored` and `beside` in mm, the question about the projection. In inches `mirrored` and `beside` become a part in third angle with a mark at its projection ([usual.md](usual.md)) |
 | `neither` | one line of the view from the side is wrong, so neither projection fits | a question that says what does not fit |
 | `unsized` | the hole has no size | a question about the hole |
 | `behind` | the section does not show the step behind the cut (only `cut`) | the question about the projection |
 | `half-…`, `larger-…`, `double-…` | the section is 0.5, 1.5 or 2 times as large as the other views (only `saddle`). It stands `beside` the front view, `elsewhere` in line with nothing, or there with a size (`sized`); with `-bare` no view has hidden lines | a question, as if the section were a view |
 | `uncut` | the section is not there (only `saddle`) | the part: so it is the section that keeps the question |
 
-[test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft, and looks that `mirrored`, `beside`, `cut` and `saddle` are asked about their projection, and no other one. Where the section in another scale has a size, or is in line with a view by chance, the question can be about the views. One sheet of `slanted` is a question because the reader does not use its 12.
+[test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft, and looks that these sheets are asked about their projection, and no other one. Where the section in another scale has a size, or is in line with a view by chance, the question can be about the views. One sheet of `slanted` is a question because the reader does not use its 12.
 
 ## Sheets whose note is easily misread
 
@@ -380,7 +371,10 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [test_make.py](test_make.py), [test_judge.py](test_judge.py) | check the truth against arithmetic by hand, the labels against the sheet, and the judge with wrong and mirrored parts. `SEEDS=40 python3 tests/sheets/test_make.py` tries more looks than the 2 of a pull request; the daily run has 20 |
 | [causes.py](causes.py), [more_causes.py](more_causes.py), [test_causes.py](test_causes.py) | the sheets with one trouble each, and their test |
 | [middles.py](middles.py), [slips.py](slips.py), [chains.py](chains.py), [test_middles.py](test_middles.py), [test_slips.py](test_slips.py), [test_chains.py](test_chains.py) | the sheets with sizes to a middle line, those where one number is a little off its line, those with chain lines that no hole explains, and their tests: [middle-lines.md](middle-lines.md) |
+| [rounded.py](rounded.py) | the sheets whose numbers are rounded and whose lines are not: inches with 1 to 4 decimals and mm with 0 and 1, and the same with one size that is wrong by a few last decimals ([#641](https://github.com/mkinney/pdf2sc/issues/641)). The truth is the part that the numbers say. Their test is [test_rounded.py](../../plugin/importer/ci/test_rounded.py) |
 | [eitherway.py](eitherway.py), [test_eitherway.py](test_eitherway.py) | the sheets that do not name their projection, and their test |
+| [usual.py](usual.py), [test_usual.py](test_usual.py) | the sheets that are built in the usual projection, and their test |
+| [round_pictures.py](round_pictures.py), [test_round_pictures.py](test_round_pictures.py) | the sheets with a picture of a round part, or with a size at a dashed circle, and their test |
 | [leftout.py](leftout.py), [test_leftout.py](test_leftout.py) | the sheets that leave hidden lines out, and their test |
 | [missing.py](missing.py), [test_missing.py](test_missing.py) | the sheets on which one size is missing ([missing.md](missing.md): which there are, and what has to come out), and their test |
 | [rims.py](rims.py), [test_rims.py](test_rims.py) | the sheets with round bites at the rim, and their test |

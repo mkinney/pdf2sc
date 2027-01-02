@@ -1,0 +1,10 @@
+# 4130 is the name of a steel and no thickness. Nobody says how thick, and the row asks for it.
+text 450 40 THIRD ANGLE PROJECTION
+text 450 60 DIMENSIONS IN mm
+text 450 350 MATERIAL: 4130 STEEL PLATE
+box 100 200 260 270
+dim 100 270 260 270 25 80
+dim 100 200 100 270 -25 35
+= name none
+= row thick
+= no row 4130 mm

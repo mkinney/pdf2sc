@@ -1,0 +1,8 @@
+# The line with two arrows runs through the circle.
+round 160 230 50
+thin 110 230 145 230
+thin 175 230 210 230
+arrow 110 230 -1 0
+arrow 210 230 1 0
+text 160 233 Ø100
+= tie Ø100 round 160 230 50

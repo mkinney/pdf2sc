@@ -1,0 +1,5 @@
+# Two lines, one below the other, each with its number over it.
+dim 100 200 160 200 30 60
+dim 100 200 220 200 50 120
+= tie 60 100 230 160 230
+= tie 120 100 250 220 250

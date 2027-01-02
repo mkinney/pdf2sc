@@ -1,0 +1,4 @@
+# A bend or a mark in a thin line changes no view.
+box 100 200 220 260
+thin 140 200 140 260
+= view 100 200 220 260 *

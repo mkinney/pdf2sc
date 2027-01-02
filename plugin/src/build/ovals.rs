@@ -3,6 +3,7 @@
 //! disk only the near end is whole, and of the far one the part that the body does not hide. One alone can be an oval of the part.
 //! Provenance: original code; plane geometry, the middle form of an ellipse by least squares.
 
+use super::fine_steps::coarse;
 use super::heaps::Heap;
 use super::page::{Arc, Line, P, bounds, circle, dist};
 use std::collections::HashMap;
@@ -16,6 +17,8 @@ const BESIDE: (f64, f64) = (0.15, 0.005);
 const STEPS: usize = 12;
 /// The next step of a curve is not so many times as long as the one before.
 const LONGER: f64 = 3.0;
+/// Radians: a turn this small can be the rounding of the file.
+const STRAIGHT: f64 = 0.01;
 /// No part of a curve is followed farther than so many steps.
 const MOST_STEPS: usize = 64;
 /// So many steps are looked at in one shape. A chain that does not close is begun again at each of its steps, so a long one, or a file
@@ -28,6 +31,11 @@ const SEEN: f64 = 1.5;
 const FAR_STEPS: usize = 6;
 /// Points: a smaller curve fits a circle and an ellipse alike.
 const LEAST: f64 = 5.0;
+
+/// Points: middles that are less far apart are one. On a page that is looked at larger (small_sides.rs) they are further apart.
+fn apart(shape: &Heap) -> f64 {
+    (shape.size() / 75.0).max(1.0)
+}
 
 /// How flat it is, 1 for a circle, and the angle of its long way.
 type Oval = (f64, f64);
@@ -42,12 +50,14 @@ pub fn seen_aslant(shape: &Heap) -> bool {
         (a.0 - b.0).abs() < 0.08 && turn.min(PI - turn) < 0.1
     };
     (0..all.len()).any(|i| all[..i].iter().any(|b| alike(&all[i], b)))
-        || found.iter().any(|one| goes_on_behind(&mut steps, one))
+        || found
+            .iter()
+            .any(|one| goes_on_behind(&mut steps, one, apart(shape)))
 }
 
 /// Whether a part of another ellipse that is as flat and lies the same way is there, around another middle: the far end of a pin. When
 /// the plane is stretched until the whole one is a circle, that part is a round too. A round on paper is none then.
-fn goes_on_behind(steps: &mut Steps, (middle, (flat, turn)): &(P, Oval)) -> bool {
+fn goes_on_behind(steps: &mut Steps, (middle, (flat, turn)): &(P, Oval), least: f64) -> bool {
     let (c, s) = (turn.cos(), turn.sin());
     let stretched = |p: P| {
         let (x, y) = (p[0] - middle[0], p[1] - middle[1]);
@@ -105,7 +115,7 @@ fn goes_on_behind(steps: &mut Steps, (middle, (flat, turn)): &(P, Oval)) -> bool
         if is_curve
             && seen > SEEN
             && r * flat > LEAST
-            && other[0].hypot(other[1]) > 1.0
+            && other[0].hypot(other[1]) > least
             && round(&paper).is_none()
         {
             return true;
@@ -152,7 +162,7 @@ impl Steps {
         let mut out = Steps::default();
         let arcs = shape.arcs.iter().filter(|c| !c.whole());
         let lines = shape.lines.iter().copied();
-        for l in lines.chain(arcs.flat_map(Arc::pieces)) {
+        for l in coarse(lines.chain(arcs.flat_map(Arc::pieces)), shape.size()) {
             let same = |k: &Line| {
                 dist(k.0, l.0) < JOINT && dist(k.1, l.1) < JOINT
                     || dist(k.0, l.1) < JOINT && dist(k.1, l.0) < JOINT
@@ -183,7 +193,7 @@ fn ovals(shape: &Heap) -> Option<(Steps, Vec<(P, Oval)>)> {
         let way = around(&mut steps, &mut used, i)?;
         if !way.is_empty()
             && let Some((middle, oval)) = ellipse(&way)
-            && !found.iter().any(|(m, _)| dist(*m, middle) < 1.0)
+            && !found.iter().any(|(m, _)| dist(*m, middle) < apart(shape))
         {
             found.push((middle, oval));
         }
@@ -211,7 +221,8 @@ fn around(steps: &mut Steps, used: &mut [bool], first: usize) -> Option<Vec<P>> 
             let next = [far[0] - at[0], far[1] - at[1]];
             let cross = way[0] * next[1] - way[1] * next[0];
             let turn = cross.atan2(way[0] * next[0] + way[1] * next[1]);
-            (turn.abs() < 1.2 && turn * side >= 0.0).then_some((k, far, next, turn))
+            (turn.abs() < 1.2 && (turn * side >= 0.0 || turn.abs() < STRAIGHT))
+                .then_some((k, far, next, turn))
         };
         let next = near.into_iter().filter(|k| !used[*k]).filter_map(on);
         // The edge of a pin leaves the curve of its end without a turn. It is much longer than a step.
@@ -230,7 +241,7 @@ fn around(steps: &mut Steps, used: &mut [bool], first: usize) -> Option<Vec<P>> 
         out.push(at);
         (at, way) = (next.1, next.2);
         edges |= next.4;
-        if next.3.abs() > 0.01 {
+        if next.3.abs() > STRAIGHT {
             side = next.3;
         }
     }

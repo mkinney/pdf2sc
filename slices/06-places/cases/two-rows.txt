@@ -1,0 +1,12 @@
+# A short length and the whole one below it, from the same edge.
+thin 100 260 100 315
+thin 160 260 160 295
+thin 220 260 220 315
+thin 100 290 160 290
+thin 100 310 220 310
+arrow 100 290 -1 0
+arrow 160 290 1 0
+arrow 100 310 -1 0
+arrow 220 310 1 0
+= length 100 290 160 290
+= length 100 310 220 310

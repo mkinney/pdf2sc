@@ -1,7 +1,8 @@
 //! Can two circles and a cone be views of a part, or are they the symbol for the projection (#201)?
 //! Provenance: original code; plane geometry.
 
-use super::symbol::{Limits, MOST, dot, is_narrow_arc};
+use super::symbol::{MOST, dot, is_narrow_arc};
+use super::symbol_limits::Limits;
 use crate::shapes::{Arc, Point, distance};
 use crate::{Page, Text};
 

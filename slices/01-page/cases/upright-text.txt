@@ -1,0 +1,4 @@
+# It is read from below.
+pdf 0.5 w 20 20 m 60 20 l S
+pdf BT /F1 10 Tf 0 1 -1 0 100 300 Tm (25.4) Tj ET
+= text 100 100 25.4

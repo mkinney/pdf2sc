@@ -1,0 +1,14 @@
+# The step at the top is as deep as the whole block: no line in the view from above ends it.
+scale 2
+projection third
+shape 100,200 140,200 140,230 220,230 220,260 100,260
+box 260 200 300 260
+edge 260 230 300 230
+box 100 120 220 160
+edge 140 120 140 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 100 200 140 200
+size length 15 220 230 220 260
+size length 20 260 200 300 200
+= volume 24000

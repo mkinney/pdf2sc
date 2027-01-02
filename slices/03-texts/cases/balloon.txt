@@ -1,0 +1,6 @@
+# A number in a circle that a line leads to: the item of a list.
+round 200 100 10 thin
+text 200 100 3
+thin 207 107 250 150
+arrow 250 150 1 1
+= text letter 3

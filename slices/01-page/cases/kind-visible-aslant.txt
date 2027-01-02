@@ -1,0 +1,5 @@
+# The edge of a corner that is cut away.
+shape 100,100 270,100 300,130 300,220 100,220
+dim 100 220 300 220 30 100
+which 285 115
+= kind 285 115 visible

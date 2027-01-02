@@ -1,0 +1,10 @@
+# The sign for first angle, drawn as thick as the part: no second part.
+projection first
+box 100 200 220 260
+box 260 200 300 260
+shape 490,345 515,340 515,360 490,355
+round 540 350 10
+round 540 350 5
+= view 100 200 220 260 front
+= view 260 200 300 260 left
+= parts one

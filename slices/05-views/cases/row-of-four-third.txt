@@ -1,0 +1,13 @@
+# Left, front, right and behind in one row, in third angle. The view from above says which one is the front.
+projection third
+box 110 120 230 160
+box 40 200 80 260
+box 110 200 230 260
+box 260 200 300 260
+box 330 200 450 260
+= view 110 120 230 160 above
+= view 40 200 80 260 left
+= view 110 200 230 260 front
+= view 260 200 300 260 right
+= view 330 200 450 260 behind
+= parts one

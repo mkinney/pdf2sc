@@ -1,0 +1,7 @@
+# A disc from its face, and its edge beside it.
+projection third
+round 160 230 30
+box 240 200 260 260
+= view 130 200 190 260 *
+= view 240 200 260 260 *
+= parts one

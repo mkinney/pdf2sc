@@ -1,0 +1,8 @@
+# On this sheet the edge is as thin as a thin line elsewhere. What counts is that it is twice as thick as the others.
+pens 0.35 0.18
+box 100 100 300 220
+dim 100 220 300 220 30 100
+which 200 100
+which 150 250
+= kind 200 100 visible
+= kind 150 250 dimension

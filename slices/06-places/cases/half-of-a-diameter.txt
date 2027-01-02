@@ -1,0 +1,8 @@
+# Only one arrow: the line stops behind the middle line, and the other half of the diameter is not drawn.
+box 100 200 220 260
+chain 90 230 230 230
+thin 225 200 255 200
+thin 250 200 250 238
+arrow 250 200 0 -1
+upright 244 218 Ø60
+= length 250 200 250 260

@@ -1,0 +1,5 @@
+# Middle lines run over the edges of a view and make it no larger.
+box 100 200 220 260
+chain 90 230 230 230
+chain 160 190 160 270
+= view 100 200 220 260 *

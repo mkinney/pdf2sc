@@ -1,0 +1,7 @@
+# A bow with two arrows between two edges that meet at 100, 260: an angle of 45 degrees.
+edge 100 260 220 260
+edge 100 260 184.9 175.1
+arc 100 260 80 315 45 thin
+arrow 180 260 0 1
+arrow 156.6 203.4 -0.7 -0.7
+= angle 100 260

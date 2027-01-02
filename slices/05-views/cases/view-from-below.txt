@@ -1,0 +1,9 @@
+# In third angle a view below the front view is seen from below.
+projection third
+box 100 120 220 160
+box 100 200 220 260
+box 100 300 220 340
+= view 100 120 220 160 above
+= view 100 200 220 260 front
+= view 100 300 220 340 below
+= parts one

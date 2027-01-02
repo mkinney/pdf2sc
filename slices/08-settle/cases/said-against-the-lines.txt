@@ -1,0 +1,14 @@
+# The sheet says first angle, and its three views fit third angle only: the upper one has the step in full.
+scale 2
+projection first
+box 100 200 220 260
+edge 100 220 220 220
+box 100 120 220 160
+edge 100 148 220 148
+shape 272,200 300,200 300,260 260,260 260,220 272,220
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 10 220 200 220 220
+size length 20 260 260 300 260
+size length 6 260 220 272 220
+= asked projection

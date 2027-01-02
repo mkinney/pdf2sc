@@ -1,0 +1,7 @@
+# Two views with little room between them are two.
+projection third
+box 100 200 220 260
+box 226 200 266 260
+= view 100 200 220 260 front
+= view 226 200 266 260 right
+= parts one

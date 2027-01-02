@@ -1,0 +1,21 @@
+# Both projections fit and give two parts. On an inch sheet third angle is taken, with a mark.
+unit inch
+scale 40
+box 100 200 220 260
+round 120 250 6
+dashed 100 224 220 224
+dashed 100 236 220 236
+box 260 200 300 260
+round 270 230 6
+dashed 260 244 300 244
+dashed 260 256 300 256
+size length 3 100 200 220 200
+size length 1.5 100 200 100 260
+size length 1 260 200 300 200
+size diameter 0.3 at 270 230 6 THRU
+size length 0.25 260 230 270 230
+size length 0.75 270 230 270 260
+size diameter 0.3 at 120 250 6 THRU
+size length 0.5 100 250 120 250
+size length 0.25 120 250 120 260
+= projection third

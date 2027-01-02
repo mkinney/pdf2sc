@@ -107,6 +107,7 @@ impl Blobs {
 mod tests {
     use super::*;
     use crate::frame::LEVEL;
+    use crate::short::Bars;
 
     /// A C of 40 pixels with a line along its back, 200 high, in a picture of 100 by 220 pixels.
     fn sheet() -> (Picture, Blobs) {
@@ -124,7 +125,7 @@ mod tests {
                 .collect(),
             to_page: [1.0, 0.0, 0.0, 1.0, 0.5, 0.5],
         };
-        let blobs = Blobs::of(&picture, 72.0, Some(40.0));
+        let blobs = Blobs::of(&picture, 72.0, Some(40.0), Bars::Out);
         (picture, blobs)
     }
 

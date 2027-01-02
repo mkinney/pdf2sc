@@ -1,0 +1,24 @@
+# A list of parts: its numbers are no sizes.
+box 300 30 580 90 thin
+thin 300 50 580 50
+thin 300 70 580 70
+thin 350 30 350 90
+thin 500 30 500 90
+text 325 42 ITEM
+text 425 42 NAME
+text 540 42 QTY
+text 325 62 1
+text 425 62 BASE
+text 540 62 1
+text 325 82 2
+text 425 82 SCREW
+text 540 82 4
+= text table ITEM
+= text table NAME
+= text table QTY
+= text table 1
+= text table BASE
+= text table 1
+= text table 2
+= text table SCREW
+= text table 4

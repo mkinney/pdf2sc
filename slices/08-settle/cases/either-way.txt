@@ -1,0 +1,8 @@
+# A plain block: both projections give the same part.
+scale 2
+box 100 200 220 260
+box 260 200 300 260
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+= projection either

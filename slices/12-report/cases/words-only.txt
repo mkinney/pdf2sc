@@ -1,0 +1,7 @@
+# A sheet with a table and no view.
+box 100 100 300 160 thin
+thin 100 120 300 120
+text 200 110 PARTS LIST
+text 200 140 BRACKET
+= name none
+= row size

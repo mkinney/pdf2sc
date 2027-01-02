@@ -15,9 +15,11 @@ from solid import VIEWS, dot, meets, view
 
 def number(value, unit, look):
     """A number as a sheet of this unit has it: 12.5, .375 or 0.375."""
+    if "decimals" in look:  # rounded.py rounds in the same way, also what lies just between two numbers
+        value = round(value + 1e-9, look["decimals"])
     if unit == "mm":
         return f"{value:g}"
-    words = f"{value:.3f}"
+    words = f"{value:.{look.get('decimals', 3)}f}"
     return words[1:] if value < 1 and look["lead"] == "." else words
 
 

@@ -1,0 +1,25 @@
+# EQL SP is another short form of EQUALLY SPACED. Four holes on the middle lines.
+scale 2
+projection third
+round 170 230 64
+round 170 230 46 chain
+round 216 230 6
+round 124 230 6
+round 170 276 6
+round 170 184 6
+box 270 166 282 294
+dashed 270 178 282 178
+dashed 270 190 282 190
+dashed 270 224 282 224
+dashed 270 236 282 236
+dashed 270 270 282 270
+dashed 270 282 282 282
+size diameter 64 at 170 230 64
+size diameter 46 at 170 230 46
+size diameter 6 at 216 230 6 x4 THRU EQL SP
+size length 6 270 166 282 166
+= hole 6 * 55 32
+= hole 6 * 9 32
+= hole 6 * 32 55
+= hole 6 * 32 9
+= volume 18623

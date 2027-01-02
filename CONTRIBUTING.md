@@ -43,7 +43,7 @@ If Chrome has another name on your computer, give its path in the place of `goog
 
 ## A pull request
 
-- Take an issue with [good first issue](https://github.com/mkinney/pdf2sc/labels/good%20first%20issue) or [help wanted](https://github.com/mkinney/pdf2sc/labels/help%20wanted), and say in it that you are on it. For something larger, ask first.
+- Take an issue with the label [help wanted](https://github.com/mkinney/pdf2sc/labels/help%20wanted) or another one from the [list of issues](https://github.com/mkinney/pdf2sc/issues), and say in it that you are on it. For something larger, ask first.
 - One issue, one pull request; `Fixes #N` or `Refs #N` in the body. In the code that reads and builds, it will change one [slice](docs/architecture.md): [the rules, and from when they hold](AGENTS.md#the-slices).
 - Write a test that fails before your change. Someone who did not write the change reviews it.
 - Never a silent guess: what is not clear on a drawing is a question to the person, or a guess that is [marked](AGENTS.md#what-must-always-hold).

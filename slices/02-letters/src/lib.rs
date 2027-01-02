@@ -4,13 +4,17 @@
 
 pub mod alike;
 pub mod alone;
+mod apart;
 pub mod arcs;
 pub mod blobs;
+mod both;
 pub mod claim;
 pub mod decimal;
 pub mod doubt;
 pub mod draft;
+pub mod flat;
 pub mod form;
+pub mod fraction;
 pub mod frame;
 pub mod heads;
 pub mod hidden;
@@ -32,15 +36,18 @@ pub mod read;
 pub mod rings;
 pub mod row;
 pub mod rows;
+mod same_ink;
 pub mod settle;
 pub mod sheet;
 pub mod short;
 pub mod short_ink;
 pub mod signs;
+pub mod stacked;
 pub mod stroke;
 pub mod stubs;
 pub mod through;
 pub mod turn;
+mod whole_page;
 
 pub use doubt::Doubt;
 pub use ink::{Fill, Named, Page, Picture, Refusal, Stroke};

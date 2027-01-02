@@ -29,5 +29,14 @@ png = "0.18"
 [dev-dependencies]
 pdf2sc-reader-page = { path = "../../reader/page" }
 
+# `score`: the way to the part with the true answer of one slice put in, for tools/score (#301). No release has it.
+[features]
+score = []
+
+# Which circles and arcs the reader and the builder see in made-up shapes: it stands beside the other tests that judge both.
+[[test]]
+name = "barrage"
+path = "../../tests/rounds/barrage.rs"
+
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wit-bindgen = "0.64"

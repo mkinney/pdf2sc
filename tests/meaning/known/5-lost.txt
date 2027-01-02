@@ -21,6 +21,7 @@ why: FULL R is half the width of a slot. CSK FAR SIDE belongs to a hole.
 repair: words.rs: a question that says what is missing.
 lost | inch | CSK FAR SIDE ¦ FULL R ¦ FULL RAD
 lost | mm | FULL RADIUS
+lost | mm | R
 
 == A letter of a drill
 why: F DRILL is .257 (wiki-drill).
@@ -57,3 +58,8 @@ lost | mm | DETAIL B (2:1) ¦ Z (5:1) ¦ SECTION A-A 1:2
 why: +8,250 is a height in metres on a building sheet. The reader keeps it as a tolerance that belongs to no size.
 repair: words.rs (mark_of): a limit of more than 1 alone is a question.
 lost | mm | +8,250
+
+== The scale behind a dash
+why: SCALE- 2:1 is a scale in the cell of its word. It is not read as one; the text asks for a number.
+repair: said.rs: SCALE takes a dash behind the word, as it takes a colon.
+lost | mm | SCALE- 2:1

@@ -1,0 +1,11 @@
+# ENLARGED VIEW: a small place once more and larger, and no third side of the part.
+projection third
+box 100 200 220 260
+round 130 230 5
+box 260 200 300 260
+arc 420 300 40 30 300 thin
+round 420 300 15
+text 420 360 ENLARGED VIEW
+note ENLARGED VIEW
+= view 100 200 220 260 front
+= view 260 200 300 260 right

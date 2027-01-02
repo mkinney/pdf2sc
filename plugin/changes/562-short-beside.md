@@ -1,0 +1,1 @@
+- Reads a short size between slashes, open arrows or dots when its line runs on over them, as SolidCraft draws it ([#562](https://github.com/mkinney/pdf2sc/issues/562)), and the size of a rounded corner whose line runs from the middle of its arc through a slash, an open arrow, a dot or an open circle to the R ([#587](https://github.com/mkinney/pdf2sc/issues/587)).

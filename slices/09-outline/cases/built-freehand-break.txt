@@ -1,0 +1,14 @@
+# A shaft with a piece left out between two thick wavy lines. It is 150 long, and the waves are no edges.
+scale 2
+path 190,210 140,210 140,200 100,200 100,260 140,260 140,250 190,250
+edge 140 210 140 250
+path 210,210 300,210 300,250 210,250
+chain 90 230 310 230
+path 190,210 187,220 193,230 187,240 190,250
+path 210,210 207,220 213,230 207,240 210,250
+size diameter 30 at 90 230 30
+size diameter 20 at 310 230 20
+size length 20 100 270 140 270
+size length 150 100 280 300 280
+= kind turned
+= box 150 30 30

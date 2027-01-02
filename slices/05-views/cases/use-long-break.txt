@@ -1,0 +1,10 @@
+# A bar with a piece left out between two thin straight lines that have a zigzag and run over the edges: one view.
+projection third
+path 190,200 100,200 100,260 190,260
+path 210,200 300,200 300,260 210,260
+path 190,192 190,224 184,228 196,232 190,236 190,268 thin
+path 210,192 210,224 204,228 216,232 210,236 210,268 thin
+box 340 200 400 260
+= view 100 200 300 260 front
+= view 340 200 400 260 right
+= parts one

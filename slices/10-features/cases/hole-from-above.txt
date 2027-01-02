@@ -1,0 +1,19 @@
+# The circle is in the view from above: the hole runs from below to above.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+round 140 140 8
+dashed 132 200 132 260
+dashed 148 200 148 260
+dashed 272 200 272 260
+dashed 288 200 288 260
+size diameter 8 at 140 140 8 THRU
+size length 20 100 140 140 140
+size length 10 140 140 140 160
+= hole 8 z 20 10
+= volume 34492

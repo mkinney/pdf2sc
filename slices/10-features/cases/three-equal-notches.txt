@@ -1,0 +1,15 @@
+# 3X at the width and at the depth of one notch: all three are cut. 84 x 36 x 5 less 3 x (10 x 6 x 5).
+scale 2
+projection third
+shape 100,200 124,200 124,212 144,212 144,200 174,200 174,212 194,212 194,200 224,200 224,212 244,212 244,200 268,200 268,272 100,272
+box 310 200 320 272
+dashed 310 212 320 212
+size length 84 100 272 268 272
+size length 36 100 200 100 272
+size length 5 310 200 320 200
+size length 12 100 200 124 200
+size length 25 124 200 174 200 x2
+size length 10 124 200 144 200 x3
+size length 6 124 200 124 212 x3
+= none hole
+= volume 14220

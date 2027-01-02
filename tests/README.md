@@ -2,7 +2,7 @@
 
 Each drawing in this repository has a row here. No row, no drawing.
 
-Untidy made-up sheets, each with its known part, are made by one command and not kept here: [sheets/README.md](sheets/README.md). So are the charts that try one skill of the reader each, a font, a sign or a way of dimensioning: [charts/README.md](charts/README.md). Two more folders hold tests that are made when they run: [signs/README.md](signs/README.md), one sign of a drawing at a time, and [hunt/README.md](hunt/README.md), sheets that were made to get a wrong part. [unused/run.py](unused/run.py) makes plates with a number that found no use, beside several equal rounds.
+Untidy made-up sheets, each with its known part, are made by one command and not kept here: [sheets/README.md](sheets/README.md). So are the charts that try one skill of the reader each, a font, a sign or a way of dimensioning: [charts/README.md](charts/README.md). Two more folders hold tests that are made when they run: [signs/README.md](signs/README.md), one sign of a drawing at a time, and [hunt/README.md](hunt/README.md), sheets that were made to get a wrong part. [rounds/README.md](rounds/README.md) has the circles and arcs, and what is none. [unused/run.py](unused/run.py) makes plates with a number that found no use, beside several equal rounds.
 
 Sheets with one view and no thickness, each with one thing in its outline (right angles, a slope, an angle, a circle, a size too few, too many, or wrong), are made while they are tested, and not kept: `python3 -I tests/outlines/make.py <folder>` ([#359](https://github.com/mkinney/pdf2sc/issues/359)). All are made up, no real part. [test_outlines.py](../plugin/importer/ci/test_outlines.py) opens them in SolidCraft and changes each size of their sketches.
 

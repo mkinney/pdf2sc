@@ -1,0 +1,9 @@
+# HOOK stands below one outline and PLATE below the other: two parts, though both are equally high.
+projection third
+box 100 200 220 260
+box 280 200 360 260
+text 160 290 HOOK
+text 320 290 PLATE
+note HOOK
+note PLATE
+= parts several

@@ -1,25 +1,23 @@
-//! From the ink of a page to its texts: pieces, rows, each sign by two witnesses, the rules of the row, and one claim for
-//! each row with what else it can say and what is doubtful about it. Texts that the PDF names go through as they are.
+//! From a row of a page to its text: each sign by two witnesses, the rules of the row, and one claim for the row with what else
+//! it can say and what is doubtful about it. `whole_page.rs` has the rows of the page, `both.rs` what counts of its two ways.
 //! Provenance: original code. That a row is tried from its other end when it cannot be read follows rule 10 of
 //! `docs/standards/RULES.md`: level first, then from the right, and a mark where both read.
 
 use crate::alike::ring_or_d;
-use crate::alone::{Alone, NEAR, beside, kept, torn, unlike, usual};
+use crate::alone::Alone;
 use crate::claim::{Said, claim};
 use crate::doubt::Doubt;
 use crate::form::bar;
-use crate::frame::{LEVEL, Span, UPRIGHT};
-use crate::ink::{Named, Page, Refusal};
-use crate::joined::{cut, joined};
+use crate::fraction::Fraction;
 use crate::judge::{Judge, Way};
 use crate::kept::Kept;
 use crate::line::says_nothing;
 use crate::net::{NONE, Net};
-use crate::rows::{Lead, Row, rows};
+use crate::rows::Row;
 use crate::settle::any_size;
 use crate::sheet::Sheet;
 use crate::signs::{plain, small};
-use crate::stubs::{UNKNOWN_NEXT, all_stubs, as_digits, as_high, at_ends};
+use crate::stubs::{all_stubs, as_digits, as_high, at_ends};
 use crate::turn::{as_two, on_its_head, on_its_side};
 use pdf2sc_sheet::{Area, Claim, Text};
 
@@ -32,7 +30,7 @@ const COARSE: f64 = 7.0;
 const FAINT: f64 = 24.0;
 
 /// Why a row is not handed on: a bare line of the drawing, or a shape that says nothing, with where it is.
-enum Left {
+pub(crate) enum Left {
     Line,
     /// A sign alone that nothing leads: the whole page decides whether it is handed on.
     Alone(Box<Alone>),
@@ -60,35 +58,16 @@ pub struct Found {
     pub unread: Vec<Area>,
     /// Each sign that was read, with its width in heights of a capital: one that is wider than its like can be two.
     pub wide: Vec<(char, f64)>,
+    /// Its pieces, by their numbers in the sheet from which it was read.
+    pub(crate) pieces: Vec<usize>,
+    /// Its fractions with a level bar.
+    pub(crate) fractions: Vec<Fraction>,
 }
 
 pub struct Read {
     pub texts: Vec<Found>,
     /// How much ink of the page was not looked at as letters: lines of the drawing, and rows that say nothing.
     pub left: usize,
-}
-
-/// What a named text says about a sign that stands alone beside it: which way it is read, and how high a capital is.
-/// Its box is the box of its capitals.
-pub fn lead(named: &Named) -> Lead {
-    let a = named.area;
-    let area = Span {
-        u0: a.left,
-        u1: a.right,
-        v0: a.top,
-        v1: a.bottom,
-    };
-    let upright = area.high() > 1.3 * area.wide() && named.letters.chars().count() > 1;
-    let (frame, thick) = if upright {
-        (UPRIGHT, area.wide())
-    } else {
-        (LEVEL, area.high())
-    };
-    Lead {
-        area,
-        frame,
-        cap: thick,
-    }
 }
 
 impl Reader {
@@ -114,14 +93,16 @@ impl Reader {
     }
 
     /// `asked`: the one who asks says that this is writing, and how high.
-    fn text(&self, sheet: &Sheet, row: &Row, asked: bool) -> Result<Found, Left> {
+    pub(crate) fn text(&self, sheet: &Sheet, row: &Row, asked: bool) -> Result<Found, Left> {
         let mut row = row.clone();
         let mut line = self.line(sheet, &row, asked);
         // What is left of a line of the drawing: the stub of a leader, the head of an arrow (`stubs`). A row of nothing
         // else is no text; at the ends of a row they are no signs of it, and the row gets its mark for the line.
         let cap = row.lines.cap();
         let torn = |which: &Vec<usize>| sheet.torn(which, &row.frame, cap);
-        let torn: Vec<bool> = row.signs.iter().map(torn).collect();
+        // A fraction is no stub: its digits and its bar vouch for each other.
+        let torn = row.signs.iter().map(torn).zip(row.stacked());
+        let torn: Vec<bool> = torn.map(|(torn, stacked)| torn && !stacked).collect();
         if all_stubs(&line.signs, &line.slim, &torn) {
             // As high as a digit it can be one that the line spoiled: a text beside it gets a mark.
             return Err(match as_high(&row.spans[0], cap) {
@@ -159,7 +140,8 @@ impl Reader {
         let mut other: Option<String> = None;
         let alone = row.signs.len() == 1 && !row.lines.placed;
         let upright = (45.0..135.0).contains(&row.frame.turned().abs());
-        if !line.is_sure() || (upright && !alone) {
+        // A fraction says itself which way it stands.
+        if row.fractions.is_empty() && (!line.is_sure() || (upright && !alone)) {
             // From its other end; a sign alone that nothing leads also on each of its sides, and two pieces above each
             // other also as two signs of a row on its side.
             let mut turned = vec![on_its_head(&row)];
@@ -255,10 +237,12 @@ impl Reader {
         let gaps: Vec<f64> = std::iter::once(0.0)
             .chain(row.spans.windows(2).map(|w| (w[1].u0 - w[0].u1) / cap))
             .collect();
+        let stacked = row.stacked();
         let claim = claim(&Said {
             signs: &line.signs,
             breaks: &line.breaks,
             gaps: &gaps,
+            stacked: &stacked,
             area,
             other,
             coarse: line.pixels.is_some_and(|p| p < COARSE),
@@ -273,23 +257,29 @@ impl Reader {
                     cap,
                     line.letters().starts_with('.'),
                 ),
+            odd: line.is_odd(row),
+            marked: row.is_marked(),
         });
         let lost = line.signs.iter().zip(&row.signs);
         let lost = lost
             .filter(|(s, _)| s.letter == NONE)
             .map(|(_, which)| sheet.area(which));
+        // The digits of a fraction are smaller than those of the row: their width says nothing about these.
         let wide = line.signs.iter().zip(&row.spans).zip(&row.rings);
         let wide = wide
-            .filter(|((s, _), ring)| {
-                s.letter != NONE && !s.bare && !bar(s.letter) && ring.is_empty()
+            .zip(&stacked)
+            .filter(|(((s, _), ring), stacked)| {
+                s.letter != NONE && !s.bare && !bar(s.letter) && ring.is_empty() && !**stacked
             })
-            .map(|((s, span), _)| (s.letter, span.wide() / cap));
+            .map(|(((s, span), _), _)| (s.letter, span.wide() / cap));
         let found = Found {
             claim,
             turned: frame.turned(),
             named: false,
             unread: lost.collect(),
             wide: wide.collect(),
+            pieces: row.pieces(),
+            fractions: row.fractions.clone(),
         };
         match lone {
             None => Ok(found),
@@ -299,94 +289,5 @@ impl Reader {
                 bar,
             }))),
         }
-    }
-
-    pub fn read(&self, page: &Page) -> Result<Read, Refusal> {
-        let (sheet, large) = Sheet::of(page)?;
-        let mut left = large;
-        let leads: Vec<Lead> = page.named.iter().map(lead).collect();
-        let found = rows(
-            sheet.count(),
-            &|which, frame| sheet.span(which, frame),
-            page.cap,
-            &leads,
-        )?;
-        let mut texts: Vec<Found> = Vec::new();
-        for named in &page.named {
-            let text = Text {
-                letters: named.letters.clone(),
-                area: named.area,
-                alts: Vec::new(),
-            };
-            texts.push(Found {
-                claim: Claim::only(text),
-                turned: 0.0,
-                named: true,
-                unread: Vec::new(),
-                wide: Vec::new(),
-            });
-        }
-        let (mut shapes, mut stubs): (Vec<Area>, Vec<Area>) = Default::default();
-        let mut alone: Vec<Alone> = Vec::new();
-        let box_high = |n: &Named| (n.area.bottom - n.area.top).min(n.area.right - n.area.left);
-        let mut caps: Vec<f64> = page.named.iter().map(box_high).collect();
-        let asked = page.cap.is_some();
-        let mut rows_read = 0;
-        let mut waiting = found;
-        // Small marks that were put to a row which says nothing (lines of the drawing) are read by themselves: at most
-        // three times, as each time fewer are left.
-        for _ in 0..3 {
-            let mut again: Vec<usize> = Vec::new();
-            while let Some(mut row) = waiting.pop() {
-                row.ringed_are_hosts();
-                rows_read += 1;
-                match self.text(&sheet, &row, asked) {
-                    Ok(text) => {
-                        texts.push(text);
-                        caps.push(row.lines.cap());
-                    }
-                    Err(Left::Shape(areas)) => shapes.extend(areas),
-                    Err(Left::Alone(one)) => alone.push(*one),
-                    Err(Left::Stub(area)) => stubs.push(area),
-                    Err(Left::Line) => {}
-                    Err(Left::Apart(marks)) => {
-                        rows_read -= 1;
-                        let span = |which: &[usize]| sheet.span(which, &row.frame);
-                        waiting.push(row.without(&marks, &span));
-                        again.extend(marks);
-                    }
-                }
-            }
-            if again.is_empty() {
-                break;
-            }
-            let own = |which: &[usize]| -> Vec<usize> {
-                which
-                    .iter()
-                    .filter_map(|i| again.get(*i).copied())
-                    .collect()
-            };
-            let span = |which: &[usize], frame: &_| sheet.span(&own(which), frame);
-            waiting = rows(again.len(), &span, page.cap, &leads)?;
-            for row in waiting.iter_mut() {
-                let all = row.signs.iter_mut().chain(row.rings.iter_mut());
-                all.chain(std::iter::once(&mut row.guests))
-                    .for_each(|sign| *sign = own(sign));
-            }
-        }
-        let usual = usual(&caps);
-        unlike(&mut texts, &caps, usual, page.usual);
-        let (more, not_read) = kept(alone, usual);
-        caps.extend(more.iter().map(|_| 0.0));
-        texts.extend(more);
-        shapes.extend(not_read);
-        shapes.extend(texts.iter().flat_map(|t| t.unread.iter().copied()));
-        left += rows_read + page.named.len() - texts.len();
-        beside(&mut texts, &caps, &shapes, NEAR);
-        stubs.extend(torn(&texts));
-        beside(&mut texts, &caps, &stubs, UNKNOWN_NEXT);
-        joined(&mut texts);
-        cut(&mut texts, &caps);
-        Ok(Read { texts, left })
     }
 }

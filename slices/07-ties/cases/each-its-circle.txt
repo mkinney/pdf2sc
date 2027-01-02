@@ -1,0 +1,13 @@
+# Two holes, two notes: no note goes to the hole of the other.
+round 160 230 10
+round 200 230 20
+thin 152.9 222.9 110 180
+thin 110 180 90 180
+arrow 152.9 222.9 1 1
+text 74 183 Ø20
+thin 214.1 215.9 250 180
+thin 250 180 270 180
+arrow 214.1 215.9 -1 1
+text 286 183 Ø40
+= tie Ø20 round 160 230 10
+= tie Ø40 round 200 230 20

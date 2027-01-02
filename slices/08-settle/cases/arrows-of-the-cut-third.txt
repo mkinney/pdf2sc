@@ -1,0 +1,18 @@
+# The cut view stands at the right, and the arrows point to the left: seen from the right, so third angle.
+text 300 380 ALL DIMENSIONS IN MM
+box 100 200 220 260
+chain 160 180 160 280
+thin 160 180 145 180
+thin 160 280 145 280
+arrow 145 180 -1 0
+arrow 145 280 -1 0
+text 136 183 A
+text 136 283 A
+box 300 200 340 260
+thin 300 220 320 200
+thin 300 240 340 200
+thin 300 260 340 220
+thin 320 260 340 240
+text 320 285 SECTION A-A
+dim 100 260 220 260 50 60
+= projection third

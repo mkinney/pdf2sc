@@ -30,3 +30,4 @@ MM ¦ .375 ¦ .250 ¦ 1.500 | unit inch | marked | docs/decisions/311-sheet-fact
 MM ¦ 1/4-20 UNC ¦ 40 | unit mm | sure | docs/decisions/311-sheet-facts.md, "One word alone": a thread does not count (RULES 48)
 METRIC ¦ ISO 2768-m ¦ 7.000 ¦ 12.500 | unit mm | sure | docs/decisions/311-sheet-facts.md, "One word alone": three decimals can be mm too, and the tolerance says so
 UNITS: METRIC ¦ .375 ¦ .250 ¦ 1.500 | unit mm | marked | docs/decisions/311-sheet-facts.md, "One word alone": a field of the title block wins, and the numbers are told
+DIMENSIONS ARE IN INCHES ¦ MATERIAL 6 mm RUBBER ¦ 2.50 | unit inch | sure | RULES 49: the unit in the note is for its own number only

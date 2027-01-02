@@ -1,0 +1,21 @@
+# 13 DEEP, and so says the view from the right. In the view from above the dashes end 18 deep.
+scale 2
+projection third
+box 100 196 224 260
+box 260 196 304 260
+box 100 116 224 160
+round 144 236 9
+dashed 260 227 286 227
+dashed 260 245 286 245
+dashed 286 227 286 245
+dashed 135 160 135 124
+dashed 153 160 153 124
+dashed 135 124 153 124
+size length 62 100 196 224 196
+size length 32 100 196 100 260
+size length 22 260 196 304 196
+size diameter 9 at 144 236 9
+size depth 13 of 4
+size length 22 100 236 144 236
+size length 12 144 236 144 260
+= check differs

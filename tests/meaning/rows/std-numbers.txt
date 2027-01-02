@@ -176,3 +176,6 @@ VIEW B // below ROTATED 40° CCW | inch | view | - | ignored | in two rows
 0,000 | mm | none | ? | asked | the level zero without its sign: no size is 0
 EL. +8.250 | mm | none | ? | asked | a height with its word
 +0,25 | mm | tolerance | - | ignored | look-alike: a limit of a size beside it
+
+# --- space among the digits behind the point
+2.062 5 | mm | size | len 2.0625 | marked | groups of three behind the point: one number, and not 2.062 and 5

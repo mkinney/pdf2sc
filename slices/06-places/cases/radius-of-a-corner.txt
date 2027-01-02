@@ -1,0 +1,7 @@
+# An arrow from inside at the round corner of a plate.
+edge 100 200 200 200
+edge 220 220 220 260
+arc 200 220 20 270 90
+thin 200 220 214.1 205.9
+arrow 214.1 205.9 1 -1
+= round 200 220 20

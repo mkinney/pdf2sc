@@ -1,0 +1,14 @@
+# A round bar is cut short: each end is an S, and one loop of it is hatched. One view.
+path 190,200 100,200 100,236 190,236
+arc 190 209 9 270 180
+arc 190 227 9 90 180
+arc 190 227 9 270 180
+thin 185 232 195 222
+thin 182 227 190 219
+path 220,200 310,200 310,236 220,236
+arc 220 209 9 270 180
+arc 220 209 9 90 180
+arc 220 227 9 90 180
+thin 215 214 225 204
+thin 212 209 220 201
+= view 100 200 310 236 *

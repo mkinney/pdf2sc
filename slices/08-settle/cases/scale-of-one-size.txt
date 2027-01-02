@@ -1,0 +1,4 @@
+# One length alone says the scale.
+text 300 380 ALL DIMENSIONS IN MM
+dim 100 200 220 200 30 60
+= scale 2

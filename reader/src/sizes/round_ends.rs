@@ -32,7 +32,7 @@ pub(super) fn is_at_edge(ground: &Ground, tip: Point, way: Point, wide: f64) -> 
 
 /// Is it an open circle that is filled, mostly with white, or a ring that is drawn as two filled rounds? The page does not say which
 /// color a shape has. So a round with an outline, or with another one about its middle, may be open.
-fn may_be_open(ground: &Ground, tip: Point, wide: f64) -> bool {
+pub(super) fn may_be_open(ground: &Ground, tip: Point, wide: f64) -> bool {
     let (here, near) = (around(tip, 0.5 * wide), 0.1 * wide + 0.1);
     let at_rim = |p: Point| (distance(p, tip) - 0.5 * wide).abs() < near;
     let is_arc = ground

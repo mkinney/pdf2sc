@@ -271,6 +271,14 @@ fn what_is_not_clear_says_nothing() {
     let mut both = page(&[THIRD]);
     drawn(&mut both, [430.0, 370.0], FIRST.0, FIRST.1, "none");
     assert_eq!(symbol(&both), None);
+    assert!(both.doubts_projection());
+    // In one row each of them is in line with the other, and so neither is one for sure.
+    let mut row = page(&[THIRD]);
+    assert!(!row.doubts_projection());
+    drawn(&mut row, [260.0, 200.0], FIRST.0, FIRST.1, "none");
+    assert!(symbols(&row).is_empty() && row.doubts_projection());
+    words(&mut row, "THIRD ANGLE PROJECTION", [20.0, 20.0]);
+    assert!(!row.doubts_projection(), "a word wins");
     // A circle that is hidden: the eye stands at the wide end.
     let mut hidden = Page::default();
     drawn(&mut hidden, [200.0, 200.0], 0, THIRD.1, "dash");

@@ -8,6 +8,7 @@ use super::heaps::Heap;
 use super::in_pieces::whole_sides;
 use super::over::other_lines;
 use super::page::{Arc, Group, Line, P, TOUCH, View, dist, outlines};
+use super::pictures::pictures;
 use super::plate_side::hidden;
 use super::scale::on_part;
 use super::views::{Chosen, marks};
@@ -99,8 +100,17 @@ pub fn small(file: &File) -> Option<Small> {
     }
     let turn = Turn::new(0.0).ok()?;
     let chosen = Chosen::new(file, &turn).ok()?;
+    // The short steps of a curve in a picture that is left out are no sides of the part (#637).
+    let left_out = if chosen.by_person {
+        Vec::new()
+    } else {
+        pictures(&chosen.shapes, &marks(file, &turn))
+    };
     let (mut sides, mut least) = (Vec::new(), f64::INFINITY);
-    for shape in &chosen.shapes {
+    for (i, shape) in chosen.shapes.iter().enumerate() {
+        if left_out.contains(&i) {
+            continue;
+        }
         let Some(its) = sides_of(shape) else { continue };
         let b = shape.bounds;
         // A whole view that is as thin has its two edges in one place.

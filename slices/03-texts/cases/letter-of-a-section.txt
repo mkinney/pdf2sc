@@ -1,0 +1,10 @@
+# The letters at the two ends of the cutting plane.
+chain 300 80 300 320
+arrow 320 80 1 0
+arrow 320 320 1 0
+thin 300 80 312 80
+thin 300 320 312 320
+text 330 83 A
+text 330 323 A
+= text letter A
+= text letter A

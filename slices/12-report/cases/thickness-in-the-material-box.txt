@@ -1,0 +1,10 @@
+# One view, and only the material box says how thick the plate is. It is used, and a row names the note.
+text 450 40 THIRD ANGLE PROJECTION
+text 450 60 DIMENSIONS IN mm
+text 450 350 MATERIAL: 3 MM BRASS PLATE
+box 100 200 260 270
+dim 100 270 260 270 25 80
+dim 100 200 100 270 -25 35
+= name check
+= row 3 mm thick
+= row material

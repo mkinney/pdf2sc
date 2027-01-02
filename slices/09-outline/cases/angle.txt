@@ -1,0 +1,13 @@
+# An angle: the outer lengths are those of its two legs.
+scale 2
+projection third
+shape 100,170 116,170 116,244 220,244 220,260 100,260
+box 260 170 340 260
+edge 260 244 340 244
+size length 60 100 260 220 260
+size length 45 100 170 100 260
+size length 8 100 170 116 170
+size length 8 220 244 220 260
+size length 40 260 170 340 170
+= kind block
+= box 60 45 40

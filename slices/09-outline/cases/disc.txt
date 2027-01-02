@@ -1,0 +1,8 @@
+# A round, and its edge beside it.
+scale 2
+projection third
+round 160 230 30
+box 240 200 250 260
+size diameter 30 at 160 230 30
+size length 5 240 200 250 200
+= box 30 30 5

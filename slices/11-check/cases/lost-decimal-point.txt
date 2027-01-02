@@ -1,0 +1,9 @@
+# 2.5 was read as 25: the edge is drawn 2.5 wide.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 265 260
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 25 260 200 265 200
+= check differs

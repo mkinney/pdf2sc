@@ -1,0 +1,8 @@
+# Two lines with equal dashes, above thin and below thick, in strokes.
+box 100 100 300 220
+strokes thin 12,3,3,3 86 140 314 140
+strokes edge 12,3,3,3 86 180 314 180
+which 197 140
+which 197 180
+= kind 197 140 centre
+= kind 197 180 chain

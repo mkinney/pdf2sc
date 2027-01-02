@@ -1,0 +1,24 @@
+# 30 and 65 go from hole to hole. 12 alone goes to the edge.
+box 100 200 300 260
+round 124 230 6
+round 184 230 6
+round 254 230 6
+chain 124 220 124 335
+chain 184 220 184 315
+chain 254 220 254 335
+thin 100 262 100 295
+thin 100 290 124 290
+arrow 100 290 -1 0
+arrow 124 290 1 0
+text 112 285 12
+thin 124 310 184 310
+arrow 124 310 -1 0
+arrow 184 310 1 0
+text 154 305 30
+thin 124 330 254 330
+arrow 124 330 -1 0
+arrow 254 330 1 0
+text 215 325 65
+= tie 12 100 290 124 290
+= tie 30 124 310 184 310
+= tie 65 124 330 254 330

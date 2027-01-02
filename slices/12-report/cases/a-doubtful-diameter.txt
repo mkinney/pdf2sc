@@ -1,0 +1,17 @@
+# The diameter was read with doubt.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 270 260
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 5 260 200 270 200
+round 140 240 8
+dashed 260 232 270 232
+dashed 260 248 270 248
+size diameter 8 at 140 240 8 THRU
+size length 20 100 240 140 240
+size length 10 140 240 140 260
+doubt 4
+= name check
+= row 8

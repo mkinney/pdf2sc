@@ -1,0 +1,19 @@
+# A turned part, 54 long. The 14 has no depth: it ends where the 22 begins, 16 from the other end.
+scale 2
+projection third
+box 100 190 208 270
+chain 90 230 218 230
+dashed 100 216 176 216
+dashed 100 244 176 244
+dashed 176 208 208 208
+dashed 176 252 208 252
+dashed 176 208 176 252
+round 290 230 40
+round 290 230 22
+round 290 230 14
+size diameter 40 at 290 230 40
+size diameter 14 at 290 230 14
+size diameter 22 at 290 230 22
+size depth 16 of 3
+size length 54 100 190 208 190
+= volume 55927

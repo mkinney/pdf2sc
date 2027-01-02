@@ -1,0 +1,7 @@
+# An old sheet has the number of a finish alone over its tick: no size of 125.
+edge 150 120 300 120
+thin 200 112 206 120
+thin 206 120 216 98
+text 200 102 125
+= text finish 125
+= none with

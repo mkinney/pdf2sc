@@ -1,0 +1,18 @@
+# The dashed circle is the thin end behind the collar, and no bore: three rounds of 12, 20 and 25.
+scale 2
+projection third
+shape 100,200 124,200 124,186 164,186 164,212 214,212 214,248 164,248 164,274 124,274 124,260 100,260
+edge 124 200 124 260
+edge 164 212 164 248
+chain 90 230 224 230
+round 290 230 44
+round 290 230 18
+round 290 230 30 dashed
+size diameter 30 at 90 230 30
+size diameter 44 at 290 230 44
+size diameter 18 at 224 230 18
+size length 12 100 290 124 290
+size length 20 124 290 164 290
+size length 25 164 290 214 290
+= none hole
+= volume 45255

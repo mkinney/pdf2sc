@@ -1,0 +1,3 @@
+# A number at a dimension line is a text of the part.
+dim 200 150 300 150 30 25.4
+= text free 25.4

@@ -1,0 +1,5 @@
+# Two numbers at two lines are two texts.
+dim 100 150 200 150 30 25.4
+dim 300 150 400 150 30 12
+= text free 25.4
+= text free 12

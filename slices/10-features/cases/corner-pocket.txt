@@ -1,0 +1,20 @@
+# An inner corner in each of the three views: a block of 16 x 9 x 10 is gone at one corner. It is no step through the part.
+scale 2
+projection third
+box 100 196 212 260
+edge 180 196 180 216
+edge 180 216 212 216
+box 260 196 308 260
+edge 278 196 278 216
+edge 260 216 278 216
+box 100 112 212 160
+edge 180 160 180 142
+edge 180 142 212 142
+size length 56 100 260 212 260
+size length 32 100 196 100 260
+size length 24 260 260 308 260
+size length 16 180 196 212 196
+size length 10 180 196 180 216
+size length 9 260 196 278 196
+= none hole
+= volume 41568

@@ -6,6 +6,7 @@ use crate::part::{Built, Why};
 use crate::points::{LEFT, LOOK, Points};
 use crate::rows::assumed;
 use crate::thoughts::large;
+use crate::usual_way::{IF_FIRST, MORE, USUAL};
 use crate::words::plain;
 use pdf2sc_plugin::short;
 use pdf2sc_plugin::sketches::check_title;
@@ -52,6 +53,10 @@ pub struct Guesses {
     pub of_the_sheet: bool,
     /// Words of the sheet name its unit, also when a few sizes have the other one (mixed.rs).
     pub unit_is_said: bool,
+    /// Words name both projections, or something is drawn like the symbol for the first angle and is not clear (usual_way.rs).
+    pub doubts_projection: bool,
+    /// Nothing says how its views stand, and it was built in third angle, as is usual (usual_way.rs).
+    pub usual: bool,
     /// A text of the sheet asks for a hole or another shape that is not in the part (texts.rs).
     pub lacks: bool,
     /// The pages and sheets that were not read: their rows, each with what stands behind it (pages.rs).
@@ -86,6 +91,10 @@ fn many(n: usize, one: &str, more: &str) -> Option<String> {
 impl Guesses {
     fn all(&self, odd: Option<&str>) -> Vec<String> {
         let mut out = Vec::new();
+        // First, so that it always has room: the whole part can be the mirror image.
+        if self.usual {
+            out.push(format!("Built in {USUAL}. {IF_FIRST}."));
+        }
         if let Some(sign) = &self.several {
             out.push(format!("Built as one part, but {sign}."));
         }
@@ -168,6 +177,11 @@ impl Guesses {
     /// The rows that come before all others, each short enough to be read whole.
     pub fn rows(&self, odd: Option<&str>) -> Points {
         let mut out = Points::default();
+        if self.usual {
+            let row = format!("Assumed: third angle. {IF_FIRST}");
+            let more = format!("{}.", large(MORE));
+            out.add(LOOK, "guess", &row, &more);
+        }
         for [row, more] in &self.not_read {
             out.add(LOOK, "pages", row, more);
         }

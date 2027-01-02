@@ -1,0 +1,13 @@
+# The half round R8 bends into the plate: metal is gone. 84 x 32 less half a circle, 5 thick.
+scale 2
+projection third
+path 168,196 100,196 100,260 268,260 268,196 200,196
+arc 184 196 16 0 180
+box 300 196 310 260
+dashed 300 212 310 212
+size length 84 100 260 268 260
+size length 32 100 196 100 260
+size length 5 300 196 310 196
+size length 42 100 196 184 196
+size radius 8 at 184 196 16
+= volume 12937

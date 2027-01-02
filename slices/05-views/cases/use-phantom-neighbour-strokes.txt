@@ -1,0 +1,10 @@
+# The part that this one is screwed to, in phantom lines, each dash a stroke of its own: it is no view and makes none larger.
+projection third
+box 100 200 220 260
+box 260 200 300 260
+strokes thin 16,3,4,3,4,3 100 260 100 300
+strokes thin 16,3,4,3,4,3 100 300 220 300
+strokes thin 16,3,4,3,4,3 220 300 220 260
+= view 100 200 220 260 front
+= view 260 200 300 260 right
+= parts one

@@ -1,0 +1,8 @@
+# A depth below its diameter goes to the same hole and to no line.
+round 160 230 12
+thin 168.5 221.5 220 170
+thin 220 170 240 170
+arrow 168.5 221.5 -1 1
+text 258 173 Ø24
+text 264 185 12 DEEP
+= tie Ø24 round 160 230 12

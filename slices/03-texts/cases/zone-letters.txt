@@ -1,0 +1,15 @@
+# The letters and numbers at the edge of the sheet say where something is on it.
+box 10 10 590 390 thin
+box 30 30 570 370 thin
+text 20 120 A
+text 20 290 B
+text 165 20 1
+text 435 20 2
+thin 10 200 30 200
+thin 570 200 590 200
+thin 300 10 300 30
+thin 300 370 300 390
+= text zone A
+= text zone B
+= text zone 1
+= text zone 2

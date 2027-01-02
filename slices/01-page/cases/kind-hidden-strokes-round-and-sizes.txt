@@ -1,0 +1,6 @@
+# A hidden circle in strokes, on a sheet whose sizes have the same thin pen.
+box 100 100 300 220
+dim 100 220 300 220 30 100
+strokes thin 4,2 200 160 30
+which 229.93 162
+= kind 229.93 162 hidden

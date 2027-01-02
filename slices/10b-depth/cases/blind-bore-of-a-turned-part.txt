@@ -1,0 +1,15 @@
+# A rod of 30 with a bore that ends inside, 25 deep.
+scale 2
+projection third
+box 100 200 200 260
+chain 90 230 290 230
+dashed 200 222 150 222
+dashed 200 238 150 238
+dashed 150 222 150 238
+round 260 230 30
+round 260 230 8
+size diameter 30 at 260 230 30
+size length 50 100 200 200 200
+size diameter 8 at 260 230 8
+size depth 25 of 3
+= volume 34086

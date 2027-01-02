@@ -1,0 +1,11 @@
+# Two diameters. The whole length is the sum of two.
+scale 2
+shape 100,200 140,200 140,210 220,210 220,250 140,250 140,260 100,260
+edge 140 210 140 250
+chain 90 230 230 230
+size diameter 30 at 90 230 30
+size diameter 20 at 240 230 20
+size length 20 100 270 140 270
+size length 40 140 270 220 270
+= kind turned
+= box 60 30 30

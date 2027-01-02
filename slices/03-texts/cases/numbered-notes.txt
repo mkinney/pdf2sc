@@ -1,0 +1,7 @@
+# The numbers in front of notes are no sizes.
+text 60 320 NOTES:
+text 110 334 1. BREAK SHARP EDGES
+text 107 348 2. REMOVE ALL BURRS
+= text note NOTES:
+= text note 1. BREAK SHARP EDGES
+= text note 2. REMOVE ALL BURRS

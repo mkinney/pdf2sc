@@ -1,0 +1,5 @@
+# Dots in strokes, along a slanted edge.
+shape 100,180 200,105 200,220 100,220
+strokes thin 0.5,2 100 190 200 115
+which 150.2 152.35
+= kind 150.2 152.35 stitch

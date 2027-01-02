@@ -1,0 +1,16 @@
+# Two bodies that touch, numbered 1 and 2, and the table that names them: an assembly, and no single part.
+box 100 200 180 260
+box 180 215 260 245
+round 120 150 9 thin
+text 120 153 1
+thin 124 158 135 215
+round 240 150 9 thin
+text 240 153 2
+thin 236 158 225 225
+text 480 330 ITEM PART QTY
+text 480 345 1 BODY 1
+text 480 360 2 PIN 1
+note ITEM PART QTY
+note 1 BODY 1
+note 2 PIN 1
+= parts several

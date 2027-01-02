@@ -1,0 +1,12 @@
+# The same in inches: 2 x 1 x .5 inch. The part is counted in mm.
+unit inch
+scale 72
+projection third
+box 100 200 244 272
+box 280 200 316 272
+box 100 120 244 156
+size length 2 100 200 244 200
+size length 1 100 200 100 272
+size length 0.5 280 200 316 200
+= kind block
+= box 50.8 25.4 12.7

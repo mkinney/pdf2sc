@@ -1,0 +1,11 @@
+# A step that the front view shows dashed is at the back. The side has it at its right edge: seen from the right.
+scale 2
+box 100 200 220 260
+dashed 100 220 220 220
+shape 260,200 280,200 280,220 300,220 300,260 260,260
+size length 60 100 260 220 260
+size length 30 100 200 100 260
+size length 20 260 260 300 260
+size length 10 280 220 300 220
+size length 10 220 200 220 220
+= projection third

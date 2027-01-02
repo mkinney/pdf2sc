@@ -1,0 +1,6 @@
+# The sheet does not say its projection, and a square part with one line inside fits both: what stands over the front view is open.
+box 100 120 220 180
+box 100 200 220 260
+edge 100 140 220 140
+= asked view 100 120 220 180
+= asked view 100 200 220 260

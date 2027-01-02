@@ -1,0 +1,9 @@
+# In third angle the view at the left is seen from the left.
+projection third
+box 60 200 100 260
+box 140 200 260 260
+box 140 120 260 160
+= view 60 200 100 260 left
+= view 140 200 260 260 front
+= view 140 120 260 160 above
+= parts one

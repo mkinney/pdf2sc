@@ -5,6 +5,7 @@ why: 3X .500 without a second size. The mark comes at each such row because noth
 repair: none in the reader. The check against the drawing in finish.rs (times) and times.rs stays: without it 2X 10 at a slot of 2 by 10 is a count without a mark (reader/tests/counts.rs). A person decides whether the table should want the mark.
 marked | inch | 3× 1/2 ¦ 12x 1.250 ¦ 6X .375 ¦ 10× .250 ¦ 8x 1/2 ¦ 4X 1.000 ¦ 8× .500 ¦ 4x .5 ¦ 8X 1/4 ¦ 2X .500 ¦ 2X.500
 marked | mm | 12× 0.8 ¦ 3X 20 ¦ 6x 12.5 ¦ 4× 25 ¦ 10X 31.75 ¦ 8x 63.5 ¦ 2× 3.2 ¦ 8X 12.5 ¦ 8x 40 ¦ 2X 26 ¦ 5 x 40
+marked | mm | 6X 14
 
 == A count without a blank, or a fraction with a tolerance
 why: 3XØ.500 has all its letters read, and the mark says that some are left over.

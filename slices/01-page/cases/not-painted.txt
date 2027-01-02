@@ -1,0 +1,5 @@
+# A path that is ended without a stroke is not on the sheet.
+pdf 0.5 w 20 20 m 60 20 l S
+pdf 1 w 100 300 m 300 300 l n
+= line 20 380 60 380 0.5 none
+= filled 0

@@ -1,0 +1,15 @@
+# The groove below has its dashes in the view from the right, and the view from above has none.
+# They were left out, or the groove does not go through: nobody can know it.
+scale 2
+projection third
+shape 100,208 208,208 208,260 168,260 168,244 140,244 140,260 100,260
+box 250 208 294 260
+dashed 250 244 294 244
+box 100 120 208 164
+size length 54 100 208 208 208
+size length 26 100 208 100 260
+size length 22 250 208 294 208
+size length 20 100 260 140 260
+size length 14 140 260 168 260
+size length 8 140 244 140 260
+= asked check

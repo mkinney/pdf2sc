@@ -1,0 +1,23 @@
+# A depth is in the unit of the sheet: .625 inch are 15.875 mm.
+unit inch
+scale 40
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+round 140 240 8
+dashed 260 232 285 232
+dashed 260 248 285 248
+dashed 285 232 285 248
+dashed 132 160 132 135
+dashed 148 160 148 135
+dashed 132 135 148 135
+size length 3 100 200 220 200
+size length 1.5 100 200 100 260
+size length 1 260 200 300 200
+size diameter 0.4 at 140 240 8
+size depth 0.625 of 4
+size length 1 100 240 140 240
+size length 0.5 140 240 140 260
+= deep 10.16 15.88
+= volume 72455

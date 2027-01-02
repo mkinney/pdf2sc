@@ -1,0 +1,12 @@
+# Looks like a key slot: a flat right across the shaft, 16.5 high and 25 long. It has no width.
+scale 3
+projection third
+shape 100,200 205,200 205,210.5 280,210.5 280,260 100,260
+round 350 230 30
+edge 327.2 210.5 372.8 210.5
+chain 90 230 290 230
+size length 60 100 260 280 260
+size diameter 20 at 350 230 30
+size length 25 205 210.5 280 210.5
+size length 16.5 350 210.5 350 260
+= volume 17926

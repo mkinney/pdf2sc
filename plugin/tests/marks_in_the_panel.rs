@@ -4,6 +4,7 @@
 
 mod common;
 
+use common::bar;
 use common::middle::{PAPERS, Paper, Way};
 use common::sheet::{Drawing, across, box_of};
 use common::stepped::{rounded, stepped};
@@ -115,6 +116,7 @@ fn each_rule() -> Vec<(&'static str, Value)> {
         ("open_notes.rs", pair(Some("HOLE PITCH 50.3"))),
         ("open_notes.rs", pair(None)),
         ("off_line.rs", off_their_lines()),
+        ("off_line.rs", bar::rounded(202.0).file()),
         ("reference.rs", thick(off_the_line)),
         ("rounding.rs", rounded("mm", false)),
         ("rounding.rs", shared),

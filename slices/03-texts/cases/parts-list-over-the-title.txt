@@ -1,0 +1,24 @@
+# The list of parts stands on the title block and is read upward, its heads are its lowest row: no sizes.
+box 20 20 580 380 thin
+box 380 344 580 380 thin
+thin 380 362 580 362
+thin 480 344 480 380
+text 430 356 DWG NO
+text 530 356 20655
+text 430 374 SCALE
+text 530 374 1:1
+box 380 290 580 344 thin
+thin 380 308 580 308
+thin 380 326 580 326
+thin 430 290 430 344
+thin 530 290 530 344
+text 405 302 2
+text 480 302 WASHER
+text 555 302 6
+text 405 320 1
+text 480 320 COVER
+text 555 320 1
+text 405 338 ITEM
+text 480 338 NAME
+text 555 338 QTY
+= none with

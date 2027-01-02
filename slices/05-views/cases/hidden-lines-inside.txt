@@ -1,0 +1,10 @@
+# Dashed lines in both views: a hole through the part.
+projection third
+box 100 200 220 260
+box 260 200 300 260
+round 160 230 10
+dashed 260 220 300 220
+dashed 260 240 300 240
+= view 100 200 220 260 front
+= view 260 200 300 260 right
+= parts one

@@ -1,0 +1,13 @@
+# A step: the length is the sum of its two pieces.
+scale 2
+projection third
+shape 100,200 140,200 140,230 220,230 220,260 100,260
+box 260 200 300 260
+edge 260 230 300 230
+size length 20 100 190 140 190
+size length 40 140 190 220 190
+size length 30 100 200 100 260
+size length 15 220 230 220 260
+size length 20 260 200 300 200
+= kind block
+= box 60 30 20

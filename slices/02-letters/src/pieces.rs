@@ -8,7 +8,7 @@ use crate::blobs::Blobs;
 use crate::frame::{Frame, Span};
 use crate::heads::heads;
 use crate::ink::{Page, Refusal};
-use crate::short::among;
+use crate::short::{Bars, among};
 use crate::through::{cap, long, straight};
 use pdf2sc_sheet::Point;
 
@@ -49,6 +49,8 @@ pub struct Pieces {
     pub lines: Vec<usize>,
     /// Those of them that are hardly longer than the signs that they cross.
     pub short: Vec<usize>,
+    /// One of these has the form of the bar of a fraction.
+    pub bar: bool,
 }
 
 /// One stroke, or one outline of a filled shape. `reach`: half its pen.
@@ -140,7 +142,7 @@ fn root(parents: &mut [usize], mut i: usize) -> usize {
 }
 
 impl Pieces {
-    pub fn of(page: &Page, blobs: &[Blobs]) -> Result<Self, Refusal> {
+    pub fn of(page: &Page, blobs: &[Blobs], bars: Bars) -> Result<Self, Refusal> {
         let mut marks = Vec::new();
         let (mut large, mut lines) = (0, Vec::new());
         let largest = largest(page);
@@ -193,9 +195,11 @@ impl Pieces {
                 false => large += 1,
             }
         }
-        let mut short_lines: Vec<usize> = Vec::new();
+        let (mut short_lines, mut bar): (Vec<usize>, bool) = (Vec::new(), false);
         if let Some(cap) = cap(page) {
-            let mut short = among(&marks, cap).into_iter();
+            let (short, found) = among(&marks, cap, bars);
+            bar = found;
+            let mut short = short.into_iter();
             marks.retain(|m| {
                 let line = short.next().unwrap_or(false);
                 if line {
@@ -276,6 +280,7 @@ impl Pieces {
             large,
             lines,
             short: short_lines,
+            bar,
         })
     }
 }
@@ -334,7 +339,7 @@ mod tests {
             strokes: [&h[..], &[one, line]].concat(),
             ..Page::default()
         };
-        let pieces = Pieces::of(&page, &[]).unwrap();
+        let pieces = Pieces::of(&page, &[], Bars::Out).unwrap();
         let mut sizes: Vec<usize> = pieces.list.iter().map(|p| p.strokes.len()).collect();
         sizes.sort();
         assert_eq!((sizes, pieces.large), (vec![1, 3], 1));
@@ -347,8 +352,8 @@ mod tests {
             strokes: (0..many).map(dash).collect(),
             ..Page::default()
         };
-        assert!(Pieces::of(&page(2_000), &[]).is_ok());
-        let refused = Pieces::of(&page(40_000), &[]).err();
+        assert!(Pieces::of(&page(2_000), &[], Bars::Out).is_ok());
+        let refused = Pieces::of(&page(40_000), &[], Bars::Out).err();
         assert_eq!(refused, Some(Refusal::TooMuch));
     }
 
@@ -367,7 +372,7 @@ mod tests {
             fills: vec![o, over, beside],
             ..Page::default()
         };
-        let pieces = Pieces::of(&page, &[]).unwrap();
+        let pieces = Pieces::of(&page, &[], Bars::Out).unwrap();
         let mut sizes: Vec<usize> = pieces.list.iter().map(|p| p.rings.len()).collect();
         sizes.sort();
         assert_eq!(sizes, [1, 3]);

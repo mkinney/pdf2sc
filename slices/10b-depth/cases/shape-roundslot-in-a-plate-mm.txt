@@ -1,0 +1,21 @@
+# A seat for a key in a plate, with round ends and 4 deep: its dashes end inside.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 280 260
+edge 140 232 180 232
+edge 140 248 180 248
+arc 180 240 8 270 180
+arc 140 240 8 90 180
+dashed 260 232 268 232
+dashed 260 248 268 248
+dashed 268 232 268 248
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 10 260 200 280 200
+size length 20 140 240 180 240
+size length 8 160 232 160 248
+size length 4 260 232 268 232
+size length 20 100 240 140 240
+size length 10 140 240 140 260
+= volume 17159

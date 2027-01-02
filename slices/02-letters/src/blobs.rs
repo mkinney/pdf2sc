@@ -12,6 +12,7 @@ use crate::mend::{put_back, without_crumbs};
 use crate::net::{INPUT, SIDE};
 use crate::paint::{Grid, Map};
 use crate::paper::{counts, evened, levels, second};
+use crate::short::Bars;
 use crate::short_ink;
 
 /// Fewer pixels than this are dust.
@@ -49,6 +50,8 @@ pub struct Blobs {
     pub(crate) plane: Plane,
     /// How many blobs are too large for a letter: lines of the drawing.
     pub large: usize,
+    /// A short line that was found in it has the form of the bar of a fraction (`short`).
+    pub bar: bool,
     /// The grey of the paper and of the ink, after the picture was set to dark on light.
     pub paper: f64,
     pub ink: f64,
@@ -133,8 +136,8 @@ fn long(cap: Option<f64>, most: f64) -> usize {
 
 impl Blobs {
     /// `largest`: points of the page; a blob that is higher and wider is no letter. `cap`: points; how high a capital is,
-    /// where the one who asks knows it.
-    pub fn of(picture: &Picture, largest: f64, cap: Option<f64>) -> Self {
+    /// where the one who asks knows it. `bars`: what becomes of a line that has the form of the bar of a fraction.
+    pub fn of(picture: &Picture, largest: f64, cap: Option<f64>, bars: Bars) -> Self {
         let (w, h) = (picture.w, picture.h);
         // Dark ink on even paper (`paper`): a blueprint is turned, light that falls off is evened out.
         let even = evened(&picture.grey, w, h);
@@ -178,8 +181,10 @@ impl Blobs {
             }
         }
         // And lines that are hardly longer than the sign that they cross.
+        let mut bar = false;
         if let Some(cap) = cap {
-            (list, torn) = short_ink::out_of_all(list, torn, &mut plane, (w, h), cap);
+            let by = (cap, bars);
+            (list, torn, bar) = short_ink::out_of_all(list, torn, &mut plane, (w, h), by);
         }
         let dust = |b: &Blob| {
             let all: usize = b.runs.iter().map(|r| (r.x1 - r.x0 + 1) as usize).sum();
@@ -197,6 +202,7 @@ impl Blobs {
             torn,
             plane,
             large,
+            bar,
             paper,
             ink,
             even: even.unwrap_or_default(),

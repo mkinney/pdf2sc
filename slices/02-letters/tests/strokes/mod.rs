@@ -213,6 +213,21 @@ pub fn read(page: &Page) -> Vec<Found> {
     READER.with(|reader| reader.read(page).expect("a page that can be read").texts)
 }
 
+/// The same page without the rules of fractions with a level bar.
+pub fn read_without_fractions(page: &Page) -> Vec<Found> {
+    let found = READER.with(|reader| reader.read_without_fractions(page));
+    found.expect("a page that can be read").texts
+}
+
+/// The texts that have a digit and no doubt.
+pub fn sure_numbers(found: &[Found]) -> Vec<String> {
+    let sure = said(found.iter().filter(|f| f.claim.is_sure()));
+    let numbers = sure
+        .iter()
+        .filter(|t| t.contains(|c: char| c.is_ascii_digit()));
+    numbers.map(|t| t.to_string()).collect()
+}
+
 pub fn said<'a>(found: impl IntoIterator<Item = &'a Found>) -> Vec<&'a str> {
     found
         .into_iter()

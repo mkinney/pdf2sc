@@ -65,7 +65,7 @@ After the rule for one stroke (#487), the height of a letter alone (#486), the u
 | word | 7 | 38 | 121 | 0 | 5 | 171 |
 | row | 0 | 2 | 24 | 0 | 1 | 27 |
 | number | 4 | 41 | 42 | 0 | 2 | 89 |
-| size | 5 | 114 | 119 | 0 | 8 | 246 |
+| size | 5 | 113 | 120 | 0 | 8 | 246 |
 
 | books for the test only | right | right, marked | wrong, marked | WRONG without a mark | nothing | all |
 |---|---|---|---|---|---|---|
@@ -79,7 +79,7 @@ After the rule for one stroke (#487), the height of a letter alone (#486), the u
 | size | 0 | 15 | 24 | 0 | 0 | 39 |
 
 - **Words, letter by letter:** 546 of 888 letters are right in the open books, 274 of 379 in the others. **The right word:** with the 195 words of the sheets (large and small letters told apart) as the list, the nearest word is the right one for 82 of 171 and 43 of 72, and another one for 1 and 0; for the rest no word is near enough. A list that has only words that occur is kinder than a real one. The reader has no such list; the test never offers a word for a number.
-- **Whole sizes, open books:** 75 have no fraction, and 33 of them are right; the 42 others are the most that better letters alone could repair. 171 have a fraction; 86 of them are right, and 87 have all their signs in one text. Before a fraction with a level bar was put together ([#491](https://github.com/mkinney/pdf2sc/issues/491)) the letters of 5 were right and 2 came out as one text. What is left: ink that hangs together with the bar or a line, a bar nearly as thick as it is long, and the inch sign.
+- **Whole sizes, open books:** 75 have no fraction, and 33 of them are right; the 42 others are the most that better letters alone could repair. 171 have a fraction; 85 of them are right, and 86 have all their signs in one text. Before a fraction with a level bar was put together ([#491](https://github.com/mkinney/pdf2sc/issues/491)) the letters of 5 were right and 2 came out as one text. What is left: ink that hangs together with the bar or a line, a bar nearly as thick as it is long, and the inch sign.
 
 ## How the judge counts
 

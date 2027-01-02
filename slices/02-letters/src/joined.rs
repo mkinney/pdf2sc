@@ -150,6 +150,8 @@ mod tests {
             named: false,
             unread: Vec::new(),
             wide: letters.chars().zip(wide.iter().copied()).collect(),
+            pieces: Vec::new(),
+            fractions: Vec::new(),
         }
     }
 

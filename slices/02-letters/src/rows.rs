@@ -39,6 +39,14 @@ struct Link {
     tight: f64,
 }
 
+/// How tightly two pieces stand beside each other as signs of one row: 1 where there is no room between them. None: they do not.
+pub(crate) fn tight(a: &Span, b: &Span) -> Option<f64> {
+    let (high, low) = (a.high().max(b.high()), a.high().min(b.high()));
+    let [along, down] = a.shared(b);
+    let beside = low >= LIKE * high && down >= SHARED * high && -along <= GAP * high;
+    beside.then(|| 1.0 - (-along).max(0.0) / (GAP * high))
+}
+
 fn links(spans: &[Span], pairs: &mut usize) -> Result<Vec<Link>, Refusal> {
     let mut order: Vec<usize> = (0..spans.len()).collect();
     order.sort_by(|a, b| spans[*a].u0.total_cmp(&spans[*b].u0));
@@ -54,13 +62,11 @@ fn links(spans: &[Span], pairs: &mut usize) -> Result<Vec<Link>, Refusal> {
             if *pairs > MOST_PAIRS {
                 return Err(Refusal::TooMuch);
             }
-            let (high, low) = (a.high().max(b.high()), a.high().min(b.high()));
-            let [along, down] = a.shared(b);
-            if low >= LIKE * high && down >= SHARED * high && -along <= GAP * high {
+            if let Some(tight) = tight(a, b) {
                 out.push(Link {
                     a: *i,
                     b: *j,
-                    tight: 1.0 - (-along).max(0.0) / (GAP * high),
+                    tight,
                 });
             }
         }
@@ -238,8 +244,7 @@ fn marks(
                     && mid >= top - ABOVE * cap
                     && mid <= base + ABOVE * cap;
                 // Of the rows at which it can stand, the one with the smallest letters: the nearest in its own measure.
-                // A row before a piece alone, which can be a mark itself that goes elsewhere: a fraction and a digit at a bar
-                // are none.
+                // A row before a piece alone, which can be a mark itself that goes elsewhere: a fraction is none.
                 let far =
                     (-along).max(0.0) / cap + cap / LARGEST + f64::from(u8::from(alone)) * 10.0;
                 if fits && best.is_none_or(|(least, _)| far < least) {
@@ -372,7 +377,6 @@ pub fn rows(
             beside,
             guests: d.guests.clone(),
             fractions: Vec::new(),
-            halves: Vec::new(),
             parted: d.robbed,
             large: usual.is_some_and(|u| lines.cap() > HIGHEST * u),
         });

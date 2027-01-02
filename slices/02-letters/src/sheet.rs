@@ -2,13 +2,14 @@
 //! three forms its ink has.
 //! Provenance: original code.
 
-use crate::blobs::Blobs;
+use crate::blobs::{Blobs, Run};
 use crate::flat::is_drawn_flat;
 use crate::frame::{Frame, LEVEL, Lines, Span};
 use crate::ink::{Page, Refusal};
 use crate::look::Ink;
 use crate::net::INPUT;
 use crate::pieces::{Piece, Pieces, largest, span};
+use crate::short::Bars;
 use crate::through::Through;
 use pdf2sc_sheet::{Area, Point};
 use std::collections::BTreeMap;
@@ -35,28 +36,42 @@ pub struct Sheet<'a> {
     pieces: Vec<Piece>,
     lines: Through,
     short: Through,
+    /// A line that was found has the form of the bar of a fraction.
+    bar: bool,
+    /// How much of its ink is too large for a letter.
+    pub large: usize,
 }
 
 impl<'a> Sheet<'a> {
-    /// The page with its pieces, and how much of its ink is too large for a letter.
-    pub fn of(page: &'a Page) -> Result<(Self, usize), Refusal> {
+    /// The page with its pieces.
+    pub fn of(page: &'a Page) -> Result<Self, Refusal> {
         page.check()?;
+        Self::made(page, Bars::Out)
+    }
+
+    /// The same page, where a line that has the form of the bar of a fraction stays. None: it has no such line, or it is too
+    /// much.
+    pub fn with_bars(&self) -> Option<Self> {
+        let kept = self.bar.then(|| Self::made(self.page, Bars::Kept));
+        kept.and_then(Result::ok)
+    }
+
+    fn made(page: &'a Page, bars: Bars) -> Result<Self, Refusal> {
         let blobs: Vec<Blobs> = page
             .pictures
             .iter()
-            .map(|p| Blobs::of(p, largest(page), page.cap.or(page.usual)))
+            .map(|p| Blobs::of(p, largest(page), page.cap.or(page.usual), bars))
             .collect();
-        let pieces = Pieces::of(page, &blobs)?;
-        Ok((
-            Self {
-                page,
-                blobs,
-                lines: Through::new(page, &pieces.lines),
-                short: Through::new(page, &pieces.short),
-                pieces: pieces.list,
-            },
-            pieces.large,
-        ))
+        let pieces = Pieces::of(page, &blobs, bars)?;
+        Ok(Self {
+            page,
+            lines: Through::new(page, &pieces.lines),
+            short: Through::new(page, &pieces.short),
+            bar: pieces.bar || blobs.iter().any(|b| b.bar),
+            large: pieces.large,
+            pieces: pieces.list,
+            blobs,
+        })
     }
 
     /// The blobs of each picture of the page.
@@ -68,8 +83,14 @@ impl<'a> Sheet<'a> {
         self.pieces.len()
     }
 
-    fn own(&self, which: &[usize]) -> Vec<&Piece> {
+    pub(crate) fn own(&self, which: &[usize]) -> Vec<&Piece> {
         which.iter().filter_map(|i| self.pieces.get(*i)).collect()
+    }
+
+    /// The rows of pixels of a blob of a picture.
+    pub(crate) fn runs(&self, picture: usize, blob: usize) -> &[Run] {
+        let blob = self.blobs.get(picture).and_then(|b| b.list.get(blob));
+        blob.map_or(&[], |b| &b.runs)
     }
 
     /// The box of some pieces in a frame.
@@ -252,7 +273,8 @@ mod tests {
             ..Page::default()
         };
         let whole = |page: &Page| {
-            let blobs = Blobs::of(&page.pictures[0], largest(page), page.cap.or(page.usual));
+            let cap = page.cap.or(page.usual);
+            let blobs = Blobs::of(&page.pictures[0], largest(page), cap, Bars::Out);
             let is_seven =
                 |(b, torn): (&crate::blobs::Blob, &bool)| b.sides() == [30, 20, 63, 69] && !torn;
             blobs.list.iter().zip(&blobs.torn).any(is_seven)

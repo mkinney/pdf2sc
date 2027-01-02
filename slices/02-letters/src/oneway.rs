@@ -13,6 +13,7 @@ use crate::settle::settle;
 use crate::sheet::Sheet;
 use crate::signs::digit_at_bar;
 use crate::stroke::strokes;
+use std::collections::BTreeSet;
 
 /// A point at the end of a row stands at most this far behind the sign before it, in heights of a capital.
 const APART: f64 = 0.25;
@@ -81,8 +82,8 @@ impl Reader {
 
     /// The fractions with a level bar. One of their digits has to read as one that is no mere stroke or ring, or all together
     /// as a fraction of a rule; and none as a letter that is sure. Else it is a letter above a line, or dashes that cross.
-    /// And those that are none by a small mark at one of the two numbers.
-    pub(crate) fn fractions(&self, sheet: &Sheet) -> (Vec<Fraction>, Vec<Fraction>) {
+    /// Each of them is whole: no ink hangs on its bar, and no other digit stands beside its own.
+    pub(crate) fn fractions(&self, sheet: &Sheet) -> Vec<Fraction> {
         let span = |which: &[usize], frame: &Frame| sheet.span(which, frame);
         let mut all = fractions(sheet.count(), &span);
         all.retain(|f| {
@@ -113,12 +114,22 @@ impl Reader {
                     .any(|s| s.sure && digit_at_bar(s.letter).is_none())
                 && !self.is_row(sheet, f, !ruled)
         });
-        // In a picture a point can be lost as dust and a comma can look like a part of the bar: no fraction is sure there.
-        // In strokes a comma that has grown into the bar, or ends close to it, is one piece with it.
+        // In strokes a comma that has grown into the bar, or ends close to it, is one piece with it. In a picture it can look like
+        // a part of the bar, and a point can be lost as dust: no fraction is sure there.
+        let in_picture = |f: &Fraction| sheet.in_picture(&f.pieces());
+        all.retain(|f| in_picture(f) || sheet.is_flat(f.bar, &f.frame));
         for f in &mut all {
-            f.marked |= sheet.in_picture(&f.pieces()) || !sheet.is_flat(f.bar, &f.frame);
+            f.marked |= in_picture(f);
         }
-        all.into_iter().partition(Fraction::is_fraction)
+        // Beside a fraction can stand another one. One that is none is a digit more at the other.
+        loop {
+            let (count, inside): (usize, BTreeSet<usize>) =
+                (all.len(), all.iter().flat_map(Fraction::pieces).collect());
+            all.retain(|f| f.more.iter().all(|piece| inside.contains(piece)));
+            if all.len() == count {
+                return all;
+            }
+        }
     }
 
     /// A sign that is not sure, or what it is with the ink of the line that ran along it, when that is sure or the only

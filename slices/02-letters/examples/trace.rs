@@ -32,8 +32,8 @@ fn main() -> Result<(), String> {
     };
     for case in &cases {
         println!("case {}", case.name);
-        let (sheet, large) = Sheet::of(&case.page).map_err(|e| format!("{e:?}"))?;
-        println!("  {} pieces, {large} too large", sheet.count());
+        let sheet = Sheet::of(&case.page).map_err(|e| format!("{e:?}"))?;
+        println!("  {} pieces, {} too large", sheet.count(), sheet.large);
         for i in 0..sheet.count() {
             let s = sheet.span(&[i], &LEVEL);
             println!(

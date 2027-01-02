@@ -1,31 +1,25 @@
-//! From the ink of a page to its texts: pieces, rows, each sign by two witnesses, the rules of the row, and one claim for
-//! each row with what else it can say and what is doubtful about it. Texts that the PDF names go through as they are.
+//! From a row of a page to its text: each sign by two witnesses, the rules of the row, and one claim for the row with what else
+//! it can say and what is doubtful about it. `whole_page.rs` has the rows of the page, `both.rs` what counts of its two ways.
 //! Provenance: original code. That a row is tried from its other end when it cannot be read follows rule 10 of
 //! `docs/standards/RULES.md`: level first, then from the right, and a mark where both read.
 
 use crate::alike::ring_or_d;
-use crate::alone::{Alone, NEAR, beside, kept, torn, unlike, usual};
+use crate::alone::Alone;
 use crate::claim::{Said, claim};
 use crate::doubt::Doubt;
 use crate::form::bar;
 use crate::fraction::Fraction;
-use crate::frame::{Frame, Span};
-use crate::ink::{Named, Page, Refusal};
-use crate::joined::{cut, joined};
 use crate::judge::{Judge, Way};
 use crate::kept::Kept;
 use crate::line::says_nothing;
 use crate::net::{NONE, Net};
-use crate::row::lead;
-use crate::rows::{Lead, Row, rows};
+use crate::rows::Row;
 use crate::settle::any_size;
 use crate::sheet::Sheet;
 use crate::signs::{plain, small};
-use crate::stacked::Halves;
-use crate::stubs::{UNKNOWN_NEXT, all_stubs, as_digits, as_high, at_ends};
+use crate::stubs::{all_stubs, as_digits, as_high, at_ends};
 use crate::turn::{as_two, on_its_head, on_its_side};
 use pdf2sc_sheet::{Area, Claim, Text};
-use std::collections::BTreeSet;
 
 static LETTERS: &[u8] = include_bytes!("letters.bin");
 static EXAMPLES: &[u8] = include_bytes!("examples.bin");
@@ -36,7 +30,7 @@ const COARSE: f64 = 7.0;
 const FAINT: f64 = 24.0;
 
 /// Why a row is not handed on: a bare line of the drawing, or a shape that says nothing, with where it is.
-enum Left {
+pub(crate) enum Left {
     Line,
     /// A sign alone that nothing leads: the whole page decides whether it is handed on.
     Alone(Box<Alone>),
@@ -64,6 +58,10 @@ pub struct Found {
     pub unread: Vec<Area>,
     /// Each sign that was read, with its width in heights of a capital: one that is wider than its like can be two.
     pub wide: Vec<(char, f64)>,
+    /// Its pieces, by their numbers in the sheet from which it was read.
+    pub(crate) pieces: Vec<usize>,
+    /// Its fractions with a level bar.
+    pub(crate) fractions: Vec<Fraction>,
 }
 
 pub struct Read {
@@ -95,7 +93,7 @@ impl Reader {
     }
 
     /// `asked`: the one who asks says that this is writing, and how high.
-    fn text(&self, sheet: &Sheet, row: &Row, asked: bool) -> Result<Found, Left> {
+    pub(crate) fn text(&self, sheet: &Sheet, row: &Row, asked: bool) -> Result<Found, Left> {
         let mut row = row.clone();
         let mut line = self.line(sheet, &row, asked);
         // What is left of a line of the drawing: the stub of a leader, the head of an arrow (`stubs`). A row of nothing
@@ -280,6 +278,8 @@ impl Reader {
             named: false,
             unread: lost.collect(),
             wide: wide.collect(),
+            pieces: row.pieces(),
+            fractions: row.fractions.clone(),
         };
         match lone {
             None => Ok(found),
@@ -289,111 +289,5 @@ impl Reader {
                 bar,
             }))),
         }
-    }
-
-    pub fn read(&self, page: &Page) -> Result<Read, Refusal> {
-        let (sheet, large) = Sheet::of(page)?;
-        let mut left = large;
-        let leads: Vec<Lead> = page.named.iter().map(lead).collect();
-        // A fraction with a level bar stands in its row as one sign, whose number comes after those of all pieces.
-        // Two numbers that are none still say which way they stand.
-        let (fractions, halves) = self.fractions(&sheet);
-        let halves = Halves::of(&halves);
-        let pieces = sheet.count();
-        let of_page = |which: &[usize], frame: &Frame| sheet.span(which, frame);
-        let whole =
-            |piece: usize| -> Option<&Fraction> { fractions.get(piece.checked_sub(pieces)?) };
-        let inside: BTreeSet<usize> = fractions.iter().flat_map(Fraction::pieces).collect();
-        let mut again: Vec<usize> = (0..pieces + fractions.len()).collect();
-        again.retain(|piece| !inside.contains(piece));
-        let mut texts: Vec<Found> = Vec::new();
-        for named in &page.named {
-            let text = Text {
-                letters: named.letters.clone(),
-                area: named.area,
-                alts: Vec::new(),
-            };
-            texts.push(Found {
-                claim: Claim::only(text),
-                turned: 0.0,
-                named: true,
-                unread: Vec::new(),
-                wide: Vec::new(),
-            });
-        }
-        let (mut shapes, mut stubs): (Vec<Area>, Vec<Area>) = Default::default();
-        let mut alone: Vec<Alone> = Vec::new();
-        let box_high = |n: &Named| (n.area.bottom - n.area.top).min(n.area.right - n.area.left);
-        let mut caps: Vec<f64> = page.named.iter().map(box_high).collect();
-        let asked = page.cap.is_some();
-        let mut rows_read = 0;
-        // Small marks that were put to a row which says nothing (lines of the drawing) are read by themselves: at most
-        // three times, as each time fewer are left.
-        for _ in 0..3 {
-            let own = |which: &[usize]| -> Vec<usize> {
-                which
-                    .iter()
-                    .filter_map(|i| again.get(*i).copied())
-                    .collect()
-            };
-            let span = |which: &[usize], frame: &Frame| {
-                let one = |piece: usize| match whole(piece) {
-                    Some(fraction) => fraction.in_row(frame, &of_page),
-                    None => sheet.span(&[piece], frame),
-                };
-                let all = own(which).into_iter().map(one);
-                all.fold(Span::NOTHING, |all, s| all.and(&s))
-            };
-            let stands = |i: usize| {
-                let piece = *again.get(i)?;
-                whole(piece).map(|f| f.frame).or(halves.way(piece))
-            };
-            let mut waiting = rows(again.len(), (&span, &stands), page.cap, &leads)?;
-            for row in waiting.iter_mut() {
-                let all = row.signs.iter_mut().chain(row.rings.iter_mut());
-                all.chain(std::iter::once(&mut row.guests))
-                    .for_each(|sign| *sign = own(sign));
-                row.with_fractions(&whole, &of_page);
-                row.with_halves(&halves);
-            }
-            again = Vec::new();
-            while let Some(mut row) = waiting.pop() {
-                row.ringed_are_hosts();
-                rows_read += 1;
-                match self.text(&sheet, &row, asked) {
-                    Ok(text) => {
-                        texts.push(text);
-                        caps.push(row.lines.cap());
-                    }
-                    Err(Left::Shape(areas)) => shapes.extend(areas),
-                    Err(Left::Alone(one)) => alone.push(*one),
-                    Err(Left::Stub(area)) => stubs.push(area),
-                    Err(Left::Line) => {}
-                    Err(Left::Apart(marks)) => {
-                        rows_read -= 1;
-                        let span = |which: &[usize]| sheet.span(which, &row.frame);
-                        waiting.push(row.without(&marks, &span));
-                        again.extend(marks);
-                    }
-                }
-            }
-            if again.is_empty() {
-                break;
-            }
-        }
-        let usual = usual(&caps);
-        unlike(&mut texts, &caps, usual, page.usual);
-        let (more, not_read) = kept(alone, usual);
-        caps.extend(more.iter().map(|_| 0.0));
-        texts.extend(more);
-        shapes.extend(not_read);
-        shapes.extend(texts.iter().flat_map(|t| t.unread.iter().copied()));
-        left += rows_read + page.named.len() - texts.len();
-        beside(&mut texts, &caps, &shapes, NEAR);
-        stubs.extend(torn(&texts));
-        beside(&mut texts, &caps, &stubs, UNKNOWN_NEXT);
-        joined(&mut texts);
-        cut(&mut texts, &caps);
-        Ok(Read { texts, left })
     }
 }

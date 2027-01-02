@@ -606,6 +606,7 @@ slices/02-letters/src/alone.rs	2
 slices/02-letters/src/apart.rs	2
 slices/02-letters/src/arcs.rs	2
 slices/02-letters/src/blobs.rs	2
+slices/02-letters/src/both.rs	2
 slices/02-letters/src/claim.rs	2
 slices/02-letters/src/decimal.rs	2
 slices/02-letters/src/doubt.rs	2
@@ -635,6 +636,7 @@ slices/02-letters/src/read.rs	2
 slices/02-letters/src/rings.rs	2
 slices/02-letters/src/row.rs	2
 slices/02-letters/src/rows.rs	2
+slices/02-letters/src/same_ink.rs	2
 slices/02-letters/src/settle.rs	2
 slices/02-letters/src/sheet.rs	2
 slices/02-letters/src/short.rs	2
@@ -645,7 +647,9 @@ slices/02-letters/src/stroke.rs	2
 slices/02-letters/src/stubs.rs	2
 slices/02-letters/src/through.rs	2
 slices/02-letters/src/turn.rs	2
+slices/02-letters/src/whole_page.rs	2
 slices/02-letters/tests/at_the_bar.rs	2
+slices/02-letters/tests/both_ways.rs	2
 slices/02-letters/tests/by_chance.rs	2
 slices/02-letters/tests/fractions.rs	2
 slices/02-letters/tests/hand.rs	2

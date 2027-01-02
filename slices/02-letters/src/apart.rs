@@ -1,11 +1,12 @@
-//! Small pieces at the two numbers of a fraction with a level bar, and to what they belong. A point, a comma or a stroke at one
-//! number says that the number is another one (`2.5` above a stroke and `64` below it): then the two are no fraction. A dash at
+//! What stands at the two numbers of a fraction with a level bar and is none of their digits. One digit more, a point, a comma or a
+//! stroke says that the number is another one (`2.5` above a stroke and `64` below it): then the two are no fraction. A dash at
 //! the height of the bar and a comma at the feet of the row belong to the row (`1-3/4`, `3/4, DRILL`): then they are one, with a
 //! doubt where the piece stands near a number. Two strokes high behind the fraction are its inch sign.
 //! Provenance: original code.
 
 use crate::fraction::LIKE;
 use crate::frame::Span;
+use crate::rows::tight;
 
 /// A small mark stands at most so far before or behind its number, in heights of a digit: as far as at a row (`rows.rs`),
 /// whose capitals are a little higher.
@@ -28,13 +29,15 @@ const INTO: f64 = 0.3;
 /// A point is lower than this part of a digit.
 const POINT: f64 = 0.3;
 
-/// The small pieces at a fraction by what they belong to.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub(crate) struct Marks {
+/// What the small pieces at a fraction say about it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Marks {
+    /// There is none.
+    Nothing,
     /// One belongs to the row, by its place, but stands near a number too.
-    pub of_row: bool,
-    /// Those that belong to the number above the bar and to that below it, and those whose place does not say to what.
-    pub of_number: [Vec<usize>; 2],
+    OfRow,
+    /// One belongs to a number, or its place does not say to what: the two numbers are no fraction.
+    OfNumber,
 }
 
 fn whole(digits: &[Span]) -> Span {
@@ -79,21 +82,24 @@ fn is_of_row(small: &Span, [over, under]: [&[Span]; 2], bar: &Span) -> bool {
 
 /// To what the pieces that are left belong at the fraction of these two numbers.
 pub(crate) fn marks(left: &[(usize, Span)], numbers: [&[Span]; 2], bar: &Span) -> Marks {
-    let mut out = Marks::default();
-    for (piece, small) in left {
-        let at = numbers.map(|digits| is_at(small, digits));
-        if !at.contains(&true) {
-            continue;
-        }
-        if is_of_row(small, numbers, bar) {
-            out.of_row = true;
-            continue;
-        }
-        for (own, _) in out.of_number.iter_mut().zip(at).filter(|(_, at)| *at) {
-            own.push(*piece);
-        }
-    }
-    out
+    let near = |small: &Span| numbers.iter().any(|digits| is_at(small, digits));
+    let small = left.iter().map(|(_, s)| s).filter(|s| near(s));
+    small.fold(Marks::Nothing, |out, s| match is_of_row(s, numbers, bar) {
+        true if out == Marks::Nothing => Marks::OfRow,
+        true => out,
+        false => Marks::OfNumber,
+    })
+}
+
+/// The pieces that stand beside a digit of the two numbers as the next digit of a number does (`rows.rs`), on their side of the
+/// bar: a whole number before the fraction and a word behind it stand across the height of the bar.
+pub(crate) fn more(left: &[(usize, Span)], numbers: [&[Span]; 2], bar: &Span) -> Vec<usize> {
+    let middle = (bar.v0 + bar.v1) / 2.0;
+    let across = |s: &Span| s.v0 < middle && s.v1 > middle;
+    let digits = numbers.iter().copied().flatten();
+    let all = left.iter().filter(|(_, s)| !across(s));
+    let all = all.filter(|(_, s)| digits.clone().any(|d| tight(s, d).is_some()));
+    all.map(|(piece, _)| *piece).collect()
 }
 
 /// A piece too small for two strokes that stands at the feet of the number: a point.
@@ -141,29 +147,25 @@ mod tests {
         let over = [at(0.0, 0.0, 6.0, 10.0), at(9.0, 0.0, 15.0, 10.0)];
         let under = [at(0.0, 15.0, 6.0, 25.0), at(9.0, 15.0, 15.0, 25.0)];
         let bar = at(-1.0, 12.0, 16.0, 13.0);
-        let found = |small: Span| {
-            let marks = marks(&[(0, small)], [&over, &under], &bar);
-            let of = marks.of_number.map(|own| !own.is_empty());
-            (marks.of_row, of)
-        };
-        for (what, which, small) in [
-            ("a point above the bar", 0, at(7.0, 9.0, 8.0, 10.0)),
-            ("a point below the arm of a 7", 0, at(4.5, 9.0, 5.5, 10.0)),
-            ("a comma below the bar", 1, at(7.0, 24.0, 8.0, 27.0)),
-            ("a point before the number", 1, at(-3.0, 24.0, -2.0, 25.0)),
-            ("a minus", 0, at(-5.0, 4.5, -2.0, 5.5)),
-            ("a minus below the bar", 1, at(-5.0, 19.5, -2.0, 20.5)),
-            ("a comma behind the upper one", 0, at(16.5, 9.0, 17.5, 12.5)),
-            ("a point within the lower one", 1, at(7.0, 18.0, 8.0, 19.0)),
+        let found = |small: Span| marks(&[(0, small)], [&over, &under], &bar);
+        for (what, small) in [
+            ("a point above the bar", at(7.0, 9.0, 8.0, 10.0)),
+            ("a point below the arm of a 7", at(4.5, 9.0, 5.5, 10.0)),
+            ("a comma below the bar", at(7.0, 24.0, 8.0, 27.0)),
+            ("a point before the number", at(-3.0, 24.0, -2.0, 25.0)),
+            ("a minus", at(-5.0, 4.5, -2.0, 5.5)),
+            ("a minus below the bar", at(-5.0, 19.5, -2.0, 20.5)),
+            ("a comma behind the upper one", at(16.5, 9.0, 17.5, 12.5)),
+            ("a point within the lower one", at(7.0, 18.0, 8.0, 19.0)),
         ] {
-            assert_eq!(found(small), (false, [which == 0, which == 1]), "{what}");
+            assert_eq!(found(small), Marks::OfNumber, "{what}");
         }
         for (what, small) in [
             ("a dash close below the feet", at(-5.0, 11.0, -2.0, 12.0)),
             ("the comma of the row", at(17.0, 17.0, 18.0, 20.0)),
             ("a point of the row before it", at(-4.0, 17.5, -3.0, 18.5)),
         ] {
-            assert_eq!(found(small), (true, [false; 2]), "{what}");
+            assert_eq!(found(small), Marks::OfRow, "{what}");
         }
         for (what, small) in [
             ("the hat of a 5", at(10.0, 0.0, 15.0, 1.0)),
@@ -171,7 +173,19 @@ mod tests {
             ("the whole number before it", at(-9.0, 6.0, -2.0, 19.0)),
             ("the point of another text", at(30.0, 9.0, 31.0, 10.0)),
         ] {
-            assert_eq!(found(small), (false, [false; 2]), "{what}");
+            assert_eq!(found(small), Marks::Nothing, "{what}");
         }
+    }
+
+    #[test]
+    fn a_digit_more_is_told_from_a_whole_number_before_the_fraction() {
+        let over = [at(0.0, 0.0, 6.0, 10.0)];
+        let under = [at(0.0, 15.0, 6.0, 25.0)];
+        let bar = at(-1.0, 12.0, 7.0, 13.0);
+        let found = |s: Span| !more(&[(0, s)], [&over, &under], &bar).is_empty();
+        assert!(found(at(8.5, 0.0, 14.5, 10.0)) && found(at(-8.0, 15.0, -4.0, 25.0)));
+        assert!(!found(at(-8.0, 7.5, -2.0, 17.5)), "the 1 of `1 3/4`");
+        assert!(!found(at(-9.0, -1.0, -2.0, 15.0)), "a high one by hand");
+        assert!(!found(at(30.0, 0.0, 36.0, 10.0)), "another text");
     }
 }

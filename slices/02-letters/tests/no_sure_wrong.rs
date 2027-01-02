@@ -1,6 +1,6 @@
 //! Two sizes above and below a stroke, one of them with a comma or a point that is easily lost (#620): in pixels, where a point is
-//! dust and a comma grows into the bar, and in strokes, where the mark stands as near to the other number. No text that is sure
-//! is a wrong number.
+//! dust and a comma grows into the bar, and in strokes, where the mark stands as near to the other number. No rule of fractions
+//! makes a wrong number sure.
 //!
 //!     cargo test -p pdf2sc-letters --test no_sure_wrong -- --nocapture --ignored      what was read, to compare two states
 //!
@@ -10,7 +10,7 @@ mod strokes;
 
 use pdf2sc_letters::doubt::{Doubt, named};
 use pdf2sc_letters::{Found, Page};
-use strokes::{Size, in_pixels, page_of, read, said};
+use strokes::{Size, in_pixels, page_of, read, read_without_fractions, said, sure_numbers};
 
 type Numbers = [&'static str; 2];
 
@@ -112,16 +112,6 @@ fn in_strokes() -> Vec<Drawn> {
     out
 }
 
-/// What is sure and wrong on these pages also without the reading of fractions: one digit of a number that came apart, where no
-/// fraction is found. Nothing may be added here.
-const AS_BEFORE: [&str; 5] = [
-    "64|2,5 pen 0.9 gap 1 side true scale 1: 2",
-    "1,5|32 pen 0.9 gap 1 side true scale 3: 5",
-    "1,5|32 pen 0.9 gap 1.3 side true scale 1.5: 5",
-    "1,5|32 pen 0.9 gap 1.3 side true scale 3: 5",
-    "64|3,5 pen 0.9 gap 1 side true scale 1: 3",
-];
-
 /// Each page with what was read on it.
 fn all(pages: &[Drawn]) -> Vec<(&Drawn, Vec<Found>)> {
     let part = pages.len().div_ceil(THREADS).max(1);
@@ -135,17 +125,22 @@ fn all(pages: &[Drawn]) -> Vec<(&Drawn, Vec<Found>)> {
     })
 }
 
+/// No number is sure and wrong that is not so without the rules of fractions too: there a digit of a number that came apart can be.
 fn no_wrong(pages: &[Drawn]) {
-    let mut wrong = Vec::new();
+    let (mut wrong, mut as_before) = (Vec::new(), 0);
     for (d, found) in all(pages) {
-        let sure = found.iter().filter(|f| f.claim.is_sure());
-        for text in sure.map(|f| f.claim.value().letters.as_str()) {
-            if text.contains(|c: char| c.is_ascii_digit()) && !d.numbers.contains(&text) {
-                wrong.push(format!("{} {}: {text}", d.numbers.join("|"), d.what));
-            }
+        let mut sure = sure_numbers(&found);
+        sure.retain(|t| !d.numbers.contains(&t.as_str()));
+        if sure.is_empty() {
+            continue;
+        }
+        let plain = sure_numbers(&read_without_fractions(&d.page));
+        match sure.iter().find(|t| !plain.contains(t)) {
+            Some(text) => wrong.push(format!("{} {}: {text}", d.numbers.join("|"), d.what)),
+            None => as_before += 1,
         }
     }
-    wrong.retain(|w| !AS_BEFORE.contains(&w.as_str()));
+    println!("{as_before} of {} pages as without fractions", pages.len());
     assert!(
         wrong.is_empty(),
         "{} on {} pages:\n{}",

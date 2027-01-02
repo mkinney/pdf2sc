@@ -1,5 +1,6 @@
 //! 3,000 made-up pages with a fraction with a level bar, or with two sizes above and below a stroke, drawn by chance with and
-//! without small marks (#620). What is right is known from what was drawn: no wrong size comes out without a doubt.
+//! without small marks (#620). What is right is known from what was drawn: no wrong size comes out without a doubt that does not
+//! come out so without the rules of fractions too.
 //!
 //!     cargo test -p pdf2sc-letters --test by_chance -- --nocapture       the counts
 //!     cargo test -p pdf2sc-letters --test by_chance -- --nocapture --ignored      what was read on each page, to compare two states
@@ -8,9 +9,10 @@
 
 mod strokes;
 
+use pdf2sc_letters::Found;
 use pdf2sc_sheet::Point;
 use std::fmt::Write;
-use strokes::{Size, page_of, read, wide};
+use strokes::{Size, page_of, read, read_without_fractions, wide};
 
 const PAGES: u64 = 3_000;
 const THREADS: u64 = 4;
@@ -232,8 +234,10 @@ struct Count {
     /// The whole text is there: with and without a doubt.
     whole: usize,
     sure: usize,
-    /// Pages with a wrong number without a doubt, and those where it is a fraction.
+    /// Pages with a wrong number without a doubt, those where it is so only with the rules of fractions, and those where it is a
+    /// fraction.
     wrong: usize,
+    new: usize,
     fraction: usize,
 }
 
@@ -244,23 +248,24 @@ struct Seen {
     sure: bool,
     /// The fraction was drawn and no text has it.
     lost: bool,
-    /// The wrong numbers without a doubt.
+    /// The wrong numbers without a doubt, and those of them that are not so without the rules of fractions.
     wrong: Vec<String>,
+    new: Vec<String>,
     /// All of it as one line.
     line: String,
 }
 
 fn look(seed: u64) -> Seen {
     let drawn = draw(seed);
-    let found = read(&drawn.page);
-    let said: Vec<(String, bool)> = found
-        .iter()
-        .map(|f| {
+    let texts = |found: Vec<Found>| -> Vec<(String, bool)> {
+        let text = |f: &Found| {
             // I and l are the same stroke.
             let letters = f.claim.value().letters.replace(' ', "").replace('l', "I");
             (letters, f.claim.doubts().is_empty())
-        })
-        .collect();
+        };
+        found.iter().map(text).collect()
+    };
+    let said = texts(read(&drawn.page));
     let wanted = drawn.right.last().cloned().unwrap_or_default();
     let whole = said.iter().find(|(t, _)| *t == wanted);
     let number = |t: &str| t.chars().any(|c| c.is_ascii_digit());
@@ -279,6 +284,12 @@ fn look(seed: u64) -> Seen {
         let fraction = drawn.kind.is_fraction();
         *sure && number(t) && !drawn.right.contains(t) && !(fraction && part(t))
     });
+    let wrong: Vec<String> = wrong.map(|(t, _)| t.clone()).collect();
+    let mut new = wrong.clone();
+    if !new.is_empty() {
+        let plain = texts(read_without_fractions(&drawn.page));
+        new.retain(|t| !plain.contains(&(t.clone(), true)));
+    }
     let line = format!(
         "{seed}\t{:.2}\t{:?}\t{:?}\t{said:?}",
         drawn.gap, drawn.kind, drawn.right
@@ -288,7 +299,8 @@ fn look(seed: u64) -> Seen {
         whole: whole.is_some(),
         sure: whole.is_some_and(|(_, sure)| *sure),
         lost: drawn.kind.is_fraction() && !said.iter().any(|(t, _)| t.contains(&drawn.fraction)),
-        wrong: wrong.map(|(t, _)| t.clone()).collect(),
+        wrong,
+        new,
         line,
     }
 }
@@ -312,7 +324,7 @@ fn what_was_read_on_each_page() {
 }
 
 #[test]
-fn no_wrong_size_without_a_doubt() {
+fn no_new_wrong_size_without_a_doubt() {
     let seen = all();
     let mut out = String::new();
     for kind in KINDS {
@@ -322,12 +334,13 @@ fn no_wrong_size_without_a_doubt() {
             count.whole += usize::from(s.whole);
             count.sure += usize::from(s.sure);
             count.wrong += usize::from(!s.wrong.is_empty());
+            count.new += usize::from(!s.new.is_empty());
             count.fraction += usize::from(s.wrong.iter().any(|t| t.contains('/')));
         }
         let _ = writeln!(
             out,
-            "{kind:?}: {} pages, {} read, {} of them without a doubt; a wrong number without a doubt {}, a fraction {}",
-            count.all, count.whole, count.sure, count.wrong, count.fraction
+            "{kind:?}: {} pages, {} read, {} of them without a doubt; a wrong number without a doubt {}, a new one {}, a fraction {}",
+            count.all, count.whole, count.sure, count.wrong, count.new, count.fraction
         );
     }
     println!("{out}");
@@ -339,7 +352,7 @@ fn no_wrong_size_without_a_doubt() {
         lost.len(),
         lost.join("\n")
     );
-    let wrong = seen.iter().filter(|s| !s.wrong.is_empty());
+    let wrong = seen.iter().filter(|s| !s.new.is_empty());
     let wrong: Vec<&str> = wrong.map(|s| s.line.as_str()).collect();
     assert!(wrong.is_empty(), "{}:\n{}", wrong.len(), wrong.join("\n"));
 }

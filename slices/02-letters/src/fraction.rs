@@ -3,7 +3,7 @@
 //! with it. Above and below such a bar stand digits only.
 //! Provenance: original code. Which fractions a drawing writes, halves to 64ths, is the division of a rule in inches.
 
-use crate::apart::{inch, marks};
+use crate::apart::{Marks, inch, marks, more};
 use crate::draft::heads_and_feet;
 use crate::frame::{Frame, LEVEL, Lines, Span, UPRIGHT};
 
@@ -46,11 +46,10 @@ pub struct Fraction {
     pub under: Vec<Vec<usize>>,
     /// The strokes of an inch sign high behind it: its feet stand above the bar, where no comma stands.
     pub inch: Vec<usize>,
-    /// A small mark stands at it, or ink hangs on its bar, that can belong to one of its two numbers; or it is ink of a picture,
-    /// where such a mark can be lost.
+    /// A small mark of the row stands near one of its two numbers, or it is ink of a picture, where a mark can be lost.
     pub marked: bool,
-    /// The small marks that belong to the number above the bar, and to that below it: then the two are no fraction.
-    pub apart: [Vec<usize>; 2],
+    /// What stands beside its digits as the next digit of a number does: then it is whole only where this is another fraction.
+    pub more: Vec<usize>,
 }
 
 /// Which part of a fraction a sign is.
@@ -79,11 +78,6 @@ impl Fraction {
         over.chain([(Part::Bar, vec![self.bar])])
             .chain(under)
             .chain(inch)
-    }
-
-    /// No small mark says that its two numbers are none.
-    pub fn is_fraction(&self) -> bool {
-        self.apart.iter().all(Vec::is_empty)
     }
 
     pub fn part(&self, sign: &[usize]) -> Option<Part> {
@@ -192,8 +186,8 @@ fn in_a_word(bar: &Span, over: &Span, under: &Span, others: &[Span]) -> bool {
     in_line(over) && others.iter().any(before) || in_line(under) && others.iter().any(behind)
 }
 
-/// All places of the page that have the form of a fraction, level or on its side, also where a small mark says that it is none
-/// (`apart`). What its digits say is not known yet.
+/// All places of the page that have the form of a fraction, level or on its side, and no small mark at one of the two numbers.
+/// What its digits say is not known yet.
 pub fn fractions(count: usize, span: SpanOf) -> Vec<Fraction> {
     let mut out: Vec<Fraction> = Vec::new();
     let mut taken = vec![false; count];
@@ -255,19 +249,21 @@ pub fn fractions(count: usize, span: SpanOf) -> Vec<Fraction> {
             let boxes = |all: &[Vec<usize>]| -> Vec<Span> {
                 all.iter().map(|d| whole(std::slice::from_ref(d))).collect()
             };
-            let marks = marks(&left, [&boxes(&over), &boxes(&under)], own);
+            let numbers = [&boxes(&over)[..], &boxes(&under)[..]];
+            let marks = marks(&left, numbers, own);
+            if marks == Marks::OfNumber {
+                continue;
+            }
             let found = Fraction {
                 frame,
                 bar,
                 inch,
                 over,
                 under,
-                marked: marks.of_row,
-                apart: marks.of_number,
+                marked: marks == Marks::OfRow,
+                more: more(&left, numbers, own),
             };
-            if found.is_fraction() {
-                found.pieces().iter().for_each(|i| taken[*i] = true);
-            }
+            found.pieces().iter().for_each(|i| taken[*i] = true);
             out.push(found);
         }
     }

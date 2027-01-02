@@ -189,7 +189,7 @@ pub use general::{General, Open, Question};
 pub use hole_table::{Holes, Off};
 pub use inspected::Numbered;
 pub use kinds::{Kinds, Other, Proof, SheetKind, Witness};
-pub use main_unit::Sign as MainSign;
+pub use main_unit::{Both, Sign as MainSign};
 pub use meaning::{Meaning, meaning};
 pub use no_sizes::NoSizes;
 pub use odd::Odd;
@@ -324,20 +324,6 @@ pub struct Left {
     pub used: bool,
     /// The lines of the title block go around it.
     pub lined: bool,
-}
-
-/// One size of the sheet in both units, as it is written there.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Both {
-    pub mm: String,
-    pub inch: String,
-    /// How far the two numbers are apart, in mm.
-    pub apart: f64,
-    /// What says that the unit that was taken is the main one, and what says the other one.
-    pub by: MainSign,
-    pub against: Vec<MainSign>,
-    /// Some sizes are round in mm only, and others in inches only.
-    pub mixed: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]

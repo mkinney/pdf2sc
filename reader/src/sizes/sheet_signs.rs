@@ -205,13 +205,13 @@ fn is_line(s: &Sign) -> bool {
 }
 
 /// All signs of the page. What is measured, or what an arrow points at, is none of them, whatever it looks like: it can be a view.
-/// `arrows`: the tip of each, and a place before it. Behind them the middle of each sign of the projection.
+/// `arrows`: the tip of each, and a place before it. Behind them the box of each symbol of the projection.
 pub fn sheet_signs(
     page: &Page,
     ground: &Ground,
     (runs, sheet): (&[Run], &Sheet),
     (sizes, arrows): (&[Size], &[[Point; 2]]),
-) -> (Vec<Sign>, Vec<Point>) {
+) -> (Vec<Sign>, Vec<[Point; 2]>) {
     let marks = Marks::new(sizes, arrows);
     let mut out = Vec::new();
     for (r, why) in runs.iter().zip(&sheet.others) {
@@ -241,5 +241,5 @@ pub fn sheet_signs(
     out.extend(runs.iter().flat_map(|r| drawn_in_text(ground, r)));
     let symbols = symbols(page);
     out.extend(symbols.iter().flat_map(|s| s.signs(page)));
-    (out, symbols.iter().map(|s| s.middle()).collect())
+    (out, symbols.iter().map(|s| s.area()).collect())
 }

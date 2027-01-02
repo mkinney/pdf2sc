@@ -22,6 +22,7 @@ fn circle(page: &mut Page, centre: Point, radius: f64, dash: &'static str) {
         from: 0.0,
         sweep: TAU,
         off: 0.0,
+        flat: None,
     };
     page.arcs.push((arc, pen(dash)));
 }

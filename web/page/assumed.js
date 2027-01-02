@@ -1,5 +1,5 @@
 // What the reader assumed about the whole sheet, because no word on it says it (#303): the projection from a symbol, one of two units,
-// or the one that alone fits the scale, a mark that is no hole, rows of a table without a circle. It is in the work, so the rules, the
+// or the one that alone fits the scale, a mark that is no hole, rows of a table without a circle, rounds that are not drawn quite round. It is in the work, so the rules, the
 // plugin and the design say it too.
 // Why so: docs/decisions/303-assumed-about-the-sheet.md. Original code.
 

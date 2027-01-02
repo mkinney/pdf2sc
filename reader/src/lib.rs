@@ -10,6 +10,7 @@ mod closed_views;
 mod comments;
 mod drawn_sheet;
 mod enlarge;
+mod flat_rounds;
 mod in_rows;
 mod line_colors;
 mod linework;

@@ -36,6 +36,26 @@ fn plate(at: [f64; 2]) -> Value {
     plate_drawing(at).file()
 }
 
+/// A round that is drawn a little flatter than round (#598): the page says it before it saves, and the design has it.
+#[test]
+fn a_round_that_no_size_proves_is_named_in_the_design() {
+    let mut file = plate(BESIDE);
+    let text = "1 round is drawn 3 % flatter than round, and no size proves that it is a circle.";
+    file["drawing"]["assumed"] = json!([{"about": "rounds", "text": text}]);
+    let can = said(&file, json!({}));
+    assert_eq!(can["state"], "can", "{can}");
+    assert!(can["assumed"].to_string().contains("3 % flatter"), "{can}");
+    let saved = save(
+        json!({"file": file, "unread": [], "texts": []})
+            .to_string()
+            .as_bytes(),
+        &[],
+    );
+    let saved = String::from_utf8_lossy(&saved);
+    assert!(saved.contains("\"flat_rounds\""));
+    assert!(saved.contains(&format!("?? check this: {text}")));
+}
+
 const BESIDE: [f64; 2] = [190.0, 190.0];
 const MIDDLE: [f64; 2] = [220.0, 210.0];
 

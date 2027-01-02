@@ -12,6 +12,7 @@ The web page reads a PDF with the same library as the importer. So it takes four
 | `unit` | one of the two units that stand at the sizes; or the unit that alone fits the scale, when the words of the sheet name the other one ([#421](https://github.com/mkinney/pdf2sc/issues/421)); or a unit from another page of the PDF, where the page asked for a look at it | the person chooses the unit |
 | `origin` | the small circle at the origin of a table of holes is no hole | never |
 | `holes` | rows of that table fit no circle | never |
+| `rounds` | rounds that are drawn a little flatter than round are circles, and no size proves it ([598](598-flat-rounds.md), proposed) | never |
 
 **Where it is said:** on the page before the save, in the plugin before and after it builds, and in the SolidCraft file that the page saves: as a text parameter for each that begins with "?? check this:". For the unit it is the note of the parameter that names it.
 

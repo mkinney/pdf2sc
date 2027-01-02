@@ -11,6 +11,7 @@ use crate::thin::Stroke;
 use crate::thin_forms::{TOUCH, is_straight, kind, off, side};
 use crate::thin_ink::Ink;
 use crate::thin_rows::{As, Form, rows};
+use crate::thin_windows::can_be_window;
 use std::f64::consts::PI;
 
 /// More work than this is no drawing: a file is hostile input.
@@ -284,6 +285,7 @@ pub(crate) fn letters(
         let mut shape = Shape::of_strokes(rings, one.turned, lines.collect(), arcs.collect());
         shape.is_pointed = one.is_pointed;
         shape.is_point = matches!(one.drawn, As::Point(_));
+        shape.is_window = shape.is_point || can_be_window(&sign.lines);
         sign.specks.iter().for_each(|s| shape.take(s));
         out.shapes.push(shape);
         out.of.push(free[one.form]);

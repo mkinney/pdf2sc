@@ -139,7 +139,7 @@ plugin/src/build/which_end.rs plugin/src/build/lack.rs 1
 plugin/src/build/which_end.rs plugin/src/build/look.rs 1
 plugin/src/build/which_side.rs plugin/src/build/explain.rs 1
 plugin/src/build/which_side.rs plugin/src/build/sheet.rs 1
-reader/src/drawn_sheet.rs reader/src/sizes/no_sizes.rs 2  # when a page can have drawn numbers is asked where the person is told that its numbers are lines: one rule for both; and whether a size of it is text, which only a look at its sizes tells: then its strokes stay as they are (#492)
+reader/src/drawn_sheet.rs reader/src/sizes/no_sizes.rs 3  # when a page can have drawn numbers is asked where the person is told that its numbers are lines: one rule for both; and whether a size of it is text, which only a look at its sizes tells: then its strokes stay as they are; and which numbers of closed digits are used, for else their strokes can be windows of the part and stay (#492)
 reader/src/lib.rs reader/src/drawn_sheet.rs 1  # the one call that makes texts of drawn letters, before the page is handed on (#492)
 reader/src/lib.rs reader/src/linework.rs 1
 reader/src/page.rs reader/src/numbered.rs 1

@@ -40,6 +40,8 @@ pub(crate) struct Shape {
     pub is_pointed: bool,
     /// It can only be a point.
     pub is_point: bool,
+    /// Its strokes leave no end open, as the edges of a window do, or it is a dash or a centre mark (thin_windows.rs).
+    pub is_window: bool,
 }
 
 /// So many lines, fills, blots and arcs were on the page.
@@ -63,6 +65,7 @@ impl Shape {
             is_thin: false,
             is_pointed: false,
             is_point: false,
+            is_window: false,
         }
     }
 
@@ -85,6 +88,7 @@ impl Shape {
             is_thin: true,
             is_pointed: false,
             is_point: false,
+            is_window: false,
         }
     }
 
@@ -192,6 +196,7 @@ impl Page {
                 is_thin: false,
                 is_pointed: false,
                 is_point: false,
+                is_window: false,
             })
         };
         let all = parts(runs).unwrap_or_default();

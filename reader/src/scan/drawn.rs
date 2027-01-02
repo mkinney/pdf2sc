@@ -8,7 +8,8 @@ mod heights;
 mod ink;
 
 use self::alike::{compared, in_pieces, outlines, sign_at};
-use self::doubt::{doubted, is_of_rounds, pointed};
+pub(crate) use self::doubt::Read;
+use self::doubt::{can_be_windows, doubted, is_of_rounds, pointed};
 use self::heights::{FINE, Heights};
 use self::ink::{Letters, Patch};
 use super::CAP;
@@ -40,16 +41,6 @@ const FEW: usize = 8;
 /// Heights of a capital: how wide the letter in the middle is, and how much narrow ones are widened at most.
 const USUAL: f64 = 0.6;
 const WIDEST: f64 = 2.0;
-
-/// What was read of the shapes of a page.
-#[derive(Default)]
-pub(crate) struct Read {
-    pub texts: Vec<Text>,
-    /// The shapes that are letters of these texts, by their place in the list.
-    pub taken: HashSet<usize>,
-    /// Rows of rounds alone, with their shapes: they can be edges of the part.
-    rounds: Vec<(Text, Vec<usize>)>,
-}
 
 /// A way in which the units of some shapes are turned on the page.
 struct Way {
@@ -340,8 +331,13 @@ impl Sheets<'_> {
                 };
                 let taken = s.ids.iter().filter(is_taken).map(|id| place(*id));
                 let row = (text(s, k, sheet.moved[*n], way), taken.collect());
-                if s.ids.iter().all(is_thin) && is_of_rounds(s) {
+                let signs = s.ids.iter().map(|id| place(*id));
+                let signs = signs.map(|i| (self.shapes[i].is_window, self.outline[i]));
+                let is_thin = s.ids.iter().all(is_thin);
+                if is_thin && is_of_rounds(s) {
                     out.rounds.push(row);
+                } else if is_thin && can_be_windows(signs) {
+                    out.windows.push(row);
                 } else {
                     out.take(row);
                 }
@@ -384,9 +380,10 @@ pub(crate) fn read(shapes: &[Shape]) -> Option<Read> {
         let some = heights.at(*cap, &left, &areas);
         sheets.read(*cap, &some, &mut left, &mut out)?;
     }
-    out.take_rounds();
+    out.take_rest();
+    let open: HashSet<usize> = out.open.iter().flat_map(|(_, its)| its).copied().collect();
     for (i, shape) in shapes.iter().enumerate() {
-        if !out.taken.contains(&i) && !is_arrow(shape) {
+        if !out.taken.contains(&i) && !is_arrow(shape) && !open.contains(&i) {
             doubted(&mut out.texts, shape.area());
         }
     }

@@ -373,7 +373,7 @@ pub fn asides(page: &Page, sizes: &Sizes) -> Vec<Aside> {
         general,
         tolerances,
         bare,
-        not_read(page),
+        not_read(page, sizes),
         tables(sizes),
         unseen,
         hidden,

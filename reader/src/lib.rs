@@ -48,6 +48,7 @@ mod thin_ink;
 mod thin_letters;
 mod thin_rows;
 mod thin_ways;
+mod thin_windows;
 mod unpack;
 mod upright;
 mod views_alone;

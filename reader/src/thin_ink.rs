@@ -1,6 +1,8 @@
 //! Ink that stands in a row of drawn letters and was not read (#492): a point by another pen, a digit that touches another one, a slash
 //! that is too long. Whatever it is, the row has a doubt there: without its point 62.5 is 625.
 //! What stands in a row and is a line of the drawing for sure gives none: the frame around a size, the edge beside it, an arrow head.
+//! A digit that touches a line is one sign with what it touches. So each stroke of a sign is looked at by itself too: those that are as high
+//! as the row, on its line and next to it, give a doubt, also a single upright one, which can be a 1.
 //! Provenance: original code; plane geometry.
 
 use crate::Text;
@@ -24,12 +26,16 @@ const LONG: f64 = 1.35;
 const LARGE: f64 = 2.5;
 /// So flat is a level stroke.
 const FLAT: f64 = 0.12;
+/// So wide is one straight stroke that can be a 1 at most, also in slanted letters. A tick at the end of a line is wider.
+const LEAN: f64 = 0.4;
 
 /// A piece of ink that is as small as a letter.
 pub(crate) struct Ink {
-    points: Vec<Point>,
-    /// The middle of its box.
+    /// Each stroke, or the outline of each filled shape.
+    lines: Vec<Vec<Point>>,
+    /// The middle of its box, and how far its corners are from there.
     at: Point,
+    reach: f64,
     is_straight: bool,
     /// It touches a longer line, or nobody looked whether it does.
     is_held: bool,
@@ -39,19 +45,19 @@ pub(crate) struct Ink {
 
 impl Ink {
     pub fn of(lines: &[&[Point]], is_held: bool) -> Self {
-        let points: Vec<Point> = lines.iter().copied().flatten().copied().collect();
-        let [x0, y0, x1, y1] = area_of(points.iter());
+        let [x0, y0, x1, y1] = area_of(lines.iter().copied().flatten());
         Self {
             at: [(x0 + x1) / 2.0, (y0 + y1) / 2.0],
-            is_straight: lines.len() == 1 && is_straight(&points),
-            points,
+            reach: distance([x0, y0], [x1, y1]) / 2.0,
+            is_straight: matches!(lines, [one] if is_straight(one)),
+            lines: lines.iter().map(|l| l.to_vec()).collect(),
             is_held,
             is_arrow: false,
         }
     }
 
-    /// Can it be a sign of this row that was lost? With `only_small`, a point of it?
-    fn is_in(&self, t: &Text, only_small: bool) -> bool {
+    /// Where a sign of this row can have been lost in it. With `only_small`, a point of it.
+    fn lost(&self, t: &Text, only_small: bool) -> Option<Point> {
         let cap = CAPITAL * t.height;
         let on = |p: &Point| {
             let (x, y) = (p[0] - t.at[0], p[1] - t.at[1]);
@@ -61,11 +67,27 @@ impl Ink {
         let long = t.width / cap;
         // Most of the ink of a page is far away.
         let [u, v] = on(&self.at);
-        if u < -LARGE || u > long + LARGE || v.abs() > LARGE {
-            return false;
+        let room = LARGE + self.reach / cap;
+        if u < -room || u > long + room || v.abs() > room {
+            return None;
         }
-        let places: Vec<Point> = self.points.iter().map(on).collect();
-        let [u0, v0, u1, v1] = area_of(places.iter());
+        let places = self.lines.iter().map(|l| l.iter().map(on).collect());
+        let places: Vec<Vec<Point>> = places.collect();
+        if self.is_in(&places, long, only_small) {
+            return Some(self.at);
+        }
+        if only_small || self.is_arrow {
+            return None;
+        }
+        let digit = digit_of(&places, long);
+        let strokes = || digit.iter().flat_map(|n| &self.lines[*n]);
+        let [x0, y0, x1, y1] = area_of(strokes());
+        (!digit.is_empty()).then_some([(x0 + x1) / 2.0, (y0 + y1) / 2.0])
+    }
+
+    /// Can it be, as it is, a sign of a row that is so long? `places`: its lines along the row and up, in heights of a capital.
+    fn is_in(&self, places: &[Vec<Point>], long: f64, only_small: bool) -> bool {
+        let [u0, v0, u1, v1] = area_of(places.iter().flatten());
         let (wide, high, middle) = (u1 - u0, v1 - v0, (v0 + v1) / 2.0);
         let is_small = wide.max(high) < SMALL;
         let is_flat = self.is_straight && !is_small && high < FLAT;
@@ -95,13 +117,29 @@ impl Ink {
     }
 }
 
+/// The strokes of a sign that make a digit of a row that is so long, when they are as high as it, stand on its line and next to it. A level
+/// one alone is none, and none is counted for how high the digit is.
+fn digit_of(places: &[Vec<Point>], long: f64) -> Vec<usize> {
+    let areas = places.iter().map(|l| area_of(l.iter())).enumerate();
+    let of_row = areas.filter(|(_, [u0, v0, u1, v1])| {
+        let is_high = *v0 > -EVEN && *v1 < 1.0 + EVEN && v1 - v0 > FLAT;
+        is_high && *u0 < long + WORD && *u1 > -WORD
+    });
+    let (all, areas): (Vec<usize>, Vec<[f64; 4]>) = of_row.unzip();
+    let corners: Vec<Point> = (areas.iter())
+        .flat_map(|[u0, v0, u1, v1]| [[*u0, *v0], [*u1, *v1]])
+        .collect();
+    let [u0, v0, u1, v1] = area_of(corners.iter());
+    let is_even = v0.abs() < EVEN && (v1 - 1.0).abs() < EVEN;
+    let is_tick = matches!(all[..], [one] if is_straight(&places[one])) && u1 - u0 > LEAN;
+    if is_even && !is_tick { all } else { Vec::new() }
+}
+
 /// A doubt for each of these texts at the ink that stands in its row. `only_small`: nobody looked what the strokes of this page are, and only
 /// a point is told from a line.
 pub(crate) fn doubt(texts: &mut [Text], ink: &[&Ink], only_small: bool) {
     for t in texts {
-        let of_row: Vec<Point> = (ink.iter().filter(|i| i.is_in(t, only_small)))
-            .map(|i| i.at)
-            .collect();
+        let of_row: Vec<Point> = (ink.iter()).filter_map(|i| i.lost(t, only_small)).collect();
         for at in of_row {
             // It can have one already, where it was looked at as a letter.
             let is_there = |d: &Doubtful| d.sign == '.' && distance(d.at, at) < FLAT * t.height;

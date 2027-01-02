@@ -74,6 +74,21 @@ fn the_stock_with_a_unit_a_fraction_or_a_point_gives_the_thickness() {
     assert!((got.mm - 4.7625).abs() < 1e-9, "{got:?}");
 }
 
+/// 25 THICK whose 2 touches a line is 5 THICK (#492): where the sheet says that ink beside a note was not read, no number is taken from it.
+#[test]
+fn a_note_that_can_have_lost_a_digit_is_no_thickness() {
+    let of = |topic: Topic, text: &str| Aside {
+        topic,
+        text: text.into(),
+        each: vec![[text.into(), String::new()]],
+    };
+    let note = of(Topic::Notes, "5 THICK");
+    let of_sheet = |all: &[Aside]| of_notes(Some(Unit::Mm), None, all);
+    assert!(of_sheet(std::slice::from_ref(&note)).is_some());
+    let lost = of(Topic::Unread, "beside \"5 THICK\"");
+    assert_eq!(of_sheet(&[note, lost]), None);
+}
+
 /// Then no thickness is measured by the scale of another view (#469): read or not, what is written is asked about.
 #[test]
 fn any_words_about_the_thickness_are_heard() {

@@ -75,6 +75,7 @@ plugin/importer/src/thoughts.rs	12
 plugin/importer/src/tried.rs	road
 plugin/importer/src/unit.rs	8
 plugin/importer/src/unread.rs	12
+plugin/importer/src/usual_way.rs	road
 plugin/importer/src/volume.rs	11
 plugin/importer/src/want.rs	road
 plugin/importer/src/without.rs	12

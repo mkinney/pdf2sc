@@ -50,6 +50,8 @@ pub struct Guesses {
     pub of_the_sheet: bool,
     /// Words of the sheet name its unit, also when a few sizes have the other one (mixed.rs).
     pub unit_is_said: bool,
+    /// The sheet names the first angle and the third (usual_way.rs).
+    pub names_both_angles: bool,
     /// A text of the sheet asks for a hole or another shape that is not in the part (texts.rs).
     pub lacks: bool,
     /// The pages and sheets that were not read: their rows, each with what stands behind it (pages.rs).

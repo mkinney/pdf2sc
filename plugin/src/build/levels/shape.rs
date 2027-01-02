@@ -60,7 +60,7 @@ impl Cells {
     }
 
     /// The four beside a cell. None: outside of the view.
-    fn beside(self, i: usize) -> [Option<usize>; 4] {
+    pub fn beside(self, i: usize) -> [Option<usize>; 4] {
         let (x, y) = (i % self.0[0], i / self.0[0]);
         let there = |x: Option<usize>, y: Option<usize>| {
             let (x, y) = (x?, y?);

@@ -2,10 +2,27 @@
 //! known of one that no part can go by.
 //! Provenance: port of `propose` in `web/page/proposals.js`, of this repository; moved out of sizes.rs.
 
+use crate::sheet::far;
+use pdf2sc_plugin::build::not_to_scale::{only_it, without_it};
 use pdf2sc_plugin::file;
 use pdf2sc_plugin::short;
 use pdf2sc_plugin::unusable::Unusable;
-use pdf2sc_reader::sizes::{Doubt, Kind, Size};
+use pdf2sc_reader::sizes::{Doubt, Kind, Size, Sizes};
+use std::collections::BTreeSet;
+
+/// The numbers of the texts that call one size alone not to scale: the nearest such text at each size that has one near it.
+pub fn not_to_scale_alone(sizes: &Sizes) -> BTreeSet<usize> {
+    let is_its =
+        |d: &Doubt| matches!(d, Doubt::Near(t) | Doubt::NearBoth(t) if without_it(t).is_some());
+    let its = sizes.sizes.iter().filter(|s| s.doubts.iter().any(is_its));
+    let nearest = |s: &Size| {
+        let all = sizes.left.iter().enumerate();
+        let all = all.filter(|(_, l)| only_it(&l.text));
+        let apart = all.map(|(i, l)| (i, far([s.at, l.corners[0]]).min(far([s.at, l.corners[2]]))));
+        apart.min_by(|a, b| a.1.total_cmp(&b.1)).map(|a| a.0)
+    };
+    its.filter_map(nearest).collect()
+}
 
 pub fn words(size: &Size) -> Option<String> {
     let reference = size.reference.then(|| "for reference".to_string());
@@ -37,7 +54,7 @@ pub fn unusable(size: &Size, unit: &str) -> Unusable {
     // beside it can.
     let is_word = |t: &str| t.chars().filter(|c| c.is_alphabetic()).count() > 3;
     let harmless = |d: &Doubt| match d {
-        Doubt::NotJoined | Doubt::Where(_) | Doubt::Picture => true,
+        Doubt::NotJoined | Doubt::Where(_) | Doubt::Picture | Doubt::DrawnLetters => true,
         Doubt::Near(t) => is_word(t) && !t.contains(|c: char| c.is_numeric()),
         _ => false,
     };

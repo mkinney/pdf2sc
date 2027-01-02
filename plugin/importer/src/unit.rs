@@ -204,7 +204,10 @@ fn by_one_word(
     let (signs, against) = (page.unit_signs(sizes), page.against_word(sizes, said));
     let (its, no) = (word(said.unit), word(other(said.unit)));
     let Some(unit) = likely.filter(|_| on_doubt == Doubt::Build) else {
-        let line = "one word on it says its unit, and the rest of it does not agree";
+        let line = match said.is_stated {
+            true => "its signs for mm and for inches do not agree",
+            false => "one word on it says its unit, and the rest of it does not agree",
+        };
         let mut why = refused(line, None);
         why.about = format!(
             "\"{}\" says {its}. For {no}: {}.",
@@ -213,6 +216,18 @@ fn by_one_word(
         );
         return Err(why);
     };
+    if said.is_stated {
+        let row = format!(
+            "Guess: the unit is {}, but the sheet says {its}",
+            word(unit)
+        );
+        let begin = format!("The drawing says {its}, \"{}\"", said.text);
+        let guess = format!(
+            "the sheet says {its}, and its scale fits only {0}: it is taken as {0}.",
+            word(unit)
+        );
+        return Ok(guessed(unit, row, &begin, signs.of(unit), Some(guess)));
+    }
     let begin = format!("The drawing names {its} only by the word \"{}\"", said.text);
     let (row, begin) = if unit == said.unit {
         let row = format!("Guess: the unit is {its}, by one word, but other signs say {no}");

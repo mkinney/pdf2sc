@@ -29,6 +29,9 @@ pub mod chamfers;
 pub mod closed;
 pub mod corners;
 pub mod counts;
+mod cross_build;
+mod cross_holes;
+mod cross_sizes;
 pub mod cut;
 pub mod dashes;
 pub mod deep;
@@ -46,6 +49,7 @@ pub mod equal_chamfers;
 pub mod explain;
 mod faces;
 pub mod far_side;
+pub mod far_wall;
 pub mod fine_sides;
 pub mod flat;
 pub mod flat_holes;
@@ -60,7 +64,10 @@ pub mod harmless;
 pub mod hatched;
 mod heads;
 pub mod heaps;
+pub mod heard;
+pub mod hole_edges;
 mod hole_ends;
+mod hollows;
 pub mod in_line;
 mod in_pieces;
 mod in_rows;
@@ -74,6 +81,7 @@ pub mod levels;
 pub mod look;
 pub mod look_ask;
 mod look_bend;
+pub mod look_chain;
 mod look_curve;
 pub mod look_hidden;
 pub mod look_middle;
@@ -83,6 +91,7 @@ pub mod look_thread;
 pub mod looked;
 pub mod lost;
 pub mod meets;
+mod middle_line;
 mod mouth_cuts;
 mod mouths;
 pub mod net;
@@ -93,9 +102,12 @@ pub mod not_to_scale;
 mod noted_turns;
 pub mod num;
 pub mod of_a_size;
+pub mod off_line;
 mod one_plate;
 pub mod one_width;
+pub mod open_notes;
 pub mod open_windows;
+mod other_scale;
 pub mod outer;
 mod ovals;
 pub mod over;
@@ -126,6 +138,7 @@ mod side_walls;
 pub mod sides;
 pub mod signs;
 mod slots;
+pub mod small_lines;
 pub mod small_sides;
 pub mod speaks;
 pub mod steps;
@@ -165,6 +178,7 @@ mod zigzag;
 mod zigzag_index;
 
 use crate::file::{File, Kind};
+pub use num::Depth;
 use num::Num;
 use std::collections::{BTreeMap, BTreeSet};
 use stopped::measured;
@@ -176,20 +190,6 @@ pub fn gaps_closed(file: &mut File) -> Vec<String> {
     told.iter()
         .map(|t| scale::on_part(t, &file.drawing))
         .collect()
-}
-
-/// How deep a hole is.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Depth {
-    pub size: usize,
-    /// In mm.
-    pub value: f64,
-}
-
-impl Depth {
-    pub fn num(&self) -> Num {
-        Num::size(self.size, self.value)
-    }
 }
 
 /// A confirmed size of the drawing.
@@ -227,10 +227,14 @@ pub struct Given {
     pub own: Option<own::Own>,
     /// The tolerance is the general one of the drawing.
     pub general: bool,
+    /// Its two limits stand there, or it may be off one way only: so many mm it may be less, and more.
+    pub limits: Option<[f64; 2]>,
     /// It was measured from the lines (assume.rs).
     pub measured: bool,
     /// Its text can be read in one way only.
     pub one_reading: bool,
+    /// The drawing has it for reference only. `own` can be taken off, and this stays.
+    pub reference: bool,
     /// It is the one of holes around the axis, or of the circle through their middles.
     pub bolt: Option<bolt_circle::Bolt>,
 }
@@ -256,8 +260,10 @@ impl Given {
             drilled: None,
             own: None,
             general: false,
+            limits: None,
             measured: false,
             one_reading: true,
+            reference: false,
             bolt: None,
         }
     }
@@ -310,6 +316,8 @@ pub struct Draft {
     along: Vec<([f64; 2], Vec<f64>)>,
     holes: usize,
     bosses: usize,
+    /// The round holes of a plate or a block, as they were cut.
+    bored: Vec<hollows::Bored>,
     /// The sizes that the holes of a plate or a block are drilled by.
     drilled: BTreeSet<usize>,
     /// The floors that a question names (sheet.rs).
@@ -318,6 +326,8 @@ pub struct Draft {
     deep: Vec<(usize, f64)>,
     /// Which other parts these views fit too (levels/).
     levels: Option<levels::Fits>,
+    /// The sizes by which a place goes that only a middle line gives (middle_line.rs).
+    even: BTreeSet<usize>,
 }
 
 impl Draft {
@@ -336,10 +346,12 @@ impl Draft {
             along: Vec::new(),
             holes: 0,
             bosses: 0,
+            bored: Vec::new(),
             drilled: BTreeSet::new(),
             asked: Vec::new(),
             deep: Vec::new(),
             levels: None,
+            even: BTreeSet::new(),
         }
     }
 

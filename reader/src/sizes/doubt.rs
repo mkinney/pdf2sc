@@ -104,6 +104,8 @@ pub enum Doubt {
     OtherZero,
     /// It fits two zeros at different places, or at two pieces of its line.
     TwoZeros,
+    /// It fits a zero only from where its line bends, and the line goes on from there to another place at the part.
+    OnlyBend,
     /// Nothing says the scale, so nothing confirms from which zero it is measured.
     ZeroUnproved,
     /// It does not either, and a line under it says why.
@@ -169,11 +171,13 @@ pub enum Doubt {
     Comment(String),
     /// The page is a picture: its letters and lines were recognized.
     Picture,
+    /// Its letters are drawn as shapes, and were recognized.
+    DrawnLetters,
     /// A sign of it that was not clear on the picture, and what else it can be.
     Sign(char, Option<char>),
     /// Two digits of it stand so far apart on the picture that a decimal point can be lost between them.
     LostPoint,
-    /// Its line on the picture ends without arrows, as an edge of the part does.
+    /// Its line ends with nothing there, as an edge of the part does.
     NoArrows,
     /// The file has comments that are not looked at.
     MoreComments,

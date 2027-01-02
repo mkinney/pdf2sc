@@ -52,6 +52,8 @@ impl Rows {
                 // The likelier line, with a mark when it fits at another one as well.
                 if real.any(|(l, _)| (l.at - line.at).abs() > ONE) {
                     zero.doubt = Some(Doubt::TwoZeros);
+                } else if line.bend {
+                    zero.doubt = Some(Doubt::OnlyBend);
                 }
                 Some((line, zero))
             });

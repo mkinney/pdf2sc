@@ -1,5 +1,5 @@
 //! Which dimension line or circle stands next to which number, by their places alone.
-//! Provenance: port of `atPair`, `atLeader`, `above`, `apart` and `candidates` in `web/page/read-join.js`, of this repository.
+//! Provenance: port of `atPair`, `atLeader`, `above` and `candidates` in `web/page/read-join.js`, of this repository.
 
 use super::angles::{self, Fan, Turn};
 use super::arrows::Arrows;
@@ -7,14 +7,15 @@ use super::bends::bends_of;
 use super::doubt::Doubt;
 use super::geometry::{along, box_of, cross, dot, minus};
 use super::ground::Ground;
-use super::leaders::Circle;
+use super::leaders::{Circle, Needs, over_tip};
+use super::note_count::{Callout, callouts};
 use super::pairs::{Open, Pair};
+use super::parted::part;
 use super::reading::{Reading, Sort};
 use super::run::{Run, over};
 use super::stand::{Stand, at_bend, beside_end, gap_to};
 use super::synonyms::is_spacing;
 use crate::shapes::{Point, distance};
-use std::collections::HashSet;
 
 /// A text with what it says. `id`: which of the runs of the page it is.
 #[derive(Clone, Debug)]
@@ -56,6 +57,7 @@ pub struct Leader {
     pub arrow: usize,
     pub path: Vec<Point>,
     pub circle: usize,
+    pub needs: Needs,
 }
 
 /// The places of a page at which a size can stand.
@@ -102,7 +104,7 @@ pub struct Candidate {
 }
 
 /// How well a run stands at a dimension line, if it does.
-fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<Stand> {
+pub fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<Stand> {
     let em = r.size;
     let at_line = |score| Stand::straight(score, r, d);
     let on = r.corners(0.0).map(|c| {
@@ -138,7 +140,8 @@ fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<Stand>
     }
     if d.inside && !gap && d.from > -1.0 && d.to < d.long + 1.0 {
         let ends = (t0 - d.long).abs().min(t1.abs()) < 1.3 * em;
-        return (ends && centre < 0.9 * em).then(|| at_line(0.8));
+        let at_end = (ends && centre < 0.9 * em).then(|| at_line(0.8));
+        return at_end.or_else(|| out_of_round(r, d, ground, arrows));
     }
     // Where the next arrow of a chain stops the line, no number stands at its end.
     let [before, after] = d.shut;
@@ -170,8 +173,18 @@ fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<Stand>
     })
 }
 
+/// The same for a diameter with its line inside the round, which goes on to the number from the rim with a bend (#583). It is compared
+/// with a bent line as a leader is.
+fn out_of_round(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<Stand> {
+    d.circle?;
+    let open = (0..2).filter(|i| !d.shut[*i]);
+    let paths = open.filter_map(|i| over_tip(ground, &arrows.ends, &arrows.all[d.of[i]]));
+    let scores = paths.filter_map(|path| at_leader(r, &path));
+    scores.min_by(f64::total_cmp).map(Stand::plain)
+}
+
 /// The same for a line with an arrow that leads to the number: how far its end, or its last piece, is away.
-fn at_leader(r: &Run, path: &[Point]) -> Option<f64> {
+pub fn at_leader(r: &Run, path: &[Point]) -> Option<f64> {
     let [.., before, end] = path else {
         return None;
     };
@@ -187,6 +200,9 @@ fn at_leader(r: &Run, path: &[Point]) -> Option<f64> {
     let under = r.low - end[1];
     (flat && under > -0.3 * em && under < 0.8 * em).then(|| 0.4 + under.abs() / em)
 }
+
+/// The most room between two lines of one callout, in heights of their letters.
+pub const ROOM: f64 = 0.7;
 
 /// Lines of text right below each other are one callout: 3X Ø.089 over 4-40 UNC. Gives each run the run above it.
 pub fn above(runs: &[&Run]) -> Vec<Option<usize>> {
@@ -204,7 +220,7 @@ pub fn above(runs: &[&Run]) -> Vec<Option<usize>> {
                 let space = r.low - low.high;
                 r.same_way(low)
                     && (r.size - low.size).abs() < 0.15 * low.size
-                    && space <= 0.7 * low.size
+                    && space <= ROOM * low.size
                     && space >= -0.5 * low.size
                     && r.y - low.y >= 0.5 * low.size
                     && over(r, low) >= 0.5 * (r.x1 - r.x0).min(low.x1 - low.x0)
@@ -213,37 +229,18 @@ pub fn above(runs: &[&Run]) -> Vec<Option<usize>> {
     up
 }
 
-/// Holes named one below the other, each by a leader of its own, are no callout: the leader of a row ends at an end of this
-/// row and of no other one (#48).
-fn part(up: &mut [Option<usize>], items: &[Item], leaders: &[Leader]) {
-    let own = |r: &Run| -> HashSet<usize> {
-        let at = |l: &&Leader| {
-            let [x, y] = r.local(l.path[l.path.len() - 1]);
-            y > r.low - 0.1 * r.size
-                && y < r.high + 0.1 * r.size
-                && (x - r.x0).abs().min((x - r.x1).abs()) < 1.1 * r.size
-        };
-        leaders.iter().filter(at).map(|l| l.arrow).collect()
-    };
-    for low in 0..items.len() {
-        let Some(high) = up[low].filter(|h| *h < items.len()) else {
-            continue;
-        };
-        let both = [&items[low], &items[high]];
-        if both.iter().any(|i| !i.main.signed || !i.main.is_round()) {
-            continue;
-        }
-        let [a, b] = both.map(|i| own(&i.run));
-        if !a.is_empty() && !b.is_empty() && a.is_disjoint(&b) {
-            up[low] = None;
-        }
-    }
+/// For each text the first one of its callout.
+fn tops_of(up: &[Option<usize>]) -> Vec<usize> {
+    let top = |i: usize| (0..8).fold(i, |i, _| up[i].unwrap_or(i));
+    (0..up.len()).map(top).collect()
 }
 
 pub struct Candidates {
     pub list: Vec<Candidate>,
     /// Of each item the first one of the callout that it stands in.
     pub head: Vec<usize>,
+    /// See `note_count::callouts`.
+    pub callouts: Vec<Callout>,
 }
 
 /// All places where a size could be measured, the best first. `more`: other texts that can stand in a callout; `None`: each
@@ -259,15 +256,12 @@ pub fn candidates(
     if let Some(more) = more {
         runs.extend(more);
         up = above(&runs);
-        part(&mut up, items, &drawn.leaders);
     }
-    let top = |mut i: usize| {
-        for _ in 0..8 {
-            i = up[i].unwrap_or(i);
-        }
-        i
-    };
-    let tops: Vec<usize> = (0..runs.len()).map(top).collect();
+    // Also those that `part` takes apart: such a row asks whether the count above it is its own (#534).
+    let whole = tops_of(&up);
+    let parted = part(&mut up, items, drawn, ground);
+    let callouts = callouts(items, &whole, &drawn.leaders, &parted);
+    let tops = tops_of(&up);
     let mut rows = vec![Vec::new(); runs.len()];
     let mut sized = vec![Vec::new(); runs.len()];
     for (i, t) in tops.iter().enumerate() {
@@ -367,5 +361,9 @@ pub fn candidates(
         }
     }
     list.sort_by(|a, b| a.score.total_cmp(&b.score));
-    Candidates { list, head }
+    Candidates {
+        list,
+        head,
+        callouts,
+    }
 }

@@ -22,7 +22,7 @@ fn as_json(page: &Page) -> Value {
     json!({
         "width": page.width, "height": page.height, "unseen": page.unseen, "images": page.images, "unsure": page.unsure,
         "texts": texts.collect::<Vec<_>>(), "lines": lines.collect::<Vec<_>>(), "arcs": arcs.collect::<Vec<_>>(),
-        "fills": page.fills,
+        "fills": page.fills, "drawn_letters": page.drawn_letters,
     })
 }
 

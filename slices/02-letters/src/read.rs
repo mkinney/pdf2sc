@@ -3,6 +3,7 @@
 //! Provenance: original code. That a row is tried from its other end when it cannot be read follows rule 10 of
 //! `docs/standards/RULES.md`: level first, then from the right, and a mark where both read.
 
+use crate::alike::ring_or_d;
 use crate::alone::{Alone, beside, kept, unlike, usual};
 use crate::claim::{Said, claim};
 use crate::doubt::Doubt;
@@ -15,6 +16,7 @@ use crate::kept::Kept;
 use crate::line::says_nothing;
 use crate::net::{NONE, Net};
 use crate::rows::{Lead, Row, rows};
+use crate::settle::any_size;
 use crate::sheet::Sheet;
 use crate::signs::{plain, small};
 use crate::stubs::{all_stubs, at_ends};
@@ -34,8 +36,8 @@ enum Left {
     Line,
     /// A sign alone that nothing leads: the whole page decides whether it is handed on.
     Alone(Box<Alone>),
-    /// The row and the small marks that were put to it are to be read apart.
-    Apart,
+    /// The row and these small marks that were put to it are to be read apart.
+    Apart(Vec<usize>),
     /// With the box of each of its signs: a text beside one of them gets a mark.
     Shape(Vec<Area>),
 }
@@ -112,7 +114,7 @@ impl Reader {
     /// `asked`: the one who asks says that this is writing, and how high.
     fn text(&self, sheet: &Sheet, row: &Row, asked: bool) -> Result<Found, Left> {
         let mut row = row.clone();
-        let mut line = self.line(sheet, &row);
+        let mut line = self.line(sheet, &row, asked);
         // What is left of a line of the drawing: the stub of a leader, the head of an arrow (`stubs`). A row of nothing
         // else is no text; at the ends of a row they are no signs of it, and the row gets its mark for the line.
         let cap = row.lines.cap();
@@ -138,9 +140,9 @@ impl Reader {
                 && !cut.rings[0].is_empty()
                 && host(&cut.signs[0])
             {
-                return Err(Left::Apart);
+                return Err(Left::Apart(row.guests.clone()));
             }
-            let rest = self.line(sheet, &cut);
+            let rest = self.line(sheet, &cut, asked);
             // Where what is left cannot be read either, the line ran through a text: the whole row stays, marked.
             if rest.is_sure() || row.signs.len() < 3 {
                 (row, line) = (cut, rest);
@@ -158,15 +160,23 @@ impl Reader {
                 turned.extend([90.0, -90.0].map(|by| on_its_side(sheet, &row, by)));
                 turned.extend(as_two(sheet, &row));
             }
-            let read = turned.into_iter().map(|row| (self.line(sheet, &row), row));
-            let mut read = read.filter(|(l, _)| l.is_sure() && l.letters() != line.letters());
+            let read = turned
+                .into_iter()
+                .map(|row| (self.line(sheet, &row, asked), row));
+            // A ± on its head has the outline of a ↧: as it stands on the sheet it says which of them it is.
+            let level = line.letters();
+            let same = |turned: &str| turned == level || (turned == "↧" && level == "±");
+            let mut read = read.filter(|(l, _)| l.is_sure() && !same(&l.letters()));
             if let Some((turned, as_turned)) = read.next() {
-                if line.is_sure() {
+                let said = line.signs.iter().any(|s| s.letter != NONE);
+                // One sign alone stands as it is read upright: nothing says that it is turned, but for two signs that are
+                // both sure from the side.
+                let one = alone && as_turned.signs.len() == 1;
+                if line.is_sure() || (one && said) {
                     other = Some(turned.letters());
                 } else {
                     // A row that reads only from the right stands so; one sign alone that reads only when it is
                     // turned keeps a mark, as no second sign says which way it stands.
-                    let said = line.signs.iter().any(|s| s.letter != NONE);
                     other = (said || as_turned.signs.len() == 1).then(|| line.letters());
                     (line, row) = (turned, as_turned);
                 }
@@ -174,21 +184,12 @@ impl Reader {
         }
         let (row, frame) = (&row, row.frame);
         let alone = row.signs.len() == 1 && !row.lines.placed;
-        // Small marks were put to this row, and without them not more than half of its signs are sure: it can be lines
-        // of the drawing. The row and its marks are read apart.
-        let guest = |pieces: &Vec<usize>| pieces.iter().any(|p| row.guests.contains(p));
-        let hosts = || line.signs.iter().zip(&row.signs).filter(|(_, p)| !guest(p));
-        // A bar is sure beside a sign that is sure and no bar.
-        let firm = hosts().any(|(s, _)| s.sure && !s.bare);
-        let (all, sure) = (
-            hosts().count(),
-            hosts().filter(|(s, _)| s.sure && firm).count(),
-        );
-        let framed = row.rings.iter().any(|r| !r.is_empty());
-        // One sign in its ring with a mark put to it that makes no text with it: the mark is the tick of a line.
-        if !row.guests.is_empty() && (!framed || all == 1) && 2 * sure <= all {
-            return Err(Left::Apart);
+        // Small marks were put to this row that do not belong to it: they are read apart.
+        let strangers = row.strangers(&line.signs);
+        if !strangers.is_empty() {
+            return Err(Left::Apart(strangers));
         }
+        let framed = row.rings.iter().any(|r| !r.is_empty());
         // A bar (true) or a shape that is not known (false) which stands alone and which nothing leads.
         let mut lone: Option<bool> = None;
         if alone && let [one] = line.signs.as_mut_slice() {
@@ -207,8 +208,11 @@ impl Reader {
                     one.letter = '1';
                 }
             }
-            // And a shape that drawings have everywhere is never sure without a row around it.
-            one.sure &= !plain(one.letter) && !one.open;
+            ring_or_d(one);
+            // And a shape that drawings have everywhere is never sure without a row around it, nor a letter that is large or
+            // small where no height says which.
+            let tall = row.led.then(|| row.spans[0].high() / row.lines.cap());
+            one.sure &= !plain(one.letter) && !one.open && !any_size(one.letter, tall);
         }
         // What stands beside a text is handed on, also when it is plain or not known: only bare lines are dropped there.
         // Elsewhere a row has to say something.
@@ -256,6 +260,7 @@ impl Reader {
             coarse: line.pixels.is_some_and(|p| p < COARSE),
             faint: line.pixels.is_some_and(|p| p < FAINT),
             framed,
+            parted: row.parted,
             crossed: row.crossed || sheet.crossed(&row.signs.concat(), &frame, cap),
         });
         let lost = line.signs.iter().zip(&row.signs);
@@ -333,11 +338,11 @@ impl Reader {
                     Err(Left::Shape(areas)) => shapes.extend(areas),
                     Err(Left::Alone(one)) => alone.push(*one),
                     Err(Left::Line) => {}
-                    Err(Left::Apart) => {
+                    Err(Left::Apart(marks)) => {
                         rows_read -= 1;
-                        again.extend(&row.guests);
                         let span = |which: &[usize]| sheet.span(which, &row.frame);
-                        waiting.push(row.without_guests(&span));
+                        waiting.push(row.without(&marks, &span));
+                        again.extend(marks);
                     }
                 }
             }

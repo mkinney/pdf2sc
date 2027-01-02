@@ -49,6 +49,8 @@ pub struct Lettered {
     pub frame: Option<[f64; 4]>,
     /// The second reader can look at it too (second.rs).
     pub has_time: bool,
+    /// It had specks, so a point can be one too.
+    pub specked: bool,
 }
 
 /// A plain number, as a size is. One with a sign before it is a tolerance.
@@ -166,6 +168,7 @@ pub fn lettered(
             pic,
             id: &all.id,
             paper,
+            known: None,
             specked,
         };
         let mut both = lies.clone();
@@ -223,6 +226,7 @@ pub fn lettered(
         unread,
         frame,
         has_time,
+        specked,
     })
 }
 

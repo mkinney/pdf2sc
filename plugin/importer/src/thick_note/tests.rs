@@ -74,6 +74,64 @@ fn the_stock_with_a_unit_a_fraction_or_a_point_gives_the_thickness() {
     assert!((got.mm - 4.7625).abs() < 1e-9, "{got:?}");
 }
 
+/// Then no thickness is measured by the scale of another view (#469): read or not, what is written is asked about.
+#[test]
+fn any_words_about_the_thickness_are_heard() {
+    let heard = |note: &str, material: Option<&str>| {
+        let asides = [Aside {
+            topic: Topic::Notes,
+            text: note.into(),
+            each: vec![[note.into(), String::new()]],
+        }];
+        let material = material.map(String::from);
+        [Unit::Mm, Unit::Inch].map(|u| is_heard(Some(u), material.as_ref(), &asides))
+    };
+    for note in [
+        "8 THK",
+        "WALL 3 THK MIN",
+        "T = 8",
+        "T: 8",
+        "t8",
+        "2. T 8",
+        "S235 t8",
+        "PL 8",
+        "5 PLATE",
+        "MATL 4 ALUM",
+        "MATERIAL: 3 SHEET STEEL",
+        "1/4 PLATE",
+        "8 MM STEEL PLATE",
+        "Blech 2,5",
+        "2,5 DICK",
+        "Blechdicke 3 verzinkt",
+    ] {
+        assert_eq!(heard(note, None), [true; 2], "{note}");
+    }
+    for field in [
+        "8 THK HOT ROLLED",
+        "8 PLATE HOT ROLLED",
+        "PLATE 8 HOT ROLLED",
+        "1/4 PLATE HOT ROLLED",
+        "ALUMINIUM t3",
+        "3 SHEET, COLD ROLLED",
+        "STEEL 8 MM",
+        "1/4 ALUM",
+        "Blech 3 verzinkt",
+    ] {
+        assert_eq!(heard("DEBURR", Some(field)), [true; 2], "{field}");
+    }
+    for (note, field) in [
+        ("DEBURR", None),
+        ("SHEET 1 OF 2", Some("S235")),
+        ("6061-T6", Some("6061 T6 ALUMINUM")),
+        ("2. ALL HOLES THROUGH", Some("ALUMINUM T6")),
+        ("PLATE 4711", Some("A36 STEEL PLATE")),
+        ("BREAK SHARP EDGES 0.5 MM", Some("304 STAINLESS SHEET")),
+        ("3. MATERIAL: STEEL PLATE", Some("C45")),
+    ] {
+        assert_eq!(heard(note, field), [false; 2], "{note}, {field:?}");
+    }
+}
+
 #[test]
 fn a_bare_whole_number_beside_the_stock_stays_a_question() {
     for note in ["MATL 4 ALUM", "5 PLATE", "6061 ALUM", "304 STEEL", "2 PL"] {

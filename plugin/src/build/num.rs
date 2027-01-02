@@ -219,6 +219,20 @@ pub fn named(text: &str, name: impl Fn(usize) -> String) -> String {
     out
 }
 
+/// How deep a hole is.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Depth {
+    pub size: usize,
+    /// In mm.
+    pub value: f64,
+}
+
+impl Depth {
+    pub fn num(&self) -> Num {
+        Num::size(self.size, self.value)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

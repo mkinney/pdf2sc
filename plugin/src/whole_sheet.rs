@@ -14,7 +14,7 @@ pub const LONG: usize = 500;
 pub enum Topic {
     /// The way the views stand, from a drawn symbol.
     Projection,
-    /// One of the two units that the sheet has at its sizes.
+    /// One of the two units that the sheet has at its sizes, or the one that its scale fits against its words.
     Unit,
     /// A small circle is the origin of a table, and no hole.
     Origin,

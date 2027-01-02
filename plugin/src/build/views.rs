@@ -42,6 +42,8 @@ pub struct Chosen {
     pub(super) page: [f64; 4],
     /// Which other way to read a turned part is tried (turned_reading.rs).
     pub(super) reading: Option<usize>,
+    /// It is tried as a turned part with holes across its axis (cross_holes.rs).
+    pub(super) across: bool,
     /// The width of a line does not say what is an edge (one_width.rs).
     pub(super) widths: Widths,
     /// A shape was too full to look for holes in it.
@@ -209,6 +211,7 @@ impl Chosen {
             shapes,
             page,
             reading: None,
+            across: false,
             widths,
             is_passed,
         };

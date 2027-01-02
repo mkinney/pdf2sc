@@ -3,6 +3,7 @@
 
 use super::angles::FanId;
 use super::join::{Candidate, Drawn, Item, Place};
+use super::leaders::Needs;
 use super::nearest::Other;
 use super::stand::Stand;
 use crate::shapes::distance;
@@ -101,10 +102,31 @@ pub fn assign(
         })
     };
     let known = |c: &Candidate| per_point.is_some() && items[c.item].main.value.is_some();
+    // Where the tip does not say it alone, the number does: it fits this round, and no other one at the tip.
+    let is_told = |c: &Candidate| {
+        let Some(own) = c.place.leader.map(|l| &drawn.leaders[l]) else {
+            return true;
+        };
+        let others = drawn.leaders.iter().filter(|l| l.arrow == own.arrow);
+        let fits = |circle: usize| {
+            let place = Place {
+                circle: Some(circle),
+                ..c.place
+            };
+            !misfit(&Candidate { place, ..*c })
+        };
+        let mut others = others.filter(|l| l.circle != own.circle);
+        let mut by_number = || known(c) && fits(own.circle) && !others.any(|l| fits(l.circle));
+        match own.needs {
+            Needs::Nothing => true,
+            Needs::Sign => items[c.item].main.signed || by_number(),
+            Needs::Number => by_number(),
+        }
+    };
     // What only looks like a place (none.rs) holds a number that fits it, and is no reason to doubt another one.
     let real = |c: &&Candidate| {
         let none = c.place.pair.is_some_and(|p| drawn.pairs[p].none);
-        !none || (known(c) && !misfit(c))
+        (!none || (known(c) && !misfit(c))) && is_told(c)
     };
     let mut sorted: Vec<(usize, Got)> = list
         .iter()

@@ -24,7 +24,7 @@ pub struct Known<'a> {
 }
 
 /// Whether this line goes over the middle of a round, which no edge does: it would end at the hole. Or along the axis of a turned part.
-fn is_middle(of: &Known, (a, b): Line) -> bool {
+pub(super) fn is_middle(of: &Known, (a, b): Line) -> bool {
     let v = of.view;
     let axis = (v.y0 + v.y1) / 2.0;
     let long = dist(a, b).max(1e-9);
@@ -39,7 +39,7 @@ fn is_middle(of: &Known, (a, b): Line) -> bool {
 }
 
 /// Whether this line is one of several that go aslant side by side, each as far from the next one.
-fn is_hatching(of: &Known, line: Line) -> bool {
+pub(super) fn is_hatching(of: &Known, line: Line) -> bool {
     let (a, b) = line;
     let long = dist(a, b).max(1e-9);
     let [u, w] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];

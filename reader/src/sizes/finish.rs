@@ -174,6 +174,25 @@ fn is_narrow(place: &Place, drawn: &Drawn) -> bool {
     its.is_some_and(|p| drawn.pairs[p].long < APART)
 }
 
+/// Has one of the tips of this place nothing there (bare_ends.rs)? The tips are asked, not the kind of the place: a new kind names its
+/// own here. Of a size on a picture pictured.rs says it.
+fn is_bare(place: &Place, whole: &Whole) -> bool {
+    let Place {
+        pair,
+        leader,
+        turn,
+        circle: _,
+    } = *place;
+    let drawn = whole.drawn;
+    let of_pair = pair.map(|p| &drawn.pairs[p]).filter(|d| !d.row);
+    let led = leader.map(|l| drawn.leaders[l].arrow);
+    let its = of_pair.into_iter().flat_map(|d| d.of).chain(led);
+    let its = its.map(|a| drawn.arrows.all[a].tip);
+    let mut tips = its.chain(turn.into_iter().flat_map(|t| t.tips));
+    let bare = &whole.ground.bare;
+    !whole.ground.pictured && tips.any(|tip| bare.iter().any(|end| end[0] == tip))
+}
+
 /// Is this number put together from one that has decimals already, and a second one? Then the second can be another size, whose
 /// text touches it (#78): so few digits more do not show in the length of its line.
 fn is_glued(first: &str, second: &str, whole: &str) -> bool {
@@ -199,7 +218,7 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
     };
     whole.times(&mut main, got);
     let (mut points, mut fits, mut round_at) = (Vec::new(), None, None);
-    let mut at_round = false;
+    let (mut at_round, mut at_bare) = (false, false);
     if let Some(got) = got {
         let mut place = got.place;
         if let Some(other) = got.near {
@@ -226,6 +245,8 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
             }
         }
         fits = whole.fits(&mut main, &mut place);
+        // Only now an angle has its two tips.
+        at_bare = is_bare(&place, whole);
         let circle = place.circle.map(|c| &whole.drawn.circles[c]);
         at_round = circle.is_some_and(|c| c.sweep > WHOLE);
         points = points_of(kind, &place, whole.drawn, whole.ground);
@@ -252,6 +273,9 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
         main.doubt(Doubt::Narrow);
     } else if let Some(sign) = unproved(item, fits, at_round, whole.ground) {
         main.doubt(Doubt::ByShape(sign));
+    }
+    if at_bare {
+        main.doubt(Doubt::NoArrows);
     }
     if r.odd && r.frame.is_none() {
         main.doubt(Doubt::OddSign);

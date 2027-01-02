@@ -22,13 +22,21 @@ fn fraction(c: char) -> Option<&'static str> {
     })
 }
 
+/// The signs that stand for a minus: the hyphen, the dashes and the − that CAD programs write (#561). In a pattern they are the last
+/// letters of a set.
+pub const MINUS: &str = "\u{2010}-\u{2013}\u{2212}-";
+
+pub fn is_minus(c: char) -> bool {
+    matches!(c, '-' | '\u{2010}'..='\u{2013}' | '\u{2212}')
+}
+
 /// The different letters for one sign become one, and spaces single.
 pub fn tidy(text: &str) -> String {
     let one = |c: char| match c {
         '\u{2018}' | '\u{2019}' | '\u{2032}' => '\'',
         '\u{201c}' | '\u{201d}' | '\u{2033}' => '"',
         '\u{2300}' | '\u{2205}' | '\u{f8}' | '\u{3a6}' | '\u{3c6}' | '\u{278}' => 'Ø',
-        '\u{2010}'..='\u{2013}' | '\u{2212}' => '-',
+        c if is_minus(c) => '-',
         '\u{ba}' => '°',
         '\u{ff08}' => '(',
         '\u{ff09}' => ')',

@@ -159,6 +159,7 @@ fn nowhere(value: f64) -> Size {
         count: 1,
         view: usize::MAX,
         place: Place::NoWord,
+        from_nothing: false,
         not_to_scale: false,
         words: String::new(),
     }

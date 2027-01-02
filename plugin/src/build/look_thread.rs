@@ -89,7 +89,10 @@ pub fn is_sign(c: &Arc, t: &Threaded) -> bool {
 /// Takes the signs of threads out of the hidden rounds of the views, since they do not say that a sheet shows what is hidden.
 pub fn without_signs(views: &mut [View], sizes: &[Given]) {
     for t in threaded(views, sizes) {
-        views[t.view].dashed_arcs.retain(|c| !is_sign(c, &t));
+        let v = &mut views[t.view];
+        let signs = v.dashed_arcs.iter().filter(|c| is_sign(c, &t));
+        v.taken_out.extend(signs.copied());
+        v.dashed_arcs.retain(|c| !is_sign(c, &t));
     }
 }
 

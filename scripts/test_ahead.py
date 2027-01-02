@@ -11,6 +11,7 @@ BASE = {
     "reader/src/sizes/late.rs": "use super::early::first;\npub struct Tie;\npub struct Shown;\npub fn tie(_: &Tie) {}\n"
     "impl Tie {\n    pub fn knot(&self) {}\n    pub fn len(&self) {}\n}\n",
     "reader/src/sizes/later.rs": "pub const FAR: f64 = 1.0;\npub fn far() {}\n",
+    # The list as before #393; test_the_new_list has it as it is now.
     "slices/today.txt": "1 reader/src: lib.rs\n3 reader/src/sizes: early.rs\n7 reader/src/sizes: late.rs\n"
     "8 reader/src/sizes: later.rs\nroad reader/src/sizes: mod.rs\n",
     "slices/ahead.txt": "reader/src/sizes/early.rs reader/src/sizes/late.rs 2\n",
@@ -128,7 +129,7 @@ def test_a_renamed_file():
     moved = {EARLY: None, new: BASE[EARLY], "reader/src/sizes/mod.rs": lists, LATE: BASE[LATE].replace("early", "first")}
     # The lists do not know it: red, and it says what to do. Else its uses would get lost.
     fine, said = checked(moved)
-    assert not fine and "slices/today.txt names and that are gone" in said and EARLY in said, said
+    assert not fine and "slices/today.tsv names and that are gone" in said and EARLY in said, said
     moved["slices/today.txt"] = BASE["slices/today.txt"].replace("early.rs", "first.rs")
     fine, said = checked(moved)
     assert not fine and f"{EARLY} is gone. Renamed?" in said, said
@@ -141,7 +142,15 @@ def test_a_file_of_no_slice():
     new = "reader/src/sizes/new"
     lists = {"reader/src/sizes/mod.rs": BASE["reader/src/sizes/mod.rs"] + "mod new;\n", f"{new}/mod.rs": "mod part;\n", f"{new}/part.rs": ""}
     fine, said = checked(lists)
-    assert fine and f"in no slice yet: {new}/mod.rs, {new}/part.rs" in said, said
+    assert fine and f"missing in slices/today.tsv:\n    {new}/mod.rs <slice>\n    {new}/part.rs <slice>" in said, said
+
+
+def test_the_new_list():
+    old = BASE["slices/today.txt"]
+    new = one_slice.written(one_slice.read(old)[0])
+    assert checked({"slices/today.txt": None, "slices/today.tsv": new}) == checked()
+    # A merge that kept the list of a branch beside the new one: what only the branch names counts too.
+    assert checked({"slices/today.tsv": new.replace(f"{EARLY}\t3\n", "")}) == checked()
 
 
 def test_reasons():
@@ -196,7 +205,7 @@ def test_today():
     """Each file of a slice is reached from its crate, but for those that only tests have. Else its uses would not be seen."""
     count = ahead.Count(one_slice.ROOT)
     lost = [p for p in count.slices if p.endswith(".rs") and "/tests/" not in p and p not in count.files]
-    assert lost == ["reader/src/scan/looks.rs", "reader/src/scan/tips.rs", "plugin/importer/src/all_outputs.rs"], lost
+    assert lost == ["plugin/importer/src/all_outputs.rs", "reader/src/scan/looks.rs", "reader/src/scan/tips.rs"], lost
 
 
 if __name__ == "__main__":

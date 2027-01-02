@@ -136,4 +136,5 @@ R{d} {n} {PLCS;PLACES;CORNERS} | both | count | rad {d} x{n} | taken | the count
 {Ø;R}{d} TYP {n} {PLCS;PLACES} | both | count | any {d} x{n} | taken | typical, and how many
 {n}X Ø{d} {EQ SP;EQ. SP.;EQL SP;EQUALLY SPACED} | both | count | dia {d} x{n} | marked | not where they stand
 {n}X {n}X Ø{d} | both | count | dia {d} | asked | the count twice
-{n}{*;-}Ø{d} | both | count | dia {d} x{n} | asked | another sign between them
+{n}*Ø{d} | both | count | dia {d} x{n} | asked | another sign between them
+{n}-Ø{d} | both | count | dia {d} x{n} | taken | as it is written in Asia (#495)

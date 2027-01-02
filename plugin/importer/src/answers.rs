@@ -2,14 +2,17 @@
 //! were read, and one way to go on with what is missing (tried.rs). What nobody says and nobody may guess is why there is no part.
 //! Provenance: original code; what is missing, `plugin/src/answers.rs` says.
 
+use crate::also_said::also_said;
 use crate::ask::Question;
+use crate::brief::brief;
 use crate::measured::measured;
 use crate::no_sign;
 use crate::one_plate::{one_plate, says_thickness};
 use crate::part::{Why, refusal};
 use crate::sizes::Read;
+use crate::small_hole::{self, edge_or_middle};
 use crate::thick::in_order;
-use crate::thick_note::noted;
+use crate::thick_note::{noted, speaks};
 use crate::tried::Way;
 use pdf2sc_plugin::answers::{ONE_VIEW, centered, has_thickness, missing, thick};
 use pdf2sc_plugin::assume::assume;
@@ -18,6 +21,7 @@ use pdf2sc_plugin::build::all_through::HAS_FLOOR;
 use pdf2sc_plugin::build::bites::AS_THE_EDGE;
 use pdf2sc_plugin::build::bolt_circle::AS_IT_IS_DRAWN;
 use pdf2sc_plugin::build::chamfer_note::note;
+use pdf2sc_plugin::build::far_wall::{ONE_OR_BOTH, ONE_WALL};
 use pdf2sc_plugin::build::flat::says_thickness as is_thickness;
 use pdf2sc_plugin::build::floors::{AS_DEEP, DEEPER, NOT_SHOWN, TOO_DEEP};
 use pdf2sc_plugin::build::look_odd::Yes;
@@ -34,7 +38,7 @@ use pdf2sc_plugin::build::unseen::ONLY_END;
 use pdf2sc_plugin::file::{File, Kind, Unit};
 use pdf2sc_plugin::measure::tidy;
 use pdf2sc_plugin::short;
-use pdf2sc_reader::sizes::Aside;
+use pdf2sc_reader::sizes::{Aside, Topic};
 
 /// The reasons of the importer itself (reasons.txt).
 const SIGNS: &str = "lengths across a round part, and no sign for a diameter";
@@ -174,6 +178,13 @@ fn through(read: &mut Read) -> Option<Round> {
             }
             continue;
         }
+        if let Some(whole) = small_hole::whole(text) {
+            let ask = Question::new(small_hole::WHICH, whole);
+            for i in sizes_in(text).take(1) {
+                read.doubts.entry(i).or_default().push(ask.clone());
+            }
+            continue;
+        }
         let mut ask = "does it go through?";
         let whole = if text.ends_with(NOT_SHOWN) {
             "Nothing beside its size says how deep it is, and one view cannot show it."
@@ -188,6 +199,12 @@ fn through(read: &mut Read) -> Option<Round> {
         } else if text.ends_with(NO_SIGN) {
             ask = no_sign::DIAMETER;
             "No sign for a diameter was read beside it. It goes across the middle of the part from edge to edge."
+        } else if text.ends_with(ONE_OR_BOTH) {
+            ask = "one wall or both?";
+            "One wall or both? The part is hollow there, and the hole was cut through both walls. No view shows for sure that it goes so far."
+        } else if text.contains(ONE_WALL) {
+            ask = "one wall or both?";
+            "One wall or both? The part is hollow there. Another view shows the hole in one wall only, and it was cut so."
         } else if text.ends_with(AS_THE_EDGE) {
             ask = "is it as deep as its edge?";
             "No text says how deep this round is. It was cut as deep as the edge that it lies in."
@@ -239,6 +256,12 @@ pub fn answered(
 ) -> (Vec<[String; 2]>, Result<Read, Why>) {
     let mut read = read;
     read.file.despite = (way != Way::Ask).then_some(Yes::Any);
+    // What the person typed or any words of the sheet say wins over a thickness that only another view gives the scale for (#469).
+    let is_said = thickness.is_some() || speaks(&read.file, asides);
+    // The numbers of a table are for several parts, and the lines are true for one of them at most.
+    let lettered = asides.iter().any(|a| a.topic == Topic::Tables);
+    read.file.past_unread = way != Way::Ask && !lettered;
+    read.file.other_scale = way == Way::Views && !is_said && !lettered;
     let mut rows = Vec::new();
     let again = thickness.map(|mm| again(mm, &read.file));
     let has = has_thickness(&read.file);
@@ -264,6 +287,7 @@ pub fn answered(
             return (rows, Err(refusal(read.file, &stop)));
         }
     };
+    let mut used = None;
     if let Some(mm) = thickness {
         if lacks.thickness && mm < 0.0 {
             return (rows, Err(Why::new(BELOW)));
@@ -286,7 +310,7 @@ pub fn answered(
             read.doubts.entry(last).or_default().extend(ask);
             let material = read.file.drawing.title_block.material.as_ref();
             for text in in_order(material, asides).into_iter().take(NOTES) {
-                let text = short(&text, TEXT);
+                let text = brief(&text, TEXT);
                 rows.push([
                     format!("Check the thickness: you typed {its}, the sheet says \"{text}\""),
                     "The part gets what you typed.".into(),
@@ -301,7 +325,7 @@ pub fn answered(
         // One note says it in words, and no view shows it (#301).
         thick(&mut read.file, note.mm);
         lacks.thickness = false;
-        let (its, text) = (long(note.mm, &read.file), short(&note.text, TEXT));
+        let (its, text) = (long(note.mm, &read.file), brief(&note.text, TEXT));
         let in_inch = match note.as_inch {
             true => " The drawing is in mm, and a fraction is inch stock: it was taken in inch.",
             false => "",
@@ -316,6 +340,7 @@ pub fn answered(
         let last = read.file.dimensions.len() - 1;
         let ask = Question::new("is it so thick?", whole);
         read.doubts.entry(last).or_default().push(ask);
+        used = Some(note.text);
     }
     if way != Way::Ask {
         in_the_middle(&mut read, &std::mem::take(&mut lacks.middle));
@@ -342,7 +367,8 @@ pub fn answered(
                 }
             }
             if way == Way::Ask
-                && let Some(why) = round_by_length(&read.file)
+                && let Some(why) =
+                    round_by_length(&read.file).or_else(|| edge_or_middle(&read.file))
             {
                 return (rows, Err(why));
             }
@@ -355,6 +381,7 @@ pub fn answered(
             if read.guesses.plate.is_some() {
                 read.guesses.plate = as_thick(&mut read);
             }
+            rows.extend(also_said(&mut read, asides, used.as_deref()));
             return (rows, Ok(read));
         }
         (true, true) => ONE_VIEW,

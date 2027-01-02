@@ -42,6 +42,8 @@ pub enum What {
 pub struct UnitWord {
     pub unit: Unit,
     pub text: String,
+    /// It is said for the whole sheet, and the scale of the sheet fits its lines only in the other unit (#421).
+    pub is_stated: bool,
 }
 
 fn has_label(runs: &[Run], r: &Run) -> bool {
@@ -76,6 +78,22 @@ pub fn alone(
     is_all.then(|| UnitWord {
         unit,
         text: tidy(&runs[first.0].text),
+        is_stated: false,
+    })
+}
+
+/// What states the unit for the whole sheet. Only who reads the sheet without it hands it on. `texts`, `heard`: as for `alone`.
+pub fn stated(
+    runs: &[Run],
+    texts: &[(usize, String)],
+    unit: Unit,
+    heard: Heard,
+) -> Option<UnitWord> {
+    let names = |t: &&(usize, String)| heard.units_of(std::slice::from_ref(&t.1)) == [unit];
+    texts.iter().find(names).map(|t| UnitWord {
+        unit,
+        text: tidy(&runs[t.0].text),
+        is_stated: true,
     })
 }
 
@@ -138,6 +156,9 @@ impl Page {
     /// The likelier unit of a sheet whose only word does not fit the rest: the other one when nothing else speaks for the word,
     /// and enough speaks against it.
     pub(super) fn beside_word(&self, sizes: &Sizes, word: &UnitWord) -> Unit {
+        if word.is_stated {
+            return sizes.scale.unit.unwrap_or(word.unit);
+        }
         let (signs, no) = (self.unit_signs(sizes), other(word.unit));
         if signs.spoken(word.unit).is_empty() && signs.is_enough(no) {
             no

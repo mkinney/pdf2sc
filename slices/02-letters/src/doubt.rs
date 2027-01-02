@@ -24,8 +24,8 @@ pub enum Doubt {
     Turned,
     /// A picture in which a capital is lower than seven pixels.
     Coarse,
-    /// A picture so coarse that a point is lost in it, and a gap in the text where one can have stood. The reading with
-    /// the point is among the others of the claim.
+    /// A picture so coarse that a point is lost in it, and a gap in the text where one can have stood: the reading with
+    /// the point is among the others of the claim. Or a number whose small marks are handed on as texts of their own.
     Point,
     /// A ring or a box is drawn around a sign of the text: the two together can be a sign of their own.
     Framed,
@@ -49,9 +49,7 @@ impl Doubt {
             Self::Coarse => {
                 "The letters of this text are too small in the picture to be read surely. Compare it with the drawing."
             }
-            Self::Point => {
-                "A decimal point can be lost in this text, because the picture is coarse. Compare it with the drawing."
-            }
+            Self::Point => "A decimal point can be lost in this text. Compare it with the drawing.",
             Self::Framed => {
                 "A ring or a box is drawn around a sign of this text. Check what the two mean together."
             }

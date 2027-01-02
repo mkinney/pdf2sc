@@ -65,7 +65,7 @@ fn middle((a, b): &Line) -> [f64; 2] {
 }
 
 /// The sizes that end at this place along the paper's k, or else the shortest one that goes over it.
-fn sizes_at(sheet: &Sheet, k: usize, at: f64) -> Vec<usize> {
+pub(super) fn sizes_at(sheet: &Sheet, k: usize, at: f64) -> Vec<usize> {
     let lengths = || {
         sheet.sizes.iter().filter_map(|s| match s {
             Marked::Length(size, _, way, ends) if *way == k => Some((*size, *ends)),

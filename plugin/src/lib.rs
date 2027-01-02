@@ -15,6 +15,7 @@ pub mod design;
 pub mod doubts;
 pub mod fields;
 pub mod file;
+mod file_unit;
 mod file_views;
 pub mod first;
 pub mod found;
@@ -35,6 +36,7 @@ pub mod part;
 pub mod plate;
 pub mod row;
 pub mod rules;
+pub mod size_lines;
 pub mod sketches;
 pub mod table;
 pub mod tolerated;
@@ -51,6 +53,8 @@ pub const MAX_ROWS: usize = 200;
 /// How the note of a size begins that a person has to look at, and the name of a sketch whose scale is not sure. In SolidCraft's
 /// list of parameters only some four letters of a note are in sight, so its signs come first; its Filter finds the word.
 pub const CHECK: &str = "?? check this: ";
+/// Letters of all that a person is asked about one size, behind `CHECK`.
+pub const ASKED: usize = 600;
 
 /// Characters that nobody sees, but that can hide a letter or turn the text behind them around.
 fn is_hidden(c: char) -> bool {

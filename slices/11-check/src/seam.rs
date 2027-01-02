@@ -69,6 +69,7 @@ mod tests {
                 middle: [0.0, 0.0],
                 radius: 1.0,
             },
+            from_nothing: false,
             not_to_scale: false,
             words: words.to_string(),
         };

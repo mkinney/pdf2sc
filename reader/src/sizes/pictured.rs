@@ -58,7 +58,7 @@ fn is_loose(points: usize, text: &str) -> bool {
 
 /// Gives a note of a picture its unclear signs.
 pub fn note_of(page: &Page, mut note: Note, signs: &[&Doubtful]) -> Note {
-    if page.scanned {
+    if page.is_recognized() {
         unclear(&mut note.doubts, &note.text, signs);
     }
     note
@@ -66,7 +66,7 @@ pub fn note_of(page: &Page, mut note: Note, signs: &[&Doubtful]) -> Note {
 
 /// Gives a size of a picture its unclear signs. Is it a number that is not taken as a size?
 pub fn is_aside(page: &Page, size: &mut Size, signs: &[&Doubtful]) -> bool {
-    if !page.scanned {
+    if !page.is_recognized() {
         return false;
     }
     unclear(&mut size.doubts, &size.text, signs);
@@ -74,7 +74,8 @@ pub fn is_aside(page: &Page, size: &mut Size, signs: &[&Doubtful]) -> bool {
     if let Some(point) = open_end(&size.text) {
         size.doubts.push(Doubt::Sign(point, None));
     }
-    is_loose(size.points.len(), &size.text)
+    // What is a letter of a file is no speck.
+    page.scanned && is_loose(size.points.len(), &size.text)
 }
 
 /// How long a point is by the title block alone. On a picture it does not say.
@@ -102,6 +103,11 @@ fn line_of(size: &Size) -> Option<[Point; 2]> {
 /// when one is ten, a hundred or a thousand times too small: it kept its point, and those that agree have lost theirs. One that is
 /// too large has lost its own, does not fit, and says so. A number of a PDF is its text, and says nothing of the kind.
 pub fn from_picture(sizes: &mut [Size], notes: &mut [Note], page: &Page, lines: Option<&Lines>) {
+    if page.drawn_letters.is_some() {
+        let notes = notes.iter_mut().map(|n| &mut n.doubts);
+        let all = sizes.iter_mut().map(|s| &mut s.doubts).chain(notes);
+        all.for_each(|doubts| doubts.push(Doubt::DrawnLetters));
+    }
     if !page.scanned {
         return;
     }
@@ -126,6 +132,13 @@ pub fn from_picture(sizes: &mut [Size], notes: &mut [Note], page: &Page, lines: 
     let notes = notes.iter_mut().map(|n| &mut n.doubts);
     let all = sizes.iter_mut().map(|s| &mut s.doubts).chain(notes);
     all.for_each(|doubts| doubts.push(Doubt::Picture));
+}
+
+impl Page {
+    /// Were its letters recognized, from a picture or from the shapes of a PDF?
+    pub(crate) fn is_recognized(&self) -> bool {
+        self.scanned || self.drawn_letters.is_some()
+    }
 }
 
 impl Scale {

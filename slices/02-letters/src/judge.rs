@@ -22,6 +22,10 @@ const WORTH: f32 = 0.02;
 /// Ink is slim when it is spread less than this part across of what it is spread along.
 const SLIM: f32 = 0.15;
 
+/// A place of the picture has ink from this share on. The foot of a sign is this part of its height.
+const INK: f32 = 0.3;
+const FOOT: usize = 6;
+
 /// Which witnesses are asked: both, or one alone for the trial that chose the way.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Way {
@@ -65,8 +69,9 @@ pub struct Judge {
     pub way: Way,
 }
 
-/// How the ink of a picture is spread: (along the way in which it reaches farthest, across that way). None: no ink.
-fn spread(picture: &[f32]) -> Option<(f32, f32)> {
+/// How the ink of a picture is spread: (along the way in which it reaches farthest, across that way, the degrees by which that
+/// way leans from upright to the right). None: no ink.
+pub fn spread(picture: &[f32]) -> Option<(f32, f32, f32)> {
     let all: f32 = picture.iter().sum();
     if all <= 0.0 {
         return None;
@@ -88,18 +93,53 @@ fn spread(picture: &[f32]) -> Option<(f32, f32)> {
         part(&|x, y| x * y),
     );
     let root = ((xx - yy) * (xx - yy) / 4.0 + xy * xy).sqrt();
-    Some(((xx + yy) / 2.0 + root, ((xx + yy) / 2.0 - root).max(0.0)))
+    let lean = (-2.0 * xy).atan2(yy - xx).to_degrees() / 2.0;
+    let middle = (xx + yy) / 2.0;
+    Some((middle + root, (middle - root).max(0.0), lean))
 }
 
 /// A straight bar, by how its ink is spread: narrow one way, long the other.
 fn bar(picture: &[f32]) -> bool {
-    spread(picture).is_some_and(|(long, narrow)| narrow.sqrt() < 1.2 && narrow < 0.04 * long)
+    spread(picture).is_some_and(|(long, narrow, _)| narrow.sqrt() < 1.2 && narrow < 0.04 * long)
 }
 
 /// Ink that reaches much farther one way than the other: a bar, the head of an arrow, a stroke with a hook. No digit
 /// and no capital but I is so slim.
 pub fn slim(input: &[f32; INPUT]) -> bool {
-    spread(&input[..SIDE * SIDE]).is_some_and(|(long, narrow)| narrow < SLIM * long)
+    spread(&input[..SIDE * SIDE]).is_some_and(|(long, narrow, _)| narrow < SLIM * long)
+}
+
+/// Does the ink end below in a bar (±), and not in a tip (↧)?
+fn stands_on_a_bar(picture: &[f32]) -> bool {
+    let rows = || picture.chunks(SIDE);
+    let inked = |row: &[f32]| row.iter().any(|v| *v > INK);
+    let (Some(top), Some(foot)) = (rows().position(inked), rows().rposition(inked)) else {
+        return false;
+    };
+    // The leftmost and the rightmost ink of some rows of the picture.
+    let wide = |from: usize| {
+        let of = |x: usize| (from..=foot).any(|y| picture[y * SIDE + x] > INK);
+        let all: Vec<usize> = (0..SIDE).filter(|x| of(*x)).collect();
+        all.last().zip(all.first()).map_or(0, |(b, a)| b - a + 1)
+    };
+    2 * wide(foot - (foot - top) / FOOT) > wide(top)
+}
+
+/// A tolerance taken for a depth gives a hole that nobody drew. So ± and ↧ have a witness of their own, the foot of the sign;
+/// where it speaks against the name, or the sign is not sure, the other one is a candidate.
+fn plus_minus_or_depth(sign: &mut Sign, picture: &[f32]) {
+    let other = match sign.letter {
+        '±' => '↧',
+        '↧' => '±',
+        _ => return,
+    };
+    let fits = stands_on_a_bar(picture) == (sign.letter == '±');
+    sign.sure &= fits;
+    if !sign.sure {
+        sign.alts.retain(|c| *c != other);
+        sign.alts
+            .insert(if fits { sign.alts.len() } else { 0 }, other);
+    }
 }
 
 impl Judge {
@@ -153,6 +193,7 @@ impl Judge {
             }
             _ => false,
         };
+        plus_minus_or_depth(&mut sign, &input[..SIDE * SIDE]);
         sign
     }
 
@@ -215,6 +256,36 @@ mod tests {
         (0..SIDE * SIDE)
             .map(|i| f32::from(ink(i % SIDE, i / SIDE)))
             .collect()
+    }
+
+    #[test]
+    fn a_plus_minus_and_a_depth_are_told_by_their_foot() {
+        let plus_minus = picture(|x, y| {
+            (x == 12 && (2..17).contains(&y)) || ((4..20).contains(&x) && (y == 9 || y == 21))
+        });
+        let depth = picture(|x, y| {
+            (x == 12 && (2..22).contains(&y))
+                || ((4..20).contains(&x) && y == 2)
+                || ((14..22).contains(&y) && x.abs_diff(12) == (21 - y) / 2)
+        });
+        let seen = |letter: char, sure: bool, picture: &[f32]| {
+            let mut sign = Sign {
+                letter,
+                alts: vec!['+'],
+                sure,
+                open: false,
+                bare: false,
+                nothing: false,
+            };
+            plus_minus_or_depth(&mut sign, picture);
+            (sign.sure, sign.alts.iter().collect::<String>())
+        };
+        assert_eq!(seen('±', true, &plus_minus), (true, "+".into()));
+        assert_eq!(seen('↧', true, &depth), (true, "+".into()));
+        // Taken for each other they are never sure, and the other one comes first.
+        assert_eq!(seen('↧', true, &plus_minus), (false, "±+".into()));
+        assert_eq!(seen('±', true, &depth), (false, "↧+".into()));
+        assert_eq!(seen('±', false, &plus_minus), (false, "+↧".into()));
     }
 
     #[test]

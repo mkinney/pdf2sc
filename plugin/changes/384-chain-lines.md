@@ -1,0 +1,1 @@
+- A middle line without a round no longer stops the part ([#384](https://github.com/mkinney/pdf2sc/issues/384)). Where a hole can be missing, the sizes that lead there say "check this", and with "Stop and tell me" there is no part.

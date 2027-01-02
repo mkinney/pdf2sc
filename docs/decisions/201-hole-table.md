@@ -8,7 +8,7 @@
 | **Its origin** | one text of the sheet says `(0,0)`, and one small circle is at it | the table is not taken |
 | **A row** | exactly there, as large as the row says, is a whole circle that no other row has | there is no part, and the report names the row. On the page it is a size without a number, which the person can mark or take out |
 | **Any other cell of a row** | it is `THRU` or a dash; another word is asked as "check this" at the diameter of its hole | the table is not taken |
-| **A length to an axis of a view** | two middle lines, one level and one upright, cross the whole view, and no third one does | the length belongs to no view, as before |
+| **A length to an axis of a view** | two middle lines, one level and one upright, cross the whole view, and no third one does. Else a line through the middle of the outline ([#383](90-what-follows.md)) | the length belongs to no view, as before |
 | **The outline around many holes** | the lines that most sizes point at are only whole circles, and exactly one wider kind of line closes a shape around all of them | the circles are taken for views, as before |
 | **A number at the edge of the sheet** | it stands beside a free dimension line, no farther than any other number, and the line is as long as the number says | it is no size, as before |
 
@@ -30,9 +30,9 @@
 
 **Where the axes are in the part** no table says. It is one more length each way. When the sheet does not give it, it is measured from the lines and marked "check this". It is a question when the person wants no guesses.
 
-**The check of the built part.** The part has no edge at an axis, so a length from there cannot be found in it. Each one is compared with another one from the same axis: the two holes have to be as far apart as the two numbers say. One such length alone is not enough, and there is no part.
+**The check of the built part.** The part has no edge at an axis, so a length from there cannot be found in it. Each one is compared with another one from the same axis: the two holes have to be as far apart as the two numbers say. One such length alone is not enough, and there is no part, unless the line is in the middle of the outline: that place is known in the built part too.
 
-**A middle line without a round** is still a question, unless it is one of two axes and a length of the drawing is measured from it.
+**A middle line without a round** is [said or marked](201-asked.md#a-middle-line-without-a-round), unless it is one of two axes and a length of the drawing is measured from it.
 
 **The number at the edge** is marked "check this", as before.
 

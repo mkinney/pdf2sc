@@ -59,6 +59,19 @@ fn what_is_not_used_is_said() {
     says(&unseen, Topic::Unseen, &["(1)"]);
 }
 
+/// The sentence cuts a long text, and the list has all of it: a rule that looks for the thickness needs the end too (#469).
+#[test]
+fn a_long_note_is_whole_in_the_list() {
+    let note = format!("{}10 THK", "STORE INDOORS BEFORE ANY WORK, ".repeat(5));
+    let mut sheet = with(&(two() + &text(&note, 20.0, 200.0)));
+    sheet.box_ = "0 0 1200 400";
+    let page = sheet.read().unwrap();
+    let all = page.asides(&page.sizes().unwrap());
+    let notes = all.iter().find(|a| a.topic == Topic::Notes).unwrap();
+    assert!(notes.each.iter().any(|e| e[0] == note), "{notes:?}");
+    assert!(notes.text.contains("...") && !notes.text.contains("10 THK"));
+}
+
 /// A note can also name the scale (#186).
 #[test]
 fn what_stands_beside_a_scale_is_said() {

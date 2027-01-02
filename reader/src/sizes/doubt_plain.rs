@@ -46,6 +46,9 @@ impl Doubt {
             Self::TwoZeros => {
                 "It fits more than one place: from two zeros, or to two parts of its line. Look from where to where it is measured."
             }
+            Self::OnlyBend => {
+                "It fits only the place where its line bends, and the line leads on to another place at the part. Look which one is meant."
+            }
             Self::ZeroUnproved => {
                 "It is measured from the zero of its row, and nothing on the sheet confirms the length. Look from where it is measured."
             }
@@ -103,6 +106,9 @@ impl Doubt {
             Self::Crowd => "So many texts stand around it that nobody can tell which belong to it.",
             Self::Frame => "A tolerance frame stands at it, and is not read.",
             Self::Picture => "Check this: it was read from a picture.",
+            Self::DrawnLetters => {
+                "Check this: it was read from drawn letters, which are no text in the PDF."
+            }
             Self::LostPoint => {
                 "Two of its digits stand apart on the picture. Look whether there is a decimal point between them."
             }

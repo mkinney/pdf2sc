@@ -3,11 +3,13 @@
 //! Provenance: original code; the sentences are after those of `plugin/importer/src`, of this repository.
 
 use pdf2sc_reader::Page;
-use pdf2sc_reader::sizes::{Both, Holes, MainSign, Sizes, Unit};
+use pdf2sc_reader::sizes::{Both, Holes, MainSign, Sizes, Unit, UnitWord};
 use serde_json::{Value, json};
 
 /// Letters of all rows of a table together: a text of the file has at most 500.
 const ROWS: usize = 300;
+/// Letters of the words that state a unit: they can be a whole note.
+const WORDS: usize = 100;
 
 /// What says a unit, as the begin of a sentence that ends with the unit: the words of `plugin/importer/src/unit.rs`.
 fn sign_says(sign: MainSign) -> &'static str {
@@ -52,6 +54,28 @@ fn unit(both: &Both, unit: Unit) -> String {
     out
 }
 
+/// The words that state a unit for the whole sheet, when its scale fits its lines only in the other one (#421).
+pub fn stated(sizes: &Sizes) -> Option<&UnitWord> {
+    sizes.word.as_ref().filter(|w| w.is_stated)
+}
+
+/// That the other unit was taken then: the sentence of `plugin/importer/src/unit.rs`.
+fn by_scale(word: &UnitWord, taken: Unit) -> String {
+    let [says, its] = [word.unit, taken].map(|unit| match unit {
+        Unit::Mm => "mm",
+        Unit::Inch => "inches",
+    });
+    let short: String = word.text.chars().take(WORDS).collect();
+    let more = if short.len() < word.text.len() {
+        "..."
+    } else {
+        ""
+    };
+    format!(
+        "The sheet says {says}, and its scale fits only {its}: it is taken as {its}. The words are \"{short}{more}\". Check the unit."
+    )
+}
+
 fn rows(holes: &Holes) -> String {
     let all: Vec<&str> = holes.off.iter().map(|o| o.text.as_str()).collect();
     let all = all.join("; ");
@@ -72,6 +96,9 @@ fn list(page: &Page, sizes: &Sizes) -> Vec<(&'static str, String)> {
     }
     if let Some((both, its)) = sizes.both.as_ref().zip(sizes.unit) {
         out.push(("unit", unit(both, its)));
+    }
+    if let Some((word, its)) = stated(sizes).zip(sizes.scale.unit) {
+        out.push(("unit", by_scale(word, its)));
     }
     if let Some(holes) = &sizes.holes {
         if holes.radius > 0.0 {

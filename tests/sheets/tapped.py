@@ -236,9 +236,9 @@ def views_of(s, part, k, form):
     return {n: Tapped(s, part, n, [one for one in part.sizes if one.view == v], k, form) for n, v in zip(names, part.views)}
 
 
-def laid(form, made, part, luck, make=views_of, paper=Paper):
-    """The sheet with these views, in the middle of the paper."""
-    look = looks("tidy", luck)
+def laid(form, made, part, luck, make=views_of, paper=Paper, more=()):
+    """The sheet with these views, in the middle of the paper. `more`: what of the look is not as in `tidy`."""
+    look = looks("tidy", luck) | dict(more)
     k = {"mm": pen.MM, "inch": pen.INCH}[part.unit]
     scratch, s, reach = paper(*PAPER, look), paper(*PAPER, look), {}
     for n, one in make(scratch, part, k, form).items():

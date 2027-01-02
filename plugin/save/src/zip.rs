@@ -2,6 +2,9 @@
 //! Provenance: original code after PKWARE's APPNOTE.TXT, 4.3.7, 4.3.12 and 4.3.16, and RFC 1952, section 8, for the sum; which
 //! names, date and flags stand there is as SolidCraft v0.75.0 writes them (crates/format/src/container.rs).
 
+use crate::png::Picture;
+use serde_json::{Value, json};
+
 /// 1980-01-01, the first day that ZIP knows: the same drawing gives the same file on every day.
 const DATE: u16 = 1 << 5 | 1;
 /// The names are UTF-8.
@@ -59,6 +62,23 @@ pub fn zip(files: &[(String, Vec<u8>)]) -> Result<Vec<u8>, String> {
     out.extend(at.to_le_bytes());
     out.extend([0; 2]);
     Ok(out)
+}
+
+/// The SolidCraft file of a design, with its picture.
+pub fn packed(design: &Value, picture: Option<Picture>) -> Result<Vec<u8>, String> {
+    let container = json!({
+        "format": "solidcraft-container/1",
+        "generator": {"name": "pdf2sc", "version": env!("CARGO_PKG_VERSION")},
+    });
+    let mut files = vec![
+        (
+            "container.json".to_string(),
+            container.to_string().into_bytes(),
+        ),
+        ("document.json".to_string(), design.to_string().into_bytes()),
+    ];
+    files.extend(picture.map(|p| (p.name, p.png.to_vec())));
+    zip(&files)
 }
 
 #[cfg(test)]

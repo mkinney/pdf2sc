@@ -1,0 +1,1 @@
+- Takes the count at the head of a hole note for each row that is a further step of the same hole ([#534](https://github.com/mkinney/pdf2sc/issues/534)): `2X Ø9 THRU` over `⌴ Ø14 ↧6` are two holes and two counterbores, where the counterbore counted once before. A row that can be of another hole, such as a second one that goes through, takes no count and asks.

@@ -1,8 +1,9 @@
 //! Opens a PNG, JPEG or WebP file as grey pixels. The size of the picture is looked at before anything is unpacked, and a
-//! large one is made smaller while its rows come in, so that a hostile file cannot fill the memory.
+//! large one is made smaller while its rows come in, so that a hostile file cannot fill the memory. Its colors are kept beside it.
 //! Provenance: original code on the public interfaces of the crates png, zune-jpeg and image-webp (MIT or Apache-2.0).
 
 use super::grey::Grey;
+use super::tint::{Cells, Tint};
 use crate::Refusal;
 use std::io::Cursor;
 use zune_jpeg::JpegDecoder;
@@ -70,6 +71,8 @@ struct Rows {
     /// The row that is being filled, and the next one.
     sums: [Vec<f32>; 2],
     seen: usize,
+    tone: Tone,
+    cells: Cells,
 }
 
 /// Which pixel of the small picture this one goes into, and how much of it does: the rest goes into the next one.
@@ -80,8 +83,11 @@ fn share(n: usize, by: f64) -> (usize, f32) {
     (into as usize, part as f32)
 }
 
+/// A picture in grey, and its colors when it has some.
+type Seen = (Grey, Option<Tint>);
+
 impl Rows {
-    fn new(w: usize, h: usize) -> Self {
+    fn new(w: usize, h: usize, tone: Tone) -> Self {
         let by = ((w * h) as f64 / WORKED as f64).sqrt();
         let by = by.min(w.min(h) as f64).max(1.0);
         let [small, high] = [w, h].map(|n| ((n as f64 / by) as usize).max(1));
@@ -95,10 +101,15 @@ impl Rows {
             },
             sums: [vec![0.0; small], vec![0.0; small]],
             seen: 0,
+            tone,
+            cells: Cells::new([w, h], by),
         }
     }
 
-    fn row(&mut self, pixel: impl Fn(usize) -> u8) {
+    fn row(&mut self, color: impl Fn(usize) -> [u8; 4]) {
+        self.cells.row((0..self.wide).map(&color));
+        let tone = self.tone;
+        let pixel = |x: usize| tone.of(color(x));
         if self.by == 1.0 {
             self.out.g.extend((0..self.wide).map(pixel));
             return;
@@ -125,9 +136,9 @@ impl Rows {
         }
     }
 
-    fn finish(mut self) -> Grey {
+    fn finish(mut self) -> Seen {
         self.out.g.resize(self.out.w * self.out.h, u8::MAX);
-        self.out
+        (self.out, self.cells.finish())
     }
 }
 
@@ -152,15 +163,15 @@ fn pixel(row: &[u8], x: usize, bytes: usize) -> [u8; 4] {
     }
 }
 
-fn whole(all: &[u8], w: usize, h: usize, samples: usize, tone: Tone) -> Grey {
-    let mut rows = Rows::new(w, h);
+fn whole(all: &[u8], w: usize, h: usize, samples: usize, tone: Tone) -> Seen {
+    let mut rows = Rows::new(w, h, tone);
     for row in all.chunks((w * samples).max(1)).take(h) {
-        rows.row(|x| tone.of(pixel(row, x, samples)));
+        rows.row(|x| pixel(row, x, samples));
     }
     rows.finish()
 }
 
-fn png(bytes: &[u8], tone: Tone) -> Result<Grey, Refusal> {
+fn png(bytes: &[u8], tone: Tone) -> Result<Seen, Refusal> {
     let limits = png::Limits { bytes: 16 << 20 };
     let mut decoder = png::Decoder::new_with_limits(Cursor::new(bytes), limits);
     decoder.set_transformations(png::Transformations::normalize_to_color8());
@@ -178,17 +189,17 @@ fn png(bytes: &[u8], tone: Tone) -> Result<Grey, Refusal> {
             .map_err(|_| Refusal::BadPicture)?;
         return Ok(whole(&all, w, h, samples, tone));
     }
-    let mut rows = Rows::new(w, h);
+    let mut rows = Rows::new(w, h, tone);
     for _ in 0..h {
         // A picture with rows that are missing can lack a size, and nobody would see it.
         let row = reader.next_row().map_err(|_| Refusal::BadPicture)?;
         let row = row.ok_or(Refusal::BadPicture)?;
-        rows.row(|x| tone.of(pixel(row.data(), x, samples)));
+        rows.row(|x| pixel(row.data(), x, samples));
     }
     Ok(rows.finish())
 }
 
-fn jpeg(bytes: &[u8], tone: Tone) -> Result<Grey, Refusal> {
+fn jpeg(bytes: &[u8], tone: Tone) -> Result<Seen, Refusal> {
     let options = DecoderOptions::default()
         .set_max_width(LONGEST)
         .set_max_height(LONGEST)
@@ -208,7 +219,7 @@ fn jpeg(bytes: &[u8], tone: Tone) -> Result<Grey, Refusal> {
     Ok(whole(&all, w, h, all.len() / (w * h), tone))
 }
 
-fn webp(bytes: &[u8], tone: Tone) -> Result<Grey, Refusal> {
+fn webp(bytes: &[u8], tone: Tone) -> Result<Seen, Refusal> {
     let mut decoder =
         image_webp::WebPDecoder::new(Cursor::new(bytes)).map_err(|_| Refusal::BadPicture)?;
     let (w, h) = decoder.dimensions();
@@ -225,14 +236,14 @@ fn webp(bytes: &[u8], tone: Tone) -> Result<Grey, Refusal> {
 }
 
 /// The picture in grey, dark lines on light paper. Also whether it was light on dark.
-pub fn open(bytes: &[u8], format: Format) -> Result<(Grey, bool), Refusal> {
+pub fn open(bytes: &[u8], format: Format) -> Result<(Seen, bool), Refusal> {
     let open = |tone| match format {
         Format::Png => png(bytes, tone),
         Format::Jpeg => jpeg(bytes, tone),
         Format::Webp => webp(bytes, tone),
     };
     let first = open(Tone::Light)?;
-    if first.is_dark() {
+    if first.0.is_dark() {
         drop(first);
         return Ok((open(Tone::Dark)?, true));
     }
@@ -247,11 +258,15 @@ mod tests {
     fn a_large_picture_is_made_no_smaller_than_needed_and_keeps_its_grey() {
         // An A3 sheet at 300 dpi, white with a black half.
         let (w, h) = (4961, 3508);
-        let mut rows = Rows::new(w, h);
+        let mut rows = Rows::new(w, h, Tone::Light);
         for _ in 0..h {
-            rows.row(|x| if x < w / 2 { 0 } else { 200 });
+            rows.row(|x| {
+                let v = if x < w / 2 { 0 } else { 200 };
+                [v, v, v, 255]
+            });
         }
-        let got = rows.finish();
+        let (got, tint) = rows.finish();
+        assert!(tint.is_none());
         assert!(got.w * got.h <= WORKED && got.w * got.h > WORKED * 99 / 100);
         let (first, last) = (&got.g[..got.w], &got.g[got.w * (got.h - 1)..]);
         assert_eq!(first, last);

@@ -6,7 +6,7 @@ import { chosen } from "./assumed.js";
 import { distance, straighten, tidyTurn } from "./geometry.js";
 import { perPage, scaleProblem } from "./judge.js";
 import { parseValue, plain, showValue, unitSign } from "./values.js";
-import { asWords, largest, notAsWords, setUnit } from "./filled-in.js";
+import { asWords, largest, notAsWords, unitByPerson } from "./filled-in.js";
 import { BY_KEYS } from "./move.js";
 import { showReading } from "./proposals.js";
 import { remember, why, WORDS } from "./unit.js";
@@ -168,9 +168,7 @@ function showUnit() {
 // Also a press on the unit that is filled in already: then the person has chosen it.
 function chooseUnit({ value: unit }) {
   const changed = app.work.drawing.unit !== unit;
-  const kept = setUnit(app.work, unit);
-  app.work.drawing.unit_from = "person";
-  chosen(app.work, "unit");
+  const kept = unitByPerson(app.work, unit);
   remember(unit);
   $("scale-error").textContent = "";
   showScale();

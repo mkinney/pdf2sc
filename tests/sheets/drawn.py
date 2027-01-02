@@ -65,7 +65,7 @@ class View(Handwork):
 
     def draw(self):
         s, look = self.s.measure(), self.look
-        seen_from = {"front": "the front", "above": "above"}.get(self.name, f"the {self.name}")
+        seen_from = {"front": "the front", "above": "above", "below": "below"}.get(self.name, f"the {self.name}")
         s.labels["views"].append({**self.label(), "seen_from": seen_from, "box": s.box_down(self.box())})
         if look["filled"]:
             self.paint(look["filled"])
@@ -141,6 +141,11 @@ class View(Handwork):
         for circle in self.part.circles:
             if abs(eye[circle.axis]) > 0.5:
                 s.ring(*self.flat(circle.point(circle.a)), circle.d / 2 * self.k, thin, chain)
+        for name, a, b, *own in self.part.chains:
+            if name == self.name:
+                p, q = self.flat(a), self.flat(b)
+                u, v = ((n - m) / math.dist(p, q) * (own[0] if own else over) for m, n in zip(p, q))
+                s.line(p[0] - u, p[1] - v, q[0] + u, q[1] + v, thin, chain)
         ways = {}
         for (x1, y1), (x2, y2) in axes:  # pieces of one axis are one line
             level = abs(y1 - y2) < 1e-6
@@ -167,14 +172,15 @@ class View(Handwork):
     def words(self, one):
         if self.look["by_hand"]:
             return wording.long(self.value(one), one.round and one.sign, self.part.unit, self.look, self.luck(one, "words"))
-        return (DIA if one.round and one.sign else "") + (one.letter or number(self.value(one) if one.said is None else one.said, self.part.unit, self.look))
+        words = (DIA if one.round and one.sign else "") + (one.letter or number(self.value(one) if one.said is None else one.said, self.part.unit, self.look))
+        return f"({words})" if one.reference else words
 
     def along(self, one):
         """Where a size begins and ends along its line, and how much of that is to spare: less than nothing, and the arrows come from outside."""
         look, level = self.look, one.side in ("below", "above")
         a, b = sorted(self.flat(p)[0 if level else 1] for p in (one.a, one.b))
         takes = self.takes(one, self.words(one)) if level or not (look["words"] == "gap" and look["upright"]) else self.size_of(one)
-        return a, b, b - a - (2 * look["arrow"] if look["arrows"] not in ("slash", "dot") else 0) - (takes + 5)
+        return a, b, b - a - (2 * look["arrow"] if look["arrows"] not in ("slash", "dot", "none") else 0) - (takes + 5)
 
     def long(self, one):
         """A dimension beside the view: two extension lines, a line with arrows, and the number."""
@@ -217,7 +223,7 @@ class View(Handwork):
             else:
                 s.line(*turned(there, at), *turned(there - out * tail, at), thin)
             s.line(*turned(here, at), *turned(here + out * tail, at), thin)
-            if not gap or look["arrows"] in ("slash", "dot"):
+            if not gap or look["arrows"] in ("slash", "dot", "none"):
                 s.line(*turned(a, at), *turned(b, at), thin)
             m = here + out * (tail + 3 + takes / 2)
         for u, angle in ends:

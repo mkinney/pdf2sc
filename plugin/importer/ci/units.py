@@ -20,6 +20,9 @@ GUESSED |= {"no-sign", "inch-weak-sign", "mm-one-text-of-inches", "mm-three-deci
 # One word names the unit, and the rest of the sheet speaks for the other one.
 WORD = {"word-metric-over-threads": ("mm", "inches"), "word-metric-alone": ("mm", "inches"), "word-mm-inch-tolerance": ("mm", "inches"),
         "word-inch-numbers-mm": ("inches", "mm")}
+# The title block states a unit, and its scale is that of the lines only in the other one (#421).
+AGAINST = {"stated-inch-mm-lines": ("inches", "mm"), "stated-inch-mm-lines-half": ("inches", "mm"),
+           "stated-mm-inch-lines": ("mm", "inches"), "stated-mm-inch-lines-half": ("mm", "inches")}
 # A unit that the title block states wins, and one row tells the numbers.
 STATED = "forms-stated-against-numbers"
 # These say CHECK in their name for another reason than a guessed unit, and the first line gives it (#358).
@@ -40,6 +43,9 @@ def says(stem):
     if stem in WORD:
         yes, no = WORD[stem]
         return f"one word says {yes}, and other signs say {no}", f"The drawing names {yes} only by the word "
+    if stem in AGAINST:
+        yes, no = AGAINST[stem]
+        return f"the sheet says {yes}, and its scale fits only {no}", f"The drawing says {yes}, "
     if stem == "both-named":
         return "it names mm and inches", "names mm and inches"
     return "its unit is not named", "does not name its unit"
@@ -53,7 +59,7 @@ def unit_sheet(host, name, right):
     """A sheet of tests/unit that gives a part: in the right unit, and each number says so when the drawing does not name it."""
     reply, (measured, listed) = host.open(ROOT / "tests" / name, MEASURE, LIST)
     stem, times = pathlib.Path(name).stem, right.get("times", 1)
-    guess, stated = stem in GUESSED or stem in WORD, stem == STATED
+    guess, stated = stem in GUESSED or stem in WORD or stem in AGAINST, stem == STATED
     line, note = says(stem)
     mixed = name == "unit/inch-one-size-in-mm.pdf"  # that size and the lines name the unit (#301)
     first = f"Built, but {line}: it is taken as " if guess else "The part is built, but nobody has checked it yet."

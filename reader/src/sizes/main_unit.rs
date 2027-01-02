@@ -44,20 +44,6 @@ impl fmt::Display for Sign {
     }
 }
 
-/// One size of the sheet in both units, as it is written there.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Both {
-    pub mm: String,
-    pub inch: String,
-    /// How far the two numbers are apart, in mm.
-    pub apart: f64,
-    /// What says that the unit that was taken is the main one, and what says the other one.
-    pub by: Sign,
-    pub against: Vec<Sign>,
-    /// Some sizes are round in mm only, and others in inches only.
-    pub mixed: bool,
-}
-
 /// One size with both of its numbers.
 #[derive(Clone, Copy, Debug)]
 pub struct Pair {

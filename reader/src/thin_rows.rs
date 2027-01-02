@@ -3,10 +3,14 @@
 //! A sign alone has to be as high as the letters of such rows, and to stand at a line. In doubt it is a line of the part, and stays one.
 //! Provenance: original code; plane geometry.
 
+mod points;
+
 use crate::pen::Pen;
 use crate::shape::{LARGEST, area_of};
 use crate::shapes::{Point, distance};
-use std::f64::consts::{FRAC_PI_2, PI};
+use crate::thin_forms::{Kind, is_pointed};
+use crate::thin_ways::{is_beside, slanted};
+use std::f64::consts::FRAC_PI_2;
 
 /// Points: what is lower is no letter.
 const LOW: f64 = 1.5;
@@ -18,37 +22,29 @@ const OVER: f64 = 0.3;
 const MOST: f64 = 1.7;
 /// So wide is a letter.
 const WIDE: f64 = 1.4;
-/// A point is not longer, and ends where the letters stand.
-const POINT: f64 = 0.25;
 /// So far from it a dash of the same line lies.
 const DASH: f64 = 3.0;
 /// So near a line stands a sign that is alone, and so little other than the known ones is its height.
 const BESIDE: f64 = 1.0;
 const SAME: f64 = 0.1;
-/// Radians: a line that is less slanted is level or upright, and two that differ less run the same way.
-const SLANTED: f64 = 0.03;
-const SAME_WAY: f64 = 0.01;
-/// So many slanted ways are looked at, those of the longest lines.
-const WAYS: usize = 24;
-/// Points: a shorter slanted line can be one of a letter.
-const LONG: f64 = 12.0;
 /// So often a row goes on to the next signs.
 const STEPS: usize = 12;
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(crate) enum Kind {
-    /// One straight line: a 1, a dash, or any short line of the part.
-    Plain,
-    /// One closed line without a dent: a 0, or a hole.
-    Ring,
-    Letter,
-}
-
-/// A sign: strokes that touch.
+/// A sign: strokes that touch, or a filled shape, which has no pen and can only be a point.
 pub(crate) struct Form<'a> {
     pub lines: Vec<&'a [Point]>,
-    pub pen: &'a Pen,
+    pub pen: Option<&'a Pen>,
     pub kind: Kind,
+}
+
+/// How the net is shown a sign.
+#[derive(Clone, Copy)]
+pub(crate) enum As {
+    Itself,
+    /// It is a short stroke or a dot on the line of the row, here.
+    Point(Point),
+    /// It is a slash that goes far out of the row: so much of it is as high as the letters.
+    Slash([Point; 2]),
 }
 
 /// A sign that can be a letter, how its row is turned on the page, and how high the letters of the row are.
@@ -56,8 +52,9 @@ pub(crate) struct Found {
     pub form: usize,
     pub turned: f64,
     pub cap: f64,
-    /// Where it stands on the line of the row, when it is a short stroke there: some programs write a point so.
-    pub point: Option<Point>,
+    pub drawn: As,
+    /// Its strokes meet in a point at the foot.
+    pub is_pointed: bool,
 }
 
 /// From, head, to, foot, along the row and across it.
@@ -67,7 +64,7 @@ struct Row {
     /// Those that say where the row is, and what goes with them.
     letters: Vec<usize>,
     more: Vec<usize>,
-    points: Vec<(usize, Point)>,
+    drawn: Vec<(usize, As)>,
     turned: f64,
     head: f64,
     foot: f64,
@@ -135,7 +132,8 @@ impl<'a> Ground<'a> {
         let is_one = |i: &usize| {
             let [u0, _, u1, _] = self.areas[*i];
             let h = high(*i);
-            self.forms[*i].kind != Kind::Plain && h > LOW && u1 - u0 < WIDE * h
+            let is_sign = self.forms[*i].pen.is_some() && self.forms[*i].kind != Kind::Plain;
+            is_sign && h > LOW && u1 - u0 < WIDE * h
         };
         let all: Vec<usize> = self.order.iter().copied().filter(is_one).collect();
         let mut seen = vec![false; self.forms.len()];
@@ -162,7 +160,7 @@ impl<'a> Ground<'a> {
             out.push(Row {
                 letters,
                 more: Vec::new(),
-                points: Vec::new(),
+                drawn: Vec::new(),
                 turned,
                 head,
                 foot,
@@ -205,6 +203,7 @@ impl<'a> Ground<'a> {
         // A 1, an I or a stroke as in 1/2. It stands on the line, and is as high as the letters.
         let is_high = [(b[1], row.head), (b[3], row.foot)];
         is_high.iter().all(|(a, b)| (a - b).abs() < 1.5 * OFF * h) && wide < 0.8 * h
+            || self.slash(one, row).is_some()
     }
 
     fn with_more(&self, row: &mut Row, is_used: &mut [bool]) {
@@ -215,7 +214,9 @@ impl<'a> Ground<'a> {
             for i in ends {
                 let a = self.areas[i];
                 for k in self.near(&a, GAP * row.cap()) {
-                    if !is_used[*k] && self.forms[*k].pen == pen && self.goes_on(*k, row, &a) {
+                    let near = || self.near(&self.areas[*k], 0.0);
+                    let is_of_row = || self.forms[*k].pen == pen || self.is_point(*k, row, near());
+                    if !is_used[*k] && self.goes_on(*k, row, &a) && is_of_row() {
                         is_used[*k] = true;
                         next.push(*k);
                     }
@@ -227,26 +228,6 @@ impl<'a> Ground<'a> {
             row.more.extend(&next);
             ends = next;
         }
-    }
-
-    /// Where a short stroke stands on the line of the row, or over another one that does, as in a colon.
-    fn point(&self, one: usize, row: &Row) -> Option<Point> {
-        let middle = |i: usize| (self.areas[i][0] + self.areas[i][2]) / 2.0;
-        let is_on_line = |i: usize| (self.areas[i][3] - row.foot).abs() < OFF * row.cap();
-        let is_short = |i: usize| {
-            let [u0, v0, u1, v1] = self.areas[i];
-            self.forms[i].kind == Kind::Plain && (u1 - u0).max(v1 - v0) < POINT * row.cap()
-        };
-        let is_under = |i: &usize| {
-            let off = (middle(*i) - middle(one)).abs();
-            is_short(*i) && is_on_line(*i) && off < OFF * row.cap()
-        };
-        if !is_short(one) || !row.more.iter().any(is_under) {
-            return None;
-        }
-        let down = |p: &Point| self.way.cos() * p[1] - self.way.sin() * p[0];
-        let all = self.forms[one].lines.iter().copied().flatten();
-        all.max_by(|a, b| down(a).total_cmp(&down(b))).copied()
     }
 
     /// The rows with all that goes with them, the longest first.
@@ -261,66 +242,13 @@ impl<'a> Ground<'a> {
             }
             row.letters.iter().for_each(|i| is_used[*i] = true);
             self.with_more(&mut row, &mut is_used);
-            let points = (row.more.iter()).filter_map(|i| Some((*i, self.point(*i, &row)?)));
-            row.points = points.collect();
+            row.drawn = (row.more.iter())
+                .map(|i| (*i, self.drawn(*i, &row)))
+                .collect();
             out.push(row);
         }
         out
     }
-}
-
-/// How a line runs, from -90° to 90°.
-fn way([a, b]: [Point; 2]) -> f64 {
-    let way = (b[1] - a[1]).atan2(b[0] - a[0]);
-    (way + FRAC_PI_2).rem_euclid(PI) - FRAC_PI_2
-}
-
-fn is_slanted(way: f64) -> bool {
-    let off = way.abs();
-    off > SLANTED && off < FRAC_PI_2 - SLANTED
-}
-
-/// The slanted ways of the lines of the page, each with its lines.
-fn slanted(others: &[Vec<Point>]) -> Vec<(f64, Vec<[Point; 2]>)> {
-    let mut all: Vec<[Point; 2]> = (others.iter())
-        .filter_map(|l| <[Point; 2]>::try_from(l.as_slice()).ok())
-        .filter(|l| is_slanted(way(*l)) && distance(l[0], l[1]) > LONG)
-        .collect();
-    let long = |l: &[Point; 2]| distance(l[0], l[1]);
-    all.sort_by(|a, b| long(b).total_cmp(&long(a)));
-    let mut out: Vec<(f64, Vec<[Point; 2]>)> = Vec::new();
-    for line in all {
-        let own = way(line);
-        let known = out.iter().position(|(w, _)| (w - own).abs() < SAME_WAY);
-        if let Some(k) = known {
-            out[k].1.push(line);
-        } else if out.len() < WAYS {
-            out.push((own, vec![line]));
-        }
-    }
-    out
-}
-
-/// Does this line come as near to a box as this?
-fn is_beside(area: &Area, line: &[Point], room: f64) -> bool {
-    line.windows(2).any(|ends| {
-        // Cut off what lies outside of the box: what is left of the line is in it.
-        let (mut from, mut to) = (0.0_f64, 1.0_f64);
-        for k in 0..2 {
-            let (start, step) = (ends[0][k], ends[1][k] - ends[0][k]);
-            let (low, high) = (area[k] - room, area[k + 2] + room);
-            if step.abs() < 1e-9 {
-                if start < low || start > high {
-                    return false;
-                }
-            } else {
-                let [a, b] = [(low - start) / step, (high - start) / step];
-                from = from.max(a.min(b));
-                to = to.min(a.max(b));
-            }
-        }
-        from <= to
-    })
 }
 
 /// Each sign that can be a letter, once. `page`: its lines, also the straight strokes of the signs.
@@ -350,7 +278,7 @@ pub(crate) fn rows(forms: &[Form], page: &[Vec<Point>]) -> Vec<Found> {
         .filter(|r| signs(r, |k| k == Kind::Letter) > 0)
         .partition(|r| r.letters.len() > 1);
     // So high are the letters, and by this pen they are drawn.
-    let known: Vec<(f64, &Pen)> = (sure.iter())
+    let known: Vec<(f64, Option<&Pen>)> = (sure.iter())
         .map(|r| (r.cap(), forms[r.letters[0]].pen))
         .collect();
     sure.extend(alone.into_iter().filter(|r| {
@@ -373,6 +301,8 @@ pub(crate) fn rows(forms: &[Form], page: &[Vec<Point>]) -> Vec<Found> {
         if row.letters.iter().any(is_other) {
             continue;
         }
+        let (sin, cos) = row.turned.sin_cos();
+        let turned_back = |p: &Point| [cos * p[0] + sin * p[1], cos * p[1] - sin * p[0]];
         for form in row.all() {
             if turned[form].is_none() {
                 turned[form] = Some(row.turned);
@@ -380,7 +310,11 @@ pub(crate) fn rows(forms: &[Form], page: &[Vec<Point>]) -> Vec<Found> {
                     form,
                     turned: row.turned,
                     cap: row.cap(),
-                    point: (row.points.iter()).find_map(|(i, p)| (*i == form).then_some(*p)),
+                    drawn: (row.drawn.iter())
+                        .find(|(i, _)| *i == form)
+                        .map_or(As::Itself, |(_, drawn)| *drawn),
+                    is_pointed: forms[form].kind == Kind::Letter
+                        && is_pointed(&forms[form].lines, turned_back),
                 });
             }
         }

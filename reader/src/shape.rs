@@ -3,6 +3,8 @@
 //! Provenance: original code.
 
 use crate::Page;
+use crate::clip;
+use crate::pen::Pen;
 use crate::shape_parts::parts;
 use crate::shapes::{Point, Run};
 use crate::sight::Sight;
@@ -12,6 +14,8 @@ use std::ops::Range;
 
 /// Points: no letter of a size is larger, as in shapes.rs.
 pub(crate) const LARGEST: f64 = 30.0;
+/// What is smaller is no ink.
+const DUST: f64 = 0.05;
 /// With more paths that have them, or with more corners in all, the page is a picture that is made of shapes, and none is kept.
 const MOST: usize = 8000;
 const MOST_POINTS: usize = 500_000;
@@ -32,6 +36,10 @@ pub(crate) struct Shape {
     left: Vec<[Range<usize>; 4]>,
     /// It is a sign of single strokes, and its outlines are those of a pen (thin_letters.rs).
     pub is_thin: bool,
+    /// Its strokes meet in a point at its foot.
+    pub is_pointed: bool,
+    /// It can only be a point.
+    pub is_point: bool,
 }
 
 /// So many lines, fills, blots and arcs were on the page.
@@ -53,6 +61,8 @@ impl Shape {
             runs: Vec::new(),
             left: Vec::new(),
             is_thin: false,
+            is_pointed: false,
+            is_point: false,
         }
     }
 
@@ -73,7 +83,19 @@ impl Shape {
             runs: Vec::new(),
             left: lines.chain(arcs).collect(),
             is_thin: true,
+            is_pointed: false,
+            is_point: false,
         }
+    }
+
+    /// Which outlines of which path it is.
+    pub fn outlines(&self) -> impl Iterator<Item = (usize, usize)> {
+        self.runs.iter().map(|run| (self.path, *run))
+    }
+
+    /// What this shape left on the page goes with that sign: it is the same one, or is read as its point.
+    pub fn take(&mut self, other: &Self) {
+        self.left.extend(other.left.iter().cloned());
     }
 
     /// These parts of one path as one shape. None: it is too large for a letter.
@@ -107,10 +129,39 @@ pub(crate) struct Shapes {
     points: usize,
     paths: usize,
     /// There were too many.
-    full: bool,
+    pub full: bool,
 }
 
 impl Page {
+    /// Small filled ink that is none of these shapes of its path: it is cut at an edge, or not seen for sure.
+    pub(crate) fn loosen(&mut self, runs: &[Run], kept: &[Shape], sight: Sight) {
+        let clip = self.clip();
+        if sight == Sight::Hidden || clip.is_zero_area() {
+            return;
+        }
+        let kept: HashSet<usize> = kept.iter().flat_map(|s| s.runs.iter().copied()).collect();
+        for (n, run) in runs.iter().enumerate() {
+            let [x0, y0, x1, y1] = area_of(run.points.iter());
+            let is_ink = (x1 - x0).max(y1 - y0) >= DUST;
+            if is_ink && !kept.contains(&n) && clip::touches(run, clip) {
+                self.thin.loosen(&run.points);
+            }
+        }
+    }
+
+    /// Dots that a pen leaves where it does not move, each with whether the path draws there for sure. Of a square
+    /// end nobody knows here whether a person sees it: that gives a doubt only.
+    pub(crate) fn dots(&mut self, all: &[(Point, bool)], pen: &Pen, is_round: bool, sight: Sight) {
+        let clip = self.clip();
+        for (at, is_drawn) in all.iter().filter(|(p, _)| clip.contains((p[0], p[1]))) {
+            match sight {
+                Sight::Seen if *is_drawn && is_round => self.thin.dot(*at, pen),
+                Sight::Seen | Sight::Unsure => self.thin.loosen(&[*at, *at]),
+                Sight::Hidden => {}
+            }
+        }
+    }
+
     /// The shapes of a path, before it is drawn: without those that are too large for a letter, cover nothing, or are not seen for sure.
     pub(crate) fn shapes_of(
         &self,
@@ -131,7 +182,7 @@ impl Page {
             let is_in = x0 >= clip.x0 && y0 >= clip.y0 && x1 <= clip.x1 && y1 <= clip.y1;
             let long = (x1 - x0).max(y1 - y0);
             // What is as small as a dot of dust, such as the blank of some programs, is no ink.
-            (is_in && (0.05..=LARGEST).contains(&long)).then(|| Shape {
+            (is_in && (DUST..=LARGEST).contains(&long)).then(|| Shape {
                 rings: numbers.iter().map(|n| runs[*n].points.clone()).collect(),
                 is_even_odd: matches!(rule, FillRule::EvenOdd),
                 turned: b.atan2(a),
@@ -139,6 +190,8 @@ impl Page {
                 runs: numbers,
                 left: Vec::new(),
                 is_thin: false,
+                is_pointed: false,
+                is_point: false,
             })
         };
         let all = parts(runs).unwrap_or_default();

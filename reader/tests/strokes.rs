@@ -291,10 +291,10 @@ fn a_chain_of_equal_sizes_stays() {
     stays(&(strokes(100.0, 200.0, &[14.0; 5], 3.0) + &six(17.0, arrow)));
 }
 
-/// Words whose letters are strokes: their bars lie on one line, as even as dashes. None of them is put together as a dashed line. How
-/// many lines stay is not asked: a row of digits can be read as a number, and its strokes are then no lines of the drawing (#492).
+/// Words whose letters are strokes: their bars lie on one line, as even as dashes. All of them stay. Only of the 7s it is not asked how
+/// many: a row of digits can be read as a number, and its strokes are then no lines of the drawing (#492).
 #[test]
-fn letters_of_strokes_are_no_dashes() {
+fn letters_of_strokes_stay() {
     let letters: [&[&[[f64; 2]]]; 6] = [
         &[
             &[[0.0, 0.0], [0.0, 7.0]],
@@ -312,7 +312,7 @@ fn letters_of_strokes_are_no_dashes() {
         &[&[[0.0, 7.0], [0.0, 0.0], [5.0, 0.0]]],
         &[&[[0.0, 7.0], [5.0, 7.0], [2.0, 0.0]]],
     ];
-    for letter in letters {
+    for (n, letter) in letters.iter().enumerate() {
         let at = |x: f64| {
             let moved = |line: &&[[f64; 2]]| {
                 path(
@@ -325,6 +325,9 @@ fn letters_of_strokes_are_no_dashes() {
             letter.iter().map(moved).collect()
         };
         let word = six(7.5, at);
+        if n < 5 {
+            stays(&word);
+        }
         for content in [upright(&word), word] {
             let (_, rows) = thin(&content);
             assert!(rows.is_empty(), "{content} {rows:?}");

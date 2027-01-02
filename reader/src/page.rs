@@ -150,6 +150,8 @@ impl Page {
         if is_seen {
             let (lines, arcs) = (before.0..self.lines.len(), before.1..self.arcs.len());
             self.thin.keep(&run.points, pen, lines, arcs);
+        } else {
+            self.thin.loosen(&run.points);
         }
     }
 

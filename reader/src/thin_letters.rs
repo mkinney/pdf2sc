@@ -3,14 +3,16 @@
 //! What touches a longer line is of the drawing: a tick, an arrow, a hatching, a centre mark, the sign of a surface.
 //! Provenance: original code; plane geometry.
 
+use crate::pen::Pen;
+use crate::scan::drawn::is_arrow;
 use crate::shape::{LARGEST, Shape, area_of};
-use crate::shapes::{Point, distance};
+use crate::shapes::Point;
 use crate::thin::Stroke;
-use crate::thin_rows::{Form, Kind, rows};
+use crate::thin_forms::{TOUCH, is_straight, kind, off, side};
+use crate::thin_ink::Ink;
+use crate::thin_rows::{As, Form, rows};
 use std::f64::consts::PI;
 
-/// Points: strokes that are nearer touch. The places of a file are rounded.
-const TOUCH: f64 = 0.15;
 /// More work than this is no drawing: a file is hostile input.
 const MOST_WORK: usize = 40_000_000;
 /// Of the height of a capital: how wide the pen is that the net knows best, and so far a corner of a round may lie beside it.
@@ -18,24 +20,8 @@ const PEN: f64 = 0.12;
 /// The same for a point.
 const DOT: f64 = 0.15;
 const FINE: f64 = 0.012;
-/// Of its length: a stroke that bends less is a straight one.
-const STRAIGHT: f64 = 0.05;
-
-/// How far a place is from a line.
-fn off(p: Point, a: Point, b: Point) -> f64 {
-    let (x, y) = (b[0] - a[0], b[1] - a[1]);
-    let long = x * x + y * y;
-    let t = if long > 0.0 {
-        (((p[0] - a[0]) * x + (p[1] - a[1]) * y) / long).clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    distance(p, [a[0] + t * x, a[1] + t * y])
-}
-
-fn side(a: Point, b: Point, p: Point) -> f64 {
-    (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
-}
+/// Points: a filled shape and strokes whose boxes differ less are one sign, filled and with an outline.
+const SAME: f64 = 0.3;
 
 fn is_near(a: &[f64; 4], b: &[f64; 4]) -> bool {
     (0..2).all(|k| a[k] - TOUCH < b[k + 2] && b[k] - TOUCH < a[k + 2])
@@ -69,10 +55,16 @@ fn first(of: &mut [usize], mut n: usize) -> usize {
     n
 }
 
-/// The strokes of each sign, by their number. Without those that touch one of the `others`. None: that is too much work.
-fn groups(strokes: &[Stroke], others: &[Vec<Point>]) -> Option<Vec<Vec<usize>>> {
+/// Lines that touch: their numbers, and whether one of them touches one of the others of the page.
+struct Group {
+    of: Vec<usize>,
+    is_held: bool,
+}
+
+/// The strokes of each sign. None: that is too much work.
+fn groups(strokes: &[&[Point]], others: &[Vec<Point>]) -> Option<Vec<Group>> {
     let mut all: Vec<([f64; 4], usize)> = (strokes.iter().enumerate())
-        .map(|(i, s)| (area_of(s.points.iter()), i))
+        .map(|(i, s)| (area_of(s.iter()), i))
         .collect();
     all.sort_by(|a, b| a.0[0].total_cmp(&b.0[0]));
     let mut of: Vec<usize> = (0..strokes.len()).collect();
@@ -82,10 +74,7 @@ fn groups(strokes: &[Stroke], others: &[Vec<Point>]) -> Option<Vec<Vec<usize>>> 
         for (b, k) in next.take_while(|(b, _)| b[0] < a[2] + TOUCH) {
             work += 1;
             let (x, y) = (first(&mut of, *i), first(&mut of, *k));
-            if x != y
-                && is_near(a, b)
-                && do_touch(&strokes[*i].points, &strokes[*k].points, &mut work)
-            {
+            if x != y && is_near(a, b) && do_touch(strokes[*i], strokes[*k], &mut work) {
                 of[x.max(y)] = x.min(y);
             }
         }
@@ -103,7 +92,7 @@ fn groups(strokes: &[Stroke], others: &[Vec<Point>]) -> Option<Vec<Vec<usize>>> 
             work += 1;
             let group = first(&mut of, *i);
             if !is_held[group] && is_near(&a, b) {
-                is_held[group] = do_touch(other, &strokes[*i].points, &mut work);
+                is_held[group] = do_touch(other, strokes[*i], &mut work);
             }
         }
         if work > MOST_WORK {
@@ -115,36 +104,8 @@ fn groups(strokes: &[Stroke], others: &[Vec<Point>]) -> Option<Vec<Vec<usize>>> 
         out[first(&mut of, i)].push(i);
     }
     let out = out.into_iter().zip(is_held);
-    let free = out.filter(|(group, is_held)| !is_held && !group.is_empty());
-    Some(free.map(|(group, _)| group).collect())
-}
-
-/// Is this one straight line?
-fn is_straight(points: &[Point]) -> bool {
-    let Some((a, b)) = points.first().zip(points.last()) else {
-        return true;
-    };
-    let long = distance(*a, *b);
-    points.iter().all(|p| off(*p, *a, *b) <= STRAIGHT * long)
-}
-
-/// Is this one closed line without a dent: a round, or a box?
-fn is_ring(points: &[Point]) -> bool {
-    let ends = points.first().zip(points.last());
-    if !ends.is_some_and(|(a, b)| distance(*a, *b) < TOUCH) {
-        return false;
-    }
-    let turns = points.windows(3).map(|w| side(w[0], w[1], w[2]));
-    let (left, right) = turns.fold((0.0_f64, 0.0_f64), |(l, r), t| (l.max(t), r.max(-t)));
-    left.min(right) < 0.02 * left.max(right)
-}
-
-fn kind(group: &[usize], strokes: &[Stroke]) -> Kind {
-    match group {
-        [one] if is_straight(&strokes[*one].points) => Kind::Plain,
-        [one] if is_ring(&strokes[*one].points) => Kind::Ring,
-        _ => Kind::Letter,
-    }
+    let all = out.filter(|(of, _)| !of.is_empty());
+    Some(all.map(|(of, is_held)| Group { of, is_held }).collect())
 }
 
 /// The places that are enough to draw this line, none of the others farther beside it than `fine`.
@@ -187,53 +148,152 @@ fn drawn(points: &[Point], cap: f64, pen: f64) -> impl Iterator<Item = Vec<Point
     })
 }
 
-/// The letters among these strokes as shapes. `others`: the other lines of the page.
-pub(crate) fn letters(strokes: &[Stroke], others: &[Vec<Point>]) -> Vec<Shape> {
-    let Some(mut groups) = groups(strokes, others) else {
-        return Vec::new();
+/// A piece of ink as small as a letter: strokes that touch, or filled shapes that do.
+struct Sign<'a> {
+    lines: Vec<&'a [Point]>,
+    strokes: Vec<&'a Stroke>,
+    specks: Vec<&'a Shape>,
+    is_held: bool,
+}
+
+impl<'a> Sign<'a> {
+    fn area(&self) -> [f64; 4] {
+        area_of(self.lines.iter().copied().flatten())
+    }
+
+    /// One letter is drawn by one pen. Of a filled shape there is none.
+    fn pen(&self) -> Option<Option<&'a Pen>> {
+        let mut all = self.strokes.iter().map(|s| &s.pen);
+        let first = all.next();
+        all.all(|p| Some(p) == first).then_some(first)
+    }
+}
+
+impl Sign<'_> {
+    fn ink(&self) -> Ink {
+        let is_arrow = self.strokes.is_empty() && self.specks.iter().all(|s| is_arrow(s));
+        let mut ink = Ink::of(&self.lines, self.is_held);
+        ink.is_arrow = is_arrow;
+        ink
+    }
+}
+
+/// The largest outline of a shape: the others are holes in it.
+fn outer(shape: &Shape) -> &[Point] {
+    let large = |ring: &&Vec<Point>| {
+        let [x0, y0, x1, y1] = area_of(ring.iter());
+        (x1 - x0) * (y1 - y0)
     };
-    let is_small = |group: &Vec<usize>| {
-        let [x0, y0, x1, y1] = area_of(group.iter().flat_map(|i| &strokes[*i].points));
-        // One letter is drawn by one pen.
-        let is_one = group
-            .iter()
-            .all(|i| strokes[*i].pen == strokes[group[0]].pen);
-        is_one && (x1 - x0).max(y1 - y0) <= LARGEST
+    let all = shape.rings.iter();
+    all.max_by(|a, b| large(a).total_cmp(&large(b)))
+        .map_or(&[], |ring| ring)
+}
+
+/// The ink of these strokes and filled shapes, sign by sign. None: that is too much work.
+fn signs<'a>(
+    strokes: &'a [Stroke],
+    specks: &'a [Shape],
+    others: &[Vec<Point>],
+) -> Option<Vec<Sign<'a>>> {
+    let lines: Vec<&[Point]> = strokes.iter().map(|s| &s.points[..]).collect();
+    let of_strokes = |group: Group| Sign {
+        lines: group.of.iter().map(|i| lines[*i]).collect(),
+        strokes: group.of.iter().map(|i| &strokes[*i]).collect(),
+        specks: Vec::new(),
+        is_held: group.is_held,
     };
-    groups.retain(is_small);
-    let forms: Vec<Form> = (groups.iter())
-        .map(|group| Form {
-            lines: group.iter().map(|i| &strokes[*i].points[..]).collect(),
-            pen: &strokes[group[0]].pen,
-            kind: kind(group, strokes),
+    let all = groups(&lines, others)?;
+    let mut out: Vec<Sign> = all.into_iter().map(of_strokes).collect();
+    let areas = out.iter().enumerate().map(|(n, s)| (s.area(), n));
+    let mut by_left: Vec<([f64; 4], usize)> = areas.collect();
+    by_left.sort_by(|a, b| a.0[0].total_cmp(&b.0[0]));
+    let mut filled = Vec::new();
+    for speck in specks {
+        let own = speck.area();
+        let from = by_left.partition_point(|(a, _)| a[0] < own[0] - SAME);
+        let mut near = (by_left[from..].iter()).take_while(|(a, _)| a[0] < own[0] + SAME);
+        let is_same = |a: &[f64; 4]| (0..4).all(|k| (a[k] - own[k]).abs() < SAME);
+        // A dot that a pen left where it did not move is no outline.
+        let has_outline = |n: usize| out[n].lines.iter().any(|l| l.len() > 2);
+        match near.find(|(a, n)| is_same(a) && has_outline(*n)) {
+            Some((_, n)) => out[*n].specks.push(speck),
+            None => filled.push(speck),
+        }
+    }
+    let lines: Vec<&[Point]> = filled.iter().map(|s| outer(s)).collect();
+    let of_specks = |group: Group| Sign {
+        lines: group.of.iter().map(|i| lines[*i]).collect(),
+        strokes: Vec::new(),
+        specks: group.of.iter().map(|i| filled[*i]).collect(),
+        is_held: group.is_held,
+    };
+    out.extend(groups(&lines, others)?.into_iter().map(of_specks));
+    Some(out)
+}
+
+/// What can be letters, and all the ink that they were looked for in.
+pub(crate) struct Letters {
+    pub shapes: Vec<Shape>,
+    /// The number of each of them among the ink.
+    pub of: Vec<usize>,
+    pub ink: Vec<Ink>,
+}
+
+/// The letters among these strokes as shapes, and the points of their rows, which can be filled shapes (`specks`). `others`: the other
+/// lines of the page. None: that is too much work.
+pub(crate) fn letters(
+    strokes: &[Stroke],
+    specks: &[Shape],
+    others: &[Vec<Point>],
+) -> Option<Letters> {
+    let all = signs(strokes, specks, others)?;
+    let can_be = |sign: &Sign| {
+        let [x0, y0, x1, y1] = sign.area();
+        !sign.is_held && (x1 - x0).max(y1 - y0) <= LARGEST && sign.pen().is_some()
+    };
+    let free: Vec<usize> = (0..all.len()).filter(|n| can_be(&all[*n])).collect();
+    let forms: Vec<Form> = (free.iter().map(|n| &all[*n]))
+        .map(|sign| Form {
+            lines: sign.lines.clone(),
+            pen: sign.pen().flatten(),
+            kind: kind(&sign.lines),
         })
         .collect();
     // A dimension line can be as short as a letter is high.
     let straight = strokes.iter().filter(|s| is_straight(&s.points));
     let straight = straight.filter_map(|s| Some(vec![*s.points.first()?, *s.points.last()?]));
     let lines: Vec<Vec<Point>> = others.iter().cloned().chain(straight).collect();
-    let found = rows(&forms, &lines);
-    (found.into_iter())
-        .map(|one| {
-            let own = groups[one.form].iter().map(|i| &strokes[*i]);
-            let rings = own.clone().flat_map(|s| {
-                // Of a point the pen leaves one place.
-                match one.point {
-                    Some(p) => drawn(&[p, p], one.cap, DOT),
-                    None => drawn(&s.points, one.cap, PEN),
-                }
-            });
-            let lines = own.clone().flat_map(|s| s.lines.iter().cloned());
-            let arcs = own.clone().flat_map(|s| s.arcs.iter().copied());
-            Shape::of_strokes(rings.collect(), one.turned, lines.collect(), arcs.collect())
-        })
-        .collect()
+    let mut out = Letters {
+        shapes: Vec::new(),
+        of: Vec::new(),
+        ink: all.iter().map(Sign::ink).collect(),
+    };
+    for one in rows(&forms, &lines) {
+        let sign = &all[free[one.form]];
+        let rings = match one.drawn {
+            // Of a point the pen leaves one place.
+            As::Point(p) => drawn(&[p, p], one.cap, DOT).collect(),
+            As::Slash(ends) => drawn(&ends, one.cap, PEN).collect(),
+            As::Itself => {
+                let all = sign.lines.iter();
+                all.flat_map(|l| drawn(l, one.cap, PEN)).collect()
+            }
+        };
+        let lines = sign.strokes.iter().flat_map(|s| s.lines.iter().cloned());
+        let arcs = sign.strokes.iter().flat_map(|s| s.arcs.iter().copied());
+        let mut shape = Shape::of_strokes(rings, one.turned, lines.collect(), arcs.collect());
+        shape.is_pointed = one.is_pointed;
+        shape.is_point = matches!(one.drawn, As::Point(_));
+        sign.specks.iter().for_each(|s| shape.take(s));
+        out.shapes.push(shape);
+        out.of.push(free[one.form]);
+    }
+    Some(out)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pen::Pen;
 
     fn stroke(points: &[Point]) -> Stroke {
         Stroke {
@@ -256,25 +316,32 @@ mod tests {
         ]
     }
 
+    fn found(all: &[Stroke]) -> usize {
+        letters(all, &[], &[]).unwrap().shapes.len()
+    }
+
     #[test]
     fn two_digits_in_a_row_are_letters() {
-        assert_eq!(letters(&digits(0.0), &[]).len(), 2);
+        assert_eq!(found(&digits(0.0)), 2);
     }
 
     #[test]
     fn a_sign_in_two_strokes_is_one_and_what_touches_a_longer_line_is_none() {
         let mut all = digits(0.0);
         all.push(stroke(&[[10.0, 15.0], [13.0, 15.0]]));
-        assert_eq!(groups(&all, &[]).unwrap().len(), 2);
+        let lines: Vec<&[Point]> = all.iter().map(|s| &s.points[..]).collect();
+        assert_eq!(groups(&lines, &[]).unwrap().len(), 2);
         let line = vec![[-50.0, 20.0], [5.0, 20.0]];
-        assert_eq!(groups(&all, &[line]).unwrap(), [[1, 2]]);
+        let free = groups(&lines, &[line]).unwrap().into_iter();
+        let free: Vec<Vec<usize>> = free.filter(|g| !g.is_held).map(|g| g.of).collect();
+        assert_eq!(free, [[1, 2]]);
     }
 
     #[test]
     fn signs_by_two_pens_are_none() {
         let mut all = digits(0.0);
         all[1].pen.width = 1.0;
-        assert!(letters(&all, &[]).is_empty());
+        assert_eq!(found(&all), 0);
     }
 
     #[test]
@@ -283,7 +350,6 @@ mod tests {
             .map(|n| f64::from(n) * PI / 32.0)
             .map(|a| [5.0 * a.cos(), 5.0 * a.sin()])
             .collect();
-        assert!(is_ring(&round));
         assert!((8..24).contains(&plain(&round, 0.1).len()));
         assert_eq!(plain(&[[0.0, 0.0], [1.0, 0.0], [2.0, 0.0]], 0.1).len(), 2);
     }

@@ -1,8 +1,9 @@
 //! Letters that are drawn with single strokes are read (#492), each size with a mark, and no short line of the part is taken for one.
-//! The digits here are on a grid of 2 x 4, as those of tests/unit/make.py but for the 4, whose open form there is read as an H; one sheet is CADCraft's own (tests/cadcraft). Original code.
+//! One sheet is CADCraft's own (tests/cadcraft). Original code.
 
 mod common;
 
+use common::signs::{digits, line};
 use common::{text, with};
 use pdf2sc_reader::sizes::Doubt;
 use pdf2sc_reader::{Drawing, Page};
@@ -19,48 +20,6 @@ fn kept(name: &str) -> Page {
 
 fn page(content: &str) -> Page {
     with(content).read().expect("a page")
-}
-
-/// Digits 8 points high from this place on, turned by so many degrees, y up. Each is one stroke.
-fn digits(words: &str, [x, y]: [f64; 2], turn: f64) -> String {
-    let (sin, cos) = turn.to_radians().sin_cos();
-    let mut out = String::from("0.5 w\n");
-    for (n, c) in words.chars().enumerate() {
-        let grid = match c {
-            '2' => "04 24 22 02 00 20",
-            '4' => "20 24 01 21",
-            '5' => "24 04 02 22 20 00",
-            '6' => "24 04 00 20 22 02",
-            '7' => "04 24 10",
-            _ => "00 20 24 04 00",
-        };
-        for (k, place) in grid.split(' ').enumerate() {
-            let at = |i: usize| f64::from(place.as_bytes()[i] - b'0') * 2.0;
-            let (u, v) = (at(0) + 7.0 * n as f64, at(1));
-            let (a, b) = (x + u * cos - v * sin, y + u * sin + v * cos);
-            let way = if k == 0 { 'm' } else { 'l' };
-            write!(out, "{a:.3} {b:.3} {way} ").expect("written");
-        }
-        out += "S\n";
-    }
-    out
-}
-
-/// A dimension line with arrows, from here so far along this angle.
-fn line([x, y]: [f64; 2], long: f64, turn: f64) -> String {
-    let (sin, cos) = turn.to_radians().sin_cos();
-    let on = |u: f64, v: f64| format!("{:.3} {:.3}", x + u * cos - v * sin, y + u * sin + v * cos);
-    format!(
-        "0.3 w {} m {} l S {} m {} l {} l h f {} m {} l {} l h f\n",
-        on(0.0, 0.0),
-        on(long, 0.0),
-        on(0.0, 0.0),
-        on(8.0, 1.5),
-        on(8.0, -1.5),
-        on(long, 0.0),
-        on(long - 8.0, 1.5),
-        on(long - 8.0, -1.5)
-    )
 }
 
 fn said(page: &Page) -> Vec<&str> {

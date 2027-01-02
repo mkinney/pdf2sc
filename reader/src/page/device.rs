@@ -6,11 +6,12 @@ use crate::numbered::of_file;
 use crate::pen::Pen;
 use crate::shapes;
 use crate::sight::{Letter, Sight};
+use crate::thin::dots;
 use hayro_interpret::font::{Glyph, GlyphRun};
 use hayro_interpret::hayro_cmap::BfString;
 use hayro_interpret::hayro_syntax::object::dict::keys::{OCMD, TYPE};
 use hayro_interpret::hayro_syntax::object::{Dict, Name};
-use hayro_interpret::kurbo::{BezPath, Rect, Shape};
+use hayro_interpret::kurbo::{BezPath, Cap, Rect, Shape};
 use hayro_interpret::{
     BlendMode, ClipPath, Device, DrawMode, DrawProps, Image, ImageDrawProps, SoftMask,
 };
@@ -29,6 +30,14 @@ impl<'a> Device<'a> for Page {
         let sight = self.sight(&props);
         let runs = shapes::runs(path, props.transform);
         let letters = self.shapes_of(&runs, &props, mode);
+        if fill {
+            self.loosen(&runs, &letters, sight);
+        }
+        if let Some(stroke) = stroke.filter(|s| s.line_cap != Cap::Butt) {
+            let pen = Pen::of(stroke, props.transform, &props.paint);
+            let is_round = stroke.line_cap == Cap::Round;
+            self.dots(&dots(path, props.transform), &pen, is_round, sight);
+        }
         let is_outlined = fill && stroke.is_some();
         let mut marks = Vec::new();
         for run in runs {
@@ -133,6 +142,8 @@ impl<'a> Device<'a> for Page {
             let its = [seen.x0, seen.y0, seen.x1, seen.y1];
             self.opaque.add([its]);
             self.picture_boxes.add([its]);
+            let [x0, y0, x1, y1] = its;
+            self.thin.loosen(&[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
         }
     }
 

@@ -1,9 +1,10 @@
 //! Other words for the same thing: DIAMETER for DIA, THROUGH for THRU, TWO HOLES for 2 HOLES, C'BORE for ⌴, DEPTH 12 for ↧12. A text
-//! is put into the form that the patterns of a size know, and no number of it changes.
+//! is put into the form that the patterns of a size know, and no number of it changes. The words of other languages: languages.rs.
 //! Provenance: original code (#311); the words and their short forms: en.wikipedia.org/wiki/
 //! Engineering_drawing_abbreviations_and_symbols, as named in `tests/meaning/README.md`.
 
 use super::callouts::is_harmless;
+use super::languages::english;
 use super::measure::NUMBER;
 use super::pattern::{Found, Pattern, patterns};
 use super::threads::CUT;
@@ -11,11 +12,11 @@ use super::threads::CUT;
 /// How often, before a size.
 const TIMES: &str = r"(?<n>(?:\d{1,3} ?[X×] ?)?)";
 pub(super) const BORE: &str = r"(?:C['’ ]?BORE[DS]?|COUNTER[ -]?BORE[DS]?)";
-pub(super) const SINK: &str = r"(?:CSK|C['’ ]?SINK|COUNTER[ -]?S[IU]NK|SENKUNG)";
+pub(super) const SINK: &str = r"(?:CSK|C['’ ]?SINK|COUNTER[ -]?S[IU]NK)";
 
 patterns! {
     CUTTING = any_case(r"^{CUT}(?: ?(?:AND|&|\+) ?{CUT})*$");
-    THRU = any_case(r"\b(?:THROUGH|DURCH)\b|\bTHRU\.");
+    THRU = any_case(r"\bTHROUGH\b|\bTHRU\.");
     /// (THRU), - THRU and , THRU.
     THRU_APART = any_case(r"(?<=[\d°]) ?(?:- ?|, ?)?\(?\bTHRU\b(?<all> ALL)?\)?");
     THRU_FIRST = any_case(r"^THRU (?<a>{TIMES}Ø.*)$");
@@ -32,7 +33,6 @@ patterns! {
     /// 4 PL behind a size is 4 PLACES; 1/4 PL alone is a plate.
     PLACES = any_case(r"(?<=[\dA-Z.)] )(?<open>\(?)(?<n>\d{{1,2}}) ?PL\b\.?(?=\)?$)");
     CORNERS = any_case(r"(?<=[\dA-Z.)] )(?<n>\d{{1,2}}) CORNERS$");
-    HOLES = any_case(r"\b(?<n>\d{{1,2}}) (?:BOHRUNGEN|TROUS|HÅL)\b");
     COUNT_APART = any_case(r"(?<=[\dA-Z.]) ?- (?=\d{{1,3}} (?:HOLES|PLACES|PLCS)\b)");
     BORE_FIRST = any_case(r"^{TIMES}{BORE}\b[ :]*(?=[ØD\d.,])");
     BORE_BEHIND = any_case(r"^{TIMES}(?:Ø ?)?(?<d>{NUMBER})(?: ?DIA\b\.?)? ?{BORE}\b[ ,:]*(?<a>.*)$");
@@ -40,9 +40,8 @@ patterns! {
     SINK_FIRST = any_case(r"^{TIMES}{SINK}\b[ :]*(?=[ØD\d.,])");
     SINK_BEHIND = any_case(r"^{TIMES}(?:Ø ?)?(?<d>{NUMBER})(?: ?DIA\b\.?)? ?{SINK}\b[ ,:]*(?<a>.*)$");
     TURN = new(r"^\d+(?:[.,]\d+)? ?°$");
-    TIEF = any_case(r"\bTIEF\b");
     /// The word before its number, behind one number and no more: in .5 X .25 DEEP .03 R the depth is .25.
-    DEPTH_FIRST = any_case(r"^(?<a>{TIMES}[⌴⌵]?(?:Ø ?)?{NUMBER}(?: ?DIA\b\.?)?|M\d[\dX×.,]*|)[ ,]*(?:[X×] ?)?\b(?:DEEP|DEPTH|DP)\b[.:]? ?(?=[.,]?\d)");
+    DEPTH_FIRST = any_case(r"^(?<a>{TIMES}[⌴⌵]?(?:Ø ?)?{NUMBER}(?: ?DIA\b\.?)?|(?:\d{{1,3}} ?[X×] ?)?M\d[\dX×.,]*(?: THREAD)?|)[ ,]*(?:[X×] ?)?\b(?:DEEP|DEPTH|DP)\b[.:]? ?(?=[.,]?\d)");
     DEPTH_APART = any_case(r"(?<=[\dA-Z]), (?=↧|(?:[X×] ?)?[\d.,/ -]+ ?(?:DEEP|DP|DEPTH)\b)");
     /// What a length is called.
     NAME = any_case(r"^(?:THK\.?|THICK(?:NESS)?:?|LG\.?|LONG|LENGTH:?|WIDE|WIDTH:?|HIGH|HEIGHT:?|OVERALL|C TO C|WALL)$");
@@ -85,6 +84,7 @@ fn number_of(word: &str) -> &'static str {
 
 /// The text with the words that the patterns know. `text`: with single blanks (`letters::tidy`).
 pub fn plain(text: &str) -> String {
+    let text = &*english(text);
     let letters = |c: char| c.is_alphabetic() && c != 'Ø';
     let is_wordy = text.chars().zip(text.chars().skip(1));
     let mut is_wordy =
@@ -111,7 +111,6 @@ pub fn plain(text: &str) -> String {
             (&REF_APART, " REF"),
             (&PLACES, "$open$n PLCS"),
             (&CORNERS, "$n PLACES"),
-            (&HOLES, "$n HOLES"),
             (&COUNT_APART, " "),
         ],
     );
@@ -125,10 +124,7 @@ pub fn plain(text: &str) -> String {
             (&SINK_BEHIND, "$n⌵Ø$d $a"),
         ],
     );
-    out = put(
-        &out,
-        &[(&TIEF, "DEEP"), (&DEPTH_FIRST, "$a ↧"), (&DEPTH_APART, " ")],
-    );
+    out = put(&out, &[(&DEPTH_FIRST, "$a ↧"), (&DEPTH_APART, " ")]);
     out.trim().to_string()
 }
 

@@ -13,6 +13,7 @@ use super::other_scale::{InLine, lent};
 use super::page::{Arc, P, View, circle, near};
 use super::places::Solver;
 use super::sides::{page_at, place_on, runs};
+use super::slots::half;
 use super::sure_scale::{Scale, Sure, borrowed, can_be_stretched, scale_with, stated};
 use super::true_scale::{against, limit, mm_per_point};
 use super::unplaced::own;
@@ -104,6 +105,8 @@ pub struct Lines {
     pub off: f64,
     /// Which way it runs in which view, or in which view the round is, in words for behind "measured".
     pub way: String,
+    /// It is half of this size of the drawing, in mm, and nothing was measured.
+    pub width: Option<f64>,
     /// What else the person has to know about it, as sentences that each begin with a blank.
     pub more: String,
 }
@@ -205,7 +208,11 @@ impl Sheet<'_> {
         if self.unread.is_none() {
             return Err("the file lacks the notes".into());
         }
-        if let Some(text) = against(self.file) {
+        let half = match open {
+            Open::Bare { view, arc } => half(&self.views[*view], arc, &self.sizes, &self.aside),
+            _ => None,
+        };
+        if let Some(text) = against(self.file).filter(|_| half.is_none()) {
             return Err(format!("on the drawing stands \"{}\"", short(text, 40)));
         }
         let view = match open {
@@ -218,7 +225,10 @@ impl Sheet<'_> {
             | Open::Bare { view, .. } => view,
         };
         let v = &self.views[*view];
-        let (scale, by_other) = self.scale_or_other(*view, open);
+        let (scale, by_other) = match half {
+            Some(_) => (Scale::Unknown(String::new()), String::new()),
+            None => self.scale_or_other(*view, open),
+        };
         // What looks even or equal there proves nothing. An angle has no scale, but it is another one when the view is stretched one way.
         if let Scale::Wrong(why) = &scale
             && (!matches!(open, Open::Point { .. }) || self.by_sizes(*view, can_be_stretched))
@@ -241,7 +251,7 @@ impl Sheet<'_> {
             }
             Open::Bare { arc, .. } => (
                 About::Rounds(arc.radius),
-                round(v, &arc, &scale, self.side == Some(*view)),
+                half.map_or_else(|| round(v, &arc, &scale, self.side == Some(*view)), Ok),
             ),
             Open::Chamfers { size, many, .. } => return Ok(Lack::Chamfers(size, many)),
             Open::Point {

@@ -2,15 +2,18 @@
 //! Provenance: port of `atPair`, `atLeader`, `above` and `candidates` in `web/page/read-join.js`, of this repository.
 
 use super::angles::{self, Fan, Turn};
-use super::arrows::{Arrows, far_end};
+use super::arrows::Arrows;
+use super::bends::bends_of;
 use super::doubt::Doubt;
-use super::geometry::{along, around, box_of, cross, dot, holds, minus};
+use super::geometry::{along, box_of, cross, dot, minus};
 use super::ground::Ground;
 use super::leaders::{Circle, Needs, over_tip};
+use super::note_count::{Callout, callouts};
 use super::pairs::{Open, Pair};
 use super::parted::part;
 use super::reading::{Reading, Sort};
 use super::run::{Run, over};
+use super::stand::{Stand, at_bend, beside_end, gap_to};
 use super::synonyms::is_spacing;
 use crate::shapes::{Point, distance};
 
@@ -91,17 +94,19 @@ impl Drawn {
     }
 }
 
-/// `score`: how well a number stands at a place; 0 is best.
+/// `score`: how well a number stands at a place; 0 is best. `stand`: the same, with what a bent line is compared by.
 #[derive(Clone, Copy, Debug)]
 pub struct Candidate {
     pub item: usize,
     pub place: Place,
     pub score: f64,
+    pub stand: Stand,
 }
 
 /// How well a run stands at a dimension line, if it does.
-pub fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<f64> {
+pub fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<Stand> {
     let em = r.size;
+    let at_line = |score| Stand::straight(score, r, d);
     let on = r.corners(0.0).map(|c| {
         let c = minus(c, d.p);
         [dot(c, d.way), cross(d.way, c)]
@@ -116,20 +121,26 @@ pub fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<f6
     if let Some(gap) = d.gap {
         let at = dot(minus(gap, d.p), d.way);
         if t0 - 0.5 * em < at && t1 + 0.5 * em > at && away == 0.0 {
-            return Some((centre / em).min(1.0));
+            return Some(at_line((centre / em).min(1.0)));
         }
     }
     let gap = d.gap.is_some();
     if t0 > -0.6 * em && t1 < d.long + 0.6 * em && away < 1.1 * em {
         let first = if d.inside { 0.2 } else { 0.1 };
-        return Some(first + away / em + if gap { 2.0 } else { 0.0 });
+        let score = first + away / em;
+        // The number of a line with a gap stands in the gap, and not over the line.
+        return Some(if gap {
+            Stand::plain(score + 2.0)
+        } else {
+            at_line(score)
+        });
     }
     if d.inside && t0 < d.long && t1 > 0.0 && away < 0.9 * em && !gap {
-        return Some(0.6 + away / em);
+        return Some(at_line(0.6 + away / em));
     }
     if d.inside && !gap && d.from > -1.0 && d.to < d.long + 1.0 {
         let ends = (t0 - d.long).abs().min(t1.abs()) < 1.3 * em;
-        let at_end = (ends && centre < 0.9 * em).then_some(0.8);
+        let at_end = (ends && centre < 0.9 * em).then(|| at_line(0.8));
         return at_end.or_else(|| out_of_round(r, d, ground, arrows));
     }
     // Where the next arrow of a chain stops the line, no number stands at its end.
@@ -145,55 +156,31 @@ pub fn at_pair(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<f6
         (d.from - t1).abs()
     });
     if beside < 1.3 * em && centre < 0.9 * em {
-        return Some(0.15 + beside / em / 2.0);
+        return Some(at_line(beside_end(beside / em)));
     }
     let over = (t0 > d.long - 0.5 * em && t1 < d.to + 0.8 * em)
         || (t1 < 0.5 * em && t0 > d.from - 0.8 * em);
     if away < 1.1 * em && over {
-        return Some(0.4 + away / em);
+        return Some(at_line(0.4 + away / em));
     }
-    bent(r, d, ground, arrows).then_some(0.7).or_else(|| {
+    at_bend(r, &bends_of(ground, arrows, d)).or_else(|| {
         // A slanted line that goes on over its arrow and ends at the number, or under it.
         let ends = [(d.from, before, -d.from), (d.to, after, d.to - d.long)];
         ends.into_iter().find_map(|(s, shut, over)| {
             let near = gap_to(r, along(d.p, d.way, s)) / em;
-            (!shut && over > 2.0 && near < 0.6).then_some(0.5 + near)
+            (!shut && over > 2.0 && near < 0.6).then(|| at_line(0.5 + near))
         })
     })
 }
 
-/// The same for a diameter with its line inside the round, which goes on to the number from the rim with a bend (#583).
-fn out_of_round(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<f64> {
+/// The same for a diameter with its line inside the round, which goes on to the number from the rim with a bend (#583). It is compared
+/// with a bent line as a leader is.
+fn out_of_round(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> Option<Stand> {
     d.circle?;
     let open = (0..2).filter(|i| !d.shut[*i]);
     let paths = open.filter_map(|i| over_tip(ground, &arrows.ends, &arrows.all[d.of[i]]));
     let scores = paths.filter_map(|path| at_leader(r, &path));
-    scores.min_by(f64::total_cmp)
-}
-
-/// Does the line go on to the number with a bend? The line itself, which runs back to its other end, is none; one that goes
-/// on almost straight is.
-fn bent(r: &Run, d: &Pair, ground: &Ground, arrows: &Arrows) -> bool {
-    let area = box_of(&r.corners(0.9 * r.size));
-    let ends = [(d.from, d.shut[0], -1.0), (d.to, d.shut[1], 1.0)];
-    ends.into_iter().any(|(s, shut, out)| {
-        let end = along(d.p, d.way, s);
-        !shut
-            && arrows.ends.within(around(end, 0.6)).into_iter().any(|l| {
-                let far = far_end(ground.lines[l].ends, end);
-                let on = minus(far, end);
-                distance(far, end) > 2.0
-                    && (cross(d.way, on).abs() > 0.6 || dot(d.way, on) * out > 0.0)
-                    && holds(area, far, 0.0)
-            })
-    })
-}
-
-/// How far a point is from the letters of a run.
-fn gap_to(r: &Run, p: Point) -> f64 {
-    let [x, y] = r.local(p);
-    let across = (r.x0 - x).max(x - r.x1).max(0.0);
-    across.hypot((r.low - y).max(y - r.high).max(0.0))
+    scores.min_by(f64::total_cmp).map(Stand::plain)
 }
 
 /// The same for a line with an arrow that leads to the number: how far its end, or its last piece, is away.
@@ -242,10 +229,18 @@ pub fn above(runs: &[&Run]) -> Vec<Option<usize>> {
     up
 }
 
+/// For each text the first one of its callout.
+fn tops_of(up: &[Option<usize>]) -> Vec<usize> {
+    let top = |i: usize| (0..8).fold(i, |i, _| up[i].unwrap_or(i));
+    (0..up.len()).map(top).collect()
+}
+
 pub struct Candidates {
     pub list: Vec<Candidate>,
     /// Of each item the first one of the callout that it stands in.
     pub head: Vec<usize>,
+    /// See `note_count::callouts`.
+    pub callouts: Vec<Callout>,
 }
 
 /// All places where a size could be measured, the best first. `more`: other texts that can stand in a callout; `None`: each
@@ -261,15 +256,12 @@ pub fn candidates(
     if let Some(more) = more {
         runs.extend(more);
         up = above(&runs);
-        part(&mut up, items, drawn, ground);
     }
-    let top = |mut i: usize| {
-        for _ in 0..8 {
-            i = up[i].unwrap_or(i);
-        }
-        i
-    };
-    let tops: Vec<usize> = (0..runs.len()).map(top).collect();
+    // Also those that `part` takes apart: such a row asks whether the count above it is its own (#534).
+    let whole = tops_of(&up);
+    let parted = part(&mut up, items, drawn, ground);
+    let callouts = callouts(items, &whole, &drawn.leaders, &parted);
+    let tops = tops_of(&up);
     let mut rows = vec![Vec::new(); runs.len()];
     let mut sized = vec![Vec::new(); runs.len()];
     for (i, t) in tops.iter().enumerate() {
@@ -292,11 +284,12 @@ pub fn candidates(
         } else {
             0.0
         };
-        let mut add = |place, score: Option<f64>| {
-            list.extend(score.map(|s| Candidate {
+        let mut add = |place, stand: Option<Stand>| {
+            list.extend(stand.map(|s| s.worse(late)).map(|stand| Candidate {
                 item: i,
                 place,
-                score: s + late,
+                score: stand.score,
+                stand,
             }));
         };
         let nowhere = Place {
@@ -309,7 +302,7 @@ pub fn candidates(
             let turns = angles::places(i, r, item.main.value, &drawn.fans, &drawn.arrows);
             for (turn, score) in turns {
                 let turn = Some(turn);
-                add(Place { turn, ..nowhere }, Some(score));
+                add(Place { turn, ..nowhere }, Some(Stand::plain(score)));
             }
             continue;
         }
@@ -333,14 +326,15 @@ pub fn candidates(
         let pairs = drawn.pairs.iter().enumerate();
         for (k, d) in pairs.filter(|_| item.main.sort != Sort::Radius) {
             let all = parts.iter();
-            let scores =
-                all.filter_map(|(r, more)| Some(more + at_pair(r, d, ground, &drawn.arrows)?));
+            let stands = all.filter_map(|(r, more)| {
+                at_pair(r, d, ground, &drawn.arrows).map(|s| s.worse(*more))
+            });
             let place = Place {
                 pair: Some(k),
                 circle: d.circle,
                 ..nowhere
             };
-            add(place, scores.min_by(f64::total_cmp));
+            add(place, stands.reduce(Stand::best));
         }
         let apart = item.main.loose && item.main.words.iter().any(|w| is_spacing(w));
         if head[i] != i || (apart && !item.main.signed) {
@@ -362,9 +356,14 @@ pub fn candidates(
                 ..nowhere
             };
             let more = if item.main.signed { 0.0 } else { 1.0 };
-            add(place, scores.min_by(f64::total_cmp).map(|s| s + more));
+            let best = scores.min_by(f64::total_cmp);
+            add(place, best.map(|s| Stand::plain(s + more)));
         }
     }
     list.sort_by(|a, b| a.score.total_cmp(&b.score));
-    Candidates { list, head }
+    Candidates {
+        list,
+        head,
+        callouts,
+    }
 }

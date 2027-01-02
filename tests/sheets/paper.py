@@ -140,6 +140,8 @@ class Paper(pen.Sheet):
     def tip(self, x, y, angle, form=None):
         """An arrow whose tip is at (x, y) and points along `angle`."""
         a, long, form = math.radians(angle), self.look["arrow"], form or self.look["arrows"]
+        if form == "none":
+            return
         if self.look["by_hand"]:
             strokes, shape = ruler.arrow(x, y, angle, long, self.look["spread"], form == "fill", self.luck)
             self.ribbon([[(u, v, w * self.look["thin"] * 1.15) for u, v, w in stroke] for stroke in strokes])

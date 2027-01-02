@@ -1,0 +1,1 @@
+- Reads the note at a hole in Chinese and in more German words ([#495](https://github.com/mkinney/pdf2sc/issues/495)): `Ø6.6 完全贯穿`, `沉孔 Ø10.5 深5`, `Ø6,60 DURCHGANGSBOHRUNG`, and also `4-Ø5` for four holes, `EQS` and `PCD 35`. A note with a word that it does not know is a question and names the word; no one who speaks these languages from home has looked at the words yet.

@@ -199,7 +199,7 @@ jobs:
     needs: reader
     uses: ./.github/workflows/signs.yml
   # The PDF reader and the importer that opens a PDF in SolidCraft (#166). It is in no release yet.
-  # Side by side: `rust` has the lint and the tests of the code, in three jobs (rust.yml), `compare` the page's reader against the Rust
+  # Side by side: `rust` has the lint and the tests of the code, in four jobs (rust.yml), `compare` the page's reader against the Rust
   # reader, and `open` what SolidCraft does with the importer (open.yml).
   rust:
     needs: changes

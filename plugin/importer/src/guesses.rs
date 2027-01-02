@@ -25,6 +25,8 @@ pub struct Guesses {
     pub misfit: Option<String>,
     /// Sizes that no text gives, from the lines.
     pub measured: usize,
+    /// Radii of round ends, as half of the width that the drawing gives (#420).
+    pub half: usize,
     /// Holes and lengths that are taken as in the middle.
     pub middle: usize,
     /// Sizes that stand at one of several equal rounds, and are taken for all.
@@ -109,6 +111,11 @@ impl Guesses {
                 self.measured,
                 "size was missing: it is measured from the lines.",
                 "sizes were missing: they are measured from the lines.",
+            ),
+            many(
+                self.half,
+                "radius was missing: it is taken as half of a width.",
+                "radii were missing: they are taken as half of a width.",
             ),
             many(
                 self.middle,
@@ -221,6 +228,7 @@ impl Guesses {
             out.add(LOOK, "guess", row, &more);
         }
         let measured = many(self.measured, "size", "sizes");
+        let half = many(self.half, "radius", "radii");
         let middle = many(self.middle, "place", "places");
         let equal = many(self.equal, "size", "sizes");
         let signs = many(self.signs, "size", "sizes");
@@ -230,6 +238,11 @@ impl Guesses {
                 measured,
                 "measured from the lines",
                 "No text on the drawing gives them, and its scale is proven. Each one says \"check this\" in Parameters.",
+            ),
+            (
+                half,
+                "taken as half of a width",
+                "The two sides run into the round, and the drawing says how far they are apart. Each one says \"check this\" in Parameters.",
             ),
             (
                 middle,

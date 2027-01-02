@@ -16,6 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "plugin/imp
 from told import told  # noqa: E402
 
 FIRST = ("symbol_pictures", "symbol_hidden", "limited_orders", "scans", "old_books")  # the longest, so that none is left alone at the end
+APART = ("edges",)  # has a group of its own in tests/groups.json, because it keeps all cores busy for minutes: built here, but not run
 
 
 def programs(words):
@@ -42,7 +43,8 @@ def tried(program):
 
 
 def main(words):
-    some, count, red = programs(words), 0, []
+    every, count, red = programs(words), 0, []
+    some = [p for p in every if p[0] not in APART]
     if not some:
         sys.exit("no test program was built")
     with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("WORKERS", "4"))) as pool:
@@ -53,6 +55,9 @@ def main(words):
                 failed = re.findall(r"^test (\S+)(?: - .*)? \.\.\. FAILED", said, re.M)
                 red += [(f"{name}: {test}", f"{again} -- {test}", False) for test in failed] or [(name, again, False)]
     print(f"{len(some)} programs, {count} tests passed", flush=True)
+    for name, *_, again in every:
+        if name in APART:
+            print(f"{name}: not run here, but in a group of its own: {again}", flush=True)
     told(count, red)
     code = subprocess.run(["cargo", "test", "--doc", *words], check=False).returncode
     return 1 if red else code

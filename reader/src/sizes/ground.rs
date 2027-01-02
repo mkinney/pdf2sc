@@ -29,6 +29,8 @@ pub struct Line {
     pub ends: [Point; 2],
     pub dash: bool,
     pub ink: Ink,
+    /// Points; 0 when nobody knows.
+    pub width: f64,
 }
 
 #[derive(Clone)]
@@ -66,7 +68,7 @@ pub struct Ground {
     pub lines: Vec<Line>,
     pub arcs: Vec<Round>,
     pub fills: Vec<Vec<Point>>,
-    /// The ends of dimension lines without arrows.
+    /// The ends of dimension lines without arrows, each with a place on its line behind it.
     pub bare: Vec<[Point; 2]>,
     /// What nobody looks into.
     pub opaque: Vec<Area>,
@@ -168,7 +170,13 @@ impl Ground {
                     Some(_) => Ink::Dash,
                 };
                 let dash = ink != Ink::Full;
-                Some(Line { ends, dash, ink })
+                let width = pen.as_ref().map_or(0.0, |p| p.width);
+                Some(Line {
+                    ends,
+                    dash,
+                    ink,
+                    width,
+                })
             })
             .collect();
         lines.sort_by(|k, l| order(&k.ends.concat(), &l.ends.concat()).then(k.dash.cmp(&l.dash)));
@@ -231,7 +239,9 @@ impl Ground {
             lines,
             arcs,
             fills,
-            bare: page.bare.clone(),
+            bare: (page.bare.iter())
+                .flat_map(|[a, b]| [[*a, *b], [*b, *a]])
+                .collect(),
             opaque: page.opaque.0.clone(),
             pictured: page.scanned,
             texts,

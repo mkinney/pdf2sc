@@ -10,12 +10,11 @@ use super::page::{Arc, Bounds, Group, Line, P, TOUCH, View, bounds, near};
 use super::signs::is_of_frame;
 use super::title_block::Block;
 use super::views::SMALL_SHAPE;
+use super::wide_view::may_be_frame;
 use super::{Given, Res, stop};
 
 /// More views than a part has sides that a sheet shows are refused later (sides.rs).
 const SIDES: usize = 5;
-/// A share of the page: as wide as the frame of the sheet.
-const WIDE: f64 = 0.9;
 /// Points: the head of an arrow that is drawn as a closed shape is not longer, as ARROW (over.rs) with the width of its lines.
 const HEAD: f64 = 12.0;
 
@@ -158,14 +157,11 @@ impl Heap {
     }
 }
 
-fn wide(h: &Heap, page: Bounds) -> bool {
-    h.bounds[2] - h.bounds[0] >= WIDE * (page[2] - page[0])
-}
-
 /// The heaps that may be views, from left to right and from above: so they have their numbers for the person.
-pub fn numbered(mut all: Vec<Heap>, page: Bounds) -> Vec<Heap> {
+pub fn numbered(mut all: Vec<Heap>, sizes: &[Given], page: Bounds) -> Vec<Heap> {
     all.retain(|h| {
-        !encloses_nothing(&h.lines, &h.arcs) && !wide(h, page) && (h.size() > SMALL || h.closed())
+        let is_small = h.size() <= SMALL && !h.closed();
+        !encloses_nothing(&h.lines, &h.arcs) && !is_small && !may_be_frame(h, sizes, page)
     });
     all.sort_by(|a, b| {
         let [a, b] = [a, b].map(|h| [h.bounds[0].round(), h.bounds[1]]);
@@ -175,12 +171,17 @@ pub fn numbered(mut all: Vec<Heap>, page: Bounds) -> Vec<Heap> {
 }
 
 /// The heaps that are views; what the others are is counted in `left`, or it is a question.
-pub fn views_among(all: Vec<Heap>, page: Bounds, left: &mut Left) -> Res<Vec<Heap>> {
+pub fn views_among(
+    all: Vec<Heap>,
+    sizes: &[Given],
+    page: Bounds,
+    left: &mut Left,
+) -> Res<Vec<Heap>> {
     let (nothing, shapes): (Vec<Heap>, Vec<Heap>) = all
         .into_iter()
         .partition(|h| encloses_nothing(&h.lines, &h.arcs));
     left.single += nothing.iter().map(Heap::many).sum::<usize>();
-    if let Some(h) = shapes.iter().find(|h| wide(h, page)) {
+    if let Some(h) = shapes.iter().find(|h| may_be_frame(h, sizes, page)) {
         return Err(stop("a shape as wide as the page", &place(h.bounds, page)));
     }
     let (mut views, small): (Vec<Heap>, Vec<Heap>) = shapes.into_iter().partition(Heap::is_large);

@@ -14,6 +14,8 @@ use crate::neat::{number, places};
 
 /// Who has read a size that no text gives. By this the page knows it too (web/page/judge.js).
 pub const MEASURED: &str = "measured from the lines";
+/// The same for a radius that is half of a width that the drawing gives (#420).
+pub const HALF: &str = "half of a printed width";
 /// How the sentence about such a length, diameter or radius begins: "No size was read for this length, ...".
 pub const NO_SIZE: &str = "No size was read for this";
 /// What stands for the word CENTERED at a hole that was put into the middle without one. No word of a drawing becomes this: those
@@ -25,7 +27,12 @@ const MOST: usize = 40;
 
 /// Whether no text gives this size.
 pub fn is_measured(d: &Dimension) -> bool {
-    d.read_by.name.as_deref() == Some(MEASURED)
+    matches!(d.read_by.name.as_deref(), Some(MEASURED | HALF))
+}
+
+/// Whether it is half of a width, and no line was measured for it.
+pub fn is_half(d: &Dimension) -> bool {
+    d.read_by.name.as_deref() == Some(HALF)
 }
 
 /// What was in the file before.
@@ -94,6 +101,27 @@ fn of_note(file: &mut File, one: &Taken, note: usize, change: impl Fn(&mut Dimen
     change(d);
 }
 
+/// The radius of a round end, as half of the size across it.
+fn half_of(file: &mut File, lines: Lines, width: f64) -> Taken {
+    let unit = file.drawing.unit.unwrap_or(Unit::Mm);
+    let [width, radius] = [width, lines.mm].map(|mm| tidy(mm / unit.factor(), 6));
+    let sign = unit.sign();
+    let whole = format!(
+        "{NO_SIZE} radius, {}. Its two sides are {width} {sign} apart on the drawing and run into it, so half of that was taken: {radius} {sign}.{}",
+        lines.way, lines.more,
+    );
+    let d = add(file, Kind::Radius, &radius.to_string());
+    d.points = lines.points;
+    (d.read_by.name, d.doubtful) = (Some(HALF.into()), true);
+    d.read_by.who = crate::file::Who::Reader;
+    Taken {
+        size: file.dimensions.len() - 1,
+        ask: "is it half of the width?".into(),
+        whole,
+        before: Before::Nothing,
+    }
+}
+
 fn take_one(file: &mut File, lack: Lack, from: Option<&str>) -> Option<Taken> {
     let counted = |file: &mut File, size: usize, many: usize| {
         let count = &mut file.dimensions[size].count;
@@ -102,7 +130,10 @@ fn take_one(file: &mut File, lack: Lack, from: Option<&str>) -> Option<Taken> {
     Some(match lack {
         Lack::Not(_) => return None,
         Lack::Lines(lines) => measured(file, Kind::Length, lines, from),
-        Lack::Round(kind, lines) => measured(file, kind, lines, None),
+        Lack::Round(kind, lines) => match lines.width {
+            Some(width) => half_of(file, lines, width),
+            None => measured(file, kind, lines, None),
+        },
         Lack::Drill(note, lines) => {
             let mut one = measured(file, Kind::Length, lines, None);
             of_note(file, &one, note, |d| {

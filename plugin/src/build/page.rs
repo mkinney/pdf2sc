@@ -334,7 +334,7 @@ pub fn views_of(
         turns: groups.iter().map(|g| g.turns).sum(),
         ..Left::default()
     };
-    let found = views_among(heaps(&outline), page, &mut left)?;
+    let found = views_among(heaps(&outline), sizes, page, &mut left)?;
     let mut views: Vec<View> = found
         .into_iter()
         .map(|h| View::new(h.lines, &h.arcs))

@@ -1,6 +1,7 @@
 # The tests of the workspace at the top (the PDF reader, the reader for the page, the types between the slices, and the importer), in
 # jobs side by side, because one job came to its limit of 15 minutes (#446). Used by ci.yml. `importer` has the package that takes more than half
 # of the time, and `others` all packages but that one: a new crate of the workspace is tested there without a change here.
+# `edges` is one test of the reader that keeps all cores busy for minutes: beside the others it brought that job to its limit (#565).
 name: Rust
 on:
   workflow_call:
@@ -56,3 +57,18 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: {name: "times-rust-others", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}
+  edges:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal
+          rustup default 1.99.1
+      - name: The edges in a row on pictures
+        run: python3 scripts/groups.py merge rust-edges "$RUNNER_TEMP/groups"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "times-rust-edges", path: "${{ runner.temp }}/groups/times-*.json", if-no-files-found: ignore, retention-days: 30}

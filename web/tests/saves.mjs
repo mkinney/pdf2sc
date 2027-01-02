@@ -124,7 +124,7 @@ await check("a yes to the list takes the sizes, and not what is only shown", asy
   const w = work();
   app.work = w;
   const before = w.dimensions.length;
-  const item = { points: [[100, 100], [160, 100]], whole: "No size was read for this length." };
+  const item = { points: [[100, 100], [160, 100]], whole: "No size was read for this length.", by: "measured from the lines" };
   takeMeasured([
     { ...item, kind: "length", text: "20", value: 20 },
     { ...item, kind: "note", text: "20 DEEP", value: 20, points: [], says: "a drill, 20 mm deep" },

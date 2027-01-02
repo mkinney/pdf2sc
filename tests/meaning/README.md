@@ -4,7 +4,7 @@ A table of texts, each with what it must mean ([#301](https://github.com/mkinney
 
 ## Add a row
 
-1. Open the file in `rows/` that fits: `sizes`, `holes`, `threads`, `tolerances`, `counts`, `general` (the whole sheet), `units`, `slips` (letters that a scan mixes up) or `none` (no size). The files `std-*` hold what the drawing standards allow, see below.
+1. Open the file in `rows/` that fits: `sizes`, `holes`, `threads`, `tolerances`, `counts`, `general` (the whole sheet), `units`, `slips` (letters that a scan mixes up), `languages` (words of other languages, [the table](../../reader/src/sizes/languages.txt)) or `none` (no size). The files `std-*` hold what the drawing standards allow, see below.
 2. Write one line: `text | unit | what | means | answer | why`, for example `Ø.250 THRU | inch | size | dia .25 through | taken | a hole through the part`.
 3. **unit** of the sheet: `inch`, `mm` or `?` (not known).
 4. **what**: `size thread tolerance general count angle reference basic scale unit none`, and the families that are no size: `finish hardness heat` (treatment and coating) `edge weld knurl stock` (material and bars) `torque weight view frame` (tolerance frames and datums). A size beside one of them, `40 // behind Ra 3.2`, belongs to the family too, and its means are those of the size.

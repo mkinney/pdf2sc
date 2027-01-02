@@ -188,7 +188,7 @@ impl Sketches {
         let outline = outline(&groups, &sizes)?;
         let all = heaps(&without_frame(outline, &groups, &sizes, page).0);
         let drawn = all.iter().map(|h| h.bounds).collect();
-        let shapes = numbered(all, page);
+        let shapes = numbered(all, &sizes, page);
         let all = says(file, &sizes);
         let known = by_sizes(&all);
         let by = known.or_else(|| scale(d)).or_else(|| by_title(d));

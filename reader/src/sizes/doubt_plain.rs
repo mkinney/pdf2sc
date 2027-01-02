@@ -46,6 +46,9 @@ impl Doubt {
             Self::TwoZeros => {
                 "It fits more than one place: from two zeros, or to two parts of its line. Look from where to where it is measured."
             }
+            Self::OnlyBend => {
+                "It fits only the place where its line bends, and the line leads on to another place at the part. Look which one is meant."
+            }
             Self::ZeroUnproved => {
                 "It is measured from the zero of its row, and nothing on the sheet confirms the length. Look from where it is measured."
             }
@@ -67,7 +70,7 @@ impl Doubt {
             Self::FontMissing => {
                 "The file names letters that it does not have, so a sign can be missing here. Compare this size with the drawing."
             }
-            Self::AsNear => "Another dimension line is as near to this number.",
+            Self::AsNear(None) => "Another dimension line is as near to this number.",
             Self::OnlyFits => {
                 "The number fits this line, but it also stands at another one, which it does not fit."
             }

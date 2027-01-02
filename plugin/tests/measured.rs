@@ -279,9 +279,13 @@ fn what_was_taken_before_the_question_is_not_kept() {
     let mut file = seen(&plate(&[[60.0, 60.0], [180.0, 60.0]]).file());
     let line = [[370.0, Y], [370.0, Y + 60.0]];
     file.unread = Some(vec![line]);
+    let before = file.clone();
     let (all, _) = pdf2sc_plugin::assume::take_all(&mut file, true);
     assert_eq!(all.len(), 2);
+    let diameter = |file: &File| file.dimensions[3].count;
+    assert_eq!([&before, &file].map(diameter), [1.0, 2.0]);
     pdf2sc_plugin::assume::undo(&mut file, all);
+    assert!(file == before);
     says(file, "could not be read");
 }
 

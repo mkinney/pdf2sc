@@ -119,7 +119,7 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::FaintHead => "does it end where the drawing shows it?",
         Doubt::NoScale => "the lines of this picture agree on no scale. Is the number right?",
         Doubt::FontMissing => "is a sign missing before it?",
-        Doubt::AsNear | Doubt::OnlyFits | Doubt::Swapped(_) => {
+        Doubt::AsNear(_) | Doubt::OnlyFits | Doubt::Swapped(_) => {
             "which of two lines does it belong to?"
         }
         Doubt::OtherScale(_) | Doubt::WeakScale(..) => "does it belong to this line?",

@@ -185,7 +185,10 @@ fn without(groups: &[Group], out: &[&Heap], kept: &[&Heap]) -> Vec<Group> {
 /// view goes first (#367), and a file has at most 8000 (rules.rs).
 pub(super) fn shapes(groups: &[Group], sizes: &[Given], page: [f64; 4]) -> Vec<Heap> {
     match outlines(groups, sizes) {
-        Ok(o) => numbered(heaps(&without_frame(o, groups, sizes, page).0), page),
+        Ok(o) => {
+            let all = heaps(&without_frame(o, groups, sizes, page).0);
+            numbered(all, sizes, page)
+        }
         Err(_) => Vec::new(),
     }
 }

@@ -171,6 +171,7 @@ pub mod views;
 pub mod walls;
 pub mod which_end;
 mod which_side;
+mod wide_view;
 pub mod windows;
 pub mod witnesses;
 pub mod work;

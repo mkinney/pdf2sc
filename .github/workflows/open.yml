@@ -1,5 +1,5 @@
 # What SolidCraft does with the importer that opens a PDF (#166): packed once, then its tests in jobs side by side, because one job came to
-# its limit of 20 minutes. What each part runs stands in tests/groups.json (jobs open-1 to open-3), and scripts/groups.py runs it and says how
+# its limit of 20 minutes. What each part runs stands in tests/groups.json (jobs open-1 to open-4), and scripts/groups.py runs it and says how
 # long each group took. Used by ci.yml. More of the same sheets run once a day (made-up-sheets.yml). No job here has an `if`: a skipped one
 # would count as passed (scripts/test_groups.py).
 name: Open
@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4]
     name: part ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

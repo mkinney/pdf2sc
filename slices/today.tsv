@@ -126,6 +126,7 @@ plugin/src/build/faces.rs	5
 plugin/src/build/far_side.rs	10
 plugin/src/build/far_wall.rs	10b
 plugin/src/build/fine_sides.rs	11
+plugin/src/build/fine_steps.rs	5
 plugin/src/build/flat.rs	9
 plugin/src/build/flat_holes.rs	10
 plugin/src/build/flat_plan.rs	9

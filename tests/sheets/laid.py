@@ -8,6 +8,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from asides import free  # noqa: E402
 from make import FORMAT, in_lines, moved, placed  # noqa: E402
 from paper import Paper, around, pen  # noqa: E402
 from title import MARGIN, Title, fields, frame  # noqa: E402
@@ -20,9 +21,9 @@ def named(part, look):
     return {{"side": "right" if look["angle"] == "third" else "left"}.get(v, v): v for v in part.views}
 
 
-def sheet(part, look, luck, made, view, scale="1:1", off=None):
+def sheet(part, look, luck, made, view, scale="1:1", off=None, beside=()):
     """`view(paper, name, its sizes, points for a unit)` gives one view of the part. `scale`: what the title block says of it. `off`: {the name of
-    a view: how far it stands from its place in line}."""
+    a view: how far it stands from its place in line}. `beside`: what is no view: (its kind, what draws it on a paper from x, y on)."""
     k = {"mm": pen.MM, "inch": pen.INCH}[part.unit]
     scratch, s = Paper(*PAPER, look), Paper(*PAPER, look)
     of = lambda on: {n: view(on, n, [one for one in part.sizes if one.view == v], k) for n, v in named(part, look).items()}
@@ -45,6 +46,15 @@ def sheet(part, look, luck, made, view, scale="1:1", off=None):
     for n, one in of(s).items():
         one.x, one.y = at[n][0] + x, at[n][1] + y
         one.draw()
+    taken = [moved(reach[n], at[n][0] + x, at[n][1] + y) for n in reach]
+    for kind, draw in beside:
+        draw(scratch.measure(), 0, 0)
+        box = scratch.reach
+        if not (spot := free(box, taken, (MARGIN + 8, low, s.width - MARGIN - 8, s.height - MARGIN - 8), luck)):
+            raise ValueError(f"{made}: the paper has no room beside the views")
+        draw(s, *spot)
+        taken.append(moved(box, *spot))
+        s.is_other(kind, taken[-1])
     s.labels = {"format": FORMAT, "made": made, "page": {"width": s.width, "height": s.height, "unit": "point", "from": "top left"},
                 "unit": part.unit, "projection": look["angle"], "points_per_unit": round(k, 6), **s.labels}
     return s

@@ -651,6 +651,7 @@ slices/02-letters/src/whole_page.rs	2
 slices/02-letters/tests/at_the_bar.rs	2
 slices/02-letters/tests/both_ways.rs	2
 slices/02-letters/tests/by_chance.rs	2
+slices/02-letters/tests/columns.rs	2
 slices/02-letters/tests/fractions.rs	2
 slices/02-letters/tests/hand.rs	2
 slices/02-letters/tests/no_sure_wrong.rs	2

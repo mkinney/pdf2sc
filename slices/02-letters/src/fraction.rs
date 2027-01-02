@@ -18,6 +18,9 @@ const BEYOND: f64 = 0.65;
 /// So far from the bar the digits stand at most, and so far they reach into its box, as it can lie aslant.
 const AWAY: f64 = 0.6;
 const INTO: f64 = 0.3;
+/// Another flat stroke on the far side of one of the two numbers, at least this part as long as the bar and as near as a bar, is
+/// the next line of a column of numbers.
+const AS_LONG: f64 = 0.8;
 /// The lower one of two digits beside each other has this part of the height of the higher one, and the lower one of the two
 /// numbers that of the other.
 pub(crate) const LIKE: f64 = 0.6;
@@ -186,6 +189,19 @@ fn in_a_word(bar: &Span, over: &Span, under: &Span, others: &[Span]) -> bool {
     in_line(over) && others.iter().any(before) || in_line(under) && others.iter().any(behind)
 }
 
+/// Does one of the two numbers stand between the bar and another line, as a number in a column does? `lines`: the flat strokes.
+fn in_a_column(bar: &Span, over: &Span, under: &Span, lines: &[Span]) -> bool {
+    let next = |number: &Span, away: f64| {
+        let high = number.high();
+        (-INTO * high..AWAY * high).contains(&away)
+    };
+    lines.iter().any(|s| {
+        s.wide() >= AS_LONG * bar.wide()
+            && (s.shared(over)[0] > 0.0 && next(over, over.v0 - s.v1)
+                || s.shared(under)[0] > 0.0 && next(under, s.v0 - under.v1))
+    })
+}
+
 /// All places of the page that have the form of a fraction, level or on its side, and no small mark at one of the two numbers.
 /// What its digits say is not known yet.
 pub fn fractions(count: usize, span: SpanOf) -> Vec<Fraction> {
@@ -193,11 +209,13 @@ pub fn fractions(count: usize, span: SpanOf) -> Vec<Fraction> {
     let mut taken = vec![false; count];
     for frame in [LEVEL, UPRIGHT] {
         let spans: Vec<Span> = (0..count).map(|i| span(&[i], &frame)).collect();
+        let flat = |s: &Span| s.high() <= FLAT * s.wide();
+        let lines: Vec<Span> = spans.iter().copied().filter(flat).collect();
         // In the order in which they begin, so that only the neighbours of a bar are looked at.
         let mut order: Vec<usize> = (0..count).collect();
         order.sort_by(|a, b| spans[*a].u0.total_cmp(&spans[*b].u0));
         for (bar, own) in spans.iter().enumerate() {
-            if taken[bar] || own.high() > FLAT * own.wide() {
+            if taken[bar] || !flat(own) {
                 continue;
             }
             // No digit at this bar is higher than `highest`.
@@ -237,8 +255,8 @@ pub fn fractions(count: usize, span: SpanOf) -> Vec<Fraction> {
                 let all = all.iter().flatten().map(|i| &spans[*i]);
                 all.fold(Span::NOTHING, |all, s| all.and(s))
             };
-            let head = whole(&over);
-            if in_a_word(own, &head, &whole(&under), &boxes) {
+            let (head, foot) = (whole(&over), whole(&under));
+            if in_a_word(own, &head, &foot, &boxes) || in_a_column(own, &head, &foot, &lines) {
                 continue;
             }
             let free = near.into_iter().filter(|i| !used.contains(i));

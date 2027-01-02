@@ -126,6 +126,7 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::Narrow => "its line is too short to confirm it. Is the number right?",
         Doubt::Pushed => "another number stands at its line too",
         Doubt::OtherCircle => "which of two circles does it mean?",
+        Doubt::DrawnFlat(_) => "it is not drawn quite round. Is it a circle?",
         Doubt::WhichUnit | Doubt::DepthUnit => "is it in mm or in inches?",
         Doubt::WhichCircle => "which circle has this size?",
         Doubt::Fraction => "a fraction, taken in inch. Is that right?",

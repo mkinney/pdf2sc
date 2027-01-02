@@ -50,7 +50,7 @@
           "items": {
             "type": "object",
             "properties": {
-              "about": {"enum": ["projection", "unit", "origin", "holes"], "description": "projection: it is from a drawn symbol. unit: the sheet gives its sizes in both, or its words name one and its scale fits only the other, or it is from another page, where it was in doubt. origin: a small circle marks the origin of a table and is no hole. holes: rows of a table of holes that fit no circle"},
+              "about": {"enum": ["projection", "unit", "origin", "holes", "rounds"], "description": "projection: it is from a drawn symbol. unit: the sheet gives its sizes in both, or its words name one and its scale fits only the other, or it is from another page, where it was in doubt. origin: a small circle marks the origin of a table and is no hole. holes: rows of a table of holes that fit no circle. rounds: rounds that are drawn a little flatter than round were taken as circles, and no size proves it"},
               "text": {"type": "string", "minLength": 1, "maxLength": 500, "description": "one or more sentences for the person"}
             },
             "required": ["about", "text"],

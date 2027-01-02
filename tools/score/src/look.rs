@@ -311,7 +311,18 @@ fn features(made: &Made) -> Vec<String> {
         format!("hole {} {axis} {}", n(h.wide), all(&h.at))
     };
     let volume = format!("volume {}", made.volume.round());
-    made.holes.iter().map(one).chain([volume]).collect()
+    let limits = made.sizes.iter().filter_map(limits);
+    let holes = made.holes.iter().map(one);
+    holes.chain([volume]).chain(limits).collect()
+}
+
+/// The size and its limits, when its comment in the design has some.
+fn limits([size, comment]: &[String; 2]) -> Option<String> {
+    let (_, its) = comment.split_once(", tolerance ")?;
+    let is_number = |w: &&str| w.contains(|c: char| c.is_ascii_digit());
+    let its: Vec<&str> = its.split_whitespace().take_while(is_number).collect();
+    let size = size.split(' ').next()?;
+    Some(format!("limits {size} {}", its.join(" ")))
 }
 
 /// Slice 10b: how deep each hole is.

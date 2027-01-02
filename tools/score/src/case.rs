@@ -132,14 +132,19 @@ impl Case {
             "scale" => self.scale = Some(numbers::<1>(rest)?.0[0]),
             "note" => self.notes.push(rest.into()),
             "size" => self.size(rest)?,
-            "doubt" => {
-                let which = numbers::<1>(rest)?.0[0] as usize;
-                let size = self.sizes.get_mut(which.wrapping_sub(1));
-                size.ok_or("of a size that is not there")?["doubtful"] = json!(true);
+            "doubt" => self.nth(numbers::<1>(rest)?.0[0])?["doubtful"] = json!(true),
+            "limits" => {
+                let ([which, upper, lower], _) = numbers(rest)?;
+                self.nth(which)?["tolerance"] = json!({"upper": upper, "lower": lower});
             }
             _ => return Err(format!("\"{word}\" is no word of a case")),
         }
         Ok(())
+    }
+
+    fn nth(&mut self, which: f64) -> Result<&mut Value, String> {
+        let size = self.sizes.get_mut((which as usize).wrapping_sub(1));
+        size.ok_or("of a size that is not there".into())
     }
 
     fn path(&mut self, corners: &[Point], closed: bool, more: &str) -> Result<(), String> {

@@ -1,0 +1,18 @@
+# Looks like a keyway: a square window over the bore that does not touch it.
+scale 3
+projection third
+round 160 230 60
+round 160 230 24
+box 152.5 179 167.5 194
+box 260 170 290 290
+dashed 260 179 290 179
+dashed 260 194 290 194
+dashed 260 206 290 206
+dashed 260 254 290 254
+size diameter 40 at 160 230 60
+size diameter 16 at 160 230 24 THRU
+size length 10 260 170 290 170
+size length 5 152.5 179 167.5 179
+size length 5 152.5 179 152.5 194
+size length 12 160 194 160 230
+= volume 10306

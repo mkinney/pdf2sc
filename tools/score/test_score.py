@@ -12,6 +12,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import board  # noqa: E402
 import cases  # noqa: E402
 import kinds  # noqa: E402
+import shapes  # noqa: E402
 import worth  # noqa: E402
 
 RIGHT, MARKED, ASKED, WRONG, SILENT = cases.STATES
@@ -77,6 +78,22 @@ class Cases(unittest.TestCase):
         for _, name, _ in cases.found():
             if name.split("-")[0] in kinds.SEEN + kinds.USED:
                 self.assertIsNotNone(kinds.kind_of(name), name)
+
+    def test_each_shape_has_cases(self):
+        names = [name for _, name, _ in cases.found()]
+        self.assertEqual(shapes.shape_of("shape-keyslot-mm"), "keyslot")
+        self.assertIsNone(shapes.shape_of("slot"))
+        for shape in shapes.SHAPES:
+            self.assertTrue(any(shapes.shape_of(n) == shape for n in names), shape)
+        for name in names:
+            if name.split("-")[0] in ("shape", "near"):
+                self.assertIsNotNone(shapes.shape_of(name), name)
+        row = shapes.table([("10-features", "shape-keyslot-mm", ASKED, ["asked no place: the front view"])])[2]
+        self.assertEqual(row, "| Key slot in a shaft, open at its end | 1 | 0 | 0 | 1 | 0 | 0 | no place |")
+
+    def test_limits_are_a_part_of_the_answer(self):
+        self.assertEqual(cases.judged("= limits 8 0.05 0", ["limits 8 +0.05 0"]), RIGHT)
+        self.assertEqual(cases.judged("= limits 8 0.05 0", ["volume 9000"]), SILENT)
 
     def test_the_report(self):
         case = "= name check\n= row 60\n= no row 80"

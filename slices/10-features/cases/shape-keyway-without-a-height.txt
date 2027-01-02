@@ -1,0 +1,17 @@
+# The slot in the bore has a width, and nobody says how deep it is: that has to be marked, or asked.
+scale 3
+projection third
+round 160 230 60
+arc 160 230 24 288.21 323.58
+edge 152.5 207.2 152.5 199.1
+edge 167.5 207.2 167.5 199.1
+edge 152.5 199.1 167.5 199.1
+box 260 170 290 290
+dashed 260 199.1 290 199.1
+dashed 260 207.2 290 207.2
+dashed 260 254 290 254
+size diameter 40 at 160 230 60
+size diameter 16 at 160 230 24 THRU
+size length 10 260 170 290 170
+size length 5 152.5 199.1 167.5 199.1
+= asked

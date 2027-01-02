@@ -1,0 +1,20 @@
+# A flat spot, and nobody says how deep. The side view shows 1: that has to be marked, or asked.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 280 260
+round 140 240 8
+round 140 240 16
+dashed 260 224 262 224
+dashed 260 256 262 256
+dashed 262 224 262 256
+dashed 262 232 280 232
+dashed 262 248 280 248
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 10 260 200 280 200
+size diameter 8 at 140 240 8 THRU
+size diameter 16 at 140 240 16 SF
+size length 20 100 240 140 240
+size length 10 140 240 140 260
+= asked

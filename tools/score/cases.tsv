@@ -70,9 +70,27 @@
 10-features/built-chain-round	asked
 10-features/built-phantom-round	asked
 10-features/built-stitch	asked
+10-features/near-keyslot-flat	asked
+10-features/shape-countersink-leader-outer	asked
+10-features/shape-keyslot-inch-front	asked
+10-features/shape-keyslot-mm	asked
+10-features/shape-keyway-inch-side	asked
+10-features/shape-roundslot-inch-above	asked
+10-features/shape-roundslot-mm-front	asked
+10-features/shape-woodruff-inch-front	asked
+10-features/shape-woodruff-mm	asked
 10b-depth/counterbore-with-a-length	asked
 10b-depth/depth-as-a-length	asked
 10b-depth/flat-bottom-and-point	asked
+10b-depth/shape-countersink-from-behind	asked
+10b-depth/shape-countersink-inch-side	asked
+10b-depth/shape-countersink-mm	asked
+10b-depth/shape-cut-blind-hole-mm	asked
+10b-depth/shape-cut-countersink-inch-side	asked
+10b-depth/shape-spotface-depth-inch-side	asked
+10b-depth/shape-spotface-depth-mm	asked
+10b-depth/shape-spotface-left-inch-side	asked
+10b-depth/shape-spotface-left-mm	asked
 11-check/dashes-of-a-hole-at-another-height	wrong, marked
 11-check/edge-at-another-height	wrong, marked
 11-check/edge-that-the-part-has-not	asked

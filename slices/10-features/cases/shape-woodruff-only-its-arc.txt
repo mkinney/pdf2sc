@@ -1,0 +1,10 @@
+# Only the dashed arc in the front view says that there is a slot, and it has no size: that has to be marked, or asked.
+scale 3
+projection third
+box 100 200 280 260
+arc 160 191 24 24.5 131 dashed
+round 350 230 30
+chain 90 230 290 230
+size length 60 100 260 280 260
+size diameter 20 at 350 230 30
+= asked

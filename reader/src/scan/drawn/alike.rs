@@ -7,7 +7,7 @@ use crate::scan::sheet::Doubtful;
 use crate::scan::text::{Said, is_twin};
 use crate::shape::Shape;
 use crate::shapes::{Point, distance};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// Of the height of the letter: two corners of the same outline are not farther apart. A file rounds them.
 const SLIP: f64 = 0.015;
@@ -56,10 +56,25 @@ struct Place {
 }
 
 /// Which sign of this row stands at this place along it.
-fn sign_at(s: &Said, at: Point) -> Option<usize> {
+pub fn sign_at(s: &Said, at: Point) -> Option<usize> {
     let [a, b] = s.way.map(|n| n as f64);
     let along = a * (at[0] - s.at[0]) + b * (at[1] - s.at[1]);
     s.ends.iter().position(|end| *end >= along)
+}
+
+/// The pieces that are a part of a sign only. A dot of a colon is drawn as a point is, and a bar of ± as a minus: that says nothing.
+pub fn in_pieces(said: &[Said], middle: impl Fn(u16) -> Option<Point>) -> HashSet<u16> {
+    let mut out = HashSet::new();
+    for s in said {
+        let mut signs: HashMap<usize, Vec<u16>> = HashMap::new();
+        for id in &s.ids {
+            if let Some(sign) = middle(*id).and_then(|at| sign_at(s, at)) {
+                signs.entry(sign).or_default().push(*id);
+            }
+        }
+        out.extend(signs.into_values().filter(|ids| ids.len() > 1).flatten());
+    }
+    out
 }
 
 /// One look at each outline. Where it was read as two signs, each letter of it is the one that most looks say, and has a doubt. Where it

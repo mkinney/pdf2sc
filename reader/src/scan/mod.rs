@@ -83,6 +83,7 @@ mod worn;
 
 pub use light::Light;
 pub use open::{Format, format_of};
+pub(crate) use sheet::CAPITAL;
 pub use sheet::{CAPITAL_HIGH, Doubtful, Quality};
 
 use crate::{Page, Refusal};

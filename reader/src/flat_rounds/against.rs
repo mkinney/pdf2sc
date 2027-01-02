@@ -6,6 +6,7 @@ use super::{Flat, axis_of};
 use crate::Page;
 use crate::pen::Pen;
 use crate::shapes::{Arc, Point, distance};
+use crate::thin::Moved;
 use std::collections::HashMap;
 use std::f64::consts::TAU;
 
@@ -272,15 +273,22 @@ impl Page {
     /// Of these arcs each one that is a flat ring becomes its strokes again.
     pub(crate) fn as_strokes(&mut self, which: &[bool]) {
         let arcs = std::mem::take(&mut self.arcs);
+        let mut moved = Vec::new();
         for (i, (arc, pen)) in arcs.into_iter().enumerate() {
             match &arc.flat {
                 Some(flat) if which.get(i) == Some(&true) => {
                     let steps = flat.ring.windows(2).map(|w| [w[0], w[1]]);
                     let steps = steps.filter(|[a, b]| distance(*a, *b) > 0.01);
+                    let before = self.lines.len();
                     self.lines.extend(steps.map(|l| (l, Some(pen.clone()))));
+                    moved.push(Moved::Lines(before..self.lines.len()));
                 }
-                _ => self.arcs.push((arc, pen)),
+                _ => {
+                    moved.push(Moved::Arc(self.arcs.len()));
+                    self.arcs.push((arc, pen));
+                }
             }
         }
+        self.thin.moved(&moved);
     }
 }

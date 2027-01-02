@@ -6,6 +6,7 @@ pub mod font;
 pub mod holes;
 pub mod page;
 pub mod plane;
+pub mod signs;
 pub mod strokes;
 pub mod symbol;
 pub mod ways;

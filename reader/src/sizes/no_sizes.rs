@@ -6,10 +6,12 @@
 use super::alone::are_alone;
 use super::at_ends::numbers_at_lines;
 use super::drawn::letters_drawn;
+use super::geometry::{box_of, holds};
 use super::letters::strange;
 use super::unsaid::shown;
 use super::{Size, Sizes};
-use crate::Page;
+use crate::shapes::Point;
+use crate::{Page, Text};
 
 /// So much of the page has to be one picture: a logo is smaller.
 const PICTURE: f64 = 0.5;
@@ -46,6 +48,35 @@ impl Page {
         let has_rows =
             || self.texts.len() < FEW && letters_drawn(self) && numbers_at_lines(self).is_none();
         !self.scanned && (self.texts.is_empty() || has_rows())
+    }
+
+    /// Does a size that is text belong to a line or a round, in any way that it can? Then its numbers are text, and what looks like letters
+    /// beside them stays what it is (#492).
+    pub(crate) fn has_sizes_as_text(&self) -> bool {
+        let has_digit = |t: &crate::Text| t.text.contains(|c: char| c.is_ascii_digit());
+        let is_joined = |s: &Size| s.value.is_some() && !s.points.is_empty();
+        self.texts.iter().any(has_digit)
+            && (self.sizes()).is_ok_and(|all| all.sizes.iter().any(is_joined))
+    }
+
+    /// Of each text of the page: is it a size that is as long as its line, a part of a note, or a field of the title block? So is a number, and
+    /// no window of the part that looks like one (#492).
+    pub(crate) fn used_numbers(&self) -> Vec<bool> {
+        let Ok(all) = self.sizes() else {
+            return vec![false; self.texts.len()];
+        };
+        let fits = |s: &&Size| s.value.is_some() && s.fits == Some(true);
+        let left = all.left.iter().filter(|l| l.used || l.lined);
+        let areas: Vec<[Point; 4]> = (all.sizes.iter().filter(fits).map(|s| s.corners))
+            .chain(all.notes.iter().map(|n| n.corners))
+            .chain(left.map(|l| l.corners))
+            .collect();
+        let is_used = |t: &Text| {
+            let [x0, y0, x1, y1] = t.area();
+            let at = [(x0 + x1) / 2.0, (y0 + y1) / 2.0];
+            areas.iter().any(|a| holds(box_of(a), at, 0.0))
+        };
+        self.texts.iter().map(is_used).collect()
     }
 
     /// None: a size stands at a line, or there are sizes and nothing says that the others are missing.

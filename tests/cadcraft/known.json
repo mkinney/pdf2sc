@@ -39,9 +39,9 @@
   },
   "plain-stroke": {
    "number": -1,
-   "is": "no part",
+   "is": "marked",
    "issue": "#492",
-   "why": "the letters of CADCraft's own font are strokes, as in each new drawing"
+   "why": "the letters of CADCraft's own font are strokes, as in each new drawing. The five lengths are read, each with a mark; of Ø12 THRU the 1 is not, so the hole is measured from its circle and asks"
   },
   "009-flat-inch-feet": {
    "number": 9,

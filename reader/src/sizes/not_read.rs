@@ -1,9 +1,13 @@
-//! Places of a picture with something as large as letters that nobody read, in words by which a person finds them (#163).
+//! Places of a picture with something as large as letters that nobody read, in words by which a person finds them (#163). On a sheet whose
+//! letters are drawn: the notes with ink in their row that was not read (#492). A size says that itself.
 //! Provenance: original code.
 
+use super::areas::Why;
 use super::asides::{Aside, Topic, named, plain};
+use super::geometry::{box_of, holds};
 use super::unsaid::shown;
-use crate::Page;
+use super::{Left, Sizes};
+use crate::{Page, Text};
 
 /// Heights of a letter: so near a text is named.
 const NEAR: f64 = 4.0;
@@ -61,9 +65,32 @@ fn places(page: &Page) -> Vec<String> {
     out.into_iter().map(one).collect()
 }
 
+/// The notes of drawn letters of which a sign can be lost, each once: 25 THICK with its 2 at a line is 5 THICK.
+fn open_notes(page: &Page, sizes: &Sizes) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    if page.drawn_letters.is_none() {
+        return out;
+    }
+    let is_open = |t: &&Text| t.unclear.iter().any(|d| d.sign == '.');
+    let is_note = |l: &&Left| matches!(l.why, Why::Note | Why::Strange);
+    for t in page.texts.iter().filter(is_open) {
+        let [x0, y0, x1, y1] = t.area();
+        let at = [(x0 + x1) / 2.0, (y0 + y1) / 2.0];
+        let mut notes = sizes.left.iter().filter(is_note);
+        if let Some(l) = notes.find(|l| holds(box_of(&l.corners), at, 1.0)) {
+            let words = format!("beside \"{}\"", shown(&l.text));
+            if !out.contains(&words) {
+                out.push(words);
+            }
+        }
+    }
+    out
+}
+
 /// Where a number can be that nobody read.
-pub fn not_read(page: &Page) -> Option<Aside> {
-    let each = places(page);
+pub fn not_read(page: &Page, sizes: &Sizes) -> Option<Aside> {
+    let mut each = places(page);
+    each.extend(open_notes(page, sizes));
     let where_ = named(&each)?;
     Some(Aside {
         topic: Topic::Unread,

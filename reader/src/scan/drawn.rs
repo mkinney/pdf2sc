@@ -3,16 +3,20 @@
 //! Provenance: original code; the rows are those of words.rs, and the net is that of net.rs.
 
 mod alike;
+mod doubt;
 mod heights;
 mod ink;
 
-use self::alike::{compared, outlines};
+use self::alike::{compared, in_pieces, outlines, sign_at};
+pub(crate) use self::doubt::Read;
+use self::doubt::{can_be_windows, doubted, is_of_rounds, pointed};
 use self::heights::{FINE, Heights};
 use self::ink::{Letters, Patch};
 use super::CAP;
 use super::crowd::{Load, Pass};
 use super::grey::Piece;
 use super::meant::spaced;
+use super::net::NONE;
 use super::sheet::{CAPITAL, Doubtful};
 use super::signs::{Known, Sheet};
 use super::spent::Spent;
@@ -28,8 +32,6 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::f64::consts::TAU;
 
-/// Heights of a capital: so far beside a row a lost sign of it can stand.
-const LOST: f64 = 0.3;
 /// Radians: letters that are turned the same.
 const SAME_WAY: f64 = 0.01;
 const MOST_LETTERS: usize = 8000;
@@ -39,14 +41,6 @@ const FEW: usize = 8;
 /// Heights of a capital: how wide the letter in the middle is, and how much narrow ones are widened at most.
 const USUAL: f64 = 0.6;
 const WIDEST: f64 = 2.0;
-
-/// What was read of the shapes of a page.
-#[derive(Default)]
-pub(crate) struct Read {
-    pub texts: Vec<Text>,
-    /// The shapes that are letters of these texts, by their place in the list.
-    pub taken: HashSet<usize>,
-}
 
 /// A way in which the units of some shapes are turned on the page.
 struct Way {
@@ -102,7 +96,7 @@ fn corners(ring: &[Point]) -> Vec<Point> {
 }
 
 /// An arrow head is a filled shape as well: three corners, or four that are no box.
-fn is_arrow(shape: &Shape) -> bool {
+pub(crate) fn is_arrow(shape: &Shape) -> bool {
     let [ring] = shape.rings.as_slice() else {
         return false;
     };
@@ -308,12 +302,45 @@ impl Sheets<'_> {
                     )
                 })
                 .collect();
+            let pieces = in_pieces(&said, |id| {
+                let is_thin = self.shapes[place(id)].is_thin;
+                middles.get(&id).copied().filter(|_| is_thin)
+            });
             compared(&mut said, |id| {
+                (!pieces.contains(&id)).then_some(())?;
                 Some((self.outline[place(id)], *middles.get(&id)?))
             });
+            for s in &mut said {
+                let is_pointed = |id: &&u16| self.shapes[place(**id)].is_pointed;
+                let at = (s.ids.iter().filter(is_pointed)).filter_map(|id| middles.get(id));
+                let signs: Vec<usize> = at.filter_map(|at| sign_at(s, *at)).collect();
+                signs.into_iter().for_each(|sign| pointed(s, sign));
+            }
+            let is_thin = |id: &u16| self.shapes[place(*id)].is_thin;
             for (s, n) in said.iter().zip(&of) {
-                out.taken.extend(s.ids.iter().map(|id| place(*id)));
-                out.texts.push(text(s, k, sheet.moved[*n], way));
+                // A stroke that is no sign for the net can be a line of the part: it stays, and the row has a doubt (doubted).
+                let is_taken = |id: &&u16| {
+                    let at = middles.get(id).and_then(|at| sign_at(s, *at));
+                    let c = at.and_then(|k| s.text.chars().nth(k));
+                    match &self.shapes[place(**id)] {
+                        shape if !shape.is_thin => true,
+                        // A dot that lies on a digit is not in what the digit says.
+                        shape if shape.is_point => c.is_some_and(|c| ".,:".contains(c)),
+                        _ => c.is_some_and(|c| c != NONE),
+                    }
+                };
+                let taken = s.ids.iter().filter(is_taken).map(|id| place(*id));
+                let row = (text(s, k, sheet.moved[*n], way), taken.collect());
+                let signs = s.ids.iter().map(|id| place(*id));
+                let signs = signs.map(|i| (self.shapes[i].is_window, self.outline[i]));
+                let is_thin = s.ids.iter().all(is_thin);
+                if is_thin && is_of_rounds(s) {
+                    out.rounds.push(row);
+                } else if is_thin && can_be_windows(signs) {
+                    out.windows.push(row);
+                } else {
+                    out.take(row);
+                }
             }
             let seen: HashSet<u16> = words
                 .words
@@ -323,27 +350,6 @@ impl Sheets<'_> {
             left.retain(|i| !seen.contains(&((i + 1) as u16)));
         }
         Some(())
-    }
-}
-
-/// Ink that was not read and stands in a text that was: a point or a digit of it can be lost.
-fn doubted(texts: &mut [Text], [x0, y0, x1, y1]: [f64; 4]) {
-    let at = [(x0 + x1) / 2.0, (y0 + y1) / 2.0];
-    for t in texts {
-        let (x, y) = (at[0] - t.at[0], at[1] - t.at[1]);
-        let along = t.along[0] * x + t.along[1] * y;
-        let up = t.along[1] * x - t.along[0] * y;
-        let cap = CAPITAL * t.height;
-        let is_in = (-LOST * cap..t.width + LOST * cap).contains(&along);
-        if is_in && (-LOST * cap..(1.0 + LOST) * cap).contains(&up) {
-            t.unclear.push(Doubtful {
-                at,
-                sign: '.',
-                other: None,
-                lost: false,
-                second: false,
-            });
-        }
     }
 }
 
@@ -374,8 +380,10 @@ pub(crate) fn read(shapes: &[Shape]) -> Option<Read> {
         let some = heights.at(*cap, &left, &areas);
         sheets.read(*cap, &some, &mut left, &mut out)?;
     }
+    out.take_rest();
+    let open: HashSet<usize> = out.open.iter().flat_map(|(_, its)| its).copied().collect();
     for (i, shape) in shapes.iter().enumerate() {
-        if !out.taken.contains(&i) && !is_arrow(shape) {
+        if !out.taken.contains(&i) && !is_arrow(shape) && !open.contains(&i) {
             doubted(&mut out.texts, shape.area());
         }
     }

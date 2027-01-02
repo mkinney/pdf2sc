@@ -9,12 +9,13 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { readList } from "./list.mjs";
 import { oldReader } from "./pdf.mjs";
 
 const verbose = process.argv.includes("-v");
 const [dir, program, ...given] = process.argv.slice(2).filter((a) => a !== "-v");
-const known = JSON.parse(readFileSync(new URL("../../reader/tests/differences.json", import.meta.url), "utf8"));
+const known = readList(fileURLToPath(new URL("../../reader/tests/differences.json", import.meta.url)));
 const inFolder = (g) => readdirSync(g, { recursive: true }).filter((n) => n.endsWith(".pdf")).sort().map((n) => join(g, n));
 const files = given.flatMap((g) => (statSync(g).isDirectory() ? inFolder(g) : [g]));
 assert.ok(files.length, "no PDF is given");

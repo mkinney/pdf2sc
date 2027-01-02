@@ -28,7 +28,7 @@ STYLES = ("tidy", "marks", "no-unit", "colour", "count", "zero-edge", "detail", 
 TEXT = {"letters": "helvetica", "signs": "text", "block_letters": None}
 OWN = {"letters": "font", "hand": None, "named": True, "own_table": True, "block_letters": None}
 NEAR = 40.0  # points: the same size stands about at the same place; the words behind it can be a text of their own
-FEWEST = {"outlines": 95.0, "filled": 95.0, "words": 95.0}  # percent of the sizes of the sheet with text (#492). Single strokes are not read yet
+FEWEST = {"outlines": 95.0, "filled": 95.0, "lines": 95.0, "words": 95.0}  # percent of the sizes of the sheet with text (#492)
 GENERAL = "DrawnLetters"  # the mark that each size of such a sheet has: it says nothing about this one
 
 

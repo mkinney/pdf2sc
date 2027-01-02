@@ -116,8 +116,8 @@ plugin/src/build/detail.rs	5
 plugin/src/build/diagonal.rs	10
 plugin/src/build/diameters.rs	9
 plugin/src/build/divided.rs	5
-plugin/src/build/drawn_holes.rs	10
 plugin/src/build/draft_told.rs	road
+plugin/src/build/drawn_holes.rs	10
 plugin/src/build/drawn_turns.rs	5
 plugin/src/build/drill_points.rs	9
 plugin/src/build/ends.rs	9
@@ -566,6 +566,13 @@ reader/src/sizes/zero_slant.rs	6
 reader/src/sizes/zones.rs	3
 reader/src/stairs.rs	1
 reader/src/strokes.rs	5
+reader/src/thin.rs	1
+reader/src/thin_forms.rs	2
+reader/src/thin_ink.rs	2
+reader/src/thin_letters.rs	2
+reader/src/thin_rows.rs	2
+reader/src/thin_ways.rs	2
+reader/src/thin_windows.rs	2
 reader/src/unpack.rs	1
 reader/src/upright.rs	1
 reader/src/views_alone.rs	5
@@ -627,6 +634,10 @@ reader/tests/sheet_signs.rs	3
 reader/tests/sight.rs	1
 reader/tests/size_table.rs	4
 reader/tests/slanted_leaders.rs	6
+reader/tests/stroke_letters.rs	2
+reader/tests/stroke_rows.rs	2
+reader/tests/stroke_touched.rs	2
+reader/tests/stroke_windows.rs	2
 reader/tests/strokes.rs	5
 reader/tests/strokes_beside.rs	5
 reader/tests/strokes_left.rs	5

@@ -1,6 +1,6 @@
 // The Rust library (reader/src/sizes, #167) finds the sizes, threads and depths that the page's reader before #303 (read.js, on pdf.js) finds, on the
 // first page of each PDF: their kind, their value, their tolerance, their count, their line, and what is doubtful. What differs
-// stands with its reason in reader/tests/differences.json. A difference that is not in it fails, and so does one that is in it
+// stands with its reason in reader/tests/differences.json, and for drawn letters in the list beside it (list.mjs). A difference that is not in it fails, and so does one that is in it
 // and is gone. One thing no list can allow: the library never calls a size sure that the page doubts, does not have, or reads as
 // another one, and it never refuses a page on which the page's reader finds sizes. The same holds for a note without a doubt.
 // The one exception is a size that the truth of the sheet proves, at a slanted leader or at an end that the page does not know: tip.mjs.
@@ -11,10 +11,11 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 
 import { lost } from "./doubts-of.mjs";
+import { readList, writeList } from "./list.mjs";
 import { oldReader } from "./pdf.mjs";
 import { compareSheets } from "./sheet-of.mjs";
 import { HARMLESS, isProven, truthOf } from "./tip.mjs";
@@ -179,7 +180,7 @@ function compare(page, rust, file, rows) {
 const started = performance.now();
 const rust = byRust(files);
 const spent = performance.now() - started;
-const known = listFile && existsSync(listFile) ? JSON.parse(readFileSync(listFile, "utf8")) : { reasons: {}, files: {} };
+const known = listFile ? readList(listFile) : { reasons: {}, files: {} };
 // By its place under tests/: many files have the same name.
 const placeOf = (file) => file.split("\\").join("/").match(/(?:^|\/)tests\/(.+)$/)?.[1] ?? basename(file);
 const key = ({ size, what }) => `${size} | ${what}`;
@@ -211,9 +212,7 @@ if (listFile && !write) {
   for (const why of Object.keys(known.reasons)) if (!used.has(why)) fail(`no difference has the reason ${why}`);
 }
 if (write) {
-  const rows = Object.entries(now).map(([file, list]) => `    ${JSON.stringify(file)}: [\n${list.map((d) => `      ${JSON.stringify(d)}`).join(",\n")}\n    ]`);
-  const reasons = Object.entries(known.reasons).map(([why, text]) => `    ${JSON.stringify(why)}: ${JSON.stringify(text)}`);
-  writeFileSync(listFile, `{\n  "reasons": {\n${reasons.join(",\n")}\n  },\n  "files": {\n${rows.join(",\n")}\n  }\n}\n`);
+  writeList(listFile, { reasons: known.reasons, files: now });
 }
 console.log(`${files.length} files, ${sum.sizes} sizes in both, sure: page ${sum.sure}, library ${sum.own}; ${sum.differences} differences, ${Math.round(spent)} ms for the library; ${failed} faults`);
 process.exit(failed ? 1 : 0);

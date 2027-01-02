@@ -2,6 +2,7 @@
 //! Provenance: original code; plane geometry.
 
 use super::draw::{By, Oval, P, Path, Pen, Rand, SHEET};
+use super::none::{SEEN, cloud, letter, oval, polygon, soft_box, spiral};
 use std::f64::consts::{PI, TAU};
 
 /// A true round; one that is whole goes on for a full turn.
@@ -16,14 +17,11 @@ pub struct Round {
 pub type Made = (Vec<Path>, Vec<Round>);
 type Maker = fn(&mut Rand) -> Made;
 
-/// Points: what stands out by less cannot be seen to be no circle.
-const SEEN: f64 = 0.15;
-
-fn middle(r: &mut Rand) -> P {
+pub fn middle(r: &mut Rand) -> P {
     [0, 1].map(|_| SHEET / 2.0 + r.from(-5.0, 5.0))
 }
 
-fn round(r: &mut Rand, radius: f64) -> Oval {
+pub fn round(r: &mut Rand, radius: f64) -> Oval {
     Oval {
         centre: middle(r),
         half: [radius; 2],
@@ -44,14 +42,14 @@ fn truth(o: &Oval, sweep: f64) -> Round {
     }
 }
 
-/// So many strokes for a whole turn that none is shorter than half a step of the file.
+/// So many strokes for a whole turn that none is shorter than half a step of the file; few of them as often as many.
 fn many(r: &mut Rand, radius: f64) -> usize {
-    let most = (TAU * radius / (0.5 * r.grid())).min(360.0) as usize;
-    r.whole(24, most.max(24))
+    let most = (TAU * radius / (0.5 * r.grid())).clamp(24.0, 360.0);
+    r.from(24_f64.ln(), most.ln()).exp().round() as usize
 }
 
 /// Curves or strokes for this much of a round.
-fn either(r: &mut Rand, radius: f64, sweep: f64) -> By {
+pub fn either(r: &mut Rand, radius: f64, sweep: f64) -> By {
     let share = sweep.abs() / TAU;
     if r.coin() {
         By::Curves((4.0 * share).ceil() as usize)
@@ -86,11 +84,7 @@ fn few(r: &mut Rand, [least, most]: [usize; 2], off: f64) -> Made {
     let radius = r.radius(0.3, largest);
     let (o, from) = (round(r, radius), r.angle());
     let path = Path::round(&o, from, TAU, By::Strokes(n));
-    let all = if r.coin() {
-        path.apart(r)
-    } else {
-        vec![path]
-    };
+    let all = if r.coin() { path.apart(r) } else { vec![path] };
     (all, vec![truth(&o, TAU)])
 }
 
@@ -118,14 +112,14 @@ fn missing(r: &mut Rand) -> Made {
 
 fn gap(r: &mut Rand) -> Made {
     let (o, from) = (any(r), r.angle());
-    let sweep = TAU - r.from(1.0, 60.0).to_radians().max(1.5 / o.half[0]).min(PI / 3.0);
+    let sweep = TAU
+        - r.from(1.0, 60.0)
+            .to_radians()
+            .max(1.5 / o.half[0])
+            .min(PI / 3.0);
     let by = either(r, o.half[0], sweep);
     let path = Path::round(&o, from, sweep, by);
-    let all = if r.coin() {
-        path.apart(r)
-    } else {
-        vec![path]
-    };
+    let all = if r.coin() { path.apart(r) } else { vec![path] };
     (all, vec![truth(&o, sweep)])
 }
 
@@ -149,10 +143,7 @@ fn centre_mark(r: &mut Rand) -> Made {
     let ((o, path), k) = (drawn(r), r.from(0.3, 1.4));
     let pen = [Pen::Edge, Pen::Thin, Pen::Chain][r.whole(0, 2)];
     let line = |t: f64| Path::new(&[o.at(t, k), o.at(t + PI, k)]).pen(pen);
-    (
-        vec![path, line(0.0), line(PI / 2.0)],
-        vec![truth(&o, TAU)],
-    )
+    (vec![path, line(0.0), line(PI / 2.0)], vec![truth(&o, TAU)])
 }
 
 /// One line, or many, that end on the circle where a stroke of it may end too. It is drawn in single strokes or curves.
@@ -179,7 +170,10 @@ fn thread(r: &mut Rand) -> Made {
     };
     let how = either(r, outer.half[0], 0.75 * TAU);
     let arc = Path::round(&outer, r.angle(), 0.75 * TAU, how).pen(Pen::Thin);
-    (vec![path, arc], vec![truth(&o, TAU), truth(&outer, 0.75 * TAU)])
+    (
+        vec![path, arc],
+        vec![truth(&o, TAU), truth(&outer, 0.75 * TAU)],
+    )
 }
 
 fn around_one_middle(r: &mut Rand) -> Made {
@@ -203,7 +197,7 @@ fn around_one_middle(r: &mut Rand) -> Made {
 }
 
 /// Sides and rounds in turn, as one path or each piece by itself.
-fn outline(r: &mut Rand, parts: &[Path], closed: bool, rounds: Vec<Round>) -> Made {
+pub fn outline(r: &mut Rand, parts: &[Path], closed: bool, rounds: Vec<Round>) -> Made {
     let all = parts[1..].iter().fold(parts[0].clone(), |a, p| a.then(p));
     let all = if closed { all.closed() } else { all };
     (if r.coin() { all.apart(r) } else { vec![all] }, rounds)
@@ -243,7 +237,10 @@ fn fillet(r: &mut Rand) -> Made {
 
 fn keyhole(r: &mut Rand) -> Made {
     let (o, half) = (any(r), r.from(0.15, 0.6));
-    let o = Oval { tilt: r.angle(), ..o };
+    let o = Oval {
+        tilt: r.angle(),
+        ..o
+    };
     let by = either(r, o.half[0], TAU - 2.0 * half);
     let foot = |t: f64| {
         let [p, q] = [o.at(t, 1.0), o.at(0.0, 2.0)];
@@ -254,91 +251,6 @@ fn keyhole(r: &mut Rand) -> Made {
         Path::new(&[foot(-half), foot(half)]),
     ];
     outline(r, &parts, true, vec![truth(&o, TAU - 2.0 * half)])
-}
-
-/// So many percent flatter than round, and so much that it can be seen.
-fn oval(r: &mut Rand, flat: [f64; 2]) -> Made {
-    let flat = r.from(flat[0], flat[1]) / 100.0;
-    let radius = r.radius((SEEN + 2.0 * r.grid()) / flat, 400.0);
-    let o = Oval {
-        half: [radius, radius * (1.0 - flat)],
-        tilt: [r.angle(), 0.0, PI / 2.0][r.whole(0, 2)],
-        ..round(r, radius)
-    };
-    let by = either(r, radius, TAU);
-    let path = Path::round(&o, 0.0, TAU, by);
-    (if r.coin() { path.apart(r) } else { vec![path] }, vec![])
-}
-
-fn polygon(r: &mut Rand, sides: usize, seen: f64) -> Made {
-    let least = (seen + 2.0 * r.grid()) / (1.0 - (PI / sides as f64).cos());
-    let radius = r.radius(least, 400.0);
-    let path = Path::round(&round(r, radius), r.angle(), TAU, By::Strokes(sides));
-    (if r.coin() { path.apart(r) } else { vec![path] }, vec![])
-}
-
-/// A box with round corners; they are its rounds. A letter O is a small one that is narrow.
-fn soft_box(r: &mut Rand, side: f64, high: f64, corner: f64) -> Made {
-    let (o, turned) = (middle(r), corner * side);
-    let by = either(r, turned, PI / 2.0);
-    let at = |k: usize| Oval {
-        centre: [
-            o[0] + [1.0, -1.0, -1.0, 1.0][k] * (side / 2.0 - turned),
-            o[1] + [1.0, 1.0, -1.0, -1.0][k] * (side * high / 2.0 - turned),
-        ],
-        half: [turned; 2],
-        tilt: 0.0,
-    };
-    let part = |k: usize| Path::round(&at(k), PI / 2.0 * k as f64, PI / 2.0, by);
-    outline(r, &[0, 1, 2, 3].map(part), true, vec![])
-}
-
-fn letter(r: &mut Rand) -> Made {
-    let (wide, high) = (r.from(1.5, 8.0), r.from(1.2, 1.7));
-    let wide = wide.max(8.0 * r.grid());
-    if r.coin() {
-        return soft_box(r, wide, high, 0.5);
-    }
-    let o = Oval {
-        half: [wide / 2.0, wide * high / 2.0],
-        ..round(r, 1.0)
-    };
-    let by = either(r, wide / 2.0, TAU);
-    (vec![Path::round(&o, r.angle(), TAU, by)], vec![])
-}
-
-fn spiral(r: &mut Rand) -> Made {
-    let (o, turns) = (middle(r), r.from(1.0, 3.0));
-    let (least, by) = (r.radius(2.0, 150.0), r.from(0.1, 0.6));
-    let n = (turns * r.from(30.0, 90.0)) as usize;
-    let at = |i: usize| {
-        let t = TAU * turns * i as f64 / n as f64;
-        let far = least * (1.0 + by * t / TAU);
-        [o[0] + far * t.cos(), o[1] + far * t.sin()]
-    };
-    let points: Vec<P> = (0..=n).map(at).collect();
-    (vec![Path::new(&points)], vec![])
-}
-
-fn cloud(r: &mut Rand) -> Made {
-    let (radius, n) = (r.radius(8.0, 300.0), r.whole(6, 20));
-    let o = round(r, radius);
-    let bump = Oval {
-        half: [1.1 * radius * (PI / n as f64).sin(); 2],
-        ..o
-    };
-    let open = (1.0_f64 / 1.1).asin();
-    let by = either(r, bump.half[0], TAU - 2.0 * open);
-    let part = |i: usize| {
-        let t = TAU / n as f64 * i as f64;
-        let bump = Oval {
-            centre: o.at(t, 1.0),
-            ..bump
-        };
-        Path::round(&bump, t - PI + open, TAU - 2.0 * open, by)
-    };
-    let parts: Vec<Path> = (0..n).map(part).collect();
-    outline(r, &parts, true, vec![])
 }
 
 /// Whole circles and parts of one first, then what is none.
@@ -403,7 +315,10 @@ pub const KINDS: [(&str, Maker); 36] = [
         polygon(r, n, SEEN)
     }),
     ("none: square with round corners", |r| {
-        let (side, corner) = (r.radius(3.0, 500.0), r.from(0.1, 0.45));
+        let corner = r.from(0.1, 0.45);
+        // So much farther from the middle are its corners than its sides.
+        let out = (2_f64.sqrt() - 1.0) * (0.5 - corner);
+        let side = r.radius(3_f64.max((SEEN + 2.0 * r.grid()) / out), 500.0);
         soft_box(r, side, 1.0, corner)
     }),
     ("none: letter O or 0", letter),

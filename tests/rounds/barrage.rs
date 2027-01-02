@@ -4,6 +4,7 @@
 
 mod draw;
 mod kinds;
+mod none;
 
 use draw::{Rand, SHEET, pdf};
 use kinds::{KINDS, Round};
@@ -223,9 +224,16 @@ fn no_more_rounds_fail_than_are_known() {
         std::fs::write(&file, &now).unwrap();
     }
     let known = std::fs::read_to_string(&file).unwrap_or_default();
+    let known = known.replace('\r', "");
+    let only = |a: &str, b: &str| -> String {
+        let new = a.lines().filter(|l| !b.lines().any(|m| m == *l));
+        new.map(|l| format!("  {l}\n")).collect()
+    };
     assert!(
-        known.replace('\r', "") == now,
-        "Not the same as tests/rounds/known.tsv. A number may only get smaller: when one did, write the list again with \
-         BARRAGE_WRITE=1. Now:\n{now}\nKnown:\n{known}"
+        known == now,
+        "Not the same as tests/rounds/known.tsv (kind, wrong, not found, a circle where there is none). A number may only get \
+         smaller: when one did, write the list again with BARRAGE_WRITE=1.\nNow:\n{}Known:\n{}",
+        only(&now, &known),
+        only(&known, &now)
     );
 }

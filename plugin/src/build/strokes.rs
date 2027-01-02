@@ -3,8 +3,8 @@
 //! straight. In points of the page.
 //! Provenance: original code; the circle through many points is Kasa's least squares, a sum that is solved directly.
 
-use super::page::{Arc, Group, Line, P, dist};
-use std::collections::BTreeMap;
+use super::page::{Arc, Group, P, dist};
+use std::collections::{BTreeMap, VecDeque};
 use std::f64::consts::{PI, TAU};
 
 /// One piece ends where the next one begins.
@@ -17,8 +17,14 @@ const SHARE: f64 = 0.05;
 const GRID: f64 = 0.08;
 /// How far the middle of a stroke may be from the round that it stands for. More can be seen on paper: that is a side.
 const FLAT: f64 = 0.06;
-/// A longer stroke is a side in any case.
+/// So many strokes that turn by less than this from one to the next, in radians (some 16 degrees), are a round however large it is: no
+/// polygon on a drawing has so many sides.
+const MANY: usize = 20;
+const STEP: f64 = 0.28;
+/// A longer stroke is a side, unless one that is as long goes on from it by such a step.
 const LONG: f64 = 8.0;
+/// Points: the ends of very short strokes are told apart as far as this.
+const TIGHT: f64 = 0.012;
 /// Fewer pieces say nothing, and so does a smaller turn (in radians). An arc among strokes stands for strokes itself.
 const LEAST: usize = 5;
 const ARC: usize = 2;
@@ -34,6 +40,38 @@ struct Piece {
 impl Piece {
     fn long(&self) -> f64 {
         dist(self.ends[0], self.ends[1])
+    }
+
+    /// The way in which it leaves itself at one of its ends, as a vector of length 1.
+    fn leaves(&self, side: usize) -> P {
+        if let Some(arc) = self.arc {
+            let (sin, cos) = (arc.from + if side == 1 { arc.sweep } else { 0.0 }).sin_cos();
+            return if side == 1 { [-sin, cos] } else { [sin, -cos] };
+        }
+        let (a, b, long) = (self.ends[1 - side], self.ends[side], self.long().max(1e-9));
+        [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
+    }
+
+    /// By how much a line turns, in radians, that leaves this piece at one end and goes on into another one.
+    fn turn(&self, side: usize, next: &Piece, into: usize) -> f64 {
+        let (u, v) = (self.leaves(side), next.leaves(into));
+        (-u[0] * v[0] - u[1] * v[1]).clamp(-1.0, 1.0).acos()
+    }
+
+    /// Whether another piece can be the next one of the same round: a step of it, or an arc of the same circle.
+    fn goes_on(&self, side: usize, next: &Piece, into: usize) -> bool {
+        let steps = match (self.arc, next.arc) {
+            (Some(a), Some(b)) => {
+                dist(a.centre, b.centre) < 0.3 && (a.radius - b.radius).abs() < 0.1
+            }
+            (None, None) => {
+                let (a, b) = (self.long(), next.long());
+                a.max(b) <= 1.1 * a.min(b) + 0.2
+            }
+            (Some(arc), None) => next.long() <= STEP * arc.radius,
+            (None, Some(arc)) => self.long() <= STEP * arc.radius,
+        };
+        steps && self.turn(side, next, into) <= STEP
     }
 
     /// Places on it from one end to the other, without the first.
@@ -56,14 +94,25 @@ pub(super) struct Nodes {
 
 impl Nodes {
     pub(super) fn number(&mut self, p: P) -> usize {
+        self.within(p, MEET)
+    }
+
+    /// The nearest place that is no farther than this.
+    fn within(&mut self, p: P, meet: f64) -> usize {
         let cell = p.map(|v| (v / MEET).floor() as i64);
+        let mut best = (meet, None);
         for x in cell[0] - 1..=cell[0] + 1 {
             for y in cell[1] - 1..=cell[1] + 1 {
-                let here = self.cells.get(&(x, y)).into_iter().flatten();
-                if let Some(i) = here.copied().find(|i| dist(self.at[*i], p) < MEET) {
-                    return i;
+                for i in self.cells.get(&(x, y)).into_iter().flatten() {
+                    let far = dist(self.at[*i], p);
+                    if far < best.0 {
+                        best = (far, Some(*i));
+                    }
                 }
             }
+        }
+        if let Some(i) = best.1 {
+            return i;
         }
         self.at.push(p);
         let i = self.at.len() - 1;
@@ -98,7 +147,9 @@ fn round(points: &[P], strokes: &[f64]) -> Option<Arc> {
     let (centre, radius) = fit(points)?;
     let off = OFF.min(GRID.max(SHARE * radius));
     let near = |p: &P| (dist(*p, centre) - radius).abs() <= off;
-    let flat = |long: &f64| long * long / (8.0 * radius) <= FLAT;
+    // An arc among them counts for the steps that it stands for.
+    let steps = points.len() > MANY;
+    let flat = |long: &f64| steps && *long <= STEP * radius || long * long / (8.0 * radius) <= FLAT;
     if !points.iter().all(near) || !strokes.iter().all(flat) {
         return None;
     }
@@ -117,6 +168,11 @@ fn round(points: &[P], strokes: &[f64]) -> Option<Arc> {
     if points.len() == strokes.len() + 1 && turn.abs() > CORNER * strokes.len() as f64 {
         return None;
     }
+    // Steps as short as the file rounds its places show a round only when it bends by more than they are off.
+    let bend = radius * (1.0 - (turn.abs().min(TAU) / 2.0).cos());
+    if strokes.iter().any(|long| *long < MEET) && bend < 2.0 * GRID {
+        return None;
+    }
     let (first, last) = (points.first()?, points.last()?);
     let whole = dist(*first, *last) < MEET && turn.abs() > TAU - TURN;
     Some(Arc {
@@ -129,45 +185,100 @@ fn round(points: &[P], strokes: &[f64]) -> Option<Arc> {
     })
 }
 
-/// The pieces that go on from this one to both sides, each with whether it runs backwards.
-fn chain(
-    start: usize,
-    nodes: &[[usize; 2]],
-    at: &[Vec<usize>],
-    used: &mut [bool],
-) -> Vec<(usize, bool)> {
-    let mut out = vec![(start, false)];
-    used[start] = true;
-    for side in [1, 0] {
-        let (mut piece, mut node) = (start, nodes[start][side]);
-        while let &[a, b] = at[node].as_slice() {
-            let next = if a == piece { b } else { a };
-            if used.get(next).is_none_or(|u| *u) {
-                break;
-            }
-            used[next] = true;
-            let back = nodes[next][side] == node;
-            if side == 1 {
-                out.push((next, back));
+/// The pieces with their ends by number. `at`: which pieces end at each place.
+struct Net {
+    pieces: Vec<Piece>,
+    nodes: Vec<[usize; 2]>,
+    at: Vec<Vec<usize>>,
+}
+
+impl Net {
+    fn new(pieces: Vec<Piece>) -> Self {
+        let mut numbers = Nodes::default();
+        let mut nodes = vec![[0; 2]; pieces.len()];
+        // The shortest first, as exactly as their ends are apart: what is longer finds its place among them. What can be a side is last.
+        let mut order: Vec<(f64, usize)> = pieces.iter().map(Piece::long).zip(0..).collect();
+        let can_be_side = |(long, i): &(f64, usize)| pieces[*i].arc.is_none() && *long > LONG;
+        order.sort_by(|a, b| {
+            let first = can_be_side(a).cmp(&can_be_side(b));
+            first.then(a.0.total_cmp(&b.0))
+        });
+        for (long, i) in order {
+            let is_short = pieces[i].arc.is_none() && long < 3.0 * MEET;
+            let meet = if is_short {
+                TIGHT.max(long / 3.0)
             } else {
-                out.insert(0, (next, back));
-            }
-            node = nodes[next][usize::from(nodes[next][0] == node)];
-            piece = next;
+                MEET
+            };
+            nodes[i] = pieces[i].ends.map(|e| numbers.within(e, meet));
         }
+        let mut at: Vec<Vec<usize>> = vec![Vec::new(); numbers.at.len()];
+        for (i, ends) in nodes.iter().enumerate() {
+            ends.iter().for_each(|n| at[*n].push(i));
+        }
+        Self { pieces, nodes, at }
     }
-    out
+
+    /// What ends at the same place as this end of a piece, each with which of its ends that is.
+    fn others(&self, piece: usize, side: usize) -> impl Iterator<Item = (usize, usize)> {
+        let node = self.nodes[piece][side];
+        let others = self.at[node].iter().filter(move |k| **k != piece);
+        others.map(move |k| (*k, usize::from(self.nodes[*k][0] != node)))
+    }
+
+    /// Whether it is longer than a step of a small round, and no step of a large one.
+    fn is_side(&self, k: usize) -> bool {
+        let goes_on = |side: usize| {
+            let mut others = self
+                .others(k, side)
+                .map(|(m, into)| (&self.pieces[m], into));
+            others.any(|(m, into)| m.arc.is_none() && self.pieces[k].goes_on(side, m, into))
+        };
+        self.pieces[k].arc.is_none() && self.pieces[k].long() > LONG && !goes_on(0) && !goes_on(1)
+    }
+
+    /// What goes on from this end of a piece. Where more than two end, as at the tip of a leader, it is the one that turns least, if it
+    /// can be of the same round. Where only a side goes on, the round ends.
+    fn next(&self, piece: usize, side: usize, is_side: &[bool]) -> Option<(usize, usize)> {
+        let all: Vec<(usize, usize)> = self.others(piece, side).collect();
+        if let [(next, into)] = all[..] {
+            return (!is_side[next]).then_some((next, into));
+        }
+        let from = &self.pieces[piece];
+        let can = all
+            .into_iter()
+            .filter(|(k, into)| !is_side[*k] && from.goes_on(side, &self.pieces[*k], *into));
+        let turn = |(k, into): &(usize, usize)| from.turn(side, &self.pieces[*k], *into);
+        can.min_by(|a, b| turn(a).total_cmp(&turn(b)))
+    }
+
+    /// The pieces that go on from this one to both sides, each with whether it runs backwards.
+    fn chain(&self, start: usize, is_side: &[bool], used: &mut [bool]) -> Vec<(usize, bool)> {
+        let mut out = VecDeque::from([(start, false)]);
+        used[start] = true;
+        for side in [1, 0] {
+            let mut at = (start, side);
+            while let Some((next, into)) = self.next(at.0, at.1, is_side).filter(|n| !used[n.0]) {
+                used[next] = true;
+                if side == 1 {
+                    out.push_back((next, into == 1));
+                } else {
+                    out.push_front((next, into == 0));
+                }
+                at = (next, 1 - into);
+            }
+        }
+        out.into()
+    }
 }
 
 /// Puts the rounds together that come in pieces. All other lines and arcs stay as they are.
 pub fn whole_rounds(group: &mut Group) {
-    let short = |(a, b): &Line| dist(*a, *b) <= LONG;
-    let (mine, sides): (Vec<Line>, Vec<Line>) = group.lines.iter().partition(|l| short(l));
     let (open, mut arcs): (Vec<Arc>, Vec<Arc>) = group.arcs.iter().partition(|c| !c.whole());
-    if mine.len() + ARC * open.len() < LEAST {
+    if group.lines.len() + ARC * open.len() < LEAST {
         return;
     }
-    let strokes = mine.iter().map(|&(a, b)| Piece {
+    let strokes = group.lines.iter().map(|&(a, b)| Piece {
         ends: [a, b],
         arc: None,
     });
@@ -175,28 +286,17 @@ pub fn whole_rounds(group: &mut Group) {
         ends: c.ends(),
         arc: Some(*c),
     });
-    let pieces: Vec<Piece> = strokes.chain(rounds).collect();
-    let mut numbers = Nodes::default();
-    let nodes: Vec<[usize; 2]> = pieces
-        .iter()
-        .map(|p| p.ends.map(|e| numbers.number(e)))
-        .collect();
-    let blocks = sides.iter().flat_map(|l| [l.0, l.1]);
-    let blocks: Vec<usize> = blocks.map(|p| numbers.number(p)).collect();
-    let mut at: Vec<Vec<usize>> = vec![Vec::new(); numbers.at.len()];
-    for (i, ends) in nodes.iter().enumerate() {
-        ends.iter().for_each(|n| at[*n].push(i));
-    }
-    // Where a side ends as well, a round ends.
-    blocks.iter().for_each(|n| at[*n].push(usize::MAX));
+    let net = Net::new(strokes.chain(rounds).collect());
+    let pieces = &net.pieces;
+    let is_side: Vec<bool> = (0..pieces.len()).map(|k| net.is_side(k)).collect();
     let weight = |(k, _): &(usize, bool)| if pieces[*k].arc.is_some() { ARC } else { 1 };
-    let mut used = vec![false; pieces.len()];
+    let mut used = is_side.clone();
     let mut gone = vec![false; pieces.len()];
     for i in 0..pieces.len() {
         if used[i] {
             continue;
         }
-        let all = chain(i, &nodes, &at, &mut used);
+        let all = net.chain(i, &is_side, &mut used);
         let mut long: Vec<f64> = all
             .iter()
             .map(|(k, _)| &pieces[*k])
@@ -228,7 +328,7 @@ pub fn whole_rounds(group: &mut Group) {
     if !gone.contains(&true) {
         return;
     }
-    group.lines = sides;
+    group.lines.clear();
     for (piece, _) in pieces.iter().zip(&gone).filter(|(_, gone)| !**gone) {
         match piece.arc {
             Some(arc) => arcs.push(arc),
@@ -242,152 +342,4 @@ pub fn whole_rounds(group: &mut Group) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// Strokes on a circle between two angles in degrees, their places rounded to a grid.
-    fn strokes(r: f64, from: f64, to: f64, n: u32, grid: f64) -> Vec<Line> {
-        let on = |i: u32| {
-            let t = (from + (to - from) * f64::from(i) / f64::from(n)).to_radians();
-            let p = [300.0 + r * t.cos(), 200.0 + r * t.sin()];
-            p.map(|v| {
-                if grid > 0.0 {
-                    (v / grid).round() * grid
-                } else {
-                    v
-                }
-            })
-        };
-        let all = (0..n).map(|i| (on(i), on(i + 1)));
-        all.filter(|(a, b)| dist(*a, *b) > 0.01).collect()
-    }
-
-    fn put(lines: Vec<Line>, arcs: Vec<Arc>) -> Group {
-        let mut group = Group {
-            lines,
-            arcs,
-            ..Group::default()
-        };
-        whole_rounds(&mut group);
-        group
-    }
-
-    #[test]
-    fn strokes_and_arcs_that_come_back_are_a_circle() {
-        for grid in [0.0, 0.1, 0.12] {
-            let arc = Arc {
-                centre: [300.0, 200.0],
-                radius: 3.2,
-                from: 0.0,
-                sweep: PI,
-                id: 0,
-                other: None,
-            };
-            let mut lines = strokes(3.2, 180.0, 360.0, 12, 0.0);
-            let got = put(lines.clone(), vec![arc]);
-            assert!(got.lines.is_empty() && got.arcs.len() == 1 && got.arcs[0].whole());
-            lines = strokes(3.2, 0.0, 360.0, 24, grid);
-            lines.reverse();
-            let got = put(lines, Vec::new());
-            assert!(got.lines.is_empty() && got.arcs[0].whole(), "{grid}");
-            assert!((got.arcs[0].radius - 3.2).abs() < 0.05);
-            assert!(dist(got.arcs[0].centre, [300.0, 200.0]) < 0.05);
-        }
-    }
-
-    /// A file can have a part of a small round as an arc and the rest as three strokes, whose places are on a grid of 0.1.
-    #[test]
-    fn few_strokes_and_an_arc_are_a_small_circle() {
-        for r in [0.9, 1.3] {
-            let arc = Arc {
-                centre: [300.0, 200.0],
-                radius: r,
-                from: 0.0,
-                sweep: 1.5 * PI,
-                id: 0,
-                other: None,
-            };
-            let got = put(strokes(r, 270.0, 360.0, 3, 0.1), vec![arc]);
-            assert!(got.lines.is_empty() && got.arcs.len() == 1, "{r}");
-            assert!(got.arcs[0].whole() && (got.arcs[0].radius - r).abs() < 0.08);
-        }
-    }
-
-    #[test]
-    fn a_round_between_two_sides_ends_at_them() {
-        // Clockwise and the other way round, with steps as small as the grid.
-        for (from, to) in [(180.0, 315.0), (315.0, 180.0)] {
-            let mut lines = strokes(4.6, from, to, 90, 0.12);
-            let (a, b) = (lines[0].0, lines[lines.len() - 1].1);
-            lines.push((a, [a[0], a[1] + 40.0]));
-            lines.push((b, [b[0] + 30.0, b[1] + 30.0]));
-            let got = put(lines, Vec::new());
-            assert_eq!((got.lines.len(), got.arcs.len()), (2, 1));
-            let arc = got.arcs[0];
-            assert!((arc.sweep.to_degrees() - 135.0).abs() < 3.0, "{arc:?}");
-            assert!(dist(arc.at(0.0), if from < to { a } else { b }) < 0.2);
-            assert!((arc.radius - 4.6).abs() < 0.1, "{arc:?}");
-        }
-    }
-
-    /// Its corners stand out by less than a tenth of a point.
-    #[test]
-    fn a_hexagon_that_is_drawn_very_small_is_no_circle() {
-        for r in [0.1, 0.3, 0.44] {
-            let got = put(strokes(r, 0.0, 360.0, 6, 0.0), Vec::new());
-            assert_eq!((got.lines.len(), got.arcs.len()), (6, 0), "{r}");
-        }
-    }
-
-    #[test]
-    fn what_has_corners_stays_as_it_is() {
-        let polygon = |r: f64, n: u32| put(strokes(r, 0.0, 360.0, n, 0.0), Vec::new());
-        for (r, n) in [(6.0, 6), (9.0, 8), (12.0, 12), (3.0, 10)] {
-            let got = polygon(r, n);
-            assert_eq!(
-                (got.lines.len(), got.arcs.len()),
-                (n as usize, 0),
-                "{r} {n}"
-            );
-        }
-        // A straight side in many steps, and a slot that is a little longer than wide.
-        let side = (0..20).map(|i| ([0.7 * f64::from(i), 0.0], [0.7 * f64::from(i + 1), 0.0]));
-        assert_eq!(put(side.collect(), Vec::new()).lines.len(), 20);
-        let half = |x: f64, from: f64| Arc {
-            centre: [x, 0.0],
-            radius: 3.0,
-            from,
-            sweep: PI,
-            id: 0,
-            other: None,
-        };
-        let (a, b) = (half(0.0, PI / 2.0), half(0.6, -PI / 2.0));
-        let lines = vec![
-            ([0.0, 3.0], [0.3, 3.0]),
-            ([0.3, 3.0], [0.6, 3.0]),
-            ([0.0, -3.0], [0.3, -3.0]),
-            ([0.3, -3.0], [0.6, -3.0]),
-        ];
-        assert_eq!(put(lines, vec![a, b]).arcs.len(), 2);
-    }
-
-    #[test]
-    fn a_very_small_round_on_a_grid_is_one_arc() {
-        for r in (0..24).map(|i| 0.6 + 0.05 * f64::from(i)) {
-            for n in [5, 6, 7] {
-                let mut lines = strokes(r, 180.0, 270.0, n, 0.1);
-                let (a, b) = (lines[0].0, lines[lines.len() - 1].1);
-                lines.push((a, [a[0], a[1] + 40.0]));
-                lines.push((b, [b[0] + 40.0, b[1]]));
-                let got = put(lines, Vec::new());
-                assert_eq!((got.lines.len(), got.arcs.len()), (2, 1), "{r} {n}");
-            }
-        }
-    }
-
-    #[test]
-    fn a_circle_with_a_gap_is_not_whole() {
-        let got = put(strokes(3.2, 0.0, 330.0, 30, 0.0), Vec::new());
-        assert!(got.arcs.len() == 1 && !got.arcs[0].whole());
-    }
-}
+mod tests;

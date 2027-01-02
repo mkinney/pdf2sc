@@ -1,6 +1,6 @@
 {
  "about": "docs/decisions/458-merge-and-daily.md says what goes where. \"merge\": what runs on each merge, in the job of this name, and with \"daily\" missing also once a day. \"daily\": what runs once a day in its place, or only then; \"times\": so many runs with PART from 0. \"minutes\": measured on a runner of GitHub with 4 cores, for one run, the longest that was seen. \"sheets\": a lower bound, and a run with fewer is red; it stays when sheets are added, for the run counts them and prints the number (#600); \"least\": so many at least, where new seeds can leave out a few. \"most\": the budget on a merge. \"needs\": what has to be built. \"paths\": a pull request that changes one of them runs the daily form too. \"jobs\": the limit of each job in minutes, as in its workflow.",
- "jobs": {"rules": 10, "open-1": 15, "open-2": 15, "open-3": 15, "open-4": 15, "signs": 10, "large": 10, "damage": 10, "texts-1": 15, "texts-2": 15, "texts-3": 15, "texts-4": 15, "charts-texts": 15, "charts-clean": 15, "charts-rough": 15, "ways": 10, "compare": 10, "rust-importer": 20, "rust-others": 20, "plugin": 20, "roundtrip": 20},
+ "jobs": {"rules": 10, "open-1": 15, "open-2": 15, "open-3": 15, "open-4": 15, "signs": 10, "large": 10, "damage": 10, "texts-1": 15, "texts-2": 15, "texts-3": 15, "texts-4": 15, "charts-texts": 15, "charts-clean": 15, "charts-rough": 15, "ways": 10, "compare": 10, "rust-importer": 20, "rust-others": 20, "rust-edges": 20, "plugin": 20, "roundtrip": 20},
  "groups": [
   {"name": "cases", "about": "SolidCraft opens drawings with it, and says why it does not open others", "needs": ["open"], "job": "open-1",
    "merge": {"run": "solidcraft-cli plugin test \"$PACKAGE\" --require-cases", "sheets": 22, "minutes": 0.15, "most": 1, "count": "(\\d+) passed, "}},
@@ -227,6 +227,8 @@
    "merge": {"run": "python3 scripts/rust_tests.py --locked --package pdf2sc-importer --all-features", "sheets": 355, "minutes": 8.25, "most": 13}},
   {"name": "rust-others", "about": "The Rust tests of all other packages of the workspace", "needs": ["rust"], "job": "rust-others",
    "merge": {"run": "python3 scripts/rust_tests.py --locked --workspace --exclude pdf2sc-importer --all-features", "sheets": 886, "minutes": 8.9, "most": 14}},
+  {"name": "rust-edges", "about": "Edges in a row on a picture are no dashed line (#565): apart from rust-others, because it keeps all cores busy for minutes", "needs": ["rust"], "job": "rust-edges",
+   "merge": {"run": "cargo test --locked --package pdf2sc-reader --all-features --test edges", "sheets": 7, "minutes": 5, "most": 9, "count": "^test result: .*? (\\d+) passed"}},
   {"name": "symbol-hidden", "about": "The sign of the projection beside and under other lines, all cases: a merge has some of them (#360)", "needs": ["rust"],
    "paths": ["reader/tests/symbol_hidden.rs", "reader/src/sizes/symbol*.rs"],
    "daily": {"run": "cargo test --locked --release --package pdf2sc-reader --all-features --test symbol_hidden -- --ignored", "sheets": 3, "minutes": 8, "count": "^test result: .*? (\\d+) passed"}},

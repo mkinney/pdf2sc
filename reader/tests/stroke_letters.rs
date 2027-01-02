@@ -94,6 +94,7 @@ fn level_upright_and_slanted_rows_are_read_where_they_stand() {
         digits("547", [342.0, 130.0], 30.0),
     ];
     let page = page(&sheet.concat());
+    // 276 on its head is a clean 9L2.
     assert_eq!(said(&page), ["245", "276", "547"]);
     for (words, turn) in [("245", 0.0_f64), ("276", 90.0), ("547", 30.0)] {
         let t = page.texts.iter().find(|t| t.text == words).expect(words);
@@ -110,9 +111,9 @@ fn level_upright_and_slanted_rows_are_read_where_they_stand() {
 fn short_lines_of_the_part_stay() {
     let mut part = String::from("0.5 w\n");
     for x in [300, 340, 380] {
-        write!(
+        writeln!(
             part,
-            "{} 200 m {} 200 l S {x} 196 m {x} 204 l S\n",
+            "{} 200 m {} 200 l S {x} 196 m {x} 204 l S",
             x - 4,
             x + 4
         )

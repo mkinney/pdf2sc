@@ -98,7 +98,7 @@
  "A/shapes/*": {"is": "1397 right, 5027 marked, 8070 missed, 925 letters, 2233 wrong, 3209 invented; 0 wrong or invented without a mark", "why": "Filled letters are read since #492, and each size from them has a mark. Not read yet: rows that lean without a matrix that says so, frames, the signs of a depth, a square and a degree, many fractions and tolerances, and lettering by hand."},
  "A/clean/*": {"is": "missed", "why": "The importer refuses a page that is only a picture, and says so. The web page reads pictures."},
  "A/rough/*": {"is": "missed", "why": "The importer refuses a page that is only a picture, and says so. The web page reads pictures."},
- "A/strokes/*": {"is": "missed", "why": "The letters are lines, and the importer reads only text."},
+ "A/strokes/*": {"is": "704 right, 2404 marked, 4968 missed, 493 letters, 652 wrong, 539 invented; 0 wrong or invented without a mark", "why": "Single strokes are read since #492, and each size from them has a mark. Not read yet: letters that touch a line, the signs of a depth, a square and a degree, many fractions and tolerances, and lettering by hand."},
  "B1/8 text on a shoulder": {"is": "marked, not tied", "why": "The reader does not join it to its line: the number stands on a shoulder away from it."},
  "B1/14 half a dimension, one arrow": {"is": "marked, not tied", "why": "The reader does not join it to its line: it has one arrow only."},
  "B1/15 not to scale, underlined": {"is": "marked", "why": "No fault: the person should be told. The number does not fit the length of the line. That the line under it means just that is not known."},

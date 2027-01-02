@@ -330,8 +330,8 @@ pub(crate) fn rows(forms: &[Form], page: &[Vec<Point>]) -> Vec<Found> {
         .collect();
     let all = || (0..forms.len()).collect();
     let mut rows = Ground::new(forms, all(), 0.0).whole(0.0);
-    // Upright letters are read by the same look as level ones: their row needs no turn of its own.
-    rows.extend(Ground::new(forms, all(), -FRAC_PI_2).whole(0.0));
+    // From below, as a drawing has them: 25 in straight strokes is a clean 52 from above, and few letters do not say which it is.
+    rows.extend(Ground::new(forms, all(), -FRAC_PI_2).whole(-FRAC_PI_2));
     for (way, lines) in slanted(page) {
         let is_at = |i: &usize| {
             let area = &on_page[*i];

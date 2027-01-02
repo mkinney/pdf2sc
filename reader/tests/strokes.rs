@@ -324,8 +324,11 @@ fn letters_of_strokes_are_no_dashes() {
             };
             letter.iter().map(moved).collect()
         };
-        let (_, rows) = kinds(&six(7.5, at));
-        assert!(rows.is_empty(), "{rows:?}");
+        let word = six(7.5, at);
+        for content in [upright(&word), word] {
+            let (_, rows) = thin(&content);
+            assert!(rows.is_empty(), "{content} {rows:?}");
+        }
     }
 }
 

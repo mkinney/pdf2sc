@@ -390,6 +390,6 @@ Many programs write no text into a PDF but draw each letter as one filled shape 
 
 The rows for single strokes were counted on 2027-01-01, on sheets with other seeds than the 238 of the rows above them.
 
-Not done for single strokes: letters that touch a line, a row by several pens, and rows that turn in a way that no line of the sheet has. An open 4 of straight strokes, as on a display, is read as an H, with the mark. CADCraft's A is not read. Most texts of the charts of `tests/charts`, which have many more signs, heights and hands, are still missed or wrong, each wrong one with a mark.
+Not done for single strokes: letters that touch a line, a row by several pens, and rows that turn in a way that no line of the sheet has. An upright row is always read from below: one that is written from above can give another number, as 25 is a clean 52 on its head, with the mark. An open 4 of straight strokes, as on a display, is read as an H, with the mark. CADCraft's A is not read. Most texts of the charts of `tests/charts`, which have many more signs, heights and hands, are still missed or wrong, each wrong one with a mark.
 
 Not done: letters whose outline is one path for a whole word, and a name for one or two letters alone that could not be read (three or more in a row are named with their place).

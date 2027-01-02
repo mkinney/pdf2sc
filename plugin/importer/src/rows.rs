@@ -184,8 +184,8 @@ pub fn assumed(text: &str, params: &Params) -> Option<String> {
             return None;
         }
     }
-    // Each of these sizes asks it itself (`rounded` of the plan).
-    if text.starts_with(CHECK_THESE) {
+    // Each of these sizes asks it itself (`rounded` of the plan). The usual projection is among the guesses (guesses.rs).
+    if text.starts_with(CHECK_THESE) || text.starts_with(USUAL) {
         return None;
     }
     // The hole itself asks whether it is in the middle, a slanted length whether it is at 45 degrees, and one across a round part
@@ -223,8 +223,6 @@ pub fn assumed(text: &str, params: &Params) -> Option<String> {
         size.into()
     } else if let Some((views, _)) = text.split_once(" projection, which the sheet does not say") {
         format!("{views} projection, by their edges")
-    } else if text.starts_with(USUAL) {
-        USUAL.into()
     } else if let Some((said, _)) = text.split_once(NOT_COMPARED) {
         format!("{said}: nobody compared the part with lines")
     } else if let Some((_, by)) = text.split_once(", as after rounding: ") {

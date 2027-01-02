@@ -3,10 +3,14 @@
 //! Provenance: original code.
 
 use crate::answers_tests::common::sheet::{Drawing, across, box_of, down, round};
+use crate::ask::Question;
+use crate::named_tests::by_symbols;
 use crate::part::Why;
 use crate::points::ROW;
+use crate::report::Report;
 use crate::rows::assumed;
 use crate::sizes::Read;
+use crate::tests::read_from;
 use crate::tried::{Answers, Doubt, Tried, tried};
 use crate::usual_way::USUAL;
 use pdf2sc_plugin::build::views::NO_PROJECTION;
@@ -77,15 +81,6 @@ fn an_inch_sheet_is_built_in_third_angle_and_says_so() {
     assert!((got / volume - 1.0).abs() < 1e-3, "{got}, not {volume}");
     assert!(says_it(&usual), "{:?}", usual.built.assumed);
     assert!(!usual.guesses.is_sure(&usual.built), "the name says CHECK");
-    let rows = usual.built.assumed.iter();
-    let rows: Vec<String> = rows
-        .filter_map(|t| assumed(t, &usual.built.params))
-        .collect();
-    let row = format!("Assumed: {USUAL}");
-    assert!(
-        rows.contains(&row) && row.chars().count() <= ROW,
-        "{rows:?}"
-    );
     // The design has it among its parameters.
     let mut design = json!({"params": []});
     usual.unit.put(&mut design);
@@ -94,6 +89,64 @@ fn an_inch_sheet_is_built_in_third_angle_and_says_so() {
     assert_eq!(its["text"], "third angle");
     let note = its["comment"].as_str().expect("a note");
     assert!(note.starts_with("?? check this: third-angle"), "{note}");
+}
+
+/// It can turn the whole part into its mirror image, so the first line begins with it and the first row is its own, also when a size is
+/// doubtful. It is there once.
+#[test]
+fn the_first_line_and_the_first_row_say_it() {
+    let doubt = |r: &mut Read| {
+        let ask = Question::new("is it 20?", "The number is not clear.");
+        r.doubts.insert(3, vec![ask]);
+    };
+    for is_doubtful in [false, true] {
+        let change = |r: &mut Read| {
+            if is_doubtful {
+                doubt(r)
+            }
+        };
+        let usual = made(&block(), "inch", Doubt::Build, change).map_err(|w| w.rule);
+        let usual = usual.expect("a part");
+        assert_eq!(usual.built.params.asked.len(), usize::from(is_doubtful));
+        let mut report = Report::of_a_file();
+        report.part(&usual);
+        let out = report.json();
+        let line = out["summary"].as_str().expect("a line");
+        let begins = format!("Built in {USUAL}. Next: check the points below");
+        assert!(line.starts_with(&begins), "{line}");
+        let rows = out["items"].as_array().expect("rows").iter();
+        let rows: Vec<&str> = rows.filter_map(|i| i["title"].as_str()).collect();
+        let row = format!("Assumed: {USUAL}");
+        assert!(row.chars().count() <= ROW && rows[0] == row, "{rows:?}");
+        assert_eq!(rows.iter().filter(|r| r.contains(USUAL)).count(), 1);
+        assert_eq!(rows.iter().any(|r| r.contains("is it 20?")), is_doubtful);
+        let again = |t: &String| assumed(t, &usual.built.params);
+        assert!(
+            !usual
+                .built
+                .assumed
+                .iter()
+                .filter_map(again)
+                .any(|r| r == row)
+        );
+    }
+}
+
+/// Through the reader: one symbol is an answer, and both are none, one over the other or side by side.
+#[test]
+fn a_sheet_with_the_symbols_of_both_angles_names_both() {
+    let (at, over, beside) = ([700.0, 510.0], [730.0, 550.0], [750.0, 510.0]);
+    for (all, names_both) in [
+        (vec![(at, true)], false),
+        (vec![(at, true), (over, true)], false),
+        (vec![(at, true), (over, false)], true),
+        (vec![(at, true), (beside, false)], true),
+    ] {
+        let read = read_from(by_symbols(&all));
+        assert_eq!(read.guesses.names_both_angles, names_both, "{all:?}");
+        let has_one = read.file.drawing.projection.is_some();
+        assert_eq!(has_one, !names_both, "{all:?}");
+    }
 }
 
 #[test]

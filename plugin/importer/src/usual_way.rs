@@ -12,9 +12,9 @@ use pdf2sc_plugin::build::views::NO_PROJECTION;
 use pdf2sc_plugin::file::{Projection, Unit};
 use pdf2sc_plugin::whole_sheet::{Assumed, Topic};
 
-/// The row of the report. What stands behind it goes on with `MORE`.
+/// The first line of the report and its first row say it (guesses.rs). `MORE` stands behind the row.
 pub const USUAL: &str = "third-angle projection, which the drawing does not say";
-const MORE: &str = "most drawings in inches have it. If this one is in first-angle projection, the part is wrong, such as its mirror image";
+pub const MORE: &str = "most drawings in inches have it. If this one is in first-angle projection, the part is wrong, such as its mirror image";
 
 /// A saved file was asked about at the page, so only the sheet itself counts.
 fn is_silent(read: &Read) -> bool {
@@ -51,6 +51,7 @@ pub fn usual_way(read: Read, go: &dyn Fn(Read) -> Went) -> Went {
     let with = |projection: Projection| {
         let mut read = read.clone();
         *read.file.drawing.projection = Some(projection);
+        read.guesses.usual = true;
         read.file.drawing.assumed.push(Assumed {
             about: Topic::Usual,
             text: format!("{USUAL}: {MORE}"),

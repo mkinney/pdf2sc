@@ -2,7 +2,7 @@
 //! Provenance: port of `projection` in `web/page/linework.js`, of this repository; the symbol is new here, and so are the short
 //! forms 1ST ANGLE and 3RD ANGLE and the German name with its number (#311).
 
-use super::symbol::symbol;
+use super::symbol::{has_both, symbol};
 use crate::Page;
 
 const WAYS: [&str; 2] = ["third", "first"];
@@ -57,6 +57,15 @@ impl Page {
             [false, true] => Some("first"),
             [true, true] => None,
             [false, false] => symbol(self),
+        }
+    }
+
+    /// Does the sheet name the first angle and the third: by its words, or by drawn symbols when no word names either?
+    pub fn names_both_angles(&self) -> bool {
+        match self.projections().map(|texts| !texts.is_empty()) {
+            [true, true] => true,
+            [false, false] => symbol(self).is_none() && has_both(self),
+            _ => false,
         }
     }
 

@@ -9,9 +9,10 @@ python3 -I tests/sheets/usual.py drilled-inch-silent       # usual-drilled-inch-
 
 | How | The sheet | What has to come out |
 |---|---|---|
-| `silent` | no word and no sign names the projection | in inches the part in third angle, with "check this" at its projection: the right one on even seeds; on odd seeds `crossed` becomes its mirror image, with that mark, and the others are the right part also then, for they are their own mirror images when they are turned over. In mm a question. `flat` and `grooved`: the right part |
+| `silent` | no word and no sign names the projection | in inches the part in third angle, with "check this" at its projection: the right one on even seeds; on odd seeds `crossed` becomes its mirror image, with that mark, and the others are the right part also then, for they are their own mirror images when they are turned over. In mm a question. `flat` and `grooved`: the right part, but for `grooved-inch-silent` with seed 0. That one is a question about something else today, "one size was not found on the drawing" |
 | `other` | the same, and the view from the side is the one from the other side | the same |
-| `both` | it names the first and the third angle | a question |
+| `both` | words name the first and the third angle | a question |
+| `signs`, `row` | no word, and the signs of both angles: one over the other, or side by side (only in inches) | a question |
 | `word`, `sign` | a word or the sign names the projection | the right part |
 
-[test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft.
+[test_laid.py](../../plugin/importer/ci/test_laid.py) opens two of each with SolidCraft. 19 of these 40 sheets become the right part.

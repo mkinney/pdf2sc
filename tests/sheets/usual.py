@@ -13,6 +13,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import laid  # noqa: E402
+import title  # noqa: E402
 from drawn import View  # noqa: E402
 from eitherway import block  # noqa: E402
 from parts import INCH, Bar, Long, Part, Rod, Round  # noqa: E402
@@ -88,11 +89,15 @@ HOWS = {
     "silent": "no word and no sign names the projection",
     "other": "the same, and the view from the side is the one from the other side",
     "both": "the sheet names the first and the third angle",
+    "signs": "the signs of the first and the third angle stand one over the other, without a word",
+    "row": "both signs side by side, as in a form, and none is ticked",
     "word": "a word names the projection",
     "sign": "the sign names the projection",
 }
+# Where the two signs stand: on each such sheet both, and so neither counts.
+SIGNS = {"signs": ((40, 770), (40, 735)), "row": ((40, 770), (110, 770))}
 SHEETS = {f"{shape}-{unit}-{how}": (shape, unit, how) for shape in SHAPES for unit in ("inch", "mm") for how in HOWS
-          if (how == "silent" or shape == "drilled" or shape == "crossed" and how == "other") and not (unit == "mm" and how in ("word", "sign"))}
+          if (how == "silent" or shape == "drilled" or shape == "crossed" and how == "other") and not (unit == "mm" and how in ("word", "sign", *SIGNS))}
 
 
 def comes(name):
@@ -101,7 +106,7 @@ def comes(name):
     shape, unit, how = SHEETS[name]
     if how in ("word", "sign") or shape in SETTLED:
         return "part"
-    return "marked" if unit == "inch" and how != "both" else "question"
+    return "marked" if unit == "inch" and how != "both" and how not in SIGNS else "question"
 
 
 def about(name):
@@ -137,6 +142,8 @@ def sheet(name, seed=0):
     if how == "both":
         for i, words in enumerate(("FIRST ANGLE PROJECTION", "THIRD ANGLE PROJECTION")):
             s.is_other("note", s.put(40, 780 - 14 * i, words), words)
+    for (x, y), angle in zip(SIGNS.get(how, ()), ("first", "third")):
+        s.is_other("projection symbol", title.symbol(s, x, y, 16, angle), means=angle)
     if how not in ("word", "sign"):
         s.labels["projection"] = None
     truth = part.truth()

@@ -32,6 +32,8 @@ class Usual(unittest.TestCase):
                 s, _ = sheet(name, seed)
                 boxes = [v["box"] for v in s.labels["views"]]
                 self.assertTrue(all(apart(a, b) for i, a in enumerate(boxes) for b in boxes[i + 1:]), (name, seed))
+                signs = [o["box"] for o in s.labels["others"] if o["kind"] == "projection symbol"]
+                self.assertTrue(all(apart(a, b) for a in signs for b in boxes), (name, seed))
                 self.assertTrue(all(0 < b[0] and b[2] < s.width and 0 < b[1] and b[3] < s.height for b in boxes), (name, seed))
 
     def test_a_view_from_the_side_stands_where_its_projection_has_it(self):
@@ -49,6 +51,8 @@ class Usual(unittest.TestCase):
             said = str(s.labels["others"]).upper()
             self.assertEqual("FIRST ANGLE" in said, how in ("word", "both"), name)
             self.assertEqual("THIRD ANGLE" in said, how == "both", name)
+            signs = [o for o in s.labels["others"] if o["kind"] == "projection symbol"]
+            self.assertEqual(sorted(o["means"] for o in signs), ["first", "third"] if how in ("signs", "row") else ["first"] * (how == "sign"), name)
             self.assertEqual("must_ask" in truth, asks(name), name)
 
     def test_a_wrong_part_is_let_pass_only_in_first_angle_without_a_proof(self):

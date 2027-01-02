@@ -214,8 +214,8 @@ fn beside(page: &Page, centre: Point, radii: [f64; 2], k: usize, limits: Limits)
     out
 }
 
-/// All symbols of the page.
-pub(super) fn symbols(page: &Page) -> Vec<Shape> {
+/// All that is drawn like a symbol, also when it can be a view of a part.
+fn shapes(page: &Page) -> Vec<Shape> {
     let limits = Limits::of(page);
     let circles = circles(page, limits);
     let mut out = Vec::new();
@@ -240,12 +240,19 @@ pub(super) fn symbols(page: &Page) -> Vec<Shape> {
                 continue;
             }
             for k in 0..2 {
-                let all = beside(page, large.centre, [small.radius, large.radius], k, limits);
-                out.extend(all.into_iter().filter(|s| s.alone(page)));
+                let radii = [small.radius, large.radius];
+                out.extend(beside(page, large.centre, radii, k, limits));
             }
         }
     }
     out
+}
+
+/// All symbols of the page.
+pub(super) fn symbols(page: &Page) -> Vec<Shape> {
+    let mut all = shapes(page);
+    all.retain(|s| s.alone(page));
+    all
 }
 
 /// `third` or `first`, when all symbols of the page say the same.
@@ -253,6 +260,14 @@ pub fn symbol(page: &Page) -> Option<&'static str> {
     let said: Vec<_> = symbols(page).iter().map(Shape::says).collect();
     let first = said.first().copied()?;
     said.iter().all(|s| *s == first).then_some(first)
+}
+
+/// Whether the page has something like a symbol for each of the two angles. Two symbols in one row are in line with each other, so
+/// none of them is one for sure (`alone`): that is enough for a doubt, and never for an answer.
+pub(super) fn has_both(page: &Page) -> bool {
+    let all = shapes(page);
+    let has = |which: &str| all.iter().any(|s| s.says() == which);
+    has("third") && has("first")
 }
 
 #[cfg(test)]

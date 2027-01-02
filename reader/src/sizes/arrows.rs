@@ -2,6 +2,8 @@
 //! Provenance: port of `arrowsOf` and what it needs in `web/page/read-lines.js`, of this repository; the forms are common
 //! practice.
 
+mod on_the_way;
+
 use super::ends::{beyond, dots, outlined, without};
 use super::geometry::{
     along, around, back, box_of, cross, dot, grown, middle, minus, to_segment, unit,
@@ -12,6 +14,7 @@ use super::near::Near;
 use super::round_ends::more_dots;
 use super::wide_ends::wide_ends;
 use crate::shapes::{Point, distance};
+use on_the_way::on_the_way;
 use std::f64::consts::FRAC_1_SQRT_2;
 
 const MOST_ARROWS: usize = 3000;
@@ -330,5 +333,12 @@ pub fn arrows_of(ground: &Ground) -> Arrows {
     keep(more_dots(ground, &ends), &mut tips);
     keep(wide_ends(ground, &ends, &tips), &mut tips);
     keep(without(ground), &mut tips);
+    // Last, for an end that stands on a line across is none of this line.
+    for a in on_the_way(ground, &ends, &all, &tips) {
+        if all.len() < MOST_ARROWS {
+            tips.at(all.len(), a.tip);
+            all.push(a);
+        }
+    }
     Arrows { all, tips, ends }
 }

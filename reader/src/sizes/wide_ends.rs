@@ -279,6 +279,24 @@ fn refuse_rows(ground: &Ground, all: &mut [Place]) {
     }
 }
 
+/// Each place with the form of a wide end, also where it is none: its point, its length, the way of its form, and whether that is a slash.
+/// Nothing when a page has too many to look at.
+pub(super) fn wide_forms(ground: &Ground) -> Option<Vec<(Point, f64, Point, bool)>> {
+    let mut out = Vec::new();
+    for find in [bars, open] {
+        let work = Work::default();
+        let found = find(ground, &work);
+        if work.is_too_much() || found.len() > MOST {
+            return None;
+        }
+        out.extend(found.into_iter().map(|s| match s.form {
+            Form::Slash(on) => (s.tip, s.long, on, true),
+            Form::Open(way, _) => (s.tip, s.long, way, false),
+        }));
+    }
+    Some(out)
+}
+
 /// `known`: the tips of all other arrows.
 pub fn wide_ends(ground: &Ground, ends: &Near<usize>, known: &Near<usize>) -> Vec<Arrow> {
     // A budget of its own for each: a page with a crowd of strokes or triangles keeps its other sizes.

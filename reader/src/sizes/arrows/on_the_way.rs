@@ -14,6 +14,7 @@ use crate::sizes::leaders::over_tip;
 use crate::sizes::near::Near;
 use crate::sizes::pairs::drawn;
 use crate::sizes::round_ends::may_be_open;
+use crate::sizes::wide_ends::wide_forms;
 use std::f64::consts::{FRAC_1_SQRT_2, TAU};
 
 /// Points: how long a slash is, each stroke of an arrow, and how wide an open circle.
@@ -36,6 +37,8 @@ enum Form {
     Dot,
     /// It can be a small hole as well (#559).
     Circle,
+    /// A form of wide_ends.rs, and whether it is a slash: none here, but no size reaches over it.
+    Wide(Point, bool),
 }
 
 struct Mark {
@@ -53,8 +56,10 @@ impl Mark {
     /// Does it stand on a line of this way, through its tip, as an end does?
     fn fits(&self, way: Point) -> bool {
         match self.form {
-            Form::Slash(on) => (dot(on, way).abs() - FRAC_1_SQRT_2).abs() < 0.08,
-            Form::Open(out) => cross(out, way).abs() < 0.08,
+            Form::Slash(on) | Form::Wide(on, true) => {
+                (dot(on, way).abs() - FRAC_1_SQRT_2).abs() < 0.08
+            }
+            Form::Open(out) | Form::Wide(out, _) => cross(out, way).abs() < 0.08,
             Form::Dot | Form::Circle => true,
         }
     }
@@ -348,13 +353,24 @@ pub fn on_the_way(
 }
 
 fn found(ground: &Ground, ends: &Near<usize>, known: &[Arrow], tips: &Near<usize>) -> Vec<Arrow> {
-    let marks = marks(ground, ends);
+    let mut marks = marks(ground, ends);
     if marks.len() > MOST {
         return Vec::new();
     }
     let mut places = Near::new(&ground.work);
     for (i, m) in marks.iter().enumerate() {
         places.at(i, m.tip);
+    }
+    let own = marks.len();
+    let Some(wide) = wide_forms(ground) else {
+        return Vec::new();
+    };
+    for (tip, long, way, is_slash) in wide {
+        if !(places.within(around(tip, SAME)).iter()).any(|k| *k < own) {
+            places.at(marks.len(), tip);
+            let form = Form::Wide(way, is_slash);
+            marks.push(Mark { tip, long, form });
+        }
     }
     let finder = Finder {
         ground,
@@ -363,7 +379,7 @@ fn found(ground: &Ground, ends: &Near<usize>, known: &[Arrow], tips: &Near<usize
         places,
     };
     let mut out: Vec<Arrow> = Vec::new();
-    for (i, mark) in finder.marks.iter().enumerate() {
+    for (i, mark) in finder.marks[..own].iter().enumerate() {
         for way in ways_through(ground, mark) {
             let mut all: Vec<Arrow> = finder.radius(mark, way).into_iter().collect();
             if all.is_empty() && !matches!(mark.form, Form::Circle) {

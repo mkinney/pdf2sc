@@ -161,6 +161,7 @@ mod unsaid;
 mod untoleranced;
 mod value;
 mod whole;
+mod wide_ends;
 mod word_behind;
 mod words;
 mod words_of;

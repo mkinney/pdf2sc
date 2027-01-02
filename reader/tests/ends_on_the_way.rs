@@ -36,6 +36,19 @@ fn circle([x, y]: [f64; 2], _: [f64; 2], _: f64) -> String {
     round(x, y, R)
 }
 
+/// A filled bar at 45 degrees over a level line (#577).
+fn thick([x, y]: [f64; 2], _: [f64; 2], _: f64) -> String {
+    let at = |a: f64, b: f64| format!("{} {}", x + a, y + b);
+    let (p, q) = (at(-3.6, -2.4), at(-2.4, -3.6));
+    format!("{p} m {q} l {} l {} l h f\n", at(3.6, 2.4), at(2.4, 3.6))
+}
+
+/// Two strokes at a right angle (#578).
+fn right_angled([x, y]: [f64; 2], _: [f64; 2], back: f64) -> String {
+    let leg = |s: f64| format!("{} {} m {x} {y} l S\n", x + 4.0 * back, y + 4.0 * s);
+    leg(1.0) + &leg(-1.0)
+}
+
 const ENDS: [End; 3] = [("slash", slash), ("open arrow", open), ("dot", dot)];
 const CIRCLE: End = ("open circle", circle);
 
@@ -169,7 +182,13 @@ fn a_refused_end_takes_its_row_with_it() {
 /// So does one of another kind, as a dot between two slashes.
 #[test]
 fn an_end_of_another_kind_between_two_takes_them_with_it() {
-    for (outer, inner) in [(ENDS[0], ENDS[2]), (ENDS[2], ENDS[0]), (ENDS[0], CIRCLE)] {
+    let wide: [End; 2] = [
+        ("thick slash", thick),
+        ("arrow of 90 degrees", right_angled),
+    ];
+    let mixed = [(ENDS[0], ENDS[2]), (ENDS[2], ENDS[0]), (ENDS[0], CIRCLE)];
+    let with_wide = wide.map(|inner| (ENDS[0], inner));
+    for (outer, inner) in mixed.into_iter().chain(with_wide) {
         let sheet = row(&[100.0, 140.0], 200.0, outer) + &inner.1([120.0, 200.0], LEVEL, 1.0);
         let all = read(&(sheet + "120 170 m 120 205.7 l S\n" + &text("20", 157.0, 196.5)));
         assert!(has_no_line(&all, "20"), "{}: {all:#?}", inner.0);

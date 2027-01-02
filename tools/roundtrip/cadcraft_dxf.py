@@ -8,7 +8,7 @@ import re
 NEEDED = ("DIMENSION", "MTEXT", "TEXT")
 
 
-def entities(text):
+def entities(text, needed=NEEDED):
     """(those of the model, {block: its own}), each as (kind, {code: [values]})."""
     lines = text.splitlines()
     model, blocks, section, block, one, asked = [], {}, None, None, None, False
@@ -20,7 +20,7 @@ def entities(text):
                 section = None
             elif value == "ENDBLK":
                 block = None
-            elif value in NEEDED:
+            elif value in needed:
                 if section == "BLOCKS" and block is not None:
                     block.append(one)
                 elif section == "ENTITIES":

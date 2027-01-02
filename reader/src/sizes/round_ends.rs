@@ -25,6 +25,11 @@ fn is_on_round(ground: &Ground, tip: Point, way: Point, wide: f64) -> bool {
     })
 }
 
+/// Does an extension line, an edge or the round edge of something larger go through this end of a line? `wide`: how far the end reaches.
+pub(super) fn is_at_edge(ground: &Ground, tip: Point, way: Point, wide: f64) -> bool {
+    is_on_round(ground, tip, way, wide) || is_crossed(ground, tip, way, wide)
+}
+
 /// Is it an open circle that is filled, mostly with white, or a ring that is drawn as two filled rounds? The page does not say which
 /// color a shape has. So a round with an outline, or with another one about its middle, may be open.
 pub(super) fn may_be_open(ground: &Ground, tip: Point, wide: f64) -> bool {
@@ -68,10 +73,7 @@ pub fn more_dots(ground: &Ground, ends: &Near<usize>) -> Vec<Arrow> {
             let aims = cross(unit(minus(end, other)), minus(tip, end)).abs() < 0.1 * wide + 0.1;
             // As much of it as the dot is wide stands out. A narrow place has no more.
             let is_long = distance(line[0], line[1]) > 1.5 * wide;
-            if aims
-                && is_long
-                && (is_on_round(ground, tip, way, wide) || is_crossed(ground, tip, way, wide))
-            {
+            if aims && is_long && is_at_edge(ground, tip, way, wide) {
                 out.push(Arrow {
                     tip,
                     way,

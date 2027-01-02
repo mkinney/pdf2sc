@@ -12,6 +12,7 @@ use crate::mend::{put_back, without_crumbs};
 use crate::net::{INPUT, SIDE};
 use crate::paint::{Grid, Map};
 use crate::paper::{counts, evened, levels, second};
+use crate::short_ink;
 
 /// Fewer pixels than this are dust.
 const DUST: usize = 3;
@@ -45,7 +46,7 @@ pub struct Blobs {
     /// For each blob: a line was taken out of its ink.
     pub torn: Vec<bool>,
     /// Where lines were taken out of the picture; empty when none was.
-    plane: Plane,
+    pub(crate) plane: Plane,
     /// How many blobs are too large for a letter: lines of the drawing.
     pub large: usize,
     /// The grey of the paper and of the ink, after the picture was set to dark on light.
@@ -106,9 +107,8 @@ pub fn hung(w: usize, h: usize, is_ink: &dyn Fn(usize) -> bool) -> Vec<Blob> {
     list
 }
 
-/// Pixels: ink that runs on straight for this long is a line of the drawing. Two and a half capitals, where a capital
-/// is as high as the middle one of the blobs that can be letters; without such blobs, as long as the largest sign.
-fn long(list: &[Blob], most: f64, cap: Option<f64>) -> usize {
+/// Pixels: how high a capital usually is, as the middle one of the blobs that can be letters.
+fn usual(list: &[Blob], most: f64) -> Option<f64> {
     let mut highs: Vec<u32> = list
         .iter()
         .map(|b| b.sides())
@@ -119,8 +119,13 @@ fn long(list: &[Blob], most: f64, cap: Option<f64>) -> usize {
         .map(|s| s[3] - s[1] + 1)
         .collect();
     highs.sort_unstable();
-    let usual = highs.get(highs.len() / 2).map(|h| f64::from(*h));
-    match cap.or(usual) {
+    highs.get(highs.len() / 2).map(|h| f64::from(*h))
+}
+
+/// Pixels: ink that runs on straight for this long is a line of the drawing. Two and a half capitals; where nobody knows
+/// how high those are, as long as the largest sign.
+fn long(cap: Option<f64>, most: f64) -> usize {
+    match cap {
         Some(cap) => (LONG * cap).clamp(LEAST_LONG, most.max(LEAST_LONG)) as usize,
         None => most.max(LEAST_LONG) as usize,
     }
@@ -144,7 +149,8 @@ impl Blobs {
         let bound = second(grey, w, h, bound).unwrap_or(bound);
         let all = hung(w, h, &|i| grey[i] <= bound);
         let most = largest / picture.step();
-        let long = long(&all, most, cap.map(|c| c / picture.step()));
+        let cap = cap.map(|c| c / picture.step()).or(usual(&all, most));
+        let long = long(cap, most);
         let extent = |b: &Blob| {
             let [x0, y0, x1, y1] = b.sides();
             (x1 - x0).max(y1 - y0) as usize + 1
@@ -170,6 +176,10 @@ impl Blobs {
                 list.push(blob);
                 torn.push(cut);
             }
+        }
+        // And lines that are hardly longer than the sign that they cross.
+        if let Some(cap) = cap {
+            (list, torn) = short_ink::out_of_all(list, torn, &mut plane, (w, h), cap);
         }
         let dust = |b: &Blob| {
             let all: usize = b.runs.iter().map(|r| (r.x1 - r.x0 + 1) as usize).sum();
@@ -236,35 +246,24 @@ impl Blobs {
 
     /// The box of a blob in a frame of the page.
     pub fn span(&self, picture: &Picture, blob: usize, frame: &Frame) -> Span {
-        let Some(blob) = self.list.get(blob) else {
-            return Span::NOTHING;
-        };
-        let mut all = Span::NOTHING;
-        for r in &blob.runs {
-            for (x, y) in [
-                (f64::from(r.x0) - 0.5, -0.5),
-                (f64::from(r.x0) - 0.5, 0.5),
-                (f64::from(r.x1) + 0.5, -0.5),
-                (f64::from(r.x1) + 0.5, 0.5),
-            ] {
-                all = all.with(frame.of(picture.at(x, f64::from(r.y) + y)), 0.0);
-            }
-        }
-        all
+        let blob = self.list.get(blob);
+        blob.map_or(Span::NOTHING, |b| b.span(picture, frame))
     }
 
-    /// What the readers get for a sign that is made of these blobs. None: it has no ink.
+    /// What the readers get for a sign that is made of these blobs, and of `more` ink. None: it has no ink.
     pub fn seen(
         &self,
         picture: &Picture,
         blobs: &[usize],
+        more: Option<&Blob>,
         frame: &Frame,
         lines: &Lines,
     ) -> Option<[f32; INPUT]> {
-        let own: Vec<&Blob> = blobs.iter().filter_map(|b| self.list.get(*b)).collect();
-        let span = blobs
+        let own = blobs.iter().filter_map(|b| self.list.get(*b));
+        let own: Vec<&Blob> = own.chain(more).collect();
+        let span = own
             .iter()
-            .fold(Span::NOTHING, |a, b| a.and(&self.span(picture, *b, frame)));
+            .fold(Span::NOTHING, |a, b| a.and(&b.span(picture, frame)));
         let sides = own.iter().map(|b| b.sides()).reduce(|a, b| {
             [
                 a[0].min(b[0]),
@@ -335,6 +334,22 @@ impl Blobs {
 }
 
 impl Blob {
+    /// Its box in a frame of the page.
+    fn span(&self, picture: &Picture, frame: &Frame) -> Span {
+        let mut all = Span::NOTHING;
+        for r in &self.runs {
+            for (x, y) in [
+                (f64::from(r.x0) - 0.5, -0.5),
+                (f64::from(r.x0) - 0.5, 0.5),
+                (f64::from(r.x1) + 0.5, -0.5),
+                (f64::from(r.x1) + 0.5, 0.5),
+            ] {
+                all = all.with(frame.of(picture.at(x, f64::from(r.y) + y)), 0.0);
+            }
+        }
+        all
+    }
+
     /// The first and the last pixel across and down: x0, y0, x1, y1.
     pub fn sides(&self) -> [u32; 4] {
         let none = [u32::MAX, u32::MAX, 0, 0];

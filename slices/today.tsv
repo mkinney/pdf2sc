@@ -291,6 +291,7 @@ reader/src/page_sizes.rs	road
 reader/src/pen.rs	1
 reader/src/picture.rs	1
 reader/src/runs_on.rs	5
+reader/src/scan/around.rs	1
 reader/src/scan/arrows.rs	1
 reader/src/scan/aslant.rs	2
 reader/src/scan/axes.rs	1
@@ -307,6 +308,7 @@ reader/src/scan/drawn.rs	2
 reader/src/scan/ends.rs	1
 reader/src/scan/fit.rs	1
 reader/src/scan/floors.rs	1
+reader/src/scan/free.rs	1
 reader/src/scan/grey.rs	1
 reader/src/scan/head.rs	1
 reader/src/scan/heavy.rs	1
@@ -333,6 +335,7 @@ reader/src/scan/pens.rs	1
 reader/src/scan/points.rs	2
 reader/src/scan/profile.rs	1
 reader/src/scan/rejoined.rs	1
+reader/src/scan/rhythm.rs	1
 reader/src/scan/round_arrows.rs	1
 reader/src/scan/rounds.rs	1
 reader/src/scan/second.rs	2
@@ -357,6 +360,7 @@ reader/src/scan/tips.rs	1
 reader/src/scan/tones.rs	1
 reader/src/scan/twofold.rs	2
 reader/src/scan/unread.rs	2
+reader/src/scan/walks.rs	1
 reader/src/scan/walls.rs	1
 reader/src/scan/wash.rs	1
 reader/src/scan/ways.rs	2
@@ -544,6 +548,7 @@ reader/src/sizes/zero_meant.rs	7
 reader/src/sizes/zero_rows.rs	7
 reader/src/sizes/zones.rs	3
 reader/src/stairs.rs	1
+reader/src/strokes.rs	5
 reader/src/unpack.rs	1
 reader/src/upright.rs	1
 reader/src/views_alone.rs	5
@@ -557,8 +562,10 @@ reader/tests/colored_pictures.rs	1
 reader/tests/contradictions.rs	3
 reader/tests/counts.rs	4
 reader/tests/crowded.rs	7
+reader/tests/dashes.rs	1
 reader/tests/dates.rs	3
 reader/tests/drawn_letters.rs	2
+reader/tests/edges.rs	1
 reader/tests/ends.rs	6
 reader/tests/flat_rounds.rs	8
 reader/tests/flat_rounds_named.rs	8
@@ -596,6 +603,9 @@ reader/tests/sheet_signs.rs	3
 reader/tests/sight.rs	1
 reader/tests/size_table.rs	4
 reader/tests/slanted_leaders.rs	6
+reader/tests/strokes.rs	5
+reader/tests/strokes_beside.rs	5
+reader/tests/strokes_left.rs	5
 reader/tests/symbol_hidden.rs	5
 reader/tests/symbol_pictures.rs	5
 reader/tests/texts.rs	3
@@ -625,6 +635,7 @@ slices/02-letters/src/draft.rs	2
 slices/02-letters/src/form.rs	2
 slices/02-letters/src/frame.rs	2
 slices/02-letters/src/heads.rs	2
+slices/02-letters/src/hidden.rs	2
 slices/02-letters/src/ink.rs	2
 slices/02-letters/src/joined.rs	2
 slices/02-letters/src/judge.rs	2
@@ -646,6 +657,8 @@ slices/02-letters/src/row.rs	2
 slices/02-letters/src/rows.rs	2
 slices/02-letters/src/settle.rs	2
 slices/02-letters/src/sheet.rs	2
+slices/02-letters/src/short.rs	2
+slices/02-letters/src/short_ink.rs	2
 slices/02-letters/src/signs.rs	2
 slices/02-letters/src/stroke.rs	2
 slices/02-letters/src/stubs.rs	2

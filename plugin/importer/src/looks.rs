@@ -2,9 +2,9 @@
 //! Provenance: original code; moved out of lib.rs.
 
 use crate::compare::Host;
-use crate::opened::{Again, by_one_pen, seen};
+use crate::opened::{Again, by_one_pen, seen, strokes_apart};
 use crate::second::{End, Look};
-use crate::{Opened, Want, one_pen, one_way, sha256};
+use crate::{Opened, Then, Want, one_pen, one_way, sha256};
 use pdf2sc_plugin::build::known::Open;
 use pdf2sc_reader::Refusal;
 
@@ -35,7 +35,26 @@ pub fn open(
     let again = again.filter(|_| end == End::NoPart && first.sketches.is_some());
     if let Some((again, taken)) = again.and_then(Again::alone) {
         let before = first.sketches.as_ref();
-        let second = one_way(again, &sha256, Look { taken, before }, name, want, host).ok();
+        let look = Look {
+            taken,
+            before,
+            apart: false,
+        };
+        let second = one_way(again, &sha256, look, name, want, host).ok();
+        if let Some(second) = second.filter(|way| way.end == End::Part) {
+            return Ok(second.opened);
+        }
+    }
+    // No part from a PDF whose strokes were put together to dashed lines: once more as it is drawn, without them. So no part is lost by
+    // what was made of the strokes (#581). But a guess that leaves the hidden lines out does not answer what they asked.
+    let again = drawing.as_ref();
+    let again = again.filter(|_| first.joined && want.then == Then::Model);
+    if let Some(Ok(apart)) = again.map(strokes_apart) {
+        let look = Look {
+            apart: true,
+            ..Look::default()
+        };
+        let second = one_way(apart, &sha256, look, name, want, host).ok();
         if let Some(second) = second.filter(|way| way.end == End::Part) {
             return Ok(second.opened);
         }
@@ -45,14 +64,24 @@ pub fn open(
     let Some(drawing) = drawing.filter(|_| end != End::Part && one_pen::may(&want)) else {
         return Ok(first.opened);
     };
-    let Ok(Some((again, taken))) = by_one_pen(&drawing) else {
-        return Ok(first.opened);
-    };
-    let look = Look {
-        taken,
-        before: None,
-    };
-    let second = one_way(again, &sha256, look, name, want, host).ok();
-    let second = second.filter(|way| way.end == End::Part);
-    Ok(second.unwrap_or(first).opened)
+    for apart in [false, true] {
+        let Ok(Some((again, taken))) = by_one_pen(&drawing, apart) else {
+            break;
+        };
+        let look = Look {
+            taken,
+            before: None,
+            apart,
+        };
+        let Ok(second) = one_way(again, &sha256, look, name, want, host) else {
+            break;
+        };
+        if second.end == End::Part {
+            return Ok(second.opened);
+        }
+        if !second.joined {
+            break;
+        }
+    }
+    Ok(first.opened)
 }

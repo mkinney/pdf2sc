@@ -107,6 +107,16 @@ impl Span {
         self.u1 >= self.u0 && self.v1 >= self.v0
     }
 
+    /// The same box with so much room on each side.
+    pub fn wider(&self, by: f64) -> Span {
+        Span {
+            u0: self.u0 - by,
+            u1: self.u1 + by,
+            v0: self.v0 - by,
+            v1: self.v1 + by,
+        }
+    }
+
     /// How much of both lies beside each other along the row (below 0: the gap between them), and the same down the row.
     pub fn shared(&self, o: &Span) -> [f64; 2] {
         [

@@ -2,6 +2,7 @@
 //! letters, and gives them to the rules for the sizes as if a program had drawn them. No size from here is ever sure.
 //! Provenance: port of `web/page/scan.js` and what it uses, of this repository. The letters are read by a net of our own.
 
+mod around;
 mod arrows;
 mod aslant;
 mod axes;
@@ -18,6 +19,7 @@ pub(crate) mod drawn;
 mod ends;
 mod fit;
 mod floors;
+mod free;
 mod grey;
 mod head;
 mod heavy;
@@ -45,6 +47,7 @@ mod pens;
 mod points;
 mod profile;
 mod rejoined;
+mod rhythm;
 mod round_arrows;
 mod rounds;
 mod second;
@@ -71,6 +74,7 @@ mod tips;
 mod tones;
 mod twofold;
 mod unread;
+mod walks;
 mod walls;
 mod wash;
 mod ways;
@@ -282,8 +286,9 @@ fn traced(
         frame,
     };
     let follow = |ink: &Ink| {
-        let chains = thin::thinned(ink, is_line).chains();
-        let mut found = look.at(ink).lines_of(chains);
+        let thin = thin::thinned(ink, is_line);
+        let mut found = look.at(ink).lines_of(thin.chains());
+        found.dots.extend(thin.alone());
         continued::completed(&mut found, look.at(ink).slip());
         found
     };
@@ -320,6 +325,7 @@ fn traced(
     if let Some(p) = part {
         found.strokes.extend(p.strokes);
         found.bows.extend(p.bows);
+        found.dots.extend(p.dots);
     }
     leader::unweighed(&mut found.strokes, &arrows);
     let places = unread::places(&unread, &found.strokes, &found.bows, &arrows, cap);
@@ -337,8 +343,9 @@ fn traced(
     let slanted = aslant::aslant(&reader, (pic, paper, cap), specked, &arrows, &mut said);
     let unread = unread::not_aslant(places, &unread, &slanted);
     let pens = pens::Pens::of(&found);
-    let mut lines = pens::drawn(&found.strokes, &pens, cap);
-    axes::centered(&mut lines, &found.bows, cap);
+    let is_free = |line: [crate::shapes::Point; 2]| free::is_free(&sight, line);
+    let mut lines = pens::drawn(&found, &is_free, &pens, cap);
+    axes::centered(&mut lines, &found.bows, &is_free, cap);
     walls::walls(&mut lines, cap);
     let mut tips = marks::slashed(&mut lines, &mut found.bows, &mut arrows, &said, ink, cap);
     tips.extend(arrows.iter().map(|a| a.tip));

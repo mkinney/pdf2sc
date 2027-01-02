@@ -44,7 +44,7 @@ In the labels, places are points of 1/72 inch from the top left corner of the pa
 | `hand` | a font that looks like lettering by hand; each seed is another person |
 | `no-table` | a font whose letters the PDF does not name: a person reads the sheet, and a copy of its text is nonsense. In half of the sheets the font itself still has its table |
 | `lines` | letters as strokes or as filled shapes, plain or by hand, and no text; sometimes only the title block is text |
-| `strokes` | each dash of a hidden line or a centre line is a line of its own |
+| `strokes` | each dash of a hidden line or a centre line is a line of its own, and the pattern begins anywhere, in a dash or in a gap |
 | `section` | one view is a section with hatching, and a line with two letters says where it is cut |
 | `detail` | a small place stands beside the views again, larger, and only there with its size |
 | `broken` | a piece of a long view is left out, so some sizes are longer than their lines |
@@ -85,7 +85,7 @@ A trouble that keeps the reader of pictures from finding the lines of real pictu
 | `red-stamp` | thin black edges, blue sizes, and a red stamp that lies over the edges of a view |
 | `zero-edge-seen` | a clean picture of the screen of a sheet as in `zero-edge`. The `0` is not read there, because a hole looks like one: see [zero_edge_seen.rs](../../reader/tests/zero_edge_seen.rs) |
 
-On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`. Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there. Widths of lines, arrows, letters, gaps and the title block differ from seed to seed in every style, also in `tidy`. [PAIRS.md](PAIRS.md) has the sheets that are made twice, with text and with drawn letters ([#492](https://github.com/mkinney/pdf2sc/issues/492)).
+On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`. Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there. Widths of lines, arrows, letters, gaps and the title block differ from seed to seed in every style, also in `tidy`. [PAIRS.md](PAIRS.md) has the sheets that are made twice, with text and with drawn letters ([#492](https://github.com/mkinney/pdf2sc/issues/492)). [dashes.md](dashes.md) says how the lines of a picture are counted, and the edges in a row that come out as a dashed line ([#565](https://github.com/mkinney/pdf2sc/issues/565)).
 
 ## Sheets on which not each shape is a view
 

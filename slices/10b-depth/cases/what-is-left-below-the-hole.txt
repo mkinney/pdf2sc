@@ -1,0 +1,22 @@
+# The 6 goes from the floor of the hole to the back: 22 - 6 = 16 deep.
+scale 2
+projection third
+box 100 196 224 260
+box 260 196 304 260
+box 100 116 224 160
+round 144 236 9
+dashed 260 227 292 227
+dashed 260 245 292 245
+dashed 292 227 292 245
+dashed 135 160 135 128
+dashed 153 160 153 128
+dashed 135 128 153 128
+size length 62 100 196 224 196
+size length 32 100 196 100 260
+size length 22 260 196 304 196
+size diameter 9 at 144 236 9
+size length 6 292 236 304 236
+size length 22 100 236 144 236
+size length 12 144 236 144 260
+= deep 9 16
+= volume 42630

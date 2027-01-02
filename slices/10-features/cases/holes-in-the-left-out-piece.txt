@@ -1,0 +1,22 @@
+# A broken plate shows four holes. 8X and seven spaces of 22: all eight are there.
+scale 2
+projection third
+path 196,200 100,200 100,240 196,240
+path 204,200 300,200 300,240 204,240
+path 196,200 192,210 200,230 196,240 thin
+path 204,200 200,210 208,230 204,240 thin
+box 330 200 340 240
+dashed 330 214 340 214
+dashed 330 226 340 226
+round 126 220 6
+round 170 220 6
+round 230 220 6
+round 274 220 6
+size length 180 100 200 300 200
+size length 20 100 200 100 240
+size length 5 330 200 340 200
+size diameter 6 at 126 220 6 x8 THRU
+size length 13 100 220 126 220
+size length 22 126 220 170 220 x7
+size length 10 126 220 126 240
+= volume 16869

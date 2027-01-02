@@ -1,0 +1,23 @@
+# 20 wide at both ends, 10 and 14 deep, and 12 wide between them: 58 - 10 - 14 = 34 long.
+scale 2
+projection third
+box 100 194 216 266
+chain 90 230 226 230
+dashed 100 210 120 210
+dashed 100 250 120 250
+dashed 120 210 120 250
+dashed 120 218 188 218
+dashed 120 242 188 242
+dashed 188 210 188 250
+dashed 188 210 216 210
+dashed 188 250 216 250
+round 290 230 36
+round 290 230 20
+round 290 230 12
+size diameter 36 at 290 230 36
+size diameter 12 at 290 230 12
+size diameter 20 at 290 230 20
+size length 58 100 194 216 194
+size length 10 100 250 120 250
+size length 14 188 250 216 250
+= volume 47652

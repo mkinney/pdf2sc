@@ -1,0 +1,11 @@
+# Only one corner is drawn round: the three others stay sharp.
+scale 2
+projection third
+path 216,192 100,192 100,260 232,260 232,208
+arc 216 208 16 270 90
+box 260 192 270 260
+size length 66 100 192 232 192
+size length 34 100 192 100 260
+size length 5 260 192 270 192
+size radius 8 at 216 208 16
+= volume 11151

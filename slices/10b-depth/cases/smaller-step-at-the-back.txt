@@ -1,0 +1,19 @@
+# The dashed circle is a round step of 24 behind the plate, 9 long, and no hole. The 10 goes through both.
+scale 2
+projection third
+box 100 160 200 260
+round 150 210 24 dashed
+round 150 210 10
+shape 240,160 260,160 260,186 278,186 278,234 260,234 260,260 240,260
+edge 260 186 260 234
+dashed 240 200 278 200
+dashed 240 220 278 220
+size length 50 100 160 200 160
+size length 50 100 160 100 260
+size length 10 240 160 260 160
+size length 9 260 234 278 234
+size diameter 24 at 150 210 24
+size diameter 10 at 150 210 10 THRU
+size length 25 100 210 150 210
+size length 25 150 210 150 260
+= volume 27579

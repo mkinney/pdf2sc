@@ -1,0 +1,27 @@
+# 5X 14 are the spaces, so there are six holes, the last one at 12 + 70 = 82.
+scale 2
+projection third
+box 100 200 288 240
+box 320 200 330 240
+dashed 320 215 330 215
+dashed 320 225 330 225
+round 124 220 5
+round 152 220 5
+round 180 220 5
+round 208 220 5
+round 236 220 5
+round 264 220 5
+size length 94 100 200 288 200
+size length 20 100 200 100 240
+size length 5 320 200 330 200
+size diameter 5 at 124 220 5 x6 THRU
+size length 12 100 220 124 220
+size length 14 124 220 152 220 x5
+size length 10 124 220 124 240
+= hole 5 y 12 10
+= hole 5 y 26 10
+= hole 5 y 40 10
+= hole 5 y 54 10
+= hole 5 y 68 10
+= hole 5 y 82 10
+= volume 8811

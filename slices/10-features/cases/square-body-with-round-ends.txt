@@ -1,0 +1,20 @@
+# A square of 26 that is 32 long, and a round end at each side: 12 wide and 14 long, 20 wide and 10 long. No circle is a hole.
+scale 2
+projection third
+shape 100,218 128,218 128,204 192,204 192,210 212,210 212,250 192,250 192,256 128,256 128,242 100,242
+edge 128 218 128 242
+edge 192 210 192 250
+chain 90 230 222 230
+box 250 204 302 256
+round 276 230 20
+round 276 230 12 dashed
+thin 100 270 212 270
+size diameter 12 at 276 230 12
+size diameter 20 at 276 230 20
+size length 26 250 204 302 204
+size length 26 302 204 302 256
+size length 14 100 270 128 270
+size length 32 128 270 192 270
+size length 10 192 270 212 270
+= none hole
+= volume 26357

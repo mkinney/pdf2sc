@@ -1,0 +1,16 @@
+# Two circles, and dashes that run aslant to a level one: a cone with a flat floor, 32 to 20 in 18. It is no stepped hole.
+scale 2
+projection third
+round 160 110 56
+round 160 110 32
+round 160 110 20
+box 104 200 216 260
+dashed 128 200 140 236
+dashed 192 200 180 236
+dashed 140 236 180 236
+size diameter 56 at 160 110 56
+size diameter 32 at 160 110 32
+size diameter 20 at 160 110 20
+size length 18 192 200 192 236
+size length 30 216 200 216 260
+= volume 64164

@@ -1,0 +1,12 @@
+# 90 in all and 25 for the first step: nobody says where the second one ends.
+scale 2
+shape 100,194 150,194 150,202 210,202 210,214 280,214 280,246 210,246 210,258 150,258 150,266 100,266
+edge 150 202 150 258
+edge 210 214 210 246
+chain 90 230 290 230
+size diameter 36 at 90 230 36
+size diameter 28 at 180 230 28
+size diameter 16 at 290 230 16
+size length 90 100 280 280 280
+size length 25 100 270 150 270
+= asked

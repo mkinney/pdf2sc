@@ -1,0 +1,20 @@
+# A boss without a hole, 8 high, and each view shows it so.
+scale 2
+projection third
+box 100 160 200 260
+round 150 210 24
+chain 120 210 180 210
+chain 150 180 150 240
+shape 256,160 276,160 276,260 256,260 256,234 240,234 240,186 256,186
+edge 256 186 256 234
+shape 126,140 174,140 174,124 200,124 200,104 100,104 100,124 126,124
+edge 126 124 174 124
+thin 100 150 200 150
+size length 50 100 160 200 160
+size length 50 100 160 100 260
+size length 10 256 160 276 160
+size length 8 240 234 256 234
+size diameter 24 at 150 210 24
+size length 25 100 210 150 210
+size length 25 150 210 150 260
+= check fits

@@ -1,0 +1,17 @@
+# 30 goes from the middle line of the round body to the face of the boss. The body has 22 of it, so the boss stands out 8.
+scale 2
+projection third
+path 194,192 194,160 106,160 106,260 194,260 194,224
+path 194,192 210,192 210,224 194,224
+arc 235.02 208 44.03 158.7 42.6
+chain 150 150 150 270
+round 150 100 44
+path 190.99,84 210,84 210,116 190.99,116
+box 250 160 338 260
+round 294 208 16
+size diameter 44 at 150 100 44
+size length 50 106 160 106 260
+size diameter 16 at 294 208 16
+size length 30 150 224 210 224
+size length 26 294 208 294 260
+= volume 77709

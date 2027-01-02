@@ -1,0 +1,13 @@
+# The same half round bends out of the plate: metal stands there.
+scale 2
+projection third
+path 168,196 100,196 100,260 268,260 268,196 200,196
+arc 184 196 16 180 180
+box 300 180 310 260
+edge 300 196 310 196
+size length 84 100 260 268 260
+size length 32 100 196 100 260
+size length 5 300 180 310 180
+size length 42 100 196 184 196
+size radius 8 at 184 196 16
+= volume 13943

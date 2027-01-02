@@ -1,0 +1,13 @@
+# R18 and R9, 46 apart, and two aslant edges that touch both: no corner, and no size is missing.
+scale 2
+projection third
+arc 150 230 36 78.72 202.56
+arc 242 230 18 281.28 157.44
+edge 157.04 194.7 245.52 212.35
+edge 157.04 265.3 245.52 247.65
+box 310 194 320 266
+size length 46 150 230 242 230
+size radius 18 at 150 230 36
+size radius 9 at 242 230 18
+size length 5 310 194 320 194
+= volume 9510

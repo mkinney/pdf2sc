@@ -1,7 +1,11 @@
-# One pen for all: a chain line and a centre line look alike, and nobody can tell.
+# One pen for all: it lies along a face, outside of the part, and the words at it name a treatment.
 pens 0.7 0.7
 box 100 100 300 220
 dim 100 220 300 220 30 100
-drawn thin 12,3,3,3 90 160 310 160
-which 201 160
-= asked kind 201 160
+drawn edge 12,3,3,3 140 94 260 94
+thin 230 94 250 74
+thin 250 74 262 74
+arrow 230 94 -1 1
+text 288 74 HARDEN
+which 209 94
+= kind 209 94 chain

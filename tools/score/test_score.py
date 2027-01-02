@@ -239,6 +239,14 @@ class Cases(unittest.TestCase):
         self.assertEqual(cases.judged("= name plain", ["name check"]), MARKED)
         self.assertEqual(cases.judged("= name none", ["name plain"]), SILENT)
 
+    def test_a_row_may_name_one_number_or_the_others(self):
+        case = "= row 38 or 22 and 64"
+        self.assertEqual(cases.judged(case, ["name check", "row 38 from the right"]), RIGHT)
+        self.assertEqual(cases.judged(case, ["name check", "row 22 does not fit to 64"]), RIGHT)
+        self.assertEqual(cases.judged(case, ["name check", "row 22 from the left"]), SILENT, "one of the two alone")
+        self.assertEqual(cases.judged(case, ["name check", "row 22 from the left", "row 64 long"]), SILENT, "each in a row of its own")
+        self.assertEqual(cases.judged("= no row 38 or 22 and 64", ["name check", "row 22 does not fit to 64"]), SILENT)
+
     def test_each_case_says_what_it_tries_and_what_is_right(self):
         names = []
         for folder, name, text in cases.found():

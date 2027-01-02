@@ -210,7 +210,7 @@ def judged(text, said):
     want = [line[1:].strip() for line in text.splitlines() if line.startswith("=")]
     if "asked" in want:
         raise ValueError("`= asked` has to say what is open, as in `= asked unit`")
-    rows = " ¦ ".join(s for s in said if s.split()[0] == "row").lower()
+    rows = [s.lower() for s in said if s.split()[0] == "row"]
     states, kinds, right, guesses = ["right, marked" if marks(said) else "right"], {}, [], set()
     for line in want:
         kind, _, words = line.partition(" ")
@@ -220,7 +220,7 @@ def judged(text, said):
             right += questions
             guesses |= its
         elif kind in ("row", "no"):  # slice 12: no mark names a row
-            if (words.removeprefix("row ").lower() in rows) != (kind == "row"):
+            if in_a_row(words.removeprefix("row ").lower(), rows) != (kind == "row"):
                 states.append(STATES[4])
         else:
             kinds[words if kind == "none" else kind] = line
@@ -234,6 +234,11 @@ def judged(text, said):
         else:
             states += of_kind(kind, want, said, guesses)
     return max(states, key=STATES.index)
+
+
+def in_a_row(words, rows):
+    """Does a row have these words? `38 or 22 and 64`: the 38, or both others in one row."""
+    return any(all(word in row for word in one.split(" and ")) for one in words.split(" or ") for row in rows)
 
 
 def found(only=""):

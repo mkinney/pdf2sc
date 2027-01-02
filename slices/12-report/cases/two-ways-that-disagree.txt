@@ -1,4 +1,4 @@
-# 22 from the left, 38 from the right, 64 in all. The row names a number of the three that do not agree.
+# 22 from the left, 38 from the right, 64 in all. The row names the 38, or the two that it does not agree with.
 scale 2
 projection third
 box 100 200 228 256
@@ -13,4 +13,4 @@ size diameter 6 at 144 232 6 THRU
 size length 22 100 232 144 232
 size length 38 144 232 228 232
 size length 12 144 232 144 256
-= row 38
+= row 38 or 22 and 64

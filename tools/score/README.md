@@ -89,7 +89,7 @@ The first line says what it tries. Lines with `=` are the right answer: they com
 | 10 | `hole D AXIS U V`, `volume V`, `limits V UPPER LOWER` in the unit of the sheet. Axes: x to the right, y away, z up in the front view; the place from the lowest corner. The program says `long X Y Z` too, for marks that measure from the far edge |
 | 10b | `deep D through`, `deep D 12`, `volume V` |
 | 11 | `check fits`, `check differs` |
-| 12 | `name check` (or `plain`, `none`), `row WORDS`, `no row WORDS`: these words stand in the report, or do not |
+| 12 | `name check` (or `plain`, `none`), `row WORDS`, `no row WORDS`: these words stand in the report, or do not. `row 38 or 22 and 64`: a row names the 38, or one row names both others |
 
 ### What a mark covers
 

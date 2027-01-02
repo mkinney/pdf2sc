@@ -13,4 +13,4 @@ size diameter 6 at 144 232 6 THRU
 size length 22 100 232 144 232
 size length 38 144 232 228 232
 size length 12 144 232 144 256
-= asked
+= asked hole 6 y ? 12

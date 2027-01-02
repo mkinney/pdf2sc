@@ -1,4 +1,4 @@
 # Two outlines that do not line up: two parts, or a view out of its place.
 box 100 200 220 260
 box 300 90 380 170
-= asked
+= asked parts

@@ -2,4 +2,4 @@
 round 160 230 10
 round 260 230 10
 text 420 100 Ø20
-= asked
+= asked tie Ø20

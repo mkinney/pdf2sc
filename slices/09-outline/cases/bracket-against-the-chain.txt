@@ -13,4 +13,4 @@ size length 34 100 192 100 260
 size length 22 208 216 208 260
 size length 10 244 240 244 260
 size length 20 280 192 320 192
-= asked
+= asked box ? 34 20

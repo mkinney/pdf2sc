@@ -84,10 +84,10 @@ The next steps are in [the decision](decisions/301-slices.md#the-way-there).
 | 6 Places | 35 | 31 | 0 | 4 | 0 | 0 | 9 | not tried |
 | 7 Ties | 37 | 32 | 1 | 3 | 0 | **1** | 0 | not tried |
 | 8 Settle | 41 | 24 | 11 | 6 | 0 | 0 | 0 | 3 |
-| 9 Outline | 48 | 24 | 19 | 4 | 1 | 0 | 7 | 0 |
-| 10 Features | 79 | 34 | 24 | 21 | 0 | 0 | 0 | not tried |
+| 9 Outline | 47 | 24 | 17 | 4 | 0 | **2** | 7 | 0 |
+| 10 Features | 80 | 34 | 25 | 21 | 0 | 0 | 0 | not tried |
 | 10b Depth | 66 | 35 | 10 | 21 | 0 | 0 | 1 | 8 |
-| 11 Check | 31 | 19 | 4 | 5 | 3 | 0 | 0 | not tried |
+| 11 Check | 31 | 19 | 4 | 5 | 2 | **1** | 0 | not tried |
 | 12 Report | 30 | 23 | 4 | 3 | 0 | 0 | 0 | 0 |
 
 - **Slices 1, 5, 6, 9, 10 and 10b** have the cases for [the kinds of lines](https://github.com/mkinney/pdf2sc/issues/658) too, 115 of them. 45 of the 46 in slice 1 that are wrong without a mark are theirs: the program has words for whole, dashed and chain lines, and none for a phantom line, a stitch line, a break, a cutting plane or a line of symmetry. `python3 -I tools/score/kinds.py` counts them by kind.
@@ -111,4 +111,4 @@ By parts gained, real drawings before made-up ones:
 6. **4 Statements**: 4 on made-up sheets
 7. **2 Letters**: 13 on made-up sheets, once drawings with such letters count
 
-What is WRONG without a mark (slices 1, 2, 3, 5 and 7) has to go whatever it gains.
+What is WRONG without a mark (slices 1, 2, 3, 5, 7, 9 and 11) has to go whatever it gains.

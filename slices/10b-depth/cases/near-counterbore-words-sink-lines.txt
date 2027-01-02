@@ -18,4 +18,4 @@ size diameter 14 at 140 240 14 counterbore
 size depth 3 of 5
 size length 20 100 240 140 240
 size length 10 140 240 140 260
-= asked
+= asked deep 14

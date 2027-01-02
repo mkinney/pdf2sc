@@ -14,4 +14,4 @@ size length 14 100 240 128 240
 size length 12 128 230 152 230
 size length 10 128 230 128 250
 size length 15 128 250 128 280
-= asked
+= asked volume

@@ -8,4 +8,4 @@ text 400 360 ENLARGED VIEW
 text 480 250 2X Ø3
 note ENLARGED VIEW
 note 2X Ø3
-= asked
+= asked parts

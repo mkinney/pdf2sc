@@ -10,4 +10,4 @@ size length 65 100 270 220 270
 size length 30 100 200 100 260
 size length 15 220 230 220 260
 size length 20 260 200 300 200
-= asked
+= asked box ? 30 20

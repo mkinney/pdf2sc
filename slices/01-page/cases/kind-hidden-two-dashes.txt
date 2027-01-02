@@ -2,4 +2,4 @@
 box 200 100 215 220
 strokes thin 6,3 200 160 215 160
 which 203 160
-= asked
+= asked kind 203 160

@@ -16,4 +16,4 @@ size diameter 20 at 350 230 30
 size length 20 160 230 220 230
 size length 6 190 221 190 239
 size length 20 100 230 160 230
-= asked
+= asked volume

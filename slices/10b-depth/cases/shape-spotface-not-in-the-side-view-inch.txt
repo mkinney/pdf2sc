@@ -15,4 +15,4 @@ size diameter 0.2 at 200 240 8 THRU
 size diameter 0.4 at 200 240 16 SF
 size length 0.5 160 240 200 240
 size length 0.25 200 240 200 260
-= asked
+= asked deep 10.16

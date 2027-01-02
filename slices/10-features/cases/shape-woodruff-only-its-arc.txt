@@ -7,4 +7,4 @@ round 350 230 30
 chain 90 230 290 230
 size length 60 100 260 280 260
 size diameter 20 at 350 230 30
-= asked
+= asked volume

@@ -1,0 +1,1 @@
+- Circles that a PDF holds as many single strokes are found also when they are large, when they are very small, and when a leader or a hatch ends at them. Two half arcs of a small hole whose ends lie a little over each other are one circle ([#301](https://github.com/mkinney/pdf2sc/issues/301)).

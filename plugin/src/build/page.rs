@@ -182,8 +182,21 @@ pub fn circle(points: &[P]) -> Option<(P, f64)> {
     Some(([x, y], dist([x, y], p)))
 }
 
-/// Arcs of one circle that follow each other are one arc: many programs cut a circle at its seam.
+/// Points, and a share of the radius: two ends that are nearer to each other meet, or lie over each other by as much. The places of a
+/// file are rounded, and on a small round that is some degrees.
+const SEAM: f64 = 0.3;
+const SEAM_SHARE: f64 = 0.2;
+
+/// Arcs of one circle that follow each other are one arc: many programs cut a circle at its seam. One that comes back to where it began
+/// is whole.
 pub fn joined(arcs: &[Arc]) -> Vec<Arc> {
+    let seam = |c: &Arc| (SEAM / c.radius).min(SEAM_SHARE);
+    let closed = |c: &Arc, sweep: f64| if sweep > TAU - seam(c) { TAU } else { sweep };
+    // The halves of a small oval nearly lie on one circle too, so arcs that close one have to fit better than those that go on.
+    let fits = |c: &Arc, d: &Arc| {
+        let off = 0.05 + 0.01 * c.radius;
+        dist(c.centre, d.centre) <= off && near(c.radius, d.radius, off)
+    };
     let mut out = arcs.to_vec();
     let follows = |c: &Arc, d: &Arc| {
         !c.whole()
@@ -191,13 +204,15 @@ pub fn joined(arcs: &[Arc]) -> Vec<Arc> {
             && dist(c.centre, d.centre) <= 0.3
             && near(c.radius, d.radius, 0.1)
             && dist(c.at(c.sweep), d.at(0.0)) < 0.3
-            && c.sweep + d.sweep < TAU + 0.02
+            && c.sweep + d.sweep < TAU + if fits(c, d) { seam(c).max(0.02) } else { 0.02 }
     };
     'again: loop {
         for i in 0..out.len() {
             for k in 0..out.len() {
                 if i != k && follows(&out[i], &out[k]) {
-                    out[i].sweep += out[k].sweep;
+                    let sweep = out[i].sweep + out[k].sweep;
+                    let whole = fits(&out[i], &out[k]);
+                    out[i].sweep = if whole { closed(&out[i], sweep) } else { sweep };
                     out.remove(k);
                     continue 'again;
                 }
@@ -367,3 +382,6 @@ pub fn views_of(
     }
     Ok((views, left))
 }
+
+#[cfg(test)]
+mod tests;

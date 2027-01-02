@@ -22,6 +22,7 @@ use crate::sizes::Read;
 use crate::some_views::{or_the_plate, some_views};
 use crate::texts::asks_for_more;
 use crate::thoughts::large;
+use crate::usual_way::usual_way;
 use crate::words::plain;
 use pdf2sc_plugin::answers::ONE_VIEW;
 use pdf2sc_plugin::build::fine_sides::{LOOSE, STRAIGHT};
@@ -196,7 +197,7 @@ fn or_a_plate(views: &Why, plate: Why) -> Why {
 /// With "Stop and tell me" what the part says about itself is asked here, whichever way it came, and so is a gap that alone stops it.
 pub fn tried(read: Read, typed: Answers, asides: &[Aside]) -> Went {
     if typed.doubt == Doubt::Build {
-        return by_each_way(read, typed, asides);
+        return usual_way(read, &|read| by_each_way(read, typed, asides));
     }
     let go = |read: Read| {
         let (rows, made) = by_each_way(read, typed, asides);

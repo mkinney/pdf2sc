@@ -17,7 +17,9 @@
     "stated": "The title block names one unit, and its scale fits the lines only in the other one. The page believes the words. The library takes no unit from them and asks (#421).",
     "small": "A bar that is thinner on the paper than 0.8 points. The page finds no line for such a size, or the space between two sizes, and so no scale. The library ties it to its line, and is not sure of it: each small number fits so short a line (#78).",
     "crowded": "A crowded sheet on which the page offers a number as fitting at a wrong line: digits of its neighbour are read with it, it fits the round of another number, or two wrong lines agree on a scale. The library asks (#78).",
-    "weak": "The sheet says no scale, at most five sizes and no more than three quarters of them agree on one, and each of these numbers stands near another line as well. Numbers at wrong lines can do that together, and nothing on the sheet is against it. The page offers them as fitting, the library asks (#78)."
+    "bent": "The number stands a little away from the end of its bent line. The page finds no line for it, or takes that of a neighbour. The library follows the line to its end (#419). What the other sizes of the sheet say of the scale follows from that.",
+    "weak": "The sheet says no scale, at most five sizes and no more than three quarters of them agree on one, and each of these numbers stands near another line as well. Numbers at wrong lines can do that together, and nothing on the sheet is against it. The page offers them as fitting, the library asks (#78).",
+    "tongue": "A note in Chinese or German, such as `4 X Ø6.6 完全贯穿` over `⌴ 4 X Ø12.5 ↧ 4`. The page does not know the word and asks about it. The library has it in its table and reads the note as it reads the English one (#495). The size keeps its other doubts."
   },
   "files": {
     "bars/sheets/L-0.4mm-1to1-full.pdf": [
@@ -178,14 +180,46 @@
       {"size":"length 9 at 178,55","what":"others Ø9, not none","why":"round"},
       {"size":"length 9 at 178,55","what":"asks: LengthOrDiameter","why":"round"}
     ],
+    "old-us-sheets/46-changed-set-screw/clean.pdf": [
+      {"size":"length .09 at 297,135","what":"fits false, not null","why":"bent"},
+      {"size":"length .09 at 297,135","what":"a line, the page has none","why":"bent"},
+      {"size":"length .09 at 297,135","what":"does not say NotJoined","why":"bent"},
+      {"size":"a line without a number at 286,145","what":"only the page has it","why":"bent"}
+    ],
+    "old-us-sheets/47-terminal/clean.pdf": [
+      {"size":"the sheet","what":"scale lines, not none","why":"bent"},
+      {"size":"the sheet","what":"perPoint 0.0054481371279327786, not undefined","why":"bent"},
+      {"size":"length .051 at 314,197","what":"fits true, not null","why":"bent"},
+      {"size":"length .051 at 314,197","what":"a line, the page has none","why":"bent"},
+      {"size":"length .051 at 314,197","what":"does not say NotJoined","why":"bent"},
+      {"size":"length .025 at 291,132","what":"fits true, not null","why":"bent"},
+      {"size":"length .063 at 300,191","what":"fits false, not null","why":"bent"},
+      {"size":"length .063 at 300,191","what":"another line","why":"bent"},
+      {"size":"length .063 at 300,191","what":"does not say Near","why":"bent"},
+      {"size":"length .063 at 300,191","what":"does not say AsNear","why":"bent"},
+      {"size":"length 2 at 288,225","what":"only the page has it","why":"bent"},
+      {"size":"diameter Ø.151 at 290,47","what":"fits true, not null","why":"bent"},
+      {"size":"length .171 at 215,67","what":"fits false, not null","why":"bent"},
+      {"size":"diameter Ø.077 at 281,111","what":"fits true, not null","why":"bent"},
+      {"size":"diameter Ø.055 at 282,120","what":"fits false, not null","why":"bent"},
+      {"size":"length .141 at 293,152","what":"fits false, not null","why":"bent"},
+      {"size":"length .406 at 211,174","what":"fits false, not null","why":"bent"}
+    ],
     "old-us-sheets/49-spur-gear/clean.pdf": [
+      {"size":"diameter Ø1.1251 at 240,159","what":"fits false, not null","why":"bent"},
+      {"size":"diameter Ø1.1251 at 240,159","what":"a line, the page has none","why":"bent"},
+      {"size":"diameter Ø1.1251 at 240,159","what":"does not say NotJoined","why":"bent"},
       {"size":"radius R.02 at 269,196","what":"does not say Near","why":"crowd"},
       {"size":"diameter Ø.958 at 241,198","what":"fits true, not null","why":"crowd"},
       {"size":"diameter Ø.958 at 241,198","what":"a line, the page has none","why":"crowd"},
       {"size":"diameter Ø.958 at 241,198","what":"does not say NotJoined","why":"crowd"},
+      {"size":"a line without a number at 251,184","what":"only the page has it","why":"bent"},
       {"size":"a line without a number at 258,183","what":"only the page has it","why":"crowd"}
     ],
     "old-us-sheets/50-double-gear/clean.pdf": [
+      {"size":"diameter Ø.8181 at 379,145","what":"a line, the page has none","why":"bent"},
+      {"size":"diameter Ø.8181 at 379,145","what":"does not say NotJoined","why":"bent"},
+      {"size":"diameter Ø.755 at 332,177","what":"no line, the page has one","why":"bent"},
       {"size":"length .567 at 426,179","what":"others 3 Ø.567, not 3","why":"round"}
     ],
     "plain/seven/a-inch-marks-and-6mm.pdf": [
@@ -282,6 +316,18 @@
     ],
     "sure/sheets/unsaid-1638.pdf": [
       {"size":"length 69 at 150,436","what":"asks: WeakScale","why":"weak"}
+    ],
+    "tongues/both-faces-de.pdf": [
+      {"size":"diameter Ø6,60 at 1111,213","what":"does not say Among","why":"tongue"},
+      {"size":"diameter Ø12.5 at 1107,230","what":"does not say Near","why":"tongue"},
+      {"size":"diameter Ø6,60 at 1097,657","what":"does not say Among","why":"tongue"},
+      {"size":"diameter Ø10.5 at 1093,675","what":"does not say Near","why":"tongue"}
+    ],
+    "tongues/both-faces-zh.pdf": [
+      {"size":"diameter Ø6.6 at 1110,213","what":"does not say Among","why":"tongue"},
+      {"size":"diameter Ø12.5 at 1107,230","what":"does not say Near","why":"tongue"},
+      {"size":"diameter Ø6.6 at 1096,657","what":"does not say Among","why":"tongue"},
+      {"size":"diameter Ø10.5 at 1093,675","what":"does not say Near","why":"tongue"}
     ],
     "unit/bevel-against-lines.pdf": [
       {"size":"angle 37.3° at 452,183","what":"asks: DrawnText, Beside","why":"drawn"}

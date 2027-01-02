@@ -4,6 +4,8 @@
 use super::angles::FanId;
 use super::join::{Candidate, Drawn, Item, Place};
 use super::leaders::Needs;
+use super::nearest::Other;
+use super::stand::Stand;
 use crate::shapes::distance;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -29,6 +31,7 @@ pub struct Got {
     pub place: Place,
     pub score: f64,
     bare: f64,
+    pub stand: Stand,
     off: bool,
     pub next: Option<f64>,
     /// It also stands at a line that it does not fit.
@@ -37,6 +40,8 @@ pub struct Got {
     pub pushed: bool,
     /// Another place that is just as long stands on the same line, and has no number (twin.rs).
     pub twin: bool,
+    /// It stands at the end of a bent line, and this one, which has no number, is as near (nearest.rs).
+    pub near: Option<Other>,
 }
 
 impl Got {
@@ -51,12 +56,20 @@ impl Got {
             },
             score: 0.0,
             bare: 0.0,
+            stand: Stand::plain(0.0),
             off: false,
             next: None,
             moved: false,
             pushed: false,
             twin: false,
+            near: None,
         }
+    }
+
+    /// How well it stands at another place, to be compared with its `score` here, or with `bare` without what a misfit costs.
+    fn second(&self, c: &Self) -> [f64; 2] {
+        let bare = self.stand.against(&c.stand);
+        [bare + c.score - c.bare, bare]
     }
 }
 
@@ -67,6 +80,11 @@ pub type Done = BTreeMap<usize, Got>;
 type Taken = HashMap<Key, Option<usize>>;
 /// Of each item its places with their scores.
 type Ways = BTreeMap<usize, HashMap<Key, f64>>;
+
+/// Is a number clearly not the length of a line? `long`: in points.
+pub fn is_misfit(value: f64, long: f64, per_point: f64) -> bool {
+    (long * per_point - value).abs() > (0.02 * value).max(1.5 * per_point)
+}
 
 /// `before`: the places that are taken already.
 pub fn assign(
@@ -80,8 +98,7 @@ pub fn assign(
         let main = &items[c.item].main;
         let scale = per_point.filter(|_| c.place.turn.is_none());
         scale.zip(main.value).is_some_and(|(scale, value)| {
-            let long = drawn.length_of(main.sort, &c.place) * scale;
-            (long - value).abs() > (0.02 * value).max(1.5 * scale)
+            is_misfit(value, drawn.length_of(main.sort, &c.place), scale)
         })
     };
     let known = |c: &Candidate| per_point.is_some() && items[c.item].main.value.is_some();
@@ -120,11 +137,13 @@ pub fn assign(
                 place: c.place,
                 score: c.score + if off { 1.5 } else { 0.0 },
                 bare: c.score,
+                stand: c.stand,
                 off,
                 next: None,
                 moved: false,
                 pushed: false,
                 twin: false,
+                near: None,
             };
             (c.item, got)
         })
@@ -143,7 +162,8 @@ pub fn assign(
                 // The same two ends found in two ways are no second place.
                 let both = c.place.turn.zip(mine.place.turn);
                 if both.is_none_or(|(a, b)| distance(a.centre, b.centre) > 3.0) {
-                    mine.next.get_or_insert(c.score);
+                    let [next, _] = mine.second(c);
+                    mine.next = Some(mine.next.map_or(next, |n| n.min(next)));
                 }
             }
             Some(_) => {}
@@ -167,7 +187,7 @@ pub fn assign(
         let Some(back) = ways[&other].get(&key(drawn, &a.place)) else {
             continue;
         };
-        let worse = c.score + back - a.score - b.score;
+        let worse = a.second(c)[0] + back - a.score - b.score;
         for i in [*item, other] {
             if let Some(x) = done.get_mut(&i) {
                 let next = x.score + worse;
@@ -214,7 +234,7 @@ fn moved(
             done.get(&o)
                 .is_some_and(|got| !got.off && got.bare < best[&o] + 0.01)
         });
-        let doubt = c.off && !mine.off && (c.bare < mine.bare + 0.25 || next) && !own;
+        let doubt = c.off && !mine.off && (mine.second(c)[1] < mine.bare + 0.25 || next) && !own;
         if doubt && let Some(mine) = done.get_mut(item) {
             mine.moved = true;
         }

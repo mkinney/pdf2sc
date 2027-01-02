@@ -105,6 +105,8 @@ pub enum Doubt {
     OtherZero,
     /// It fits two zeros at different places, or at two pieces of its line.
     TwoZeros,
+    /// It fits a zero only from where its line bends, and the line goes on from there to another place at the part.
+    OnlyBend,
     /// Nothing says the scale, so nothing confirms from which zero it is measured.
     ZeroUnproved,
     /// It does not either, and a line under it says why.
@@ -119,7 +121,8 @@ pub enum Doubt {
     NoScale,
     /// The file names a font that it does not have.
     FontMissing,
-    AsNear,
+    /// Which one, when that is known: then it has no number, and this size stands at the end of a bent line (nearest.rs).
+    AsNear(Option<String>),
     OnlyFits,
     Pushed,
     /// A place beside it is just as long and has no number.
@@ -177,7 +180,7 @@ pub enum Doubt {
     Sign(char, Option<char>),
     /// Two digits of it stand so far apart on the picture that a decimal point can be lost between them.
     LostPoint,
-    /// Its line on the picture ends without arrows, as an edge of the part does.
+    /// Its line ends with nothing there, as an edge of the part does.
     NoArrows,
     /// The file has comments that are not looked at.
     MoreComments,
@@ -344,6 +347,10 @@ impl fmt::Display for Doubt {
                 "Check this: on the picture its {c} is not clear, and can also be {o}."
             ),
             Self::Sign(c, None) => write!(f, "Check this: on the picture its {c} is not clear."),
+            Self::AsNear(Some(t)) => write!(
+                f,
+                "Another dimension line is as near to this number: {t}. It has no number of its own."
+            ),
             Self::Left(t) => write!(f, "In its text also stands {t}, and that is not read."),
             Self::Row(t) => write!(
                 f,

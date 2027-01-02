@@ -139,6 +139,7 @@ STYLES = {
     "wrong-unit": {"about": "the title block names the other unit, left over from its template, and the scale that it names fits the lines only in the right one", "names_unit": "other"},
     "one-pen-strokes": {"about": "one-pen and strokes at once: each dash is a line of its own, in a pen as wide as the edges or nearly so, which draws the sizes too",
                         "strokes": "anywhere", "thin_share": [0.82, 0.9, 1.0, 1.0]},
+    "no-ends": {"about": "dimension lines and leaders with nothing at their ends: no arrow, no slash and no dot", "arrows": "none"},
 }
 
 COLOURED = {"picture": "screen", "dpi": [130, 150, 200], **PAINTED, "colours": True, "arrows": "fill", "thick": (0.5, 0.7), "thin_share": (1.0, 1.0)}

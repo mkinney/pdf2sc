@@ -135,6 +135,28 @@ fn rows_with_limits_keep_their_own_leaders() {
     }
 }
 
+/// Two rows with limits that are two holes, each at its own leader: the count of the upper one is not that of the lower one (#534,
+/// #561). The first leader ends over the middle of its text, and not at an end of the row.
+#[test]
+fn a_count_does_not_go_to_a_hole_with_a_leader_of_its_own() {
+    let more = slanted([200.0, 250.0], 12.0, [330.0, 220.0])
+        + &put("2X \\33012", 10.0, 300.0, 208.5)
+        + &limits("+0.2", "\\0010.1", 338.4, 208.5)
+        + &put("THRU", 10.0, 355.0, 208.5)
+        + &slanted([200.0, 200.0], 22.0, [296.0, 194.0])
+        + &put("\\33022", 10.0, 300.0, 190.5)
+        + &limits("+0.2", "\\0010.1", 320.4, 190.5)
+        + &put("X 6 DEEP", 10.0, 337.0, 190.5)
+        + &round(100.0, 250.0, 12.0);
+    let all = sheet(&more);
+    assert_eq!(one(&all, "Ø12").count, 2, "{all:#?}");
+    let size = one(&all, "Ø22");
+    assert!(size.fits == Some(true) && has(size, 0.2, -0.1), "{size:#?}");
+    assert_eq!((size.count, size.counted), (1, false), "{size:#?}");
+    let asks = |d: &Doubt| matches!(d, Doubt::TimesToo(..));
+    assert!(size.doubts.iter().any(asks), "{size:#?}");
+}
+
 /// A hole over its counterbore, both with limits, is still one callout: its one leader ends at the first row.
 #[test]
 fn a_callout_of_two_rows_with_limits_stays_one() {

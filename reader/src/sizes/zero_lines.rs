@@ -8,12 +8,13 @@ use super::ground::Ground;
 use super::level::is_zero;
 use super::pairs::drawn;
 use super::run::Run;
+use super::zero_slant::{Straight, slant};
 use crate::shapes::{Point, distance};
 
 /// In heights of the letters: how far a line ends from its number, how far beside its middle, and how long it is at least.
 const GAP: f64 = 1.6;
 const BESIDE: f64 = 0.4;
-const LEAST: f64 = 0.8;
+pub const LEAST: f64 = 0.8;
 /// The same for the first dash of the centre line at a 0, and how far on its other dashes are looked for.
 const DASH: f64 = 0.1;
 const DASHES: f64 = 10.0;
@@ -22,7 +23,7 @@ const SHORT: f64 = 0.3;
 /// Points: longer than any sheet.
 const FAR: f64 = 4000.0;
 /// Points: two ends that meet.
-const MEET: f64 = 0.6;
+pub const MEET: f64 = 0.6;
 /// A line steps aside at most so many times.
 const STEPS: usize = 2;
 
@@ -45,6 +46,8 @@ pub struct Stub {
     pub long: f64,
     /// Too short to say by itself that it is such a line.
     pub short: bool,
+    /// The line goes on from here aslant to another place at the part: this is only where it bends.
+    pub bend: bool,
 }
 
 /// An end of a line that points at the middle of a text, the way from there on, and the gap.
@@ -92,7 +95,7 @@ fn ends_at(r: &Run, ground: &Ground, least: f64) -> Vec<End> {
 }
 
 /// Does an arrow end here that lies on a line of this way?
-fn has_arrow(arrows: &Arrows, at: Point, way: Point) -> bool {
+pub fn has_arrow(arrows: &Arrows, at: Point, way: Point) -> bool {
     let tips = arrows.tips.within(around(at, 1.5)).into_iter();
     tips.map(|i| &arrows.all[i])
         .any(|a| cross(a.way, way).abs() < 0.1)
@@ -122,7 +125,7 @@ fn step(ground: &Ground, arrows: &Arrows, at: Point, way: Point) -> Result<Optio
 }
 
 /// The far end of the straight piece that begins here.
-fn reach(ground: &Ground, at: Point, way: Point) -> Option<f64> {
+pub fn reach(ground: &Ground, at: Point, way: Point) -> Option<f64> {
     let parts = drawn(ground, at, way, -0.5, FAR);
     let mut parts = parts.into_iter().filter(|p| p[0] < 1.0 && p[1] > 0.3);
     parts.next().map(|p| p[1])
@@ -152,6 +155,8 @@ pub fn stubs_at(id: usize, r: &Run, ground: &Ground, arrows: &Arrows) -> Vec<Stu
     let text = [area[1 - k], area[3 - k]];
     let (mut from, mut long) = (*at, 0.0);
     let mut out = Vec::new();
+    // No step so far can be an edge of the part.
+    let mut is_own = true;
     for _ in 0..=STEPS {
         let Some(far) = reach(ground, from, *way) else {
             break;
@@ -172,11 +177,35 @@ pub fn stubs_at(id: usize, r: &Run, ground: &Ground, arrows: &Arrows) -> Vec<Stu
             em: r.size,
             long,
             short: long < LEAST * r.size,
+            bend: false,
         });
-        match step(ground, arrows, foot, *way) {
+        let (bend, way) = (foot, *way);
+        let straight = Straight { from, bend, way };
+        match step(ground, arrows, foot, way) {
             Err(()) => return Vec::new(),
-            Ok(None) => break,
+            Ok(None) if !is_own => break,
+            Ok(None) => {
+                let Ok(found) = slant(ground, arrows, &straight, r.size) else {
+                    return Vec::new();
+                };
+                let Some((end, last)) = found.zip(out.last().copied()) else {
+                    break;
+                };
+                out.iter_mut().for_each(|s| s.bend = true);
+                let (a, b) = (foot[1 - k], end.at[1 - k]);
+                long += distance(foot, end.at);
+                out.push(Stub {
+                    at: end.at[k],
+                    piece: [a.min(b), a.max(b)],
+                    long,
+                    short: long < LEAST * r.size,
+                    bend: end.bend,
+                    ..last
+                });
+                break;
+            }
             Ok(Some(next)) => {
+                is_own &= straight.steps_to(ground, next);
                 long += distance(next, foot);
                 from = next;
             }

@@ -291,6 +291,7 @@ reader/src/page_sizes.rs	road
 reader/src/pen.rs	1
 reader/src/picture.rs	1
 reader/src/runs_on.rs	5
+reader/src/scan/around.rs	1
 reader/src/scan/arrows.rs	1
 reader/src/scan/aslant.rs	2
 reader/src/scan/axes.rs	1
@@ -307,6 +308,7 @@ reader/src/scan/drawn.rs	2
 reader/src/scan/ends.rs	1
 reader/src/scan/fit.rs	1
 reader/src/scan/floors.rs	1
+reader/src/scan/free.rs	1
 reader/src/scan/grey.rs	1
 reader/src/scan/head.rs	1
 reader/src/scan/heavy.rs	1
@@ -333,6 +335,7 @@ reader/src/scan/pens.rs	1
 reader/src/scan/points.rs	2
 reader/src/scan/profile.rs	1
 reader/src/scan/rejoined.rs	1
+reader/src/scan/rhythm.rs	1
 reader/src/scan/round_arrows.rs	1
 reader/src/scan/rounds.rs	1
 reader/src/scan/second.rs	2
@@ -357,6 +360,7 @@ reader/src/scan/tips.rs	1
 reader/src/scan/tones.rs	1
 reader/src/scan/twofold.rs	2
 reader/src/scan/unread.rs	2
+reader/src/scan/walks.rs	1
 reader/src/scan/walls.rs	1
 reader/src/scan/wash.rs	1
 reader/src/scan/ways.rs	2
@@ -381,6 +385,8 @@ reader/src/sizes/assign.rs	7
 reader/src/sizes/at_ends.rs	2
 reader/src/sizes/balloons.rs	3
 reader/src/sizes/bare.rs	6
+reader/src/sizes/bare_ends.rs	6
+reader/src/sizes/bends.rs	6
 reader/src/sizes/beside.rs	7
 reader/src/sizes/bits.rs	2
 reader/src/sizes/blocks.rs	3
@@ -428,6 +434,7 @@ reader/src/sizes/inspected.rs	3
 reader/src/sizes/inspection.rs	3
 reader/src/sizes/join.rs	7
 reader/src/sizes/kinds.rs	8
+reader/src/sizes/languages.rs	4
 reader/src/sizes/leaders.rs	6
 reader/src/sizes/left_out.rs	4
 reader/src/sizes/letters.rs	2
@@ -445,12 +452,14 @@ reader/src/sizes/measured_at.rs	3
 reader/src/sizes/mod.rs	road
 reader/src/sizes/named.rs	8
 reader/src/sizes/near.rs	road
+reader/src/sizes/nearest.rs	7
 reader/src/sizes/no_sizes.rs	4
 reader/src/sizes/none.rs	6
 reader/src/sizes/not_clear.rs	4
 reader/src/sizes/not_read.rs	4
 reader/src/sizes/notation.rs	4
 reader/src/sizes/note.rs	4
+reader/src/sizes/note_count.rs	7
 reader/src/sizes/note_places.rs	4
 reader/src/sizes/note_units.rs	4
 reader/src/sizes/notes.rs	3
@@ -497,6 +506,7 @@ reader/src/sizes/sound.rs	4
 reader/src/sizes/speaks.rs	4
 reader/src/sizes/square.rs	2
 reader/src/sizes/stack.rs	3
+reader/src/sizes/stand.rs	7
 reader/src/sizes/stated.rs	8
 reader/src/sizes/statement.rs	4
 reader/src/sizes/stepped.rs	6
@@ -542,6 +552,7 @@ reader/src/sizes/zero_edge.rs	7
 reader/src/sizes/zero_lines.rs	6
 reader/src/sizes/zero_meant.rs	7
 reader/src/sizes/zero_rows.rs	7
+reader/src/sizes/zero_slant.rs	6
 reader/src/sizes/zones.rs	3
 reader/src/stairs.rs	1
 reader/src/strokes.rs	5
@@ -551,6 +562,10 @@ reader/src/views_alone.rs	5
 reader/src/work.rs	1
 reader/tests/asides.rs	4
 reader/tests/balloons.rs	3
+reader/tests/bare_ends.rs	6
+reader/tests/bends.rs	6
+reader/tests/bends_by_chance.rs	7
+reader/tests/bends_straight.rs	7
 reader/tests/bent_at_rim.rs	6
 reader/tests/by_color.rs	5
 reader/tests/callouts.rs	3
@@ -558,8 +573,10 @@ reader/tests/colored_pictures.rs	1
 reader/tests/contradictions.rs	3
 reader/tests/counts.rs	4
 reader/tests/crowded.rs	7
+reader/tests/dashes.rs	1
 reader/tests/dates.rs	3
 reader/tests/drawn_letters.rs	2
+reader/tests/edges.rs	1
 reader/tests/ends.rs	6
 reader/tests/flat_rounds.rs	8
 reader/tests/flat_rounds_named.rs	8
@@ -578,8 +595,11 @@ reader/tests/made_pictures.rs	1
 reader/tests/marks_by_place.rs	4
 reader/tests/no_scale.rs	2
 reader/tests/no_sizes.rs	4
+reader/tests/note_counts.rs	7
+reader/tests/note_one_hole.rs	7
 reader/tests/one_pen.rs	5
 reader/tests/own_letters.rs	2
+reader/tests/own_words.rs	4
 reader/tests/places.rs	6
 reader/tests/refusals.rs	1
 reader/tests/round_ends.rs	6
@@ -616,6 +636,7 @@ reader/tests/zero_edge.rs	7
 reader/tests/zero_edge_meant.rs	7
 reader/tests/zero_edge_not.rs	7
 reader/tests/zero_edge_seen.rs	7
+reader/tests/zero_edge_slant.rs	7
 reader/tests/zero_edge_two.rs	7
 reader/tests/zones.rs	3
 slices/02-letters/src/alike.rs	2

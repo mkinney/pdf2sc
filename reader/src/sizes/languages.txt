@@ -1,0 +1,97 @@
+# The words of other languages in the notes of a drawing (#495). One table: no rule has such a word of its own.
+# NOT NATIVELY REVIEWED: no one who speaks the language from home has looked at these words yet.
+#
+# A line: the word | the same in English, as the rules know it | when | where it was found
+# when:
+#   always      it is this word wherever it stands, also beside words that are not known
+#   count       the same, but only behind a number: 4 BOHRUNGEN
+#   known       only when every other word of its text is known too; a text with one unknown word stays as it is, and is marked
+#   hole        as known, and the text has a Ø and no thread: beside a thread it can be the hole that a screw goes through
+#   angle       as known, and the text has an angle
+#   no angle    as known, and the text has no angle
+# A word with two meanings is left out and stands at the end, with its reason. It gets a mark, as every word that is not here.
+#
+# Sources
+#   CEDICT      CC-CEDICT, mdbg.net, CC BY-SA 3.0. Only the meaning was looked up; no entry is copied.
+#   ZH-..., DE-...  a row of data/glossary in github.com/mkinney/CamCraftLabs (Apache-2.0) at fa44fafd121d. The row names the book
+#               or page; the books themselves were not opened for this table.
+#   IATE n      an entry of iate.europa.eu, as named in the same glossary
+#   #495        the text of the issue, or a comment there
+#   before      it stood in the rules before this table, without a source
+
+[chinese]
+贯穿 | THRU | known | CEDICT; #495
+完全贯穿 | THRU ALL | known | #495; CEDICT for 完全 and 贯穿
+通孔 | THRU | hole | ZH-HOU-2014 PDF p.81; ZH-ZHAN-2019 p.78
+盲孔 | BLIND | known | ZH-HOU-2014 PDF p.97; ZH-WANGSX-2012 p.173
+不通孔 | BLIND | known | ZH-CMES-2013-V2 p.23
+不 | NOT | known | CEDICT
+未 | NOT | known | CEDICT
+深 | DEEP | known | CEDICT
+深度 | DEPTH | known | CEDICT
+孔 | HOLE | known | CEDICT
+钻 | DRILL | known | CEDICT
+钻孔 | DRILL | known | ZH-HUO-2018 p.86
+螺纹 | THREAD | known | ZH-HUO-2018 p.36; CEDICT
+沉孔 | CBORE | no angle | ZH-HOU-2014 PDF p.96; ZH-WANGB-2012 p.9
+埋头孔 | CSK | known | ZH-HOU-2014 PDF p.98; ZH-WANGYL-2011 p.142
+倒角 | CHAMFER | known | ZH-WANGSX-2012 p.60
+半径 | RADIUS | known | CEDICT
+直径 | DIA | known | CEDICT
+典型 | TYP | known | CEDICT
+两侧 | BOTH SIDES | known | CEDICT
+两面 | BOTH SIDES | known | CEDICT
+均匀分布 | EQ SP | known | CEDICT for 均匀 and 分布
+剖面 | SECTION | known | ZH-CHEN-2018 p.13; CEDICT
+剖视图 | SECTION | known | ZH-ZHAN-2019 p.131
+视图 | VIEW | known | ZH-WANGYL-2011 p.7; CEDICT
+比例 | SCALE | known | ZH-WANGYL-2011 p.73; CEDICT
+厚度 | THICKNESS | known | CEDICT
+厚 | THICK | known | CEDICT
+材料 | MATERIAL | known | CEDICT
+公差 | TOLERANCE | known | ZH-HOU-2014 PDF p.13; CEDICT
+
+[german]
+DURCH | THRU | always | before
+TIEF | DEEP | always | before
+TIEFE | DEPTH | known | before
+NICHT | NOT | always | no open source found; it only takes a meaning away, so a hole never goes through by it
+BOHRUNGEN | HOLES | count | before; IATE 807047 for BOHRUNG
+DURCHGANGSLOCH | THRU | hole | DE-HOISCHEN-2014 p.52; DE-BASS-LITELINE PDF p.9
+DURCHGANGSBOHRUNG | THRU | hole | DE-KIEF-2013 p.389; DE-HAW-SPRITZGIESSWERKZEUG p.53
+SACKLOCH | BLIND | known | DE-BASS-LITELINE PDF p.9
+SACKLOCHBOHRUNG | BLIND | known | DE-SCHOENHERR-2002 p.146
+GEWINDE | THREAD | known | DE-JUNK-2022 p.44; IATE 1628893
+ZYLINDERSENKUNG | CBORE | known | DE-BLEXON-SENKUNG section 2
+SENKUNG | CSK | angle | before; DE-TUM-ZEICHNUNG PDF p.23
+FASE | CHAMFER | known | DE-SCHOENHERR-2002 p.4
+TEILKREIS | B.C. | known | DE-FACHKUNDE-2014 p.405; IATE 951646
+ANSICHT | VIEW | known | DE-JUNK-2022 p.137
+SCHNITT | SECTION | known | DE-JUNK-2022 p.137
+MASSSTAB | SCALE | known | DE-JUNK-2022 p.138, there as Maßstab
+WERKSTOFF | MATERIAL | known | WFT-3-2004 p.14
+TOLERANZ | TOLERANCE | known | WFT-3-2004 p.106
+
+[french]
+TROUS | HOLES | count | before
+
+[swedish]
+HÅL | HOLES | count | before
+
+[short]
+EQS | EQ SP | known | #495: equally spaced
+
+[left out]
+沉头孔 | the glossary has it for a counterbore, and it is used for a countersink too
+镗孔 | a bore: an operation, and no hole of its own
+钻头 | a drill as a tool
+铰 | CEDICT has only "scissors" and "to cut" for it, and the books only the tool
+圆角 | a fillet or a rounded corner; its number has its R anyway
+BOHRUNG | both a hole and a bore; the plural behind a number was known before
+KEGELSENKUNG | found only in the help of a CAD program, which is no source here
+DURCHGEHEND | found only in the help of a CAD program, which is no source here
+BEIDSEITIG | no open source found
+GERIEBEN | no open source found
+均布 | no open source found
+攻丝 | no open source found
+螺纹孔 | no open source found

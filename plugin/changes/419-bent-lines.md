@@ -1,0 +1,1 @@
+- Finds the line of a number that stands a little away from the end of its bent line, up to one and a half letter heights, also behind a short level piece and with two rows of numbers ([#419](https://github.com/mkinney/pdf2sc/issues/419)). Before, such a size was "not joined to a line", or stood at the line of its neighbour.

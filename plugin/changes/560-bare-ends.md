@@ -1,0 +1,1 @@
+- Reads sizes whose dimension lines and leaders have nothing at their ends, in a PDF with exact lines, and builds the part ([#560](https://github.com/mkinney/pdf2sc/issues/560)). Each such size is marked "check this", because an edge can look nearly the same.

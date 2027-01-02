@@ -65,7 +65,7 @@ class View(Handwork):
 
     def draw(self):
         s, look = self.s.measure(), self.look
-        seen_from = {"front": "the front", "above": "above"}.get(self.name, f"the {self.name}")
+        seen_from = {"front": "the front", "above": "above", "below": "below"}.get(self.name, f"the {self.name}")
         s.labels["views"].append({**self.label(), "seen_from": seen_from, "box": s.box_down(self.box())})
         if look["filled"]:
             self.paint(look["filled"])
@@ -91,7 +91,7 @@ class View(Handwork):
                 asked = [one for one in asked if one not in its]
         for one in asked:
             if isinstance(one, Long):
-                self.long(one)
+                one.draw(self) if hasattr(one, "draw") else self.long(one)  # a bent line draws itself (bent.py)
                 rows[one.side] = max(rows.get(one.side, -1), one.row)
         s.reaches(*(self.box()[:2], self.box()[2:]))
         ways = {"left": 0, "right": 0}
@@ -180,7 +180,7 @@ class View(Handwork):
         look, level = self.look, one.side in ("below", "above")
         a, b = sorted(self.flat(p)[0 if level else 1] for p in (one.a, one.b))
         takes = self.takes(one, self.words(one)) if level or not (look["words"] == "gap" and look["upright"]) else self.size_of(one)
-        return a, b, b - a - (2 * look["arrow"] if look["arrows"] not in ("slash", "dot") else 0) - (takes + 5)
+        return a, b, b - a - (2 * look["arrow"] if look["arrows"] not in ("slash", "dot", "none") else 0) - (takes + 5)
 
     def long(self, one):
         """A dimension beside the view: two extension lines, a line with arrows, and the number."""
@@ -223,7 +223,7 @@ class View(Handwork):
             else:
                 s.line(*turned(there, at), *turned(there - out * tail, at), thin)
             s.line(*turned(here, at), *turned(here + out * tail, at), thin)
-            if not gap or look["arrows"] in ("slash", "dot"):
+            if not gap or look["arrows"] in ("slash", "dot", "none"):
                 s.line(*turned(a, at), *turned(b, at), thin)
             m = here + out * (tail + 3 + takes / 2)
         for u, angle in ends:

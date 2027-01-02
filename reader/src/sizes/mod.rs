@@ -15,6 +15,8 @@ mod assign;
 mod at_ends;
 mod balloons;
 mod bare;
+mod bare_ends;
+mod bends;
 mod beside;
 mod bits;
 mod blocks;
@@ -62,6 +64,7 @@ mod inspected;
 mod inspection;
 mod join;
 mod kinds;
+mod languages;
 mod leaders;
 mod left_out;
 mod letters;
@@ -78,12 +81,14 @@ mod measure;
 mod measured_at;
 mod named;
 mod near;
+mod nearest;
 mod no_sizes;
 mod none;
 mod not_clear;
 mod not_read;
 mod notation;
 mod note;
+mod note_count;
 mod note_places;
 mod note_units;
 mod notes;
@@ -125,6 +130,7 @@ mod sound;
 mod speaks;
 mod square;
 mod stack;
+mod stand;
 mod stated;
 mod statement;
 mod stepped;
@@ -170,11 +176,11 @@ mod zero_edge;
 mod zero_lines;
 mod zero_meant;
 mod zero_rows;
+mod zero_slant;
 mod zones;
 
 pub use agree::Common;
-pub use areas::IN_TABLE;
-pub use areas::Why;
+pub use areas::{IN_TABLE, Why};
 pub use asides::{Aside, Topic};
 pub use assembly::{Sign, are_several};
 pub use doubt::{Doubt, Taken, Word};
@@ -199,6 +205,7 @@ pub use reading::About;
 pub use round_or_flat::AsDiameter;
 pub use scale::{Scale, State};
 pub use seams::{Places, Statements, Texts, Ties};
+pub use second::Both;
 pub use speaks::{asks_for_shape, asks_in_title, speaks_of_shape};
 pub use statement::{For, Rule};
 pub use title::{Field, Title};
@@ -323,20 +330,6 @@ pub struct Left {
     pub used: bool,
     /// The lines of the title block go around it.
     pub lined: bool,
-}
-
-/// One size of the sheet in both units, as it is written there.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Both {
-    pub mm: String,
-    pub inch: String,
-    /// How far the two numbers are apart, in mm.
-    pub apart: f64,
-    /// What says that the unit that was taken is the main one, and what says the other one.
-    pub by: MainSign,
-    pub against: Vec<MainSign>,
-    /// Some sizes are round in mm only, and others in inches only.
-    pub mixed: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]

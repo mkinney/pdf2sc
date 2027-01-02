@@ -3,7 +3,8 @@
 //! Provenance: port of `readPage` in `web/page/read.js`, of this repository.
 
 use super::areas::{Why, sheet_of};
-use super::arrows::arrows_of;
+use super::arrows::{Arrows, arrows_of};
+use super::bare_ends::bare_ends;
 use super::budget::Budget;
 use super::callouts::callouts;
 use super::doubt::Doubt;
@@ -30,6 +31,7 @@ use super::words_of::conversions;
 use super::works::set_aside;
 use super::{By, Unit, none};
 use crate::Page;
+use crate::shapes::Point;
 use std::collections::HashSet;
 
 pub fn item(runs: &[Run], id: usize, unit: Option<Unit>) -> Option<Item> {
@@ -43,8 +45,18 @@ pub fn take(runs: &[Run], others: &[Option<Why>], unit: Option<Unit>) -> Vec<Ite
 }
 
 /// The texts of the page as they are without the numbers that an inspector put on it (#366).
-fn without_numbers(page: &Page, known: &HashSet<usize>) -> (Vec<Run>, Ground, Vec<Numbered>) {
-    let mut ground = Ground::without(page, known);
+/// `bare`: the ends of dimension lines with nothing there, when they are known.
+fn without_numbers(
+    page: &Page,
+    known: &HashSet<usize>,
+    bare: &[[Point; 2]],
+) -> (Vec<Run>, Ground, Vec<Numbered>) {
+    let fresh = || {
+        let mut ground = Ground::without(page, known);
+        ground.bare.extend(bare);
+        ground
+    };
+    let mut ground = fresh();
     let found = inspection::found(&ground);
     if !found.is_empty() {
         let numbered = inspection::take(&found, &mut ground);
@@ -52,9 +64,34 @@ fn without_numbers(page: &Page, known: &HashSet<usize>) -> (Vec<Run>, Ground, Ve
         if !inspection::is_named(&found, &runs) {
             return (runs, ground, numbered);
         }
-        ground = Ground::without(page, known);
+        ground = fresh();
     }
     (runs_of(&mut ground), ground, Vec::new())
+}
+
+/// The same with the ends of dimension lines that have nothing there (bare_ends.rs), and all arrows. Two numbers with such a line
+/// between them are no limits of one size, so the texts are put together once more when there is one.
+fn with_bare_ends(
+    page: &Page,
+    known: &HashSet<usize>,
+) -> (Vec<Run>, Ground, Vec<Numbered>, Arrows) {
+    let mut all = without_numbers(page, known, &[]);
+    let mut arrows = arrows_of(&all.1);
+    if !page.scanned {
+        let first = bare_ends(&all.1, &all.0, &arrows);
+        if !first.is_empty() {
+            let many = all.1.lines.len();
+            all = without_numbers(page, known, &first);
+            // The arrows name their lines by number: not the same when the circles of an inspection went in one of the two only.
+            if all.1.lines.len() != many {
+                all.1.bare.clear();
+                arrows = arrows_of(&all.1);
+            }
+            all.1.bare = bare_ends(&all.1, &all.0, &arrows);
+            arrows = arrows_of(&all.1);
+        }
+    }
+    (all.0, all.1, all.2, arrows)
 }
 
 /// Step 1 (slice 3): the texts of a page as a person sees them, and which of them belong to the sheet and not to the part.
@@ -62,12 +99,11 @@ fn without_numbers(page: &Page, known: &HashSet<usize>) -> (Vec<Run>, Ground, Ve
 /// for each thread, and only `sizes_of` says that it was reached, so what the steps show before that can be incomplete.
 pub fn texts_of<'a>(page: &'a Page, known: &HashSet<usize>) -> Texts<'a> {
     let budget = Budget::begin();
-    let (mut runs, ground, numbered) = without_numbers(page, known);
+    let (mut runs, ground, numbered, arrows) = with_bare_ends(page, known);
     apart(&mut runs);
     if page.scanned {
         runs.iter_mut().for_each(|r| r.text = spaced(&r.text));
     }
-    let arrows = arrows_of(&ground);
     let unknown = unknown_beside(&ground, &arrows, &runs);
     let tips: Vec<_> = arrows.all.iter().map(|a| a.tip).collect();
     let mut sheet = sheet_of(&ground, &runs, &arrows);

@@ -79,6 +79,8 @@ mod formula;
 mod guessed_unit_tests;
 mod guesses;
 #[cfg(test)]
+mod halves_tests;
+#[cfg(test)]
 mod heard_tests;
 #[cfg(test)]
 mod hole_edges_chance_tests;
@@ -205,6 +207,8 @@ mod texts;
 mod thick;
 mod thick_note;
 mod thoughts;
+#[cfg(test)]
+mod tongues_tests;
 mod tried;
 #[cfg(test)]
 mod tried_tests;

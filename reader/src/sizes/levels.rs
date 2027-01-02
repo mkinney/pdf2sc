@@ -2,6 +2,7 @@
 //! Provenance: port of `linesAt`, `split`, `chained`, `whole`, `arrowed` and `crosses` in `web/page/read-limits.js`, of this
 //! repository.
 
+use super::bare_ends::is_one;
 use super::geometry::{around, box_of, grown};
 use super::ground::Ground;
 use super::run::Run;
@@ -59,7 +60,8 @@ pub fn whole(ground: &Ground, r: &Run, ends: [Point; 2]) -> [Point; 2] {
     })
 }
 
-/// Is there an arrow on the level line a-b: the corner of a filled one, or a short slanted line of an open one or a slash?
+/// Is there an arrow on the level line a-b: the corner of a filled one, or a short slanted line of an open one or a slash? On a sheet
+/// without any, is it a dimension line all the same?
 fn arrowed(ground: &Ground, r: &Run, [a, b]: [Point; 2]) -> bool {
     let area = grown(box_of(&[r.corner(a[0], a[1]), r.corner(b[0], b[1])]), 0.8);
     let on = |[x, y]: Point| (y - a[1]).abs() < 0.8 && x > a[0] - 0.8 && x < b[0] + 0.8;
@@ -77,6 +79,7 @@ fn arrowed(ground: &Ground, r: &Run, [a, b]: [Point; 2]) -> bool {
         || r.lines(ground, area).into_iter().any(|(_, [p, q])| {
             distance(p, q) <= 25.0 && (p[0] - q[0]).abs() > 0.5 && crosses([p, q], [a, b])
         })
+        || is_one(ground, r, [a[0], b[0]], a[1])
 }
 
 /// The nearest first.

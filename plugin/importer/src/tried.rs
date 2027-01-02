@@ -149,7 +149,7 @@ pub fn two(views: &Tried, plate: &Tried) -> Why {
     let with = if views.built.odd.is_some() {
         ", but one line does not fit".into()
     } else {
-        match (its.measured, its.middle) {
+        match (its.measured + its.half, its.middle) {
             (0, _) => ", with what is drawn in the middle".into(),
             (1, _) => ", with 1 size measured".into(),
             (n, _) => format!(", with {n} sizes measured"),

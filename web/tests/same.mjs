@@ -9,12 +9,13 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { readList } from "./list.mjs";
 import { oldReader, pageReader } from "./pdf.mjs";
 import { isProven, truthOf } from "./tip.mjs";
 
 const args = process.argv.slice(2);
 const at = args.indexOf("--list");
-const known = at < 0 ? { files: {} } : JSON.parse(readFileSync(args.splice(at, 2)[1], "utf8"));
+const known = at < 0 ? { files: {} } : readList(args.splice(at, 2)[1]);
 const [dir, ...given] = args;
 const inFolder = (g) => readdirSync(g, { recursive: true }).filter((n) => n.endsWith(".pdf")).sort().map((n) => join(g, n));
 const files = given.flatMap((g) => (statSync(g).isDirectory() ? inFolder(g) : [g]));

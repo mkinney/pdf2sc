@@ -9,7 +9,7 @@ use super::pattern::patterns;
 use super::run::{Run, over};
 use super::scale::State;
 use super::unit::NAMES_ELSEWHERE;
-use super::unit_lean::lean;
+use super::unit_lean::lean_beside_word;
 use super::unit_rule::Heard;
 use super::unit_signs::UnitSigns;
 use super::{Sizes, Unit};
@@ -146,7 +146,7 @@ impl Page {
         }
         let against = signs.spoken(no);
         let is_open = against.is_empty() && signs.spoken(word.unit).is_empty();
-        if is_open && lean(sizes) == Some(no) {
+        if is_open && lean_beside_word(sizes) == Some(no) {
             let name = if no == Unit::Mm { "mm" } else { "inches" };
             return vec![format!("single numbers are written as {name} are")];
         }

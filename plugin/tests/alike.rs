@@ -267,6 +267,19 @@ fn a_hole_that_is_drawn_in_another_size_than_the_one_that_counts_for_it_is_told(
     }
 }
 
+/// Ø5 at one hole, and 2X Ø5 at the next one: the third is one of the two, in whichever order the sizes stand (#534).
+#[test]
+fn a_round_without_a_size_goes_to_the_equal_size_that_counts_for_it() {
+    let [y, r] = [Y + 120.0, 7.5];
+    let counted = round("diameter", 5.0, [X + 360.0, y], r, [0.3, 2.4, 4.5]).words("THRU");
+    let mut d = two_holes(3.0, 5.0, |s| s.words("THRU"), &[counted.times(2)]);
+    d.arcs.push([X + 240.0, y, r, 0.0, TAU]);
+    d.sizes.push(across(80.0, X, X + 240.0, Y + 310.0));
+    built(&d.file(), "(2 times)");
+    d.sizes.swap(6, 7);
+    built(&d.file(), "(2 times)");
+}
+
 /// The other hole has a size of its own, so TYP is not for it.
 #[test]
 fn a_hole_with_its_own_size_is_not_compared_with_another_one() {

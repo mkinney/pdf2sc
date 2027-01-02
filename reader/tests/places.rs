@@ -4,7 +4,7 @@
 mod common;
 
 use common::page::{arc, blank, dim, head, line, one, rect, scaled, text};
-use pdf2sc_reader::sizes::{Doubt, Kind};
+use pdf2sc_reader::sizes::{Doubt, Kind, State};
 use std::f64::consts::{FRAC_PI_4, FRAC_PI_8};
 
 /// `pairs.rs` (`Finder::shared`): two inside dimensions on one line separated by a narrow gap (16 pt = 8 mm at 0.5 mm/pt)
@@ -297,4 +297,39 @@ fn times_or_by_checks_exact_spacing_between_parallel_sides() {
         "3x30 mm parallel sides must ask TimesOrBy: {:?}",
         slot.doubts
     );
+}
+
+/// #369: a closed title-block cell holding `SHEET REV` and `1/2` with no `SCALE` anywhere is a sheet number, not a
+/// scale; the scale comes from the dimension lines (`State::Lines`, `said == None`). When the cell instead holds
+/// `SCALE` and `1/2`, `1/2` stays a stated scale of 1:2 (`ratio == Some([1.0, 2.0])`).
+#[test]
+fn sheet_rev_cell_fraction_is_not_a_scale_unless_cell_says_scale() {
+    let mut sheet_rev = scaled();
+    rect(&mut sheet_rev, 320.0, 260.0, 580.0, 380.0);
+    line(&mut sheet_rev, [320.0, 330.0], [580.0, 330.0]);
+    line(&mut sheet_rev, [460.0, 330.0], [460.0, 380.0]);
+    text(&mut sheet_rev, "TITLE: BRACKET", [330.0, 285.0], 10.0);
+    text(&mut sheet_rev, "MATERIAL: STEEL", [330.0, 305.0], 10.0);
+    text(&mut sheet_rev, "DATE: 2026-01-01", [330.0, 355.0], 10.0);
+    text(&mut sheet_rev, "SHEET REV", [470.0, 350.0], 10.0);
+    text(&mut sheet_rev, "1/2", [470.0, 370.0], 10.0);
+
+    let sizes = sheet_rev.sizes().unwrap();
+    assert_eq!(sizes.scale.state, State::Lines, "{:?}", sizes.scale);
+    assert_eq!(sizes.scale.said, None, "{:?}", sizes.scale);
+
+    let mut with_scale = scaled();
+    rect(&mut with_scale, 320.0, 260.0, 580.0, 380.0);
+    line(&mut with_scale, [320.0, 330.0], [580.0, 330.0]);
+    line(&mut with_scale, [460.0, 330.0], [460.0, 380.0]);
+    text(&mut with_scale, "TITLE: BRACKET", [330.0, 285.0], 10.0);
+    text(&mut with_scale, "MATERIAL: STEEL", [330.0, 305.0], 10.0);
+    text(&mut with_scale, "DATE: 2026-01-01", [330.0, 355.0], 10.0);
+    text(&mut with_scale, "SHEET REV", [470.0, 345.0], 10.0);
+    text(&mut with_scale, "SCALE", [470.0, 358.0], 10.0);
+    text(&mut with_scale, "1/2", [470.0, 371.0], 10.0);
+
+    let sizes = with_scale.sizes().unwrap();
+    assert_eq!(sizes.scale.ratio, Some([1.0, 2.0]), "{:?}", sizes.scale);
+    assert_ne!(sizes.scale.state, State::Lines, "{:?}", sizes.scale);
 }

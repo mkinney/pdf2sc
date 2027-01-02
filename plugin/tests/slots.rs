@@ -6,6 +6,11 @@ mod common;
 
 use common::sheet::{Drawing, Said, across, box_of, down, round};
 use common::{asked, built, told};
+use pdf2sc_plugin::assume::{Taken, assume, take_all};
+use pdf2sc_plugin::build::Stop;
+use pdf2sc_plugin::build::plan::{Which, plan_with};
+use pdf2sc_plugin::file::{File, Kind, read};
+use pdf2sc_plugin::measured::measure;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 /// The upper left corner of the front view, 3 points for a mm.
@@ -183,4 +188,106 @@ fn a_plate_with_round_ends_is_one_too() {
     built(&link(20.0).file(), "a plate of ");
     // Not as it is drawn: the person has to look at it.
     built(&link(30.0).file(), "not ticked: total_height");
+}
+
+/// Forbids to measure on the sheet.
+const WORDS: &str = "DO NOT SCALE DRAWING";
+
+/// A plate of 90 x 55 x 12 mm with a slot that is open at its right edge. It is drawn 10 wide, in the middle of the height, and its
+/// round begins 50 mm from the left. `wide`: the size across it. `words`: whether the sheet forbids to measure.
+fn open_slot(wide: Option<f64>, words: bool) -> File {
+    let (mid, r, c) = (Y + 82.5, 15.0, at(55.0));
+    let mut d = Drawing::new();
+    d.solid.extend([
+        [X, Y, at(90.0), Y],
+        [X, Y + 165.0, at(90.0), Y + 165.0],
+        [X, Y, X, Y + 165.0],
+        [at(90.0), Y, at(90.0), mid - r],
+        [at(90.0), mid + r, at(90.0), Y + 165.0],
+        [c, mid - r, at(90.0), mid - r],
+        [c, mid + r, at(90.0), mid + r],
+    ]);
+    d.arcs.push([c, mid, r, FRAC_PI_2, PI]);
+    d.solid.extend(box_of(480.0, Y, 516.0, Y + 165.0));
+    for y in [mid - r, mid + r] {
+        d.solid.push([480.0, y, 516.0, y]);
+    }
+    d.sizes.extend([
+        across(90.0, X, at(90.0), 310.0),
+        down(55.0, Y, Y + 165.0, 60.0),
+        across(12.0, 480.0, 516.0, 310.0),
+        across(55.0, X, c, 290.0),
+        down(27.5, Y, mid, 80.0),
+    ]);
+    let size = |mm| down(mm, mid - r, mid + r, 420.0);
+    d.sizes.extend(wide.map(size));
+    if words {
+        d.notes.push((WORDS, "other", [300.0, 400.0]));
+    }
+    let mut file = read(d.file().to_string().as_bytes()).ok().unwrap();
+    file.unread = Some(Vec::new());
+    file
+}
+
+/// Whether a size was taken as half of another one, and not measured.
+fn has_half(file: &File) -> bool {
+    let is = |by: Option<&str>| by == Some("half of a printed width");
+    file.dimensions
+        .iter()
+        .any(|d| is(d.read_by.name.as_deref()))
+}
+
+/// What a yes adds: what it is, its value and its sentence.
+type Added = (Kind, f64, String);
+
+/// What a yes to all adds, and what is built then.
+fn with_a_yes(file: &mut File) -> Result<(Vec<Added>, String), Stop> {
+    let all: Vec<Taken> = measure(file, true)?;
+    let one = |t: &Taken| {
+        let d = &file.dimensions[t.size];
+        assert!(d.doubtful);
+        (d.kind, d.value.unwrap(), t.whole.clone())
+    };
+    let all = all.iter().map(one).collect();
+    let (_, why) = take_all(file, true);
+    assert!(why.is_none());
+    let plan = plan_with(file, Which::None)?;
+    // By what they are: a note shifts the places of the sizes behind it.
+    let used = plan.sizes.iter().map(|i| &file.dimensions[*i]);
+    let used: Vec<_> = used.map(|d| (d.kind, d.value)).collect();
+    Ok((all, format!("{:?} {used:?}", plan.will)))
+}
+
+#[test]
+fn the_end_of_an_open_slot_is_half_as_large_as_it_is_wide_whatever_is_said_about_the_scale() {
+    let made = |words: bool| {
+        let mut file = open_slot(Some(10.0), words);
+        // Not without a yes.
+        let why = assume(&mut file, true).err().expect("a question");
+        assert_eq!(why.rule, "a round without a size");
+        let (all, built) = with_a_yes(&mut file).map_err(|s| s.about).expect("a part");
+        (all, built, has_half(&file))
+    };
+    let plain = made(false);
+    assert_eq!(made(true), plain);
+    assert!(plain.2);
+    let [(Kind::Radius, 5.0, whole)] = plain.0.as_slice() else {
+        panic!("{:?}", plain.0);
+    };
+    assert_eq!(
+        whole,
+        "No size was read for this radius, in the front view. Its two sides are 10 mm apart on the drawing and run into it, so half of that was taken: 5 mm."
+    );
+}
+
+#[test]
+fn without_its_width_the_end_is_measured_and_the_words_forbid_it() {
+    let mut file = open_slot(None, false);
+    let (all, _) = with_a_yes(&mut file).map_err(|s| s.about).expect("a part");
+    assert!(all.iter().any(|a| a.0 == Kind::Radius && a.1 == 5.0));
+    assert!(!has_half(&file));
+    let why = with_a_yes(&mut open_slot(None, true)).err();
+    let why = why.expect("a question");
+    assert_eq!(why.rule, "a round without a size");
+    assert!(why.about.contains(WORDS), "{}", why.about);
 }

@@ -1,0 +1,1 @@
+- A drawing that does not name its unit and writes its sizes with one decimal, as `41.0` and `120.0`, is taken in mm and no longer in inches ([#386](https://github.com/mkinney/pdf2sc/issues/386)). The unit is a guess as before, and the report asks for a look at it.

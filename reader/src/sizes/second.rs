@@ -14,10 +14,24 @@ use super::run::{Run, over};
 use super::twice::may_count;
 use super::value::{self, Tolerance};
 use super::words::read_drawn;
-use super::{Both, MainSign, Unit};
+use super::{MainSign, Unit};
 
 patterns! {
     PART = new(r"[.,](\d+)");
+}
+
+/// One size of the sheet in both units, as it is written there.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Both {
+    pub mm: String,
+    pub inch: String,
+    /// How far the two numbers are apart, in mm.
+    pub apart: f64,
+    /// What says that the unit that was taken is the main one, and what says the other one.
+    pub by: MainSign,
+    pub against: Vec<MainSign>,
+    /// Some sizes are round in mm only, and others in inches only.
+    pub mixed: bool,
 }
 
 /// How many digits the text of a size has behind its point.

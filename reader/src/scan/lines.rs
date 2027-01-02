@@ -44,6 +44,20 @@ impl Stroke {
         distance(self.a, self.b)
     }
 
+    /// The place half way between its ends.
+    pub fn half(&self) -> Point {
+        [0, 1].map(|k| (self.a[k] + self.b[k]) / 2.0)
+    }
+
+    /// Its ends, the one that is nearer to this place last.
+    pub fn towards(&self, p: Point) -> [Point; 2] {
+        if distance(self.a, p) < distance(self.b, p) {
+            [self.b, self.a]
+        } else {
+            [self.a, self.b]
+        }
+    }
+
     /// The middle of all its pixels.
     pub fn middle(&self) -> Point {
         self.sums.line().0
@@ -135,6 +149,8 @@ pub struct Sight<'a> {
 pub struct Found {
     pub strokes: Vec<Stroke>,
     pub bows: Vec<Bow>,
+    /// The middles of pieces that are too short for a line: a dot of a centre line is one (rhythm.rs).
+    pub dots: Vec<Point>,
     /// So many pieces were left out, as there were too many.
     pub left: usize,
     /// Among them is all that lies outside of the frame of the sheet.
@@ -287,13 +303,17 @@ impl Sight<'_> {
         absorbed(&mut strokes, &mut bows, slip);
         closed(&mut strokes, &mut bows, self.ink, slip);
         squared(&mut strokes, &mut bows, self);
-        strokes.retain(|s| s.long() > 0.2 * cap);
+        let is_line = |s: &Stroke| s.long() > 0.2 * cap;
+        let short = strokes.iter().filter(|s| !is_line(s));
+        let dots = short.map(Stroke::half).collect();
+        strokes.retain(is_line);
         for s in &mut strokes {
             s.weight = self.weigh_line(s.a, s.b).or(s.weight);
         }
         Found {
             strokes,
             bows,
+            dots,
             left,
             margin: margin.is_some(),
         }

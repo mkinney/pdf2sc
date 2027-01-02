@@ -20,6 +20,7 @@ use super::kinds::{self, Kinds};
 use super::lost::{missed, only_words, outside};
 use super::named::Named;
 use super::note::note;
+use super::note_count::hand_down;
 use super::notes::in_lists;
 use super::order::order;
 use super::own::of_sheet;
@@ -91,6 +92,7 @@ pub fn ties_of(places: Places<'_>) -> Ties<'_> {
         items,
         done,
         head,
+        callouts,
         lines,
     } = join(
         items,
@@ -141,6 +143,8 @@ pub fn ties_of(places: Places<'_>) -> Ties<'_> {
         own: &own,
     };
     beside(&mut items, &stray, &mut seen.sheet.others, &texts);
+    // Only now a count that stands as a text of its own is at its size.
+    hand_down(&mut items, &callouts, unit);
     // A line through a fraction makes all that its text says doubtful, a thread too.
     for item in items.iter_mut().filter(|i| i.run.crossed) {
         let reads = std::iter::once(&mut item.main).chain(&mut item.more);

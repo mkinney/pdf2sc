@@ -94,7 +94,7 @@ pub fn lengths(new: &[Dimension], taken: &[Taken]) -> Value {
     // `whole` goes into the mark of the size: what the lines measure, and what was taken for it. `says`: what the page shows and does
     // not take. The work of the page has no place for the depth of a drill and the angle of its point, each with its thread. After the
     // yes nothing else is missing, and the rules take both themselves, as on a sheet without a list.
-    let item = |(d, t): (&Dimension, &Taken)| json!({"kind": d.kind, "text": d.text, "value": d.value, "points": d.points, "whole": t.whole, "says": of_drill(d)});
+    let item = |(d, t): (&Dimension, &Taken)| json!({"kind": d.kind, "text": d.text, "value": d.value, "points": d.points, "whole": t.whole, "by": d.read_by.name, "says": of_drill(d)});
     out["items"] = json!(new.iter().zip(taken).map(item).collect::<Vec<_>>());
     out
 }

@@ -126,6 +126,8 @@ pub fn mark(size: &Size, kept: &Kept) -> String {
     }
     facts.push(if let Some(tap) = &size.tap {
         format!("on the drawing \"{}\"", tap.note)
+    } else if size.half {
+        format!("half of a width on the drawing, as {text}")
     } else if size.measured {
         format!("measured from the lines of the drawing as {text}")
     } else if size.placed {

@@ -1,7 +1,7 @@
 // The box over the form of step 2 that says what a program has read (#6): the piece of the picture of a scan, how sure the
 // program was, and what else it could be. Original code.
 
-import { fromScan, isLost, MEASURED, NOT_NOW, ofMeasured } from "./judge.js";
+import { fromScan, isLost, isMeasured, NOT_NOW, ofMeasured } from "./judge.js";
 import { doubtOf, pieceOf } from "./scan-page.js";
 import { $, app } from "./work.js";
 
@@ -10,7 +10,7 @@ const who = ({ read_by: { name } }) => (name.startsWith("pdf2sc ") ? "The page" 
 
 function words(old, lost) {
   if (fromScan(old)) return doubtOf(old);
-  if (old.read_by.name === MEASURED) return ofMeasured(old);
+  if (isMeasured(old)) return ofMeasured(old);
   const read = `${who(old)} read ${old.text ?? "no number"} here`;
   if (lost) return `${read} when this work was made.`;
   const sure = old.confidence >= 0.9 ? "quite sure" : old.confidence >= 0.6 ? "fairly sure" : "not sure";

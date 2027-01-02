@@ -1,3 +1,3 @@
 # name | alone | on the sheet | why
-arrow-no-arrows | marked, not at its place | marked, not at its place | 40: Not joined to a line of the drawing.
+arrow-no-arrows | marked | marked, not at its place | 40: Its line has no arrows at its ends. Look whether it is a dimension line.
 arrow-circle-zero | marked, not at its place | marked, not at its place | 40: Not joined to a line of the drawing.

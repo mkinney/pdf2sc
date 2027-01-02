@@ -12,13 +12,12 @@
   "005-turned-inch/closed": {"is": "marked", "why": "as its usual sheet"},
   "005-turned-inch/paper": {"is": "marked", "why": "diameters stand close together, and two are measured from the lines"},
   "plain/circle": {"is": "no part", "issue": 559, "why": "no rule makes an open circle the end of a line"},
-  "plain/no-ends": {"is": "no part", "issue": 560, "why": "a line with nothing at its ends is read in a picture only"},
+  "plain/no-ends": {"is": "marked", "why": "it asks at each size whether its line is a dimension line or an edge: the line has nothing at its ends"},
   "plain/outlines": {"is": "marked", "why": "its letters are outlines, and sizes that were read from them ask to be checked"}
  },
  "looks": {
   "dot": {"issue": 562, "why": "a short size with its number beside the line is not joined"},
   "circle": {"issue": 559, "why": "no rule makes an open circle the end of a line"},
-  "no-ends": {"issue": 560, "why": "a line with nothing at its ends is read in a picture only"},
   "slash": {"issue": 562, "why": "a short size with its number beside the line is not joined"},
   "open": {"issue": 562, "why": "a short size with its number beside the line is not joined"},
   "exact": {"issue": 563, "why": "a short size in a box is not read"}

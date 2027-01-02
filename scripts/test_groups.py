@@ -18,6 +18,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import daily  # noqa: E402
 import daily_plan  # noqa: E402
 import groups  # noqa: E402
+import rust_tests  # noqa: E402
 
 WORKFLOWS = groups.ROOT / ".github/workflows"
 CALLED = "ci.yml", "open.yml", "signs.yml", "rust.yml"
@@ -66,6 +67,8 @@ def test_nothing_is_lost(_):
     for folder in ("plugin/importer/ci", "tests/sheets", "tools/roundtrip"):
         for test in (groups.ROOT / folder).glob("test_*.py"):
             assert f"{folder}/{test.name}" in every or f"{folder}/{test.name}" in others, f"{folder}/{test.name} is run by nothing"
+    for name in rust_tests.APART:
+        assert re.search(rf"cargo test .*--test {name}(?!\S)", every), f"the Rust test {name} is run by nothing"
     for group in LISTED["groups"]:
         for file in re.findall(r"(?:^|\s)((?:plugin|tests|tools|web|scripts|slices)/[\w/.-]+\.(?:py|mjs))", group.get("merge", {}).get("run", "") + "\n" + group.get("daily", {}).get("run", "")):
             assert (groups.ROOT / file).exists(), (group["name"], file)

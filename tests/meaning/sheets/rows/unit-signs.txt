@@ -26,3 +26,16 @@ M6 ¦ 1.250 ¦ .500 | unit inch | marked | RULES 48: a metric thread on an inch 
 1.50" ¦ 3.00" ¦ .75" | unit inch | sure | RULES 49: each size names its unit itself
 1'-6" ¦ 3" | unit inch | sure | shop use: feet and inches, each with its sign
 7 | unit ? | asked | shop use: one whole number says nothing
+41.0 ¦ 146.0 ¦ 17.0 | unit mm | marked | decision 311: many programs write mm with one decimal, so its zero says nothing, and a sheet that says nothing is in mm
+M8 ¦ 41.0 ¦ 120.0 ¦ 12.5 | unit mm | marked | decision 311: a zero as the only decimal says nothing, and the metric thread alone speaks for a unit
+41.0 | unit mm | marked | decision 311: one size alone says nothing
+2.50 | unit mm | marked | decision 311: one size alone says nothing, also with two decimals
+4.00 ¦ 2.50 ¦ 12.5 | unit inch | marked | RULES 47: two sizes with two decimals and a zero at the end are written the inch way
+3/8 ¦ 2.5 ¦ 40 | unit ? | asked | RULES 47: a fraction speaks for inches, a whole number for mm
+METRIC ¦ 41.0 ¦ 146.0 | unit mm | marked | decision 311: a zero as the only decimal is a weak sign against one word alone
+METRIC ¦ 4.0 ¦ 2.0 ¦ 1.5 | unit mm | marked | decision 311: the same on a sheet that can be in inches
+1/4-20 UNC ¦ 4.0 ¦ 2.0 | unit inch | marked | decision 311: a zero as the only decimal says nothing, and the inch thread alone speaks for a unit
+4.00 ¦ 2.0 | unit mm | marked | decision 311: one size with two decimals is too little, and a sheet that says nothing is in mm
+DIMENSIONS ARE IN INCHES ¦ 41.0 ¦ 146.0 | unit inch | sure | decision 311: a unit that is written on the sheet wins
+DIMENSIONS ARE IN INCHES ¦ 40 ¦ 25 ¦ 60 | unit inch | marked | decision 311: what is stated for the sheet wins, with a mark when its numbers plainly look like the other unit
+METRIC ¦ .500 ¦ .250 ¦ 3/8 | unit ? | asked | decision 311: one word alone against the numbers is a question, or a mark

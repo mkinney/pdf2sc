@@ -105,7 +105,7 @@ pub fn holes_above(items: &[Item], i: usize) -> Option<usize> {
     high.filter(|_| is_bolt_circle(&items[i]))
 }
 
-fn is_of_a_hole(item: &Item) -> bool {
+pub fn is_of_a_hole(item: &Item) -> bool {
     // The circle through the middles of holes is none of the rings of one hole, and it asks already.
     item.main.is_plain() && item.main.value.is_some() && !is_bolt_circle(item)
 }

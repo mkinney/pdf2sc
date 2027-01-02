@@ -1,0 +1,62 @@
+{
+  "reasons": {
+    "drawn-letters": "All numbers of this sheet are drawn, as filled shapes or as single strokes. The library reads the letters by their form (#492) and marks each size. The page's rules find no text in this file; the page reads such a sheet as a picture."
+  },
+  "files": {
+    "cadcraft/plain-stroke.pdf": [
+      {"size":"the sheet","what":"unit mm, not null","why":"drawn-letters"},
+      {"size":"the sheet","what":"scale agree, not none","why":"drawn-letters"},
+      {"size":"the sheet","what":"perPoint 0.17638886308842, not undefined","why":"drawn-letters"},
+      {"size":"length 10 at 385,161","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 40 at 362,349","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 15 at 385,419","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 18 at 477,485","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 60 at 595,507","what":"only the library has it","why":"drawn-letters"}
+    ],
+    "drawn-letters/032-slotted-tidy.outlines.pdf": [
+      {"size":"the sheet","what":"unit mm, not null","why":"drawn-letters"},
+      {"size":"the sheet","what":"scale agree, not none","why":"drawn-letters"},
+      {"size":"the sheet","what":"perPoint 0.17639037976152483, not undefined","why":"drawn-letters"},
+      {"size":"diameter Ø12 at 73,43","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 52 at 42,214","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 14 at 676,214","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 26 at 66,288","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 44 at 450,383","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 20 at 155,383","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 10 at 760,383","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 40 at 212,407","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 98 at 376,432","what":"only the library has it","why":"drawn-letters"}
+    ],
+    "unit/letters-as-lines.pdf": [
+      {"size":"the sheet","what":"scale lines, not none","why":"drawn-letters"},
+      {"size":"the sheet","what":"perPoint 0.3527772388125518, not undefined","why":"drawn-letters"},
+      {"size":"length 1 at 703,546","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 60 at 99,250","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 15 at 129,314","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 15 at 191,362","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 70 at 312,362","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 100 at 312,392","what":"only the library has it","why":"drawn-letters"}
+    ],
+    "unit/letters-as-shapes.pdf": [
+      {"size":"the sheet","what":"scale lines, not none","why":"drawn-letters"},
+      {"size":"the sheet","what":"perPoint 0.3527777174738944, not undefined","why":"drawn-letters"},
+      {"size":"diameter Ø59 at 295,122","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 67 at 315,122","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 5225 at 342,122","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 9 at 601,124","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length ?00 at 312,392","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 5?569 at 584,495","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 06559 at 709,495","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 75592?56 at 591,512","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length ?5996 at 709,512","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 9?799??99? at 596,529","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 7?66?79592? at 724,529","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length ?7569 at 584,546","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 0295975?99 at 596,563","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 52?29 at 709,563","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 59?69 at 739,563","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 60 at 99,250","what":"only the library has it","why":"drawn-letters"},
+      {"size":"length 70 at 312,362","what":"only the library has it","why":"drawn-letters"}
+    ]
+  }
+}

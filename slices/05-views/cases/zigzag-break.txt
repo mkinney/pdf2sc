@@ -1,0 +1,6 @@
+# A piece of a long plate is left out between two thin zigzag lines, which are longer than the plate is high: one view.
+path 190,180 100,180 100,250 190,250
+path 210,180 300,180 300,250 210,250
+path 190,173 190,208 184,212 196,218 190,222 190,257 thin
+path 210,173 210,208 204,212 216,218 210,222 210,257 thin
+= view 100 180 300 250 *

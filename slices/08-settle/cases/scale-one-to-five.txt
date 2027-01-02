@@ -1,0 +1,7 @@
+# The paper comes first: 250 mm are drawn 50 mm long, that is 141.73 points.
+text 300 365 SCALE 1:5
+text 300 380 ALL DIMENSIONS IN MM
+dim 100 200 241.73 200 30 250
+dim 241.73 200 241.73 270.87 30 125
+= unit mm
+= scale 0.56693

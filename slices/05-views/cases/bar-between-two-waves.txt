@@ -1,0 +1,6 @@
+# A piece of a long bar is left out, and both ends at the gap are thick waves: one view.
+path 190,200 100,200 100,240 190,240
+path 190,200 186,210 194,220 186,230 190,240
+path 210,200 300,200 300,240 210,240
+path 210,200 206,210 214,220 206,230 210,240
+= view 100 200 300 240 *

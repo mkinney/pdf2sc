@@ -1,0 +1,67 @@
+case	right answer	today
+05-views/bar-between-two-waves	one view over the gap	wrong, marked
+05-views/behind-at-the-far-left	behind, left, front in the row; above	WRONG
+05-views/below-in-first-angle	the upper view is from below	right
+05-views/broken-off-at-one-end	a question or a mark: the end is open	WRONG
+05-views/broken-round-bar	one view over the gap	wrong, marked
+05-views/cut-view-in-first-angle	front and left, one part	right
+05-views/disc-and-its-cut	two views, one part	right
+05-views/holes-in-the-larger-picture-alone	a question or a mark	marked
+05-views/inch-names-no-projection	third angle, with a mark	marked
+05-views/larger-picture-with-its-words	front and right, and no third view	wrong, marked
+05-views/nearly-one-height	a question or a mark	marked
+05-views/parts-put-together	a question or a mark: two bodies	WRONG
+05-views/picture-alone	a question or a mark: no flat view	WRONG
+05-views/right-in-first-angle	the view at the left is from the right	right
+05-views/row-of-four-first	right, front, left, behind; above	WRONG
+05-views/row-of-four-third	left, front, right, behind; above	WRONG
+05-views/strokes-of-symmetry	one view, as large as its edges	asked
+05-views/thick-sign-first-angle	front and left, and the sign is no view	wrong, marked
+05-views/thick-sign-third-angle	front and right, and the sign is no view	wrong, marked
+05-views/two-depths	a question or a mark	marked
+05-views/two-names-two-parts	several parts	WRONG
+05-views/upright-bar-between-two-waves	one view over the gap	wrong, marked
+05-views/zigzag-break	one view over the gap	asked
+06-places/angle-from-a-thin-upright	the angle at the foot of the thin line	right
+06-places/angle-with-little-room	the angle between the two legs	right
+06-places/gap-before-the-helper-line	the length between the two lines	right
+06-places/helper-line-with-a-gap	two lengths, over and under the gap	right
+06-places/length-in-a-picture	the length along the slanted edge	right
+06-places/lengths-from-the-first-hole	one from the edge, two from the first hole	right
+06-places/middle-line-as-helper-line	from the edge to the middle of the hole	right
+06-places/short-radius-line	the round of the arc, with its own middle	right
+06-places/thin-line-across-the-face	the depth of the notch	right
+07-ties/bent-line-to-a-short-line	5 at the short line	asked
+07-ties/bolt-circle-and-hole	Ø40 at the chain circle, Ø4 at a hole	right
+07-ties/dot-takes-no-size	Ø20 at the hole, not at the dot	right
+07-ties/four-corners-one-leader	R8 at the corner with the arrow	right
+07-ties/inch-number-beside-a-small-circle	Ø.500 at the circle	right
+07-ties/leader-over-edge-and-circle	Ø10 at the small circle	right
+07-ties/lengths-from-the-first-hole	12 to the edge, 30 and 65 from the hole	right
+07-ties/level-inch-number-beside-an-upright-line	.750 at the upright line	right
+07-ties/level-number-at-an-upright-line	35 at the upright line, 45 at the level one	right
+07-ties/longer-line-smaller-number	a question or a mark: the numbers break the order of the lines	WRONG
+07-ties/number-beside-a-small-circle	Ø16 at the circle	right
+07-ties/numbers-set-off	65 at the upper line, 90 at the lower one	right
+07-ties/radius-at-one-of-four	R4 at the arc with the arrow	right
+07-ties/short-radius-line	R24 at the arc	right
+07-ties/three-rows	18, 40 and 75, each at its own line	right
+07-ties/width-over-the-front-view	70 at its line between the views	right
+08-settle/arrows-of-the-cut-first	first angle	asked
+08-settle/arrows-of-the-cut-third	third angle	asked
+08-settle/inch-by-a-fraction	inch	marked
+08-settle/inch-by-two-places	inch	marked
+08-settle/inch-projection-not-said	inch; third angle, with a mark	asked
+08-settle/inch-step-says-first	first angle, by the lines	right
+08-settle/inch-two-holes-two-parts	third angle, with a mark	asked
+08-settle/metric-in-a-box	mm	right
+08-settle/mm-by-a-zero-in-front	mm	marked
+08-settle/not-to-scale	mm, and no scale	right
+08-settle/quarter-inch-to-the-foot	inch, 1:48	marked
+08-settle/said-against-the-lines	a question or a mark	right
+08-settle/scale-four-to-one	mm, 4:1	right
+08-settle/scale-one-to-five	mm, 1:5	right
+08-settle/step-behind-says-first	first angle	right
+08-settle/step-behind-says-third	third angle	right
+08-settle/step-below-says-first	first angle	right
+08-settle/step-below-says-third	third angle	right

@@ -1,0 +1,6 @@
+# No note. 3.00 and .50: two places, and no zero in front, as inch sheets write them.
+dim 100 200 244 200 30 3.00
+dim 100 200 160 200 60 1.25
+dim 244 200 244 224 30 .50
+= unit inch
+= scale 48

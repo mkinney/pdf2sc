@@ -1,0 +1,7 @@
+# The same with an inch number.
+round 160 230 16
+thin 144 230 215 230
+arrow 144 230 -1 0
+arrow 176 230 1 0
+text 232 233 Ø.500
+= tie Ø.500 round 160 230 16

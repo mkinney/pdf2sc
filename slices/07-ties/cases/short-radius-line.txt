@@ -1,0 +1,8 @@
+# The radius line is a short piece at the arc. Its number belongs to the arc, whose middle is far from there.
+edge 100 212 160 212
+edge 208 260 208 300
+arc 160 260 48 270 90
+thin 193.94 226.06 185.45 234.55
+arrow 193.94 226.06 1 -1
+text 175 245 R24
+= tie R24 round 160 260 48

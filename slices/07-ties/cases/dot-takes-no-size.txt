@@ -1,0 +1,12 @@
+# GREEN has a line with a dot, and the diameter a line with an arrow: the diameter goes to the hole.
+box 100 200 220 260
+round 190 230 10
+thin 197.1 222.9 250 170
+thin 250 170 270 170
+arrow 197.1 222.9 -1 1
+text 284 173 Ø20
+round 130 230 2
+thin 130 230 130 170
+thin 130 170 150 170
+text 170 173 GREEN
+= tie Ø20 round 190 230 10

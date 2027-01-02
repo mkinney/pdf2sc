@@ -1,0 +1,7 @@
+# NOT TO SCALE: 70 is drawn 100 points long and 25 is drawn 60. No line may be measured.
+text 300 365 SCALE: NOT TO SCALE
+text 300 380 ALL DIMENSIONS IN MM
+dim 100 200 200 200 30 70
+dim 200 200 200 260 30 25
+= unit mm
+= scale ?

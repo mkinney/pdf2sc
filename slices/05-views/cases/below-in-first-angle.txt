@@ -1,0 +1,9 @@
+# First angle: the upper box is the bottom of the part, and the box at the right its left side.
+projection first
+box 100 120 220 160
+box 100 200 220 260
+box 260 200 300 260
+= view 100 120 220 160 below
+= view 100 200 220 260 front
+= view 260 200 300 260 left
+= parts one

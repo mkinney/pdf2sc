@@ -1,0 +1,12 @@
+# No room for the 5: a thin bent line leads from it to its size line.
+thin 100 200 100 235
+thin 110 200 110 235
+thin 75 230 100 230
+thin 100 230 110 230
+thin 110 230 135 230
+arrow 100 230 1 0
+arrow 110 230 -1 0
+thin 105 230 127 262
+thin 127 262 144 262
+text 152 265 5
+= tie 5 100 230 110 230

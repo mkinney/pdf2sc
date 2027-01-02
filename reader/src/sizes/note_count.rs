@@ -8,6 +8,7 @@
 use super::Unit;
 use super::doubt::{Doubt, Taken};
 use super::join::{Item, Leader};
+use super::languages::english;
 use super::letters::{tidy, upper};
 use super::parted::leaders_at;
 use super::pattern::patterns;
@@ -18,7 +19,7 @@ use super::unsaid::{shown, text_of};
 use std::collections::{HashMap, HashSet};
 
 patterns! {
-    THROUGH = any_case(r"\b(?:THRU|THROUGH|DURCH)\b");
+    THROUGH = any_case(r"\b(?:THRU|THROUGH)\b");
     DRILLED = any_case(r"\bDRILL(?:ED)?\b");
     REAMED = any_case(r"\bREAM(?:ED)?\b");
     BORED = any_case(r"\bBORED?\b");
@@ -80,7 +81,7 @@ impl Row {
         Some(Self {
             made: made.into_iter().find(|m| m.0).map(|m| m.1),
             bored: !wider && BORED.is(&text),
-            through: THROUGH.is(&text),
+            through: THROUGH.is(&english(&tidy(&text))),
             wider,
             deep: item.more.iter().any(about_depth),
             only_deep,

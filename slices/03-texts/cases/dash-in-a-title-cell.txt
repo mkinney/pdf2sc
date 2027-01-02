@@ -1,0 +1,11 @@
+# A word and its value in one cell, with a dash between them: no minus and no size.
+box 20 20 580 380 thin
+box 380 308 580 380 thin
+thin 380 326 580 326
+thin 380 344 580 344
+thin 380 362 580 362
+text 480 320 TITLE- BRACKET
+text 480 338 DWG NO- 20655
+text 480 356 SCALE- 2:1
+text 480 374 NO. REQD- 12
+= none with

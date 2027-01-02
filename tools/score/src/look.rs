@@ -5,6 +5,7 @@
 use crate::case::Case;
 use pdf2sc_importer::Want;
 use pdf2sc_importer::score::{End, Made, REFUSED, from_file, from_page, settled};
+use pdf2sc_plugin::build::broken::close_up;
 use pdf2sc_plugin::build::views::NO_PROJECTION;
 use pdf2sc_plugin::file::{Projection, Unit};
 use pdf2sc_plugin::sketches::Sketches;
@@ -28,6 +29,7 @@ fn all(values: &[f64]) -> String {
 
 pub fn look(slice: &str, case: &Case) -> Said {
     match slice {
+        "1" if !case.which.is_empty() => crate::kinds::kinds(case),
         "1" => page(case),
         "3" => texts(case),
         "4" => statements(case),
@@ -281,10 +283,14 @@ fn marks(made: &Made) -> Option<String> {
 }
 
 fn built(case: &Case, tell: &dyn Fn(&Made) -> Vec<String>) -> Said {
-    Ok(match from_file(case.file()?) {
+    let mut file = case.file()?;
+    // The importer does this before it builds, and a view that it closed is a guess (as_drawn.rs).
+    let closed = close_up(&mut file);
+    Ok(match from_file(file) {
         Ok(made) => {
             let mut out = tell(&made);
             out.extend(marks(&made));
+            out.extend(closed.iter().map(|row| format!("marked {row}")));
             out
         }
         Err(why) => vec![format!("asked {}: {}", why.rule, why.about)],
@@ -306,8 +312,19 @@ fn features(made: &Made) -> Vec<String> {
         format!("hole {} {axis} {}", n(h.wide), all(&h.at))
     };
     let volume = format!("volume {}", made.volume.round());
+    let limits = made.sizes.iter().filter_map(limits);
+    let holes = made.holes.iter().map(one);
     let long = format!("long {}", all(&made.long));
-    made.holes.iter().map(one).chain([volume, long]).collect()
+    holes.chain([volume, long]).chain(limits).collect()
+}
+
+/// The size and its limits, when its comment in the design has some.
+fn limits([size, comment]: &[String; 2]) -> Option<String> {
+    let (_, its) = comment.split_once(", tolerance ")?;
+    let is_number = |w: &&str| w.contains(|c: char| c.is_ascii_digit());
+    let its: Vec<&str> = its.split_whitespace().take_while(is_number).collect();
+    let size = size.split(' ').next()?;
+    Some(format!("limits {size} {}", its.join(" ")))
 }
 
 /// Slice 10b: how deep each hole is.

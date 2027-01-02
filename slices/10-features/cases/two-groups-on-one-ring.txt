@@ -1,0 +1,32 @@
+# Three small and three larger holes by turns on one ring: each group has its own spacing.
+scale 2
+projection third
+round 180 230 70
+round 180 230 50 chain
+round 180 180 5
+round 223.3 255 5
+round 136.7 255 5
+round 223.3 205 8
+round 136.7 205 8
+round 180 280 8
+box 290 160 302 300
+dashed 290 175 302 175
+dashed 290 185 302 185
+dashed 290 250 302 250
+dashed 290 260 302 260
+dashed 290 197 302 197
+dashed 290 213 302 213
+dashed 290 272 302 272
+dashed 290 288 302 288
+size diameter 70 at 180 230 70
+size diameter 50 at 180 230 50
+size diameter 5 at 180 180 5 x3 THRU EQ SP
+size diameter 8 at 180 280 8 x3 THRU EQ SP
+size length 6 290 160 302 160
+= hole 5 * 35 60
+= hole 5 * 56.65 22.5
+= hole 5 * 13.35 22.5
+= hole 8 * 56.65 47.5
+= hole 8 * 13.35 47.5
+= hole 8 * 35 10
+= volume 21833

@@ -34,6 +34,8 @@ pub struct Made {
     pub assumed: Vec<String>,
     /// The report: its first line, and each row.
     pub told: Vec<String>,
+    /// The sizes of the design, each with its comment: its limits stand there.
+    pub sizes: Vec<[String; 2]>,
 }
 
 /// So many lines through the part, one beside the other.
@@ -227,6 +229,7 @@ pub(super) fn made(tried: &Tried, report: &Value) -> Made {
         _ if tried.guesses.plate.is_some() => "flat",
         _ => "block",
     };
+    let word = |p: &Value, key: &str| p[key].as_str().unwrap_or_default().to_string();
     let rows = report["items"].as_array().into_iter().flatten();
     let rows = rows.filter_map(|r| r["message"].as_str());
     let first = report["summary"].as_str().into_iter();
@@ -240,6 +243,12 @@ pub(super) fn made(tried: &Tried, report: &Value) -> Made {
         asked: built.params.checks.iter().map(|c| c.row()).collect(),
         assumed: built.assumed.clone(),
         told: first.chain(rows).map(str::to_string).collect(),
+        sizes: built
+            .params
+            .all
+            .iter()
+            .map(|p| [word(p, "expr"), word(p, "comment")])
+            .collect(),
     }
 }
 

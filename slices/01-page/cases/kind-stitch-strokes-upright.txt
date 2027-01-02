@@ -1,0 +1,5 @@
+# A seam that stands, each dash a stroke of its own.
+box 100 100 300 220
+strokes thin 2,2 108 100 108 220
+which 108 161
+= kind 108 161 stitch

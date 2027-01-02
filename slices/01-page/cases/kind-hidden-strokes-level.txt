@@ -1,0 +1,5 @@
+# Each dash is a stroke of its own. Together they are one line.
+box 100 100 300 220
+strokes thin 4,2 100 160 300 160
+which 198 160
+= kind 198 160 hidden

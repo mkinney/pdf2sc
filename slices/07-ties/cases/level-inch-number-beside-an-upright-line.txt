@@ -1,0 +1,8 @@
+# The level number of an inch sheet stands beside its upright line.
+thin 222 200 255 200
+thin 222 254 255 254
+thin 250 200 250 254
+arrow 250 200 0 -1
+arrow 250 254 0 1
+text 267 230 .750
+= tie .750 250 200 250 254

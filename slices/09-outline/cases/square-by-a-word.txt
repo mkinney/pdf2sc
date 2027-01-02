@@ -1,0 +1,8 @@
+# One view. SQUARE at the 22 gives the depth as well.
+scale 2
+projection third
+box 100 200 240 244
+size length 70 100 200 240 200
+size length 22 100 200 100 244 SQUARE
+= kind block
+= box 70 22 22

@@ -25,3 +25,5 @@ SCALE: NONE ¦ 40 | scale none | sure | STANDARDS std-scale-none
 NTS ¦ 40 | scale none | sure | tests/signs/SIGNS.tsv, not-to-scale: NTS is its short form
 SCALE: NTS ¦ 40 | scale none | sure | tests/signs/SIGNS.tsv, not-to-scale
 DO NOT SCALE DRAWING ¦ SCALE 1:2 ¦ 40 | scale 1:2 | sure | shop use: the sentence forbids measuring the paper and names no scale, so the scale stays
+SCALE- 2:1 ¦ 40 | scale 2:1 | sure | shop use: a dash between the word and its value
+SCALE 1:2 ¦ 120 // above NTS ¦ 40 | scale 1:2 | sure | shop use: NTS at one size is for this size alone, and the sheet keeps its scale

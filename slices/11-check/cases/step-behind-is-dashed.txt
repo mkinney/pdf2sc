@@ -1,0 +1,12 @@
+# The high part is at the right, so the step behind it is dashed in the view from the right.
+scale 2
+projection third
+shape 100,230 180,230 180,200 220,200 220,260 100,260
+box 260 200 300 260
+dashed 260 230 300 230
+size length 60 100 260 220 260
+size length 30 220 200 220 260
+size length 20 180 200 220 200
+size length 15 100 230 100 260
+size length 20 260 200 300 200
+= check fits

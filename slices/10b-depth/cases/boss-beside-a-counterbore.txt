@@ -1,0 +1,39 @@
+# Two pairs of circles on a plate of 12. The left pair is a boss, 5 high (full lines), the right one a counterbore, 5 deep (dashes).
+scale 2
+projection third
+box 100 188 240 260
+round 136 224 20
+round 136 224 8
+round 200 224 18
+round 200 224 9
+shape 270,188 294,188 294,260 270,260 270,244 260,244 260,204 270,204
+edge 270 204 270 244
+dashed 260 216 294 216
+dashed 260 232 294 232
+dashed 270 206 280 206
+dashed 270 242 280 242
+dashed 280 206 280 242
+dashed 280 215 294 215
+dashed 280 233 294 233
+shape 116,160 156,160 156,150 240,150 240,126 100,126 100,150 116,150
+edge 116 150 156 150
+dashed 128 160 128 126
+dashed 144 160 144 126
+dashed 182 150 182 140
+dashed 218 150 218 140
+dashed 182 140 218 140
+dashed 191 140 191 126
+dashed 209 140 209 126
+size length 70 100 188 240 188
+size length 36 100 188 100 260
+size length 12 270 188 294 188
+size length 5 260 244 270 244
+size diameter 20 at 136 224 20
+size diameter 8 at 136 224 8 THRU
+size diameter 9 at 200 224 9 THRU
+size diameter 18 at 200 224 18
+size depth 5 of 8
+size length 18 100 224 136 224
+size length 32 136 224 200 224
+size length 18 136 224 136 260
+= volume 29239

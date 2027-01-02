@@ -1,0 +1,20 @@
+# Cut through the middle: two hatched fields, and the white one between them is the bore. One part, and the bore goes through.
+scale 2
+projection third
+round 150 230 44
+round 150 230 20
+box 230 186 262 274
+edge 230 210 262 210
+edge 230 250 262 250
+thin 230 198 242 186
+thin 230 210 254 186
+thin 238 210 262 186
+thin 250 210 262 198
+thin 230 262 242 250
+thin 230 274 254 250
+thin 238 274 262 250
+thin 250 274 262 262
+size diameter 44 at 150 230 44
+size diameter 20 at 150 230 20
+size length 16 230 186 262 186
+= volume 19302

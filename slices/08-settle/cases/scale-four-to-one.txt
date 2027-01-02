@@ -1,0 +1,7 @@
+# A small part drawn large: 12.5 mm are drawn 50 mm long, that is 141.73 points.
+text 300 365 SCALE 4:1
+text 300 380 ALL DIMENSIONS IN MM
+dim 100 200 241.73 200 30 12.5
+dim 241.73 200 241.73 268.03 30 6
+= unit mm
+= scale 11.339

@@ -11,3 +11,8 @@ lost | general.txt | UNLESS OTHERWISE SPECIFIED ¦ 40
 why: ITEM 3 alone on a sheet is no sign of several parts: two such names are (assembly.rs, named).
 repair: none without a decision: the sheet may show only this one part, and one sign marks each size of it (docs/decisions/293-several-parts.md).
 lost | sheets-parts.txt | ITEM 3 ¦ Ø10
+
+== The scale behind a dash
+why: SCALE- 2:1 in one cell is not read as a scale.
+repair: said.rs: SCALE takes a dash behind the word, as it takes a colon.
+lost | scale.txt | SCALE- 2:1 ¦ 40

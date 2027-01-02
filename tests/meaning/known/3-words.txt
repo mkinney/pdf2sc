@@ -156,3 +156,39 @@ asked | mm | 14 ±0.1 <ST>
 why: ∠ 30° is 30°. No value is given.
 repair: measure.rs: SIGN takes ∠ when the number has its degrees. ∠ 0.1 A stays a tolerance frame.
 asked | mm | ∠ 30°
+
+== A count behind a comma
+why: Ø11, 5 HOLES is five holes. The count stays one, with a mark, as at .250 DIA, 4 HOLES above. SLOTS is no word for a count.
+repair: measure.rs: count takes the comma behind a number with its sign, and the word SLOTS.
+marked | mm | Ø11, 5 HOLES ¦ 12 WIDE, 4 SLOTS
+
+== The circle of holes in words
+why: EQL SP ON Ø72 in the row below a count is the circle through the holes. It is only a number among words, as with PCD.
+repair: words.rs: EQL SP ON and EQUALLY SPACED ON in front of a number name the circle.
+marked | mm | 7X Ø5 // below EQL SP ON Ø72
+
+== A word for the work at a diameter
+why: GRIND and TURN say how the face is made. The size is clear, and it has a mark.
+repair: words.rs: GRIND, GROUND and TURN go into the words of the size, as REAM and BORE do.
+marked | mm | GRIND Ø22 ¦ Ø22 GRIND ¦ TURN Ø34
+
+== The thickness of all walls
+why: WALLS 2.5 THK and ALL WALLS .06 are read with a mark, and WALL behind its number without one.
+repair: measure.rs: the word WALLS in front of a number goes into the name of the size.
+marked | mm | WALLS 2.5 THK
+marked | inch | ALL WALLS .06
+
+== A blank among the digits behind the point
+why: 2.062 5 is 2.0625. The size becomes 2.062, and the mark says that a 5 stands there.
+repair: value.rs (decimal): three digits behind the point, a blank and one to three digits are one number, with a doubt.
+marked | mm | 2.062 5
+
+== Feet and inches without the mark for inches
+why: 5'-8 is 68 inches. No value is given, and a question says so.
+repair: value.rs: feet, a dash and inches are one length, with a doubt.
+asked | inch | 5'-8 ¦ 3'-0 ¦ 2'-9 1/2
+
+== A material with its own unit
+why: 6 mm in a note for the material is 6 mm on an inch sheet too. No value is given.
+repair: words.rs: the unit behind the number of a material holds for this number.
+asked | inch | MATERIAL 6 mm RUBBER

@@ -1,0 +1,14 @@
+# The cutting plane in thick even strokes, level over the view.
+projection third
+box 100 200 220 260
+box 100 120 220 160
+strokes edge 8,4 80 230 240 230
+edge 80 230 80 216
+arrow 80 208 0 -1
+edge 240 230 240 216
+arrow 240 208 0 -1
+text 80 240 A
+text 240 240 A
+= view 100 120 220 160 above
+= view 100 200 220 260 front
+= parts one

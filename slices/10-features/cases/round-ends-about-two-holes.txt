@@ -1,0 +1,19 @@
+# Each end is round about its hole: one middle for both, 11 from the side.
+scale 2
+projection third
+edge 122 216 198 216
+edge 198 260 122 260
+arc 198 238 22 270 180
+arc 122 238 22 90 180
+round 122 238 9
+round 198 238 9
+box 250 216 262 260
+dashed 250 229 262 229
+dashed 250 247 262 247
+size length 38 122 238 198 238
+size radius 11 at 198 238 22 x2
+size diameter 9 at 122 238 9 x2 THRU
+size length 6 250 216 262 216
+= hole 9 y 11 11
+= hole 9 y 49 11
+= volume 6533

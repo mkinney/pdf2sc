@@ -1,0 +1,13 @@
+# The same row in first angle: left and right change their places, behind stays at the far end.
+projection first
+box 40 200 80 260
+box 110 200 230 260
+box 260 200 300 260
+box 330 200 450 260
+box 110 300 230 340
+= view 40 200 80 260 right
+= view 110 200 230 260 front
+= view 260 200 300 260 left
+= view 330 200 450 260 behind
+= view 110 300 230 340 above
+= parts one

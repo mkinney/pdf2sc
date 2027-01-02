@@ -1,0 +1,7 @@
+# METRIC in a small box, and nothing else about the unit.
+box 400 340 460 360 thin
+text 430 353 METRIC
+dim 100 200 210 200 30 55
+dim 210 200 210 250 30 25
+= unit mm
+= scale 2

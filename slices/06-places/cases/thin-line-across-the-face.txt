@@ -1,0 +1,8 @@
+# How deep a notch is, shown beside the part: one thin line crosses the face to get there.
+shape 100,200 130,200 130,232 170,232 170,200 240,200 240,270 100,270
+thin 170 232 275 232
+thin 242 200 275 200
+thin 270 200 270 232
+arrow 270 200 0 -1
+arrow 270 232 0 1
+= length 270 200 270 232

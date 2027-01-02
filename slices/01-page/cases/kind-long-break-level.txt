@@ -1,0 +1,7 @@
+# Level, with two zigzags.
+path 140,200 140,80 260,80 260,200
+path 132,200 168,200 171,194 177,206 180,200 220,200 223,194 229,206 232,200 268,200 thin
+which 200 200
+which 174 200
+= kind 200 200 long-break
+= kind 174 200 long-break

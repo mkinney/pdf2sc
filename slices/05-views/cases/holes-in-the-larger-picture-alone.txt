@@ -1,0 +1,11 @@
+# Two holes that only the enlarged view shows. To leave it out without a word loses them.
+projection third
+box 100 200 220 260
+round 400 300 40 thin
+round 385 300 9
+round 415 300 9
+text 400 360 ENLARGED VIEW
+text 480 250 2X Ø3
+note ENLARGED VIEW
+note 2X Ø3
+= asked parts

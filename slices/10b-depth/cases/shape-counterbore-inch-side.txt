@@ -1,0 +1,24 @@
+# The round is in the view from the right. A hole through, its wide end 0.1 deep. The depth is not that of the hole.
+unit inch
+scale 80
+projection third
+box 100 200 120 260
+box 160 200 280 260
+round 200 240 8
+round 200 240 14
+dashed 120 226 112 226
+dashed 120 254 112 254
+dashed 112 226 112 254
+dashed 112 232 100 232
+dashed 112 248 100 248
+size length 1.5 160 200 280 200
+size length 0.75 160 200 160 260
+size length 0.25 100 200 120 200
+size diameter 0.2 at 200 240 8 THRU
+size diameter 0.35 at 200 240 14 counterbore
+size depth 0.1 of 5
+size length 0.5 160 240 200 240
+size length 0.25 200 240 200 260
+= deep 5.08 through
+= deep 8.89 2.54
+= volume 4374

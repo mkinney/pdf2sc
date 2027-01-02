@@ -1,0 +1,20 @@
+# The same boss is 8 high in the view from the right and 12 high in the view from above.
+scale 2
+projection third
+box 100 160 200 260
+round 150 210 24
+chain 120 210 180 210
+chain 150 180 150 240
+shape 256,160 276,160 276,260 256,260 256,234 240,234 240,186 256,186
+edge 256 186 256 234
+shape 126,140 174,140 174,116 200,116 200,96 100,96 100,116 126,116
+edge 126 116 174 116
+thin 100 150 200 150
+size length 50 100 160 200 160
+size length 50 100 160 100 260
+size length 10 256 160 276 160
+size length 8 240 234 256 234
+size diameter 24 at 150 210 24
+size length 25 100 210 150 210
+size length 25 150 210 150 260
+= check differs

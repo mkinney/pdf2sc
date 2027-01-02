@@ -1,0 +1,28 @@
+# A spool with two flanges, 9 and 12 thick. The note at the upper one says THIS FLANGE ONLY: the four holes are 9 deep, and the lower flange stays whole.
+scale 2
+projection third
+shape 110,150 230,150 230,168 196,168 196,226 230,226 230,250 110,250 110,226 144,226 144,168 110,168
+edge 144 168 196 168
+edge 144 226 196 226
+chain 170 140 170 260
+dashed 207 150 207 168
+dashed 221 150 221 168
+dashed 119 150 119 168
+dashed 133 150 133 168
+dashed 163 150 163 168
+dashed 177 150 177 168
+round 170 70 60
+round 170 70 26 dashed
+round 170 70 44 chain
+round 214 70 7
+round 126 70 7
+round 170 26 7
+round 170 114 7
+size diameter 60 at 170 70 60
+size diameter 26 at 170 70 26
+size diameter 44 at 170 70 44
+size diameter 7 at 214 70 7 x4 THIS FLANGE ONLY
+size length 9 230 150 230 168
+size length 12 230 226 230 250
+size length 50 110 150 110 250
+= volume 73388

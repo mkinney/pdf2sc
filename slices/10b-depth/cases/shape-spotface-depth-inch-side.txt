@@ -1,0 +1,24 @@
+# The round is in the view from the right. A flat spot around the hole, 0.03 deep.
+unit inch
+scale 80
+projection third
+box 100 200 120 260
+box 160 200 280 260
+round 200 240 8
+round 200 240 16
+dashed 120 224 117.6 224
+dashed 120 256 117.6 256
+dashed 117.6 224 117.6 256
+dashed 117.6 232 100 232
+dashed 117.6 248 100 248
+size length 1.5 160 200 280 200
+size length 0.75 160 200 160 260
+size length 0.25 100 200 120 200
+size diameter 0.2 at 200 240 8 THRU
+size diameter 0.4 at 200 240 16 SF
+size depth 0.03 of 5
+size length 0.5 160 240 200 240
+size length 0.25 200 240 200 260
+= deep 5.08 through
+= deep 10.16 0.762
+= volume 4434

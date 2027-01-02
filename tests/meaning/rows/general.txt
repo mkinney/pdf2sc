@@ -90,3 +90,6 @@ SKALA 1:2 | mm | scale | scale 1:2 | taken | Swedish
 SCALE: NTS | inch | none | - | ignored | not to scale
 DO NOT SCALE DRAWING | inch | none | - | ignored | a rule, and no scale
 SECTION A-A SCALE 2:1 | mm | scale | scale 2:1 | taken | of one view
+
+# --- the scale in one cell with its word
+SCALE- 2:1 | mm | scale | scale 2:1 | taken | the dash stands between the word and its value

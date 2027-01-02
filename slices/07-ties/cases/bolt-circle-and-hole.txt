@@ -1,0 +1,15 @@
+# A chain circle through three holes: it has one diameter, and the holes have another.
+round 160 230 40 chain
+round 160 190 4
+round 194.6 250 4
+round 125.4 250 4
+thin 188.3 201.7 235 155
+thin 235 155 255 155
+arrow 188.3 201.7 -1 1
+text 269 158 Ø40
+thin 197.4 252.8 240 295
+thin 240 295 260 295
+arrow 197.4 252.8 -1 -1
+text 280 298 3X Ø4
+= tie Ø40 round 160 230 40
+= tie Ø4 round 194.6 250 4

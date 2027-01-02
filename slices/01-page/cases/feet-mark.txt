@@ -1,0 +1,4 @@
+# Five feet and eight inches: the small stroke behind the 5 is not lost, or it is 5 minus 8.
+pdf 0.5 w 20 20 m 60 20 l S
+pdf BT /F1 10 Tf 100 300 Td (5'-8) Tj ET
+= text 100 100 5'-8

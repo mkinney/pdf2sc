@@ -1,0 +1,10 @@
+# The same with a straight line below the number, as sheets have it today: 84, and no fraction.
+thin 150 150 150 184
+thin 250 150 250 184
+thin 150 180 185 180
+thin 215 180 250 180
+arrow 150 180 -1 0
+arrow 250 180 1 0
+text 200 180 84
+thin 194 187 206 187
+= with 84

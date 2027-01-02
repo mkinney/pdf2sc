@@ -1,0 +1,3 @@
+# The same turn by 30 degrees, and a true circle: it stays one.
+pdf q 0.866025 0.5 -0.5 0.866025 300 200 cm 1 w 50 0 m 50 27.614 27.614 50 0 50 c -27.614 50 -50 27.614 -50 0 c -50 -27.614 -27.614 -50 0 -50 c 27.614 -50 50 -27.614 50 0 c S Q
+= round 300 200 50 360 none

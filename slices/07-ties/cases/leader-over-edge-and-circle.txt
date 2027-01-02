@@ -1,0 +1,9 @@
+# The line to the small circle runs over the edge of the plate and over a wide circle.
+box 100 140 260 280
+round 180 210 50
+round 165 215 10
+thin 172.1 207.9 280 100
+thin 280 100 300 100
+arrow 172.1 207.9 -1 1
+text 312 103 Ø10
+= tie Ø10 round 165 215 10

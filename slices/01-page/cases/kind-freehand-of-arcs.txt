@@ -1,0 +1,7 @@
+# The wave is three arcs that go over into each other.
+path 250,100 100,100 100,220 250,220
+arc 265 120 25 126.87 106.26
+arc 235 160 25 -53.13 106.26
+arc 265 200 25 126.87 106.26
+which 240 120
+= kind 240 120 freehand

@@ -1,0 +1,7 @@
+# A letter in a circle that a line leads to: the name of an item, and no size.
+round 200 100 9 thin
+text 200 100 H
+thin 206 106 250 150
+arrow 250 150 1 1
+= text letter H
+= none with

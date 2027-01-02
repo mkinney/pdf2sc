@@ -25,6 +25,8 @@ KNOWN = HERE / "cases.tsv"
 STATES = ("right", "right, marked", "asked", "wrong, marked", "WRONG WITHOUT A MARK")
 # How far a number may be off: points of the page where a case has points, mm where it has a part, and a share of a volume.
 NEAR = {"line": 0.6, "round": 1, "text": 2, "view": 1.5, "length": 2, "tie": 2, "angle": 3, "box": 0.05, "hole": 0.05, "deep": 0.05, "says": 1e-6}
+# The program has one word for the three lines of a size.
+OF_A_SIZE = {"dimension", "extension", "leader"}
 PLACES = {"length": 5, "round": 4, "angle": 3}  # slice 6, and how many words such a line has: a round of slice 1 has more
 HEAD = {"tie": 1, "hole": 1, "deep": 1, "view": 4, "line": 4, "round": 3, "text": 2, "length": 4}  # so many words say which one it is
 SHARE = {"volume": 0.005, "scale": 0.01}
@@ -40,7 +42,7 @@ def number(word):
 def same_word(kind, a, b):
     """`*` in a case: whatever it is."""
     x, y = number(a), number(b)
-    if a == "*" or a == b:
+    if a == "*" or a == b or kind == "kind" and b == "size" and a in OF_A_SIZE:
         return True
     if x is None or y is None:
         return a.lower() == b.lower()
@@ -194,7 +196,8 @@ def of_open(line, said, known):
                 guesses.append((n, {i for i in range(1, len(its) + 1) if words[i - 1:i] in ([], ["?"])}))
     right = [s for s in said if s.startswith("asked") and of_a_tie(s) == (words[0] if kind == "tie" else None)]
     if guesses:
-        return STATES[1] if all(is_marked(said, *guess) for guess in guesses) else STATES[4], right, {n for n, _ in guesses}
+        is_told = volume_is_marked(said, []) if kind == "volume" else all(is_marked(said, *guess) for guess in guesses)
+        return STATES[1] if is_told else STATES[4], right, {n for n, _ in guesses}
     if right or f"{kind} ?" in said:
         return STATES[0], right, set()
     # `hidden` is no line of an answer, only a mark
@@ -207,7 +210,7 @@ def judged(text, said):
     want = [line[1:].strip() for line in text.splitlines() if line.startswith("=")]
     if "asked" in want:
         raise ValueError("`= asked` has to say what is open, as in `= asked unit`")
-    rows = " ¦ ".join(s for s in said if s.split()[0] == "row").lower()
+    rows = [s.lower() for s in said if s.split()[0] == "row"]
     states, kinds, right, guesses = ["right, marked" if marks(said) else "right"], {}, [], set()
     for line in want:
         kind, _, words = line.partition(" ")
@@ -217,7 +220,7 @@ def judged(text, said):
             right += questions
             guesses |= its
         elif kind in ("row", "no"):  # slice 12: no mark names a row
-            if (words.removeprefix("row ").lower() in rows) != (kind == "row"):
+            if in_a_row(words.removeprefix("row ").lower(), rows) != (kind == "row"):
                 states.append(STATES[4])
         else:
             kinds[words if kind == "none" else kind] = line
@@ -231,6 +234,11 @@ def judged(text, said):
         else:
             states += of_kind(kind, want, said, guesses)
     return max(states, key=STATES.index)
+
+
+def in_a_row(words, rows):
+    """Does a row have these words? `38 or 22 and 64`: the 38, or both others in one row."""
+    return any(all(word in row for word in one.split(" and ")) for one in words.split(" or ") for row in rows)
 
 
 def found(only=""):

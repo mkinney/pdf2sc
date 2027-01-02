@@ -1,0 +1,18 @@
+# QUANTITY 4 is how many parts are made, and not how many holes there are.
+scale 2
+projection third
+box 100 200 216 256
+box 260 200 268 256
+round 136 232 5
+dashed 260 227 268 227
+dashed 260 237 268 237
+text 450 350 QUANTITY 4
+note QUANTITY 4
+size length 58 100 200 216 200
+size length 28 100 200 100 256
+size length 4 260 200 268 200
+size diameter 5 at 136 232 5 THRU
+size length 18 100 232 136 232
+size length 12 136 232 136 256
+= hole 5 y 18 12
+= volume 6417

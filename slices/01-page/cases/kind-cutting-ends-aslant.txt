@@ -1,0 +1,14 @@
+# A cutting plane aslant through the part, of which only the two thick ends are drawn.
+box 100 100 300 220
+edge 128 64 136.4 75.2
+edge 263.6 244.8 272 256
+edge 128 64 139.2 55.6
+arrow 145.6 50.8 0.8 -0.6
+edge 272 256 283.2 247.6
+arrow 289.6 242.8 0.8 -0.6
+text 118 64 A
+text 262 260 A
+which 132.2 69.6
+which 267.8 250.4
+= kind 132.2 69.6 cutting
+= kind 267.8 250.4 cutting

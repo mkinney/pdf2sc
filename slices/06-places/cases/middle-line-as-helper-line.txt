@@ -1,0 +1,10 @@
+# The middle line of the hole is a chain line in the part, and a full thin line outside.
+box 100 200 240 270
+round 170 235 12
+chain 170 210 170 270
+thin 170 270 170 305
+thin 100 272 100 305
+thin 100 300 170 300
+arrow 100 300 -1 0
+arrow 170 300 1 0
+= length 100 300 170 300

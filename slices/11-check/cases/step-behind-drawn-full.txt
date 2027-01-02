@@ -1,0 +1,12 @@
+# The same step with a full line: from the right nobody can see it. The line is a slip, or the view is from the left.
+scale 2
+projection third
+shape 100,230 180,230 180,200 220,200 220,260 100,260
+box 260 200 300 260
+edge 260 230 300 230
+size length 60 100 260 220 260
+size length 30 220 200 220 260
+size length 20 180 200 220 200
+size length 15 100 230 100 260
+size length 20 260 200 300 200
+= asked check

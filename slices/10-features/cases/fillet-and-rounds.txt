@@ -1,0 +1,19 @@
+# R10 fills the inner corner, R8 rounds the two ends, and the outer corner is drawn sharp.
+# 20 x (800 + 21.46 - 2 x 13.73)
+scale 2
+projection third
+path 140,240 184,240
+path 200,256 200,260 100,260 100,180 104,180
+edge 120 196 120 220
+arc 104 196 16 270 90
+arc 140 220 20 90 90
+arc 184 256 16 270 90
+box 240 180 280 260
+size length 50 100 260 200 260
+size length 40 100 180 100 260
+size length 10 100 210 120 210
+size length 10 160 240 160 260
+size length 20 240 180 280 180
+size radius 10 at 140 220 20
+size radius 8 at 184 256 16 x2
+= volume 15880

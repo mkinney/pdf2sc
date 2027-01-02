@@ -1,0 +1,11 @@
+# A piece is left out of the picture: the rod is 240 long, and not the 90 that are drawn.
+scale 2
+path 186,214 100,214 100,246 186,246
+path 194,214 280,214 280,246 194,246
+path 186,214 182,222 190,238 186,246 thin
+path 194,214 190,222 198,238 194,246 thin
+chain 90 230 290 230
+size length 240 100 214 280 214
+size diameter 16 at 290 230 16
+= kind turned
+= box 240 16 16

@@ -1,0 +1,23 @@
+# In a cut the bore has full lines and no dashes. The white field ends 15 deep, and below it is hatched metal.
+scale 2
+projection third
+round 150 230 44
+round 150 230 20
+box 230 186 278 274
+path 230,210 260,210 260,250 230,250
+thin 230 198 242 186
+thin 230 210 254 186
+thin 242 210 266 186
+thin 254 210 278 186
+thin 260 228 278 210
+thin 260 240 278 222
+thin 262 250 278 234
+thin 230 262 242 250
+thin 230 274 254 250
+thin 242 274 266 250
+thin 254 274 278 250
+size diameter 44 at 150 230 44
+size diameter 20 at 150 230 20
+size length 24 230 186 278 186
+size length 15 230 250 260 250
+= volume 31780

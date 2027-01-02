@@ -1,0 +1,7 @@
+# The circle on which the middles of some holes lie.
+box 100 100 300 220
+round 240 160 6
+round 160 160 6
+drawn thin 10,2,2,2 200 160 40
+which 239.69 164.99
+= kind 239.69 164.99 centre

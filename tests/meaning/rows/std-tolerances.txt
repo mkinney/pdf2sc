@@ -190,3 +190,6 @@ SCALE: NONE | mm | none | - | ignored | with a colon
 -101 AS SHOWN // below -102 OPPOSITE | inch | none | ? | asked | two parts, in two rows
 SEE MODEL FOR DIMENSIONS NOT SHOWN | mm | none | ? | asked | sizes are missing here
 SEE CAD MODEL 4512 | mm | none | - | ignored | look-alike: the number of a model
+
+# --- the same cut on the other side
+3.5 DEEP BOTH SIDES | mm | size | deep 3.5 | marked | two cuts of 3.5, one on each side

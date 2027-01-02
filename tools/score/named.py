@@ -7,7 +7,7 @@ import re
 # A thing that has no number of its own is named by words. A kind that is neither here nor in SIZED is named by no mark.
 WORDS = {
     "unit": r"\bthe unit\b", "scale": r"\bthe scale\b", "projection": r"\bprojection\b", "parts": r"\bone part\b|\bseveral parts\b",
-    "view": r"\bviews of one part\b", "kind": r"\bflat plate\b", "check": r"\bheld against the sheet\b|\bnot the whole part\b",
+    "view": r"\bviews of one part\b", "kind": r"\bflat plate\b", "check": r"\bheld against the sheet\b|\bnot the whole part\b|\bline that no other view shows\b|\bwithout its hidden lines\b",
     "hidden": r"\bmay be hidden\b"}
 SIZED = {"box", "hole", "deep"}
 SIZE = re.compile(r"(?<!about )(?<![\d.])(Ø|\bR|\bhole of )?(\d+(?:\.\d+)?)(?: (mm\b|in\b(?! [a-z])))?")
@@ -55,6 +55,8 @@ def named(mark, line, long=()):
     everything = set(range(1, len(words) + 1))
     if kind == "tie":
         return everything if mark.startswith(words[0] + ":") else set()
+    if kind == "kind" and len(words) == 3:  # slice 1: what a line is, and not what kind of part
+        return everything if mark == f"the line at {words[0]} {words[1]}" else set()
     if kind in WORDS:
         if re.search(WORDS[kind], mark):
             return everything
@@ -66,4 +68,5 @@ def named(mark, line, long=()):
 
 
 def names_a_size(mark):
-    return bool(sizes(mark) or re.search(WORDS["kind"], mark))
+    """Or a shape that the part lacks: that changes its volume as well."""
+    return bool(sizes(mark) or re.search(WORDS["kind"] + r"|\bthat the part does not have\b", mark))

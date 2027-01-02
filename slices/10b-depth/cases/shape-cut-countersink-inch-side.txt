@@ -1,0 +1,31 @@
+# The front view is cut through a hole with a cone of 82 degrees at its mouth.
+unit inch
+scale 80
+projection third
+box 100 200 120 260
+box 160 200 280 260
+round 200 240 8
+round 200 240 14
+edge 120 226 113.1 232
+edge 120 254 113.1 248
+edge 113.1 232 113.1 248
+edge 113.1 232 100 232
+edge 113.1 248 100 248
+thin 100 206 106 200
+thin 100 214 114 200
+thin 100 222 120 202
+thin 100 230 120 210
+thin 106 232 120 218
+thin 100 254 106 248
+thin 102 260 113.58 248.42
+thin 110 260 117.86 252.14
+size length 1.5 160 200 280 200
+size length 0.75 160 200 160 260
+size length 0.25 100 200 120 200
+size diameter 0.2 at 200 240 8 THRU
+size diameter 0.35 at 200 240 14 countersink, 82°
+size length 0.5 160 240 200 240
+size length 0.25 200 240 200 260
+note SECTION A-A
+= deep 5.08 through
+= volume 4439

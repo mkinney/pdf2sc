@@ -1,0 +1,29 @@
+# The round is in the view from the right, and the front view is cut. .69 is from the far side of the bore.
+unit inch
+scale 80
+projection third
+round 230 230 60
+arc 230 230 24 288.21 323.58
+edge 222.5 207.2 222.5 198.8
+edge 237.5 207.2 237.5 198.8
+edge 222.5 198.8 237.5 198.8
+box 100 170 130 290
+edge 100 198.8 130 198.8
+edge 100 207.2 130 207.2
+edge 100 254 130 254
+thin 100 179 109 170
+thin 100 191 121 170
+thin 104.2 198.8 130 173
+thin 116.2 198.8 130 185
+thin 100 263 109 254
+thin 100 275 121 254
+thin 100 287 130 257
+thin 109 290 130 269
+thin 121 290 130 281
+size diameter 1.5 at 230 230 60
+size diameter 0.6 at 230 230 24 THRU
+size length 0.375 100 170 130 170
+size length 0.1875 222.5 198.8 237.5 198.8
+size length 0.69 230 198.8 230 254
+note SECTION A-A
+= volume 9012

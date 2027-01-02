@@ -1,0 +1,8 @@
+# Above a hidden line, below a seam, as the file says it: the dashes of the seam are as short as its gaps.
+box 100 100 300 220
+drawn thin 6,3 100 140 300 140
+drawn thin 1.5,1.5 100 180 300 180
+which 202 140
+which 199.75 180
+= kind 202 140 hidden
+= kind 199.75 180 stitch

@@ -1,0 +1,13 @@
+# A step along the front upper edge. The view below shows it in full near its lower edge: seen from above.
+scale 2
+box 100 200 220 260
+edge 100 220 220 220
+box 100 300 220 340
+edge 100 328 220 328
+shape 260,200 288,200 288,220 300,220 300,260 260,260
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 10 220 200 220 220
+size length 20 260 260 300 260
+size length 6 288 220 300 220
+= projection first

@@ -27,3 +27,6 @@
 40 ¦ 12.5 ¦ Ra 1.6 ¦ MATERIAL: C45 ¦ HRC 50 | sizes 40 12.5 | sure | all of them together on one sheet
 MATERIAL: ALUMINUM 6061-T6 | sizes - | sure | shop use: a sheet with only this text has no size
 63 RMS | sizes - | sure | RULES 104
+52 ¦ NO. REQD- 12 | sizes 52 | sure | shop use: how many parts to make, with a dash behind the word
+52 ¦ A // behind WAS 32 | sizes 52 | sure | shop use: the list of changes names the old size
+52 ¦ TOLERANCES ±0.4 | sizes 52 | sure | shop use: the value of a general tolerance is no size

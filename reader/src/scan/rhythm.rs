@@ -2,13 +2,14 @@
 //! along one line. The dots of a centre line stand in the gaps. They are too short to be lines, so they come here beside the lines.
 //! Provenance: original code.
 
+use super::around::Around;
 use super::fit::{cross, dot, minus};
 use super::lines::Stroke;
 use crate::shapes::{Point, distance};
 
 /// Heights of a capital: a dash is no longer than this, and no shorter than that.
 pub const DASH: f64 = 7.0;
-const LEAST: f64 = 0.4;
+pub const LEAST: f64 = 0.4;
 /// The gap between two dashes, from and to, when no dot stands in it, and the widest one with dots. A hole that is worn into a line is
 /// smaller: it is no gap.
 const GAP: [f64; 2] = [0.28, 1.4];
@@ -23,7 +24,7 @@ const UNEVEN: [f64; 2] = [0.2, 0.15];
 /// So far beside the line a dash may lie: heights of a capital, and at least so many pixels.
 const BESIDE: [f64; 2] = [0.08, 1.2];
 /// A piece that is shorter than this part of a dash is a dot.
-const SHORT: f64 = 0.4;
+pub const SHORT: f64 = 0.4;
 
 /// The pieces of one dashed line.
 pub struct Row {
@@ -42,6 +43,8 @@ pub type IsFree<'a> = &'a dyn Fn([Point; 2]) -> bool;
 pub struct Pieces<'a> {
     pub strokes: &'a [Stroke],
     pub dots: &'a [Point],
+    /// The same strokes and dots by their places (`around`).
+    pub around: &'a Around,
     pub free: &'a [bool],
     /// The row with small gaps that each stroke is in (pens.rs).
     pub row_at: &'a [usize],
@@ -51,21 +54,21 @@ pub struct Pieces<'a> {
 
 /// A dash: its number, and its ends, the first one nearer to the start of the line.
 #[derive(Clone, Copy)]
-struct Dash {
-    k: usize,
-    ends: [Point; 2],
+pub struct Dash {
+    pub k: usize,
+    pub ends: [Point; 2],
 }
 
 /// Something short between two dashes: how far from the first one, where, and its number when it is a stroke.
 type Short = (f64, Point, Option<usize>);
 
 impl Dash {
-    fn long(&self) -> f64 {
+    pub fn long(&self) -> f64 {
         distance(self.ends[0], self.ends[1])
     }
 }
 
-fn median(all: impl Iterator<Item = f64>) -> f64 {
+pub fn median(all: impl Iterator<Item = f64>) -> f64 {
     let mut all: Vec<f64> = all.collect();
     all.sort_by(f64::total_cmp);
     all.get(all.len() / 2).copied().unwrap_or(0.0)
@@ -79,8 +82,29 @@ fn own_short<'a>(
     move |short| short.2.is_none_or(|k| same(&strokes[k]))
 }
 
+#[cfg(test)]
+thread_local! {
+    /// How many strokes and dots were looked at on the way along rows and into their gaps.
+    pub static STEPS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(test)]
+fn count_steps(n: usize) {
+    STEPS.set(STEPS.get() + n);
+}
+
+/// The strokes and dots by their places, in squares as wide as the widest gap.
+pub fn around(strokes: &[Stroke], dots: &[Point], cap: f64) -> Around {
+    Around::of(strokes, dots, DOTTED * cap)
+}
+
 impl Pieces<'_> {
-    fn is_even(&self, a: f64, usual: f64) -> bool {
+    /// Can a dash be so long?
+    pub fn can_be(&self, long: f64) -> bool {
+        long >= LEAST * self.cap && long <= DASH * self.cap
+    }
+
+    pub fn is_even(&self, a: f64, usual: f64) -> bool {
         (a - usual).abs() < UNEVEN[0] * self.cap + UNEVEN[1] * usual
     }
 
@@ -89,13 +113,17 @@ impl Pieces<'_> {
     }
 
     /// The next dash beyond the end of a row. The line runs from the far end of the row through its near one: with each dash its way
-    /// is better known.
-    fn next(&self, from: Point, end: Point, long: f64) -> Option<Dash> {
+    /// is better known. With it comes the length of the longest piece before it that is too short for a dash, or 0.
+    pub fn next(&self, from: Point, end: Point, long: f64) -> (Option<Dash>, f64) {
+        let around = DOTTED * self.cap + 2.0 * self.beside();
+        let around = self.around.strokes(end, end, around);
+        #[cfg(test)]
+        count_steps(around.len());
         let whole = distance(from, end).max(1e-9);
         let way = minus(end, from).map(|v| v / whole);
         let one = |k: usize| {
             let s = &self.strokes[k];
-            if !self.free[k] || s.long() > DASH * self.cap || s.long() < SHORT * long {
+            if !self.free[k] || s.long() > DASH * self.cap {
                 return None;
             }
             let [p, q] = [s.a, s.b].map(|p| dot(minus(p, end), way));
@@ -110,52 +138,49 @@ impl Pieces<'_> {
             let is_near = gap > GAP[0] * self.cap && gap < DOTTED * self.cap;
             (is_near && ends.iter().all(near)).then_some((gap, Dash { k, ends }))
         };
-        let all = (0..self.strokes.len()).filter_map(one);
-        all.min_by(|a, b| a.0.total_cmp(&b.0)).map(|a| a.1)
+        let all: Vec<(f64, Dash)> = around.into_iter().filter_map(one).collect();
+        let is_short = |d: &Dash| self.strokes[d.k].long() < SHORT * long;
+        let dashes = all.iter().filter(|a| !is_short(&a.1));
+        let next = dashes.min_by(|a, b| a.0.total_cmp(&b.0));
+        let before = |a: &&(f64, Dash)| is_short(&a.1) && next.is_none_or(|n| a.0 <= n.0);
+        let passed = all.iter().filter(before);
+        let passed = passed.map(|a| self.strokes[a.1.k].long());
+        (next.map(|n| n.1), passed.fold(0.0, f64::max))
     }
 
     /// The dots between two places, the nearest one to the first place first.
     fn dots_between(&self, a: Point, b: Point, long: f64) -> Vec<Short> {
+        let beside = 1.5 * self.beside();
+        let [strokes, dots] = [
+            self.around.strokes(a, b, beside),
+            self.around.dots(a, b, beside),
+        ];
+        #[cfg(test)]
+        count_steps(strokes.len() + dots.len());
         let far = distance(a, b).max(1e-9);
         let way = minus(b, a).map(|v| v / far);
         let on = |p: Point| {
             let to = minus(p, a);
             let along = dot(to, way);
-            let is_on = cross(way, to).abs() < 1.5 * self.beside();
+            let is_on = cross(way, to).abs() < beside;
             (is_on && along > 0.0 && along < far).then_some(along)
         };
-        let short = self.strokes.iter().enumerate().filter_map(|(k, s)| {
+        let short = strokes.into_iter().filter_map(|k| {
+            let s = &self.strokes[k];
             let (p, q) = (on(s.a)?, on(s.b)?);
             let middle = [0, 1].map(|i| (s.a[i] + s.b[i]) / 2.0);
             (self.free[k] && s.long() < SHORT * long).then_some(((p + q) / 2.0, middle, Some(k)))
         });
-        let dots = self.dots.iter().filter_map(|p| Some((on(*p)?, *p, None)));
+        let dots = dots.into_iter().map(|k| self.dots[k]);
+        let dots = dots.filter_map(|p| Some((on(p)?, p, None)));
         let mut all: Vec<Short> = short.chain(dots).collect();
         all.sort_by(|a, b| a.0.total_cmp(&b.0));
         all
     }
 
-    /// The dashed line that this stroke is a dash of. None: nothing repeats there. `same`: is a stroke of the same pen? Most of them
-    /// are: one that lies on an edge or on hatching looks heavier than it is.
-    pub fn row(&self, first: usize, same: &dyn Fn(&Stroke) -> bool) -> Option<Row> {
-        let s = &self.strokes[first];
-        let long = s.long();
-        if long < LEAST * self.cap || long > DASH * self.cap {
-            return None;
-        }
-        let ends = [s.a, s.b];
-        let mut row = vec![Dash { k: first, ends }];
-        for _ in 0..2 {
-            while let (Some(a), Some(b)) = (row.first(), row.last())
-                && let Some(next) = self.next(a.ends[0], b.ends[1], long)
-            {
-                row.push(next);
-            }
-            row.reverse();
-            row.iter_mut().for_each(|d| d.ends.reverse());
-        }
-        let at = row.iter().position(|d| d.k == first)?;
-        let mut row = self.even(&row, at)?;
+    /// The dashed line that these dashes are, which `even` gave. None: nothing repeats there. `same`: is a stroke of the same pen? Most
+    /// of them are: one that lies on an edge or on hatching looks heavier than it is.
+    pub fn row(&self, mut row: &[Dash], same: &dyn Fn(&Stroke) -> bool) -> Option<Row> {
         // What goes on from an end in another pen is an edge.
         let own = |d: &Dash| same(&self.strokes[d.k]);
         while let [inner @ .., last] = row
@@ -175,7 +200,7 @@ impl Pieces<'_> {
     }
 
     /// The dashes around this one that are as long as each other, with even gaps. The first and the last one can be cut.
-    fn even<'r>(&self, row: &'r [Dash], at: usize) -> Option<&'r [Dash]> {
+    pub fn even<'r>(&self, row: &'r [Dash], at: usize) -> Option<&'r [Dash]> {
         if row.len() < 2 {
             return None;
         }

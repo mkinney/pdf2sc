@@ -3,8 +3,9 @@
 
 use super::fit::{cross, dot, minus};
 use super::lines::{ALIKE, Found, Stroke};
-use super::rhythm::{DASH, IsFree, Pieces, Row};
+use super::rhythm::{DASH, IsFree, Pieces, Row, around};
 use super::tidy::{level, off};
+use super::walks::Walks;
 use crate::shapes::{Point, distance};
 
 /// The weights of thin and of heavy lines, and where one ends and the other begins.
@@ -209,28 +210,22 @@ pub fn drawn(found: &Found, is_free: IsFree, pens: &Pens, cap: f64) -> Vec<Drawn
     // Each row with the stroke that it was found by, and the number of the row that each stroke is in.
     let mut rows: Vec<(usize, Row)> = Vec::new();
     let mut row_at = vec![0; strokes.len()];
-    let look = |free: &[bool], row_at: &[usize], i: usize, by_rhythm: bool| {
-        let all = Pieces {
-            strokes,
-            dots: &found.dots,
-            free,
-            row_at,
-            is_free,
-            cap,
-        };
-        let width = pens.width(strokes[i].weight);
-        let same = |o: &Stroke| o.weight.is_none() || pens.width(o.weight) == width;
-        if by_rhythm {
-            all.row(i, &same)
-        } else {
-            even_row(&all, i, pens)
-        }
-    };
+    let (dots, mut walks) = (&found.dots[..], Walks::of(strokes.len()));
+    let around = around(strokes, dots, cap);
     for i in order.iter().copied() {
         if !free[i] {
             continue;
         }
-        let row = look(&free, &row_at, i, false).unwrap_or(Row {
+        let all = Pieces {
+            strokes,
+            dots,
+            around: &around,
+            free: &free,
+            row_at: &row_at,
+            is_free,
+            cap,
+        };
+        let row = even_row(&all, i, pens).unwrap_or(Row {
             pieces: vec![i],
             beyond: Vec::new(),
             dash: "none",
@@ -245,14 +240,28 @@ pub fn drawn(found: &Found, is_free: IsFree, pens: &Pens, cap: f64) -> Vec<Drawn
         if !free[i] {
             continue;
         }
-        let Some(row) = look(&free, &row_at, i, true) else {
+        let all = Pieces {
+            strokes,
+            dots,
+            around: &around,
+            free: &free,
+            row_at: &row_at,
+            is_free,
+            cap,
+        };
+        let Some(row) = walks.look(&all, i, pens) else {
             continue;
         };
-        let has = |k: &usize| row.pieces.contains(k);
-        let is_whole = |k: &usize| rows[row_at[*k]].1.pieces.iter().all(has);
         let at = row_at[i];
         let has_more = !row.beyond.is_empty() || row.pieces.len() > rows[at].1.pieces.len();
-        if !row.pieces.iter().all(is_whole) || !has_more {
+        let mut own = row.pieces.clone();
+        own.sort_unstable();
+        let has = |k: &usize| own.binary_search(k).is_ok();
+        let mut parts: Vec<usize> = own.iter().map(|k| row_at[*k]).collect();
+        parts.sort_unstable();
+        parts.dedup();
+        let is_whole = |part: &usize| rows[*part].1.pieces.iter().all(has);
+        if !has_more || !parts.iter().all(is_whole) {
             continue;
         }
         // One that is level says best where the line runs.

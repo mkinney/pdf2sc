@@ -2,6 +2,7 @@
 //! letters, and gives them to the rules for the sizes as if a program had drawn them. No size from here is ever sure.
 //! Provenance: port of `web/page/scan.js` and what it uses, of this repository. The letters are read by a net of our own.
 
+mod around;
 mod arrows;
 mod aslant;
 mod axes;
@@ -72,6 +73,7 @@ mod tips;
 mod tones;
 mod twofold;
 mod unread;
+mod walks;
 mod walls;
 mod wash;
 mod ways;

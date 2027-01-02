@@ -278,6 +278,7 @@ reader/src/page_sizes.rs	road
 reader/src/pen.rs	1
 reader/src/picture.rs	1
 reader/src/runs_on.rs	5
+reader/src/scan/around.rs	1
 reader/src/scan/arrows.rs	1
 reader/src/scan/aslant.rs	2
 reader/src/scan/axes.rs	1
@@ -345,6 +346,7 @@ reader/src/scan/tips.rs	1
 reader/src/scan/tones.rs	1
 reader/src/scan/twofold.rs	2
 reader/src/scan/unread.rs	2
+reader/src/scan/walks.rs	1
 reader/src/scan/walls.rs	1
 reader/src/scan/wash.rs	1
 reader/src/scan/ways.rs	2

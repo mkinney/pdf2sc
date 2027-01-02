@@ -2,16 +2,16 @@
 open	sign	1442
 open	touch	0
 open	near	178
-open	fraction	7
+open	fraction	104
 open	word	45
 open	row	2
-open	number	42
-open	size	38
+open	number	45
+open	size	118
 test only	sign	384
 test only	touch	0
 test only	near	108
-test only	fraction	0
+test only	fraction	14
 test only	word	24
 test only	row	0
 test only	number	1
-test only	size	3
+test only	size	15

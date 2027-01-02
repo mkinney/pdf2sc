@@ -35,6 +35,12 @@ pub enum Doubt {
     Beside,
     /// A sign is wider than the same sign elsewhere on the page: it can be two that hang together (`2.` or `IN`).
     Joined,
+    /// A fraction with a level bar that no rule in inches has (`3/7`, `9/8`): one of its digits can be read wrong.
+    Fraction,
+    /// Ink stands at a fraction with a level bar that it does not say, or a small mark of its row stands near one of its numbers,
+    /// which can be two sizes then. In a picture such a mark can be lost, so each fraction there has this doubt. A text beside
+    /// the fraction can have it too.
+    AtBar,
 }
 
 impl Doubt {
@@ -58,6 +64,10 @@ impl Doubt {
             }
             Self::Joined => {
                 "Two signs of this text can hang together and be read as one. Compare it with the drawing."
+            }
+            Self::Fraction => "No rule in inches has this fraction. Compare it with the drawing.",
+            Self::AtBar => {
+                "A decimal point or another sign at the bar of a fraction can be lost or read wrong here. Compare it with the drawing."
             }
             Self::Crossed => {
                 "A line runs through this text, and a sign can be hidden in it. Compare it with the drawing."

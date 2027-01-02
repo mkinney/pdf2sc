@@ -20,6 +20,11 @@ const HIGHER: f64 = 1.35;
 /// A sign that says how high a row is has this part of a capital. Beside a line that touches none it stands at most so far.
 const HIGH: f64 = 0.6;
 const NEAR: f64 = 0.6;
+/// A digit at the bar of a fraction reaches at most this far into it, in heights of a capital: one that the line runs through does
+/// more.
+const INTO: f64 = 0.2;
+/// A digit, or two that hang together, are at most this many times as wide as high.
+const WIDE: f64 = 1.5;
 /// Another sign of the row stands at most this far from the one that is crossed, and is at most so high.
 const NEXT: f64 = 0.9;
 const HIGHEST: f64 = 2.2;
@@ -87,6 +92,27 @@ impl Seen {
     }
 }
 
+/// Has a line that `is_line` found the form of the bar of a fraction? No ink hangs on it, and a digit stands on each side of it,
+/// higher across the bar than it is wide along it: beside a line across its row a digit lies the other way. On one side it can
+/// be a wide one, or two that hang together.
+pub fn is_bar(line: &Seen, crossed: &[Seen], others: &[Seen], cap: f64) -> bool {
+    let digit = |before: bool, wide: f64| {
+        others.iter().any(|s| {
+            let high = long(s.across);
+            let away = apart(s.across, line.across);
+            (middle(s.across) < middle(line.across)) == before
+                && high >= HIGH * cap
+                && long(s.along) <= wide * high
+                && apart(s.along, line.along) < 0.0
+                && (-INTO * cap..=NEAR * cap).contains(&away)
+        })
+    };
+    crossed.is_empty()
+        && [true, false]
+            .iter()
+            .any(|side| digit(*side, 1.0) && digit(!side, WIDE))
+}
+
 /// Is a straight bar a line of the drawing that runs through a row? `line`: its own box. `crossed`: the signs that it
 /// touches, without it. `others`: the other signs near it. `aslant`: it lies so on the page. `cap`: how high a capital is.
 pub fn is_line(line: &Seen, crossed: &[Seen], others: &[Seen], aslant: bool, cap: f64) -> bool {
@@ -128,8 +154,20 @@ pub fn is_line(line: &Seen, crossed: &[Seen], others: &[Seen], aslant: bool, cap
     all.size() > SEVERAL * cap || others.iter().any(next)
 }
 
-/// The marks of a page that are short lines through a row. Only strokes are. `cap`: points.
-pub fn among(marks: &[Mark], cap: f64) -> Vec<bool> {
+/// What becomes of a short line that has the form of the bar of a fraction (`is_bar`). A page is read both ways, and only a
+/// fraction that is found with its bar counts (`both.rs`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Bars {
+    /// It is taken out as each line of the drawing is.
+    Out,
+    /// It stays.
+    Kept,
+}
+
+/// The marks of a page that are short lines through a row, and whether one of these has the form of the bar of a fraction. Only
+/// strokes are. `cap`: points.
+pub fn among(marks: &[Mark], cap: f64, bars: Bars) -> (Vec<bool>, bool) {
+    let mut bar = false;
     let mut found = vec![false; marks.len()];
     let mut order: Vec<usize> = (0..marks.len()).collect();
     let left = |i: &usize| marks[*i].area.u0;
@@ -188,15 +226,15 @@ pub fn among(marks: &[Mark], cap: f64) -> Vec<bool> {
                 }
             }
         }
-        found[i] = is_line(
-            &seen(&a).and(seen(&b)),
-            &crossed,
-            &others,
-            aslant(line.area.wide(), line.area.high()),
-            cap,
-        );
+        let own = seen(&a).and(seen(&b));
+        let aslant = aslant(line.area.wide(), line.area.high());
+        if is_line(&own, &crossed, &others, aslant, cap) {
+            let of_fraction = is_bar(&own, &crossed, &others, cap);
+            bar |= of_fraction;
+            found[i] = !(of_fraction && bars == Bars::Kept);
+        }
     }
-    found
+    (found, bar)
 }
 
 #[cfg(test)]
@@ -246,12 +284,27 @@ mod tests {
     }
 
     #[test]
-    fn the_bar_of_a_fraction_is_no_line() {
+    fn the_bar_of_a_fraction_has_a_digit_on_each_side_and_nothing_hangs_on_it() {
+        let bar = |crossed: &[Seen], others: &[Seen]| {
+            is_bar(&sign([-4.0, 16.0], [3.0, 3.0]), crossed, others, 10.0)
+        };
         let (above, below) = (
             sign([3.0, 9.0], [-13.0, -3.0]),
             sign([3.0, 10.0], [3.0, 13.0]),
         );
         assert!(!line(-4.0, 16.0, &[], &[above, below]));
+        assert!(bar(&[], &[above, below]));
+        let two = sign([-1.0, 12.0], [4.0, 14.0]);
+        assert!(bar(&[], &[above, two]), "two that hang together");
+        let comma = sign([10.5, 11.5], [0.0, 3.0]);
+        assert!(!bar(&[comma], &[above, below]), "a comma hangs on it");
+        // Between two digits of a row it is a line.
+        let (left, right) = (
+            sign([0.0, 10.0], [-5.0, 2.0]),
+            sign([0.0, 10.0], [4.0, 11.0]),
+        );
+        assert!(line(-4.0, 14.0, &[], &[left, right]));
+        assert!(!bar(&[], &[left, right]));
     }
 
     #[test]

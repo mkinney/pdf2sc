@@ -10,7 +10,7 @@ One reader in Rust for letters, digits and signs that come as strokes of a pen, 
 
 In: `Page` (`src/ink.rs`): the strokes with their pen, the filled outlines, the pictures as grey pixels, the texts that the file names (each with the box of its capitals), and the height of a capital where the one who asks knows it. Points are counted from the top left, y goes down. A page with too much on it or with broken numbers is refused with `Refusal`, never read halfway.
 
-Out: `Reader::read` gives one `Claim<Text, Doubt>` for each text, with the degrees by which it is turned. A text that the file names goes through as it came. A text that was read has its letters, for each sign what else it can be (`alts`), the other readings of the whole text (`others`), and what is open about it: a narrow choice, as each claim of `sheet` can have it, and the doubts of `src/doubt.rs`: `Unknown`, `Bare`, `Turned`, `Coarse`, `Point`, `Framed`, `Crossed`, `Beside`, `Joined`. A sign that could not be read stands as `�`. A text is sure only when its margin is not narrow and it has no doubt.
+Out: `Reader::read` gives one `Claim<Text, Doubt>` for each text, with the degrees by which it is turned. A text that the file names goes through as it came. A text that was read has its letters, for each sign what else it can be (`alts`), the other readings of the whole text (`others`), and what is open about it: a narrow choice, as each claim of `sheet` can have it, and the doubts of `src/doubt.rs`: `Unknown`, `Bare`, `Turned`, `Coarse`, `Point`, `Framed`, `Crossed`, `Beside`, `Joined`, `Fraction`, `AtBar`. A sign that could not be read stands as `�`. A text is sure only when its margin is not narrow and it has no doubt.
 
 ## How it reads
 
@@ -19,7 +19,9 @@ Out: `Reader::read` gives one `Claim<Text, Doubt>` for each text, with the degre
 3. `look.rs`, `paint.rs`, `frame.rs`: each sign becomes a picture of 24 × 24 places and five numbers that say how high and wide it is and where it stands in its row. From here on the three kinds of ink are the same.
 4. `judge.rs`, `net.rs`, `kept.rs`: two witnesses. A small network (165,664 bytes) and 3,994 kept examples with a distance map (323,522 bytes). A sign is sure only when both name it.
 5. `settle.rs`, `line.rs`: the row decides what a shape cannot: 0/O/o, 1/I/l, a large or a small letter, where a word ends. A zero that stands only among letters which look the same large and small (`0Z`) stays unsure. `decimal.rs`, `rings.rs`, `form.rs`, `alike.rs`: a digit that comes out of a letter, or a letter out of a digit, needs a second witness ([below](#letters-and-digits-that-look-alike)). `stroke.rs`: a stroke as high as a capital that leans as its row does is a 1 or an I and no slash, tick or dash.
+   `fraction.rs`, `apart.rs`, `flat.rs`, `stacked.rs`: a flat stroke with one or two digits close above and below it is a fraction with a level bar, level or on its side. In its row it stands as one sign, so `1 3/4` and `3/8 DRILL` are one text. Above and below the bar stand digits only: that chooses the digit (a slanted stroke is a 1, a `g` a 9) and makes none sure but the 1. Two strokes high behind it are its inch sign. A fraction that no rule has (halves to 64ths, the top odd and smaller than the bottom) gets the doubt `Fraction`. Three letters of a word look the same from the side (`TIT` of `TITLE`): the letter that follows on the same two lines tells them apart. Where a line of the drawing runs through the place, one of the digits has to be seen as a digit without that rule: what is left of a hole and its centre lines has the form too.
 6. `read.rs`, `turn.rs`, `alone.rs`, `claim.rs`: a row that does not read is tried from its other end, and one sign alone stays as it reads upright, with the other reading beside it; what stands alone is judged by the whole page; `joined.rs`: a sign that is wider than its like can be two, and two texts can be one number; each doubt is put into the claim.
+7. `whole_page.rs`, `both.rs`, `same_ink.rs`: a page is read two ways, without any rule of fractions and with them, and only a text that has a fraction is taken from the second one ([FRACTIONS.md](FRACTIONS.md): when a fraction counts, what gives it a doubt, and the counts).
 
 ## The numbers of the network: how they are made again
 
@@ -103,7 +105,7 @@ How the rounds of the work compare was counted on the 36 sheets for each style t
 
 Texts of the sheets whose letters are by hand (3,208; the 186 of them that the PDF names are left out of "right"): **1,636** right, 1 wrong without a mark (above). In the doors, signs by a hand: 510 right, 733 unsure, 66 none, 0 wrong of 1,309. The second round did not make lettering by hand better: what it built for it is in the teaching that was not taken. Fractions with a slanted or level bar and degree signs are not in the made-up sheets, so nothing is measured for them.
 
-**Real lettering by hand** is measured since [#477](https://github.com/mkinney/pdf2sc/issues/477), on 2,511 signs and 1,484 pairs, fractions, words, rows, numbers and sizes cut out of the public plates of 16 books, six of them for the test only. Of the signs 479 are right, 1,347 right with a mark, 328 wrong with a mark, **10 WRONG without a mark**, and for 347 nothing is read. Of 285 whole sizes 41 are right, and of 243 words 69. [tests/hand/README.md](tests/hand/README.md) has the tables, and what they do not say.
+**Real lettering by hand** is measured since [#477](https://github.com/mkinney/pdf2sc/issues/477), on 2,511 signs and 1,484 pairs, fractions, words, rows, numbers and sizes cut out of the public plates of 16 books, six of them for the test only. Of the signs 479 are right, 1,347 right with a mark, 328 wrong with a mark, **10 WRONG without a mark**, and for 347 nothing is read. Of 285 whole sizes 133 are right (41 before a fraction with a level bar was put together, #491), and of 243 words 69. [tests/hand/README.md](tests/hand/README.md) has the tables, and what they do not say.
 
 ### Our own values in the patterns of real sheets
 
@@ -164,7 +166,7 @@ In a picture, ink that is much longer than a letter is high goes through three s
 
 ### A line through a number
 
-Since [#530](https://github.com/mkinney/pdf2sc/issues/530) a line that is hardly longer than its digit is told from a stem too (`short`, and `short_ink` in pictures): it goes on past the signs at both ends, and is 1.5 times as long as they are high. The stroke of a Ø, the bar of a fraction, a `1`, an `l`, a `|` and a sign alone on a line stay. A digit that lost a side to a line along it is looked at once more with the ink of that line (`hidden`). A torn sign at the end of a row that is as high as a digit and stands where one does is no stub: `10` was read as `0`.
+Since [#530](https://github.com/mkinney/pdf2sc/issues/530) a line that is hardly longer than its digit is told from a stem too (`short`, and `short_ink` in pictures): it goes on past the signs at both ends, and is 1.5 times as long as they are high. The stroke of a Ø, the bar of a fraction, a `1`, an `l`, a `|` and a sign alone on a line stay. A bar on which a comma hangs is such a line, and so is one beside which two digits hang together; the second one stays where a fraction is found at it ([FRACTIONS.md](FRACTIONS.md)). A digit that lost a side to a line along it is looked at once more with the ink of that line (`hidden`). A torn sign at the end of a row that is as high as a digit and stands where one does is no stub: `10` was read as `0`.
 
 And a number beside which something can be lost has a mark: beside a text or a piece that a line crossed, at a line that runs across the end of its row, before a text that begins with a point, and beside what is left of a digit that could not be read.
 
@@ -317,7 +319,7 @@ Each value of a drawing is cut out whole (a size with its limits, a sign with it
 - A level row that reads as well from its other end (66 and 99, 68 and 89) is taken level, without a mark. Rule 10 of [RULES.md](../../docs/standards/RULES.md) asks for a mark there. A decimal point at half height (`23·4`, row 11 of [HARM.md](../../docs/standards/HARM.md)) is not tested.
 - Signs of tolerance frames, welds and surfaces come out as `�` or with `Framed`, not as what they are.
 - A colon alone, with a blank before and behind it, comes out as two points or is not handed on at all ([#518](https://github.com/mkinney/pdf2sc/issues/518)).
-- A fraction with a level bar and a number above another come out as rows of their own.
+- A number above another without a bar comes out as rows of their own. So does a fraction whose bar hangs together with a digit, a comma or a line, is thicker than half its length, or has no digit that can be read as one, and, until [#629](https://github.com/mkinney/pdf2sc/issues/629), one whose bar is flush with its digits: as wide as both numbers, within a tenth of its length at each end, it is taken for the middle letter of a word. These rows can be without a mark (`15` and `32` for `15/32`). A point or comma that hangs together with a digit at a bar is not seen, as elsewhere: in strokes `15` above a stroke and `3.2` below it can be a sure `15/32`; in a picture it has the doubt of each fraction there. A fraction in a picture is never sure. And a short word of low letters that touch (`UNITS`, 9 pixels high) can still be taken for a fraction on its side, with a mark.
 - Real sheets: three texts of four get a mark (above), and how many of the sure ones are right is not known. Private files have no labels; a set of real scans with labels that may be published is what is missing most.
 - Lettering by hand is not better than in the first round, and the teaching with our own pen strokes was not taken (above). Fractions, degree signs, commas as short strokes and a 7 with a bar have shapes in the teaching code and no test that measures them.
 - Worn paper: faint ink, broken and thick strokes, fax and JPEG still give wrong answers without a mark (the table above).
@@ -365,7 +367,7 @@ The picture reader is the first user, for one kind of row: those of a picture wh
 4. find a way to ask less: in a scan nearly each right number has a mark;
 5. know a decimal point again in a coarse picture: that is where it is behind the picture reader most;
 6. reach the aim first: `known.txt` empty, and the worn sheets counted in CI like the others;
-7. have fractions in the made-up sheets, with a slanted and with a level bar, and count them. The judge tells `1 1/2` from `11/2` already.
+7. have fractions in the made-up sheets, with a slanted and with a level bar, and count them. Those with a level bar are counted only on the lettering by hand and in `tests/fractions.rs`. The judge tells `1 1/2` from `11/2` already.
 
 ## Filled letters of a PDF
 

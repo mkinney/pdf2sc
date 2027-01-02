@@ -28,6 +28,21 @@ pub fn digit_for(c: char) -> Option<char> {
     }
 }
 
+/// The digit that this sign is above or below the bar of a fraction, where only digits stand: a slanted stroke is a 1 there.
+pub fn digit_at_bar(c: char) -> Option<char> {
+    match c {
+        '0'..='9' => Some(c),
+        'O' | 'o' => Some('0'),
+        'I' | 'l' | '/' | '\'' => Some('1'),
+        'Z' | 'z' => Some('2'),
+        'S' | 's' => Some('5'),
+        'G' | 'b' => Some('6'),
+        'B' => Some('8'),
+        'g' | 'q' => Some('9'),
+        _ => None,
+    }
+}
+
 /// The capital that is the same ink as this sign: between capitals the capital is the likelier one.
 pub fn capital_for(c: char) -> Option<char> {
     match c {

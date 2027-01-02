@@ -67,7 +67,7 @@ Three ways were tried on 2026-12-29 on the 1,581 signs of `tests/signs`, with th
 - **Not solved: wrong without a mark.** 1 of 9,502 texts of the made-up sheets, 4 of 960 that were damaged on purpose, and up to 45 of 2,718 on sheets that are worn on purpose (faint ink 15, broken strokes 22, thick strokes 45). The first 5 stand by name in [known.txt](../../slices/02-letters/tests/known.txt), and CI is red when one more comes. Rule 4 of [301-slices.md](301-slices.md) wants 0.
 - A text whose ink hangs together with a line of the drawing is marked `Crossed`, and often not read.
 - Letters that touch each other come out as `�`.
-- A fraction with a level bar, and one number above another, come out as rows of their own; slice 3 puts them together.
+- One number above another without a bar comes out as rows of their own; slice 3 puts them together. A fraction with a level bar is one text since [#491](https://github.com/mkinney/pdf2sc/issues/491): which of its signs are digits, and how high its row is, is only known with the bar.
 - A row that stands on its head and reads as well that way (66 and 99) is read level and has no mark, where rule 10 of [RULES.md](../standards/RULES.md) asks for one; an upright one gets a doubt and both readings.
 - Signs of tolerance frames, welds and surfaces are not read as what they are: they come out as `�` or marked.
 - **Real scans: not better than the picture reader of main** ([counts only](https://github.com/mkinney/pdf2sc/issues/309#issuecomment-8208654261), at an older state): 461 numbers of 875 read where that one read 493, and nearly all of them marked. The two lose different texts.

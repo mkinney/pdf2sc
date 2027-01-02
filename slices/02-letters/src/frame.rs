@@ -46,6 +46,14 @@ impl Frame {
         self.map().of(p)
     }
 
+    /// The box on the page of a box in this frame.
+    pub fn on_page(&self, s: &Span) -> Span {
+        let [dx, dy] = self.dir;
+        let corners = [[s.u0, s.v0], [s.u1, s.v0], [s.u0, s.v1], [s.u1, s.v1]];
+        let on = corners.map(|[u, v]| [u * dx - v * dy, u * dy + v * dx]);
+        on.iter().fold(Span::NOTHING, |all, p| all.with(*p, 0.0))
+    }
+
     /// Turned by so many degrees, against the clock as the page is seen.
     pub fn turned(&self) -> f64 {
         (-self.dir[1]).atan2(self.dir[0]).to_degrees()

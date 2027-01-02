@@ -1,7 +1,9 @@
 //! A row of signs as the reader gets it, and what leads a sign that stands alone.
 //! Provenance: original code.
 
-use crate::frame::{Frame, Lines, Span};
+use crate::fraction::Fraction;
+use crate::frame::{Frame, LEVEL, Lines, Span, UPRIGHT};
+use crate::ink::Named;
 use crate::judge::Sign;
 use crate::net::NONE;
 use crate::signs::small;
@@ -27,6 +29,8 @@ pub struct Row {
     pub crossed: bool,
     /// The small marks that were put to this row from elsewhere: when the row says nothing, they are read by themselves.
     pub guests: Vec<usize>,
+    /// Its fractions with a level bar. Their digits and bars stand among `signs`, each as wide as its whole fraction.
+    pub fractions: Vec<Fraction>,
     /// Its capitals are much higher than those of the page: it can be lines of the drawing.
     pub large: bool,
     /// A small mark that stands at it was taken away again, or put to another row: it can have been its point.
@@ -46,6 +50,10 @@ impl Row {
             let firm = hosts().any(|(s, _)| says(s) && !s.bare);
             firm && 2 * hosts().filter(|(s, _)| says(s)).count() > hosts().count()
         };
+        // What stands at a fraction was told before (`apart.rs`): its place says to what it belongs.
+        if !self.fractions.is_empty() {
+            return Vec::new();
+        }
         let framed = self.rings.iter().any(|r| !r.is_empty());
         // One sign in its ring with a mark put to it that makes no text with it: the mark is the tick of a line.
         if most(&|s| s.sure) || (framed && hosts().count() != 1) {
@@ -127,10 +135,32 @@ pub struct Lead {
     pub cap: f64,
 }
 
+/// What a named text says about a sign that stands alone beside it: which way it is read, and how high a capital is.
+/// Its box is the box of its capitals.
+pub fn lead(named: &Named) -> Lead {
+    let a = named.area;
+    let area = Span {
+        u0: a.left,
+        u1: a.right,
+        v0: a.top,
+        v1: a.bottom,
+    };
+    let upright = area.high() > 1.3 * area.wide() && named.letters.chars().count() > 1;
+    let (frame, thick) = if upright {
+        (UPRIGHT, area.wide())
+    } else {
+        (LEVEL, area.high())
+    };
+    Lead {
+        area,
+        frame,
+        cap: thick,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::frame::LEVEL;
 
     /// A row of signs of one piece each, a capital 10 high. `says`: a letter, `?` behind it when it is not sure, `*` behind it
     /// when it is a small mark that was put to the row. A mark stands at the feet of the row, or `low` below them.
@@ -175,6 +205,7 @@ mod tests {
             guests,
             large: false,
             parted: false,
+            fractions: Vec::new(),
         };
         let strange = row.strangers(&signs);
         let large = Row {

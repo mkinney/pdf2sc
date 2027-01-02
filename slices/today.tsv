@@ -371,6 +371,7 @@ reader/src/sizes/angles.rs	6
 reader/src/sizes/apart.rs	3
 reader/src/sizes/areas.rs	3
 reader/src/sizes/arrows.rs	6
+reader/src/sizes/arrows/on_the_way.rs	6
 reader/src/sizes/asides.rs	4
 reader/src/sizes/assembly.rs	3
 reader/src/sizes/assign.rs	7
@@ -555,6 +556,7 @@ reader/tests/counts.rs	4
 reader/tests/crowded.rs	7
 reader/tests/dates.rs	3
 reader/tests/ends.rs	6
+reader/tests/ends_on_the_way.rs	6
 reader/tests/flat_rounds.rs	8
 reader/tests/flat_rounds_named.rs	8
 reader/tests/for_some_sizes.rs	4

@@ -1,0 +1,11 @@
+# A thick chain line above the block, as the file says it: a treatment of this face, and no edge.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+drawn edge 12,3,3,3 110 194 200 194
+= box 60 30 20

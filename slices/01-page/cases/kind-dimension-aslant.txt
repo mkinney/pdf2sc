@@ -1,0 +1,10 @@
+# The length of a slanted edge.
+shape 100,100 260,220 100,220
+thin 101.2 98.4 113.8 81.6
+thin 261.2 218.4 273.8 201.6
+thin 112 84 272 204
+arrow 112 84 -0.8 -0.6
+arrow 272 204 0.8 0.6
+text 206 131 100
+which 136 102
+= kind 136 102 dimension

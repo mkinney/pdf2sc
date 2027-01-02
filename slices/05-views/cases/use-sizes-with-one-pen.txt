@@ -1,0 +1,15 @@
+# Dimension lines, extension lines and a leader in the pen of the edges: the views stay as large as they are.
+pens 0.7 0.7
+projection third
+box 100 200 220 260
+box 260 200 300 260
+round 160 230 12
+thin 168.5 221.5 200 180
+thin 200 180 212 180
+arrow 168.5 221.5 -0.63 0.83
+text 226 180 Ø12
+dim 100 260 220 260 30 60
+dim 300 200 300 260 30 30
+= view 100 200 220 260 front
+= view 260 200 300 260 right
+= parts one

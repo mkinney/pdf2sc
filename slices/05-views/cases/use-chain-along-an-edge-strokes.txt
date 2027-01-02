@@ -1,0 +1,8 @@
+# A thick chain line above the front view, each dash a stroke of its own: this face gets a treatment. It is no edge.
+projection third
+box 100 200 220 260
+box 260 200 300 260
+strokes edge 12,3,3,3 110 194 200 194
+= view 100 200 220 260 front
+= view 260 200 300 260 right
+= parts one

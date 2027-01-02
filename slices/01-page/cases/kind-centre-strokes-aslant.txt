@@ -1,0 +1,5 @@
+# Strokes that run aslant, with a very short one between the long ones.
+box 100 100 300 220
+strokes thin 8,2,1,2 140 88 260 232
+which 200.82 160.98
+= kind 200.82 160.98 centre

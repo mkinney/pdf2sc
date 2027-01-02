@@ -1,0 +1,8 @@
+# Two outlines end at the right: the upper one has a real notch in thick lines, the lower one a break in a thin line.
+shape 100,80 250,80 250,110 244,114 256,126 250,130 250,160 100,160
+path 250,200 100,200 100,280 250,280
+path 250,192 250,230 244,234 256,246 250,250 250,288 thin
+which 250 120
+which 250 240
+= kind 250 120 visible
+= kind 250 240 long-break

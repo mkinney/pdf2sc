@@ -1,0 +1,5 @@
+# From the corner of the part to an upright size, with a small gap to the edge.
+box 100 100 300 220
+dim 300 100 300 220 30 60
+which 315 100
+= kind 315 100 extension

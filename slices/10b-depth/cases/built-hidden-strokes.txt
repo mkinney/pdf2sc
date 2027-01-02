@@ -1,0 +1,16 @@
+# No word says how deep the hole is. The hidden lines in the side view, in strokes, run through the plate.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 270 260
+box 100 150 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 5 260 200 270 200
+round 160 230 10
+size diameter 10 at 160 230 10
+size length 30 100 230 160 230
+size length 15 160 230 160 260
+strokes thin 2,1 260 220 270 220
+strokes thin 2,1 260 240 270 240
+= deep 10 through

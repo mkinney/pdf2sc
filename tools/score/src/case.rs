@@ -2,8 +2,9 @@
 //! `=` are the right answer: only the judge reads them (tools/score/cases.py), and this program never sees what is right.
 //! Provenance: original code.
 
+use crate::drawn;
 use pdf2sc_reader::shapes::{Arc, Point};
-use pdf2sc_reader::{Page, Pen, Text};
+use pdf2sc_reader::{Drawing, Page, Pen, Text};
 use serde_json::{Value, json};
 use std::f64::consts::TAU;
 
@@ -18,6 +19,12 @@ const TIP: [f64; 2] = [8.0, 1.6];
 #[derive(Default)]
 pub struct Case {
     pub page: Page,
+    /// How wide an edge and a thin line are, when the case says it.
+    pens: Option<[f64; 2]>,
+    /// Lines with their dashes as the operators of a PDF page (drawn.rs). The reader says what they are.
+    drawn: String,
+    /// Where the case asks which kind of line is there.
+    pub which: Vec<Point>,
     /// The operators of a PDF page, for slice 1.
     pub pdf: String,
     /// The sizes with what is true about them: a dimension of docs/format.md each.
@@ -30,23 +37,8 @@ pub struct Case {
     pub notes: Vec<String>,
 }
 
-fn pen(word: &str) -> Option<Pen> {
-    let (width, dash) = match word {
-        "edge" => (THICK, "none"),
-        "thin" => (THIN, "none"),
-        "dashed" => (THIN, "dash"),
-        "chain" => (THIN, "chain"),
-        _ => return None,
-    };
-    Some(Pen {
-        width,
-        dash,
-        color: None,
-    })
-}
-
 /// The first words as numbers, and what follows them.
-fn numbers<const N: usize>(rest: &str) -> Result<([f64; N], String), String> {
+pub fn numbers<const N: usize>(rest: &str) -> Result<([f64; N], String), String> {
     let mut words = rest.split_whitespace();
     let mut out = [0.0; N];
     for n in &mut out {
@@ -71,11 +63,30 @@ impl Case {
             out.add(word, rest.trim())
                 .map_err(|why| format!("line {}: {why}", n + 1))?;
         }
+        if !out.drawn.is_empty() {
+            let read = Drawing::open(out.file_of(&out.drawn)).and_then(|d| d.read(0));
+            let page = read.map_err(|why| why.to_string())?;
+            out.page.lines.extend(page.lines);
+            out.page.arcs.extend(page.arcs);
+        }
         Ok(out)
     }
 
+    pub fn pen(&self, word: &str) -> Option<Pen> {
+        let [thick, thin] = self.pens.unwrap_or([THICK, THIN]);
+        let (width, dash) = match word {
+            "edge" => (thick, "none"),
+            "thin" => (thin, "none"),
+            "dashed" => (thin, "dash"),
+            "chain" => (thin, "chain"),
+            _ => return None,
+        };
+        let color = None;
+        Some(Pen { width, dash, color })
+    }
+
     fn add(&mut self, word: &str, rest: &str) -> Result<(), String> {
-        if let Some(pen) = pen(word) {
+        if let Some(pen) = self.pen(word) {
             let ([a, b, c, d], _) = numbers(rest)?;
             self.page.lines.push(([[a, b], [c, d]], Some(pen)));
             return Ok(());
@@ -84,6 +95,9 @@ impl Case {
             "page" => {
                 ([self.page.width, self.page.height], _) = numbers(rest)?;
             }
+            "pens" => self.pens = Some(numbers(rest)?.0),
+            "drawn" | "strokes" => self.drawn += &drawn::line(self, word == "strokes", rest)?,
+            "which" => self.which.push(numbers(rest)?.0),
             "pdf" => self.pdf += &format!("{rest}\n"),
             "box" => {
                 let ([a, b, c, d], more) = numbers(rest)?;
@@ -129,7 +143,9 @@ impl Case {
     }
 
     fn path(&mut self, corners: &[Point], closed: bool, more: &str) -> Result<(), String> {
-        let pen = pen(if more.is_empty() { "edge" } else { more }).ok_or("no such pen")?;
+        let pen = self
+            .pen(if more.is_empty() { "edge" } else { more })
+            .ok_or("no such pen")?;
         let n = corners.len();
         for i in 0..if closed { n } else { n - 1 } {
             let line = [corners[i], corners[(i + 1) % n]];
@@ -158,7 +174,9 @@ impl Case {
 
     /// Its middle, its radius, from which degree and how many, clockwise as the page is seen.
     fn arc(&mut self, [x, y, radius, from, sweep]: [f64; 5], more: &str) -> Result<(), String> {
-        let pen = pen(if more.is_empty() { "edge" } else { more }).ok_or("no such pen")?;
+        let pen = self
+            .pen(if more.is_empty() { "edge" } else { more })
+            .ok_or("no such pen")?;
         let sweep = if sweep >= 360.0 {
             TAU
         } else {
@@ -225,7 +243,7 @@ impl Case {
         let far = y1.max(y2).max(0.0);
         let far = if level { far } else { x1.max(x2) };
         let foot = |p: Point| if level { [p[0], far] } else { [far, p[1]] };
-        let thin = pen("thin");
+        let thin = self.pen("thin");
         let (p, q) = (foot([x1, y1]), foot([x2, y2]));
         for end in [p, q] {
             let line = [
@@ -306,7 +324,12 @@ impl Case {
     /// The lines and the sizes as the builder gets them. A case that names no unit is in mm.
     pub fn file(&self) -> Result<pdf2sc_plugin::file::File, String> {
         let unit = self.unit.as_deref().unwrap_or("mm");
-        let kinds = self.page.line_kinds(None);
+        let mut page = self.page.clone();
+        if self.pens.is_some_and(|[thick, thin]| thick == thin) {
+            // As the program looks at a sheet with one pen for all (opened.rs).
+            page.thin_by_one_pen();
+        }
+        let kinds = page.line_kinds(None);
         let lines: Vec<Value> = kinds
             .iter()
             .map(|k| json!({"width": k.width, "dash": k.dash, "lines": k.lines, "arcs": k.arcs}))
@@ -335,8 +358,13 @@ impl Case {
         Ok(file)
     }
 
-    /// The whole file of a PDF with these operators as its one page. Nothing in it is packed.
+    /// The page that a case of slice 1 writes itself.
     pub fn bytes(&self) -> Vec<u8> {
+        self.file_of(&self.pdf)
+    }
+
+    /// The whole file of a PDF with these operators as its one page. Nothing in it is packed.
+    fn file_of(&self, page: &str) -> Vec<u8> {
         let (w, h) = (self.page.width, self.page.height);
         let objects = [
             "<< /Type /Catalog /Pages 2 0 R >>".to_string(),
@@ -344,11 +372,7 @@ impl Case {
             format!(
                 "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {w} {h}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>"
             ),
-            format!(
-                "<< /Length {} >>\nstream\n{}\nendstream",
-                self.pdf.len(),
-                self.pdf
-            ),
+            format!("<< /Length {} >>\nstream\n{page}\nendstream", page.len()),
             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"
                 .into(),
         ];

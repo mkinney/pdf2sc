@@ -1,0 +1,5 @@
+# Strokes with long dashes, as on a large sheet.
+box 100 100 300 220
+strokes thin 9,4.5 200 100 200 220
+which 200 158.5
+= kind 200 158.5 hidden

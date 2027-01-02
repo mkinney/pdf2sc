@@ -1,0 +1,5 @@
+# Each dash is a stroke of its own, with long dashes.
+box 100 100 300 220
+strokes thin 24,4,6,4,6,4 360 80 360 240
+which 360 140
+= kind 360 140 phantom

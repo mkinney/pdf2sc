@@ -1,0 +1,25 @@
+# The side view is cut: thin aslant lines above and below the hole, which runs through. They are no edges.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 270 260
+box 100 150 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 5 260 200 270 200
+round 160 230 10
+size diameter 10 at 160 230 10
+size length 30 100 230 160 230
+size length 15 160 230 160 260
+edge 260 220 270 220
+edge 260 240 270 240
+thin 260 206 266 200
+thin 260 212 270 202
+thin 260 218 270 208
+thin 264 220 270 214
+thin 260 246 266 240
+thin 260 252 270 242
+thin 260 258 270 248
+thin 264 260 270 254
+note SECTION A-A
+= deep 10 through

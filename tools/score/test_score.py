@@ -11,6 +11,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import board  # noqa: E402
 import cases  # noqa: E402
+import kinds  # noqa: E402
 import worth  # noqa: E402
 
 RIGHT, MARKED, ASKED, WRONG, SILENT = cases.STATES
@@ -60,6 +61,22 @@ class Cases(unittest.TestCase):
         self.assertEqual(cases.judged("= length 0 0 50 0", ["length 0 0 50 0", "round 9 9 5"]), RIGHT)
         self.assertEqual(cases.judged("= length 0 0 50 0", []), ASKED)
         self.assertEqual(cases.judged("= none length", ["length 0 0 50 0"]), SILENT)
+
+    def test_a_line_of_a_size_is_one_of_three_kinds(self):
+        self.assertEqual(cases.judged("= kind 9 9 leader", ["kind 9 9 size"]), RIGHT)
+        self.assertEqual(cases.judged("= kind 9 9 cutting", ["kind 9 9 size"]), SILENT)
+        self.assertEqual(cases.judged("= kind 9 9 hidden", ["kind 9 9 thin"]), SILENT)
+        self.assertEqual(cases.judged("= asked", ["kind 9 9 hidden"]), SILENT)
+
+    def test_each_kind_of_line_has_cases(self):
+        found = [kinds.kind_of(name) for _, name, _ in cases.found()]
+        self.assertEqual(kinds.kind_of("use-long-break"), (kinds.USED, "long-break"))
+        self.assertIsNone(kinds.kind_of("chain"))
+        for kind in kinds.KINDS:
+            self.assertTrue(any(f and f[1] == kind for f in found), kind)
+        for _, name, _ in cases.found():
+            if name.split("-")[0] in kinds.SEEN + kinds.USED:
+                self.assertIsNotNone(kinds.kind_of(name), name)
 
     def test_the_report(self):
         case = "= name check\n= row 60\n= no row 80"

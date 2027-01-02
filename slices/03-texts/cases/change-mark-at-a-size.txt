@@ -1,0 +1,5 @@
+# A letter in a square on its tip says that the size was changed. The size is 56, and it is the only one.
+dim 200 150 284 150 30 56
+shape 265,165 274,174 265,183 256,174 thin
+text 265 174 C
+= with 56

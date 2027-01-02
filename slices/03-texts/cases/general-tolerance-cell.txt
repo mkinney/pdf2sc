@@ -1,0 +1,17 @@
+# A cell beside the title block has one tolerance for all sizes: it is no size of 0.4.
+box 20 20 580 380 thin
+box 380 326 580 380 thin
+thin 380 344 580 344
+thin 380 362 580 362
+thin 480 326 480 380
+text 430 338 DWG NO
+text 530 338 20655
+text 430 356 SCALE
+text 530 356 1:1
+text 430 374 DATE
+text 530 374 2026-11-08
+box 280 344 380 380 thin
+text 330 358 TOLERANCES
+text 330 372 ±0.4
+dim 200 200 290 200 30 52
+= with 52

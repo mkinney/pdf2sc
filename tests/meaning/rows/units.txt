@@ -70,3 +70,8 @@ CSK Ø.71[20] X 90° | inch | size | csk dia 0.71 at 90 | asked | not the same s
 Ø.201 [5.11] CSK Ø.385 [9.78] X 82° | inch | size | dia 0.201 + csk dia 0.385 at 82 | taken | without THRU, the countersink has a size of its own
 Ø.257 [6.53] C'BORE Ø.4375 [11.11] X .25 [6.35] DEEP | inch | size | dia 0.257 + cbore dia 0.4375 deep 0.25 | taken | without THRU, the counterbore has a size of its own
 Ø9 [.354] Ø14 [.551] C'BORE X 6 [.236] DEEP | mm | size | dia 9 + cbore dia 14 deep 6 | taken | without THRU, the word behind its number
+
+# --- feet and inches: the dash is no minus, and the mark for inches may be missing
+5'-8 | inch | size | len 68 | marked | 5 x 12 + 8 = 68
+3'-0 | inch | size | len 36 | marked | 3 x 12 = 36: the 0 is no limit
+2'-9 1/2 | inch | size | len 33.5 | marked | 2 x 12 + 9.5 = 33.5

@@ -1,0 +1,10 @@
+# The boxed 65 is a size, and the row of boxes beside it is a tolerance: 0.2 is no size.
+dim 200 150 300 150 30 65
+box 242 168 258 179 thin
+box 360 92 460 108 thin
+thin 380 92 380 108
+thin 420 92 420 108
+text 370 100 ⌖
+text 400 100 0.2
+text 440 100 B
+= with 65

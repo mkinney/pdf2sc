@@ -135,3 +135,9 @@ BREAK EDGES .010 MAX | inch | none | ? | asked | a note about all edges
 .250 WIDE X .125 DEEP | inch | size | len 0.25 deep 0.125 | taken | a groove with its names
 KEYWAY 1/8 X 1/16 | inch | size | ? | asked | two sizes in one text
 100 X 50 X 10 | mm | size | ? | asked | three sizes in one text
+
+# --- drilled, then reamed: one hole, and the larger size is the finished one
+DRILL Ø7.8, REAM Ø8 | mm | size | dia 8 | taken | the smaller one is only on the way to it
+DRILL Ø7.8 // below REAM Ø8 | mm | size | dia 8 | taken | in two rows
+Ø7.8 DRILL, Ø8 REAM | mm | size | dia 8 | taken | the words last
+DRILL Ø9, C'BORE Ø15 X 6 DEEP | mm | size | dia 9 + cbore dia 15 deep 6 | taken | look-alike: two sizes that both stay

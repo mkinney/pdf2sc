@@ -7,6 +7,7 @@ use crate::solid::P3;
 use pdf2sc_check::draw::Frame;
 use pdf2sc_check::flat::Path;
 use pdf2sc_check::given::{Cut, Kind, Look, Place, Size, Stroke, last_digit};
+use pdf2sc_plugin::build::off_line::{agreed, from_the_middle};
 use pdf2sc_plugin::build::page::{MARK_OFF, P, Role, circle, dist};
 use pdf2sc_plugin::build::plan::Plan;
 use pdf2sc_plugin::build::scale::scale;
@@ -25,40 +26,6 @@ fn frame(role: Role) -> Frame {
         right: way(0),
         up: way(1),
     }
-}
-
-/// Share by which sizes that agree on a scale may differ in it, as after rounding.
-const AS_ROUNDED: f64 = 0.02;
-/// Share by which the scale of the file may differ from theirs.
-const THE_SAME: f64 = 0.002;
-
-/// How many mm of the part a point of the page is. The file has it from one size, and that one can have been corrected since: where
-/// most lengths agree on another one, that one counts. None of it comes from the part.
-fn agreed(sheet: &Sheet, by: f64) -> f64 {
-    let long = sheet.sizes.iter().filter_map(|m| match m {
-        Marked::Length(_, mm, _, [a, b]) if (a - b).abs() > 1.0 => Some(((a - b).abs(), *mm)),
-        _ => None,
-    });
-    let mut long: Vec<(f64, f64)> = long.map(|(points, mm)| (mm / points, points)).collect();
-    long.sort_by(|a, b| a.0.total_cmp(&b.0));
-    // The middle one, a long one counting for more: rounding shows least there, and one wrong size does not move it.
-    let half = long.iter().map(|l| l.1).sum::<f64>() / 2.0;
-    let mut sum = 0.0;
-    let middle = long.iter().find(|l| {
-        sum += l.1;
-        sum >= half
-    });
-    let Some((middle, _)) = middle.copied() else {
-        return by;
-    };
-    let fits = |k: f64, share: f64| (k / middle - 1.0).abs() < share;
-    let most: Vec<_> = long.iter().filter(|l| fits(l.0, AS_ROUNDED)).collect();
-    if fits(by, THE_SAME) || most.len() < 2 || 2 * most.len() <= long.len() {
-        return by;
-    }
-    // All that agree say it more exactly than one that is rounded.
-    let squares = |of: fn(f64) -> f64| most.iter().map(|(k, p)| of(*k) * p * p).sum::<f64>();
-    squares(|k| k) / squares(|_| 1.0)
 }
 
 /// The views, at the scale of the sheet. None when nothing says it.
@@ -170,14 +137,15 @@ fn drawn_at(look: &Look, strokes: &[Stroke], k: usize, at: f64) -> f64 {
 }
 
 /// Where the size stands: its view and its place there. None when the check has no word for the place, such as that of a hole
-/// that is seen only from the side.
+/// that is seen only from the side. Last: whether the sheet measures it from a line where the part has nothing, a middle line or an axis.
 fn place(
     file: &File,
     sheet: &Sheet,
     (looks, strokes): (&[Look], &[Stroke]),
     (i, mm): (usize, f64),
     turned: bool,
-) -> Option<(usize, Place)> {
+) -> Option<(usize, Place, bool)> {
+    let whole = |(view, place): (usize, Place)| (view, place, false);
     let d = file.dimensions.get(i)?;
     if d.kind == file::Kind::Note {
         // A depth stands at its hole.
@@ -187,32 +155,38 @@ fn place(
             .find(|h| Some(&h.id) == d.belongs_to.as_ref())?;
         return circle(&hole.points)
             .filter(|_| !turned)
-            .and_then(|its| round(looks, strokes, its, &hole.points));
+            .and_then(|its| round(looks, strokes, its, &hole.points))
+            .map(whole);
     }
     let mut own = sheet.sizes.iter().filter(|m| m.size() == i);
     let mark = own.next().filter(|_| own.next().is_none())?;
-    match mark {
-        // Counted from an axis: the builder gives the way from there to the edge, and that is another length.
+    // From an axis: the builder compares the part by another length, and the number is that of the line on the sheet.
+    let from_axis = sheet.by_axis(i);
+    let own = from_axis.map(|(_, mm, k, ends)| Marked::Length(i, mm, k, ends));
+    match own.as_ref().unwrap_or(mark) {
+        // It is counted in another way: this is not the length of its line.
         Marked::Length(_, its, ..) if (its - mm).abs() > 1e-6 * mm.abs().max(1.0) => None,
         Marked::Length(_, _, k, ends) => {
             let across = d.points.iter().map(|p| p[1 - k]).sum::<f64>() / d.points.len() as f64;
             let beside = (!turned).then_some(across);
             let at = |e: f64| if *k == 0 { [e, across] } else { [across, e] };
             let view = view_of(looks, *k, *ends, beside)?;
+            let from_nothing = from_axis.is_some() || from_the_middle(sheet, view, *k, *ends);
             // A mark names a line, and that one is more exact.
             let ends = ends.map(|e| drawn_at(&looks[view], strokes, *k, e));
             let (from, to) = (at(ends[0]), at(ends[1]));
             let line = [from, to];
-            Some((view, Place::Between { from, to, line }))
+            Some((view, Place::Between { from, to, line }, from_nothing))
         }
         Marked::Round(_, _, middle, radius) => {
             let marks = if turned { &[][..] } else { &d.points };
-            round(looks, strokes, (*middle, *radius), marks)
+            round(looks, strokes, (*middle, *radius), marks).map(whole)
         }
         Marked::Pitch(..) => circle(&d.points)
             .filter(|_| !turned)
-            .and_then(|its| round(looks, strokes, its, &d.points)),
-        Marked::Thick(..) => Some((0, Place::Thick)),
+            .and_then(|its| round(looks, strokes, its, &d.points))
+            .map(whole),
+        Marked::Thick(..) => Some((0, Place::Thick, false)),
         Marked::Side(..) => None,
     }
 }
@@ -227,7 +201,8 @@ pub fn sizes(
     let unit = file.drawing.unit.unwrap_or(Unit::Mm);
     let one = |i: &usize| {
         let d = file.dimensions.get(*i)?;
-        let (view, place) = place(file, &plan.sheet, on, (*i, sizes.mm[*i]), plan.stands)?;
+        let (view, place, from_nothing) =
+            place(file, &plan.sheet, on, (*i, sizes.mm[*i]), plan.stands)?;
         let value = sizes.mm[*i] / sizes.unit;
         Some(Size {
             kind: match d.kind {
@@ -241,6 +216,7 @@ pub fn sizes(
             count: d.count as u32,
             view,
             place,
+            from_nothing,
             not_to_scale: file.not_to_scale.contains(i),
             words: d.text.clone().unwrap_or_default(),
         })

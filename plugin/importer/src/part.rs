@@ -6,6 +6,7 @@ use crate::again::{Again, Unchecked, again};
 use crate::again_marks::marks;
 use crate::ask::Question;
 use crate::edges::Skin;
+use crate::looked::{can_be_rounded, in_short, missing};
 use crate::model::{Feature, features};
 pub use crate::params::Params;
 use crate::params::params;
@@ -21,7 +22,6 @@ use pdf2sc_plugin::build::look_odd::{Odd, agree};
 use pdf2sc_plugin::build::num::{named, sizes_in};
 use pdf2sc_plugin::build::page::Line;
 use pdf2sc_plugin::build::plan::{Plan, Which, plan_with};
-use pdf2sc_plugin::build::rounded::{on_the_part, rounded};
 use pdf2sc_plugin::build::sane::{Odd as Misfit, odd as misfits, why as probably};
 use pdf2sc_plugin::build::turned_reading::LIES;
 use pdf2sc_plugin::build::{Stop, flat};
@@ -97,6 +97,8 @@ pub struct Built {
     pub texts: Vec<String>,
     /// The line that does not fit, when the part is built all the same.
     pub odd: Option<String>,
+    /// Where a hole can be missing, when chain lines of the drawing say so.
+    pub missing: Vec<String>,
     /// The note ALL HOLES THROUGH, when a hole of the part goes through by it; or the text why it does not count, which `not` names.
     pub noted: Option<String>,
     /// Which other parts with places of different height the views fit too (levels.rs).
@@ -158,8 +160,7 @@ fn with_misfits(mut doubts: Doubts, misfits: &[Misfit], plan: &Plan, rows: &[Row
     }
     for (i, whole) in &plan.rounded {
         // Also where the reader has seen that it is off its line: that does not say how long it is built.
-        let short = "its chain adds up only nearly. Is it right?";
-        let ask = Question::new(short, format!("{}.", told(whole, rows)));
+        let ask = Question::new(in_short(whole), format!("{}.", told(whole, rows)));
         doubts.entry(*i).or_default().push(ask);
     }
     doubts
@@ -269,13 +270,9 @@ pub fn compared(read: Read, seen: bool) -> Result<Built, Why> {
         let ask = Question::new("one line does not fit it. Is it right?", whole);
         asks.extend(odd.sizes.iter().map(|i| (*i, ask.clone())));
     }
-    for (i, mm) in rounded(&plan.sheet, &shots) {
-        let its = on_the_part(mm, its_unit);
-        let whole = format!(
-            "The number can be rounded: {its}, by the other sizes. To change this place, change those."
-        );
-        asks.push((i, Question::new(format!("rounded? {its}"), whole)));
-    }
+    let missing = missing(&sheet, &shots, unit);
+    asks.extend(missing.asks);
+    asks.extend(can_be_rounded(&plan.sheet, &shots, its_unit));
     let mut doubts = doubts;
     for (i, ask) in asks {
         doubts.entry(i).or_default().push(ask);
@@ -295,10 +292,11 @@ pub fn compared(read: Read, seen: bool) -> Result<Built, Why> {
         assumed: all(&[assumed, left_off(&plan.sheet, &shots)].concat()),
         left_out: some_left_out(&plan.sheet, &shots),
         cut: plan.sheet.cut,
-        not: all(&[plan.not.as_slice(), &plan.over].concat()),
+        not: all(&[plan.not.as_slice(), &plan.over, &missing.remarks].concat()),
         can_be_edge: plan.can_be_edge,
         texts: plan.texts.clone(),
         odd,
+        missing: missing.places,
         noted,
         levels: plan.levels.clone(),
         params,

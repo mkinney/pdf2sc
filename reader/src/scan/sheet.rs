@@ -18,7 +18,7 @@ use std::sync::Arc as Shared;
 
 /// Points: the letters of a drawing are about this large, with the part of it that a capital is high.
 const EM: f64 = 9.0;
-const CAPITAL: f64 = 0.72;
+pub const CAPITAL: f64 = 0.72;
 /// Points: so high a capital is on each page that was a picture.
 pub const CAPITAL_HIGH: f64 = EM * CAPITAL;
 

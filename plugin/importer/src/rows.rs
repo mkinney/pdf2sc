@@ -7,6 +7,7 @@ use pdf2sc_plugin::build::alike::ONE_MIDDLE;
 use pdf2sc_plugin::build::all_through::HAS_FLOOR;
 use pdf2sc_plugin::build::hole_edges::SMALL;
 use pdf2sc_plugin::build::not_to_scale::{ALONE, NOT_COMPARED};
+use pdf2sc_plugin::build::open_notes::CHECK_THESE;
 use pdf2sc_plugin::build::over::BY_COLOR;
 use pdf2sc_plugin::build::over_round::OVER_ROUND;
 use pdf2sc_plugin::build::small_lines::NOT_READ;
@@ -27,7 +28,7 @@ pub fn behind(topic: Topic) -> (&'static str, &'static str) {
         Topic::NoNumber => ("no_number", "Look on the drawing which size it is."),
         Topic::Drawn => (
             "drawn",
-            "These letters are lines or shapes in the PDF, and only texts are read here. They can be a size, a note or the unit: compare the drawing. Or save the PDF again so that its texts stay text, when the CAD program can do that.",
+            "These letters are lines or shapes in the PDF, no text, and they were not read. They can be a size, a note or the unit: compare the drawing. Or save the PDF again so that its texts stay text, when the CAD program can do that.",
         ),
         Topic::Unseen => (
             "unseen",
@@ -181,6 +182,10 @@ pub fn assumed(text: &str, params: &Params) -> Option<String> {
         if params.checks.iter().any(|c| c.ask.contains(&ask)) {
             return None;
         }
+    }
+    // Each of these sizes asks it itself (`rounded` of the plan).
+    if text.starts_with(CHECK_THESE) {
+        return None;
     }
     // The hole itself asks whether it is in the middle, a slanted length whether it is at 45 degrees, and one across a round part
     // whether it is a diameter, one at a small hole whether it goes to its edge. The end out of line is among the guesses (guesses.rs).

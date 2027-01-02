@@ -21,6 +21,7 @@ use pdf2sc_plugin::build::all_through::HAS_FLOOR;
 use pdf2sc_plugin::build::bites::AS_THE_EDGE;
 use pdf2sc_plugin::build::bolt_circle::AS_IT_IS_DRAWN;
 use pdf2sc_plugin::build::chamfer_note::note;
+use pdf2sc_plugin::build::far_wall::{ONE_OR_BOTH, ONE_WALL};
 use pdf2sc_plugin::build::flat::says_thickness as is_thickness;
 use pdf2sc_plugin::build::floors::{AS_DEEP, DEEPER, NOT_SHOWN, TOO_DEEP};
 use pdf2sc_plugin::build::look_odd::Yes;
@@ -198,6 +199,12 @@ fn through(read: &mut Read) -> Option<Round> {
         } else if text.ends_with(NO_SIGN) {
             ask = no_sign::DIAMETER;
             "No sign for a diameter was read beside it. It goes across the middle of the part from edge to edge."
+        } else if text.ends_with(ONE_OR_BOTH) {
+            ask = "one wall or both?";
+            "One wall or both? The part is hollow there, and the hole was cut through both walls. No view shows for sure that it goes so far."
+        } else if text.contains(ONE_WALL) {
+            ask = "one wall or both?";
+            "One wall or both? The part is hollow there. Another view shows the hole in one wall only, and it was cut so."
         } else if text.ends_with(AS_THE_EDGE) {
             ask = "is it as deep as its edge?";
             "No text says how deep this round is. It was cut as deep as the edge that it lies in."

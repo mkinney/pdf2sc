@@ -54,7 +54,7 @@ pub fn unusable(size: &Size, unit: &str) -> Unusable {
     // beside it can.
     let is_word = |t: &str| t.chars().filter(|c| c.is_alphabetic()).count() > 3;
     let harmless = |d: &Doubt| match d {
-        Doubt::NotJoined | Doubt::Where(_) | Doubt::Picture => true,
+        Doubt::NotJoined | Doubt::Where(_) | Doubt::Picture | Doubt::DrawnLetters => true,
         Doubt::Near(t) => is_word(t) && !t.contains(|c: char| c.is_numeric()),
         _ => false,
     };

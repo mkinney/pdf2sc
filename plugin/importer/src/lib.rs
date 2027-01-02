@@ -81,6 +81,8 @@ mod guesses;
 #[cfg(test)]
 mod halves_tests;
 #[cfg(test)]
+mod heard_tests;
+#[cfg(test)]
 mod hole_edges_chance_tests;
 #[cfg(test)]
 mod hole_edges_tests;
@@ -96,6 +98,7 @@ mod kept;
 #[cfg(test)]
 mod let_pass_tests;
 mod levels;
+mod looked;
 mod looks;
 mod mark;
 mod measured;
@@ -193,6 +196,8 @@ mod some_views_tests;
 mod stands;
 #[cfg(test)]
 mod stands_tests;
+#[cfg(test)]
+mod strokes_apart_tests;
 mod surfaces;
 #[cfg(test)]
 mod tapped_tests;
@@ -340,7 +345,8 @@ fn one_way(
             report.typed = typed;
             let made = made.and_then(|tried| {
                 let now = look.before.and_then(|_| without().sketches);
-                if !look.counts(now.as_ref(), &tried.picked) {
+                let is_left_out = look.apart && tried.guesses.plate.is_some();
+                if is_left_out || !look.counts(now.as_ref(), &tried.picked) {
                     return Err(Why::new(OTHER_VIEWS));
                 }
                 let with = built(&tried, Some(name), &|more| whole(more, None), host)?;
@@ -375,6 +381,7 @@ fn one_way(
         opened,
         end,
         by_color: page.by_color,
+        joined: end != End::Part && page.joins_strokes(),
         sketches: more.sketches,
     })
 }

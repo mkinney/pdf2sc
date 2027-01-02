@@ -94,9 +94,14 @@ pub fn side_of(views: &[View], beside: bool) -> Res<Option<usize>> {
     side.map(Some).ok_or_else(|| stop(OFF_THE_MIDDLE, ""))
 }
 
-/// Whether a diameter is that of a circle beside the middle of a view: the side view is not where it is measured.
+/// Whether a diameter is that of a circle beside the middle of a view, or of a hole across the part (cross_holes.rs): the side view is
+/// not where it is measured.
 pub fn is_at_a_hole(views: &[View], s: &Given) -> bool {
-    circle(&s.points).is_some_and(|(c, r)| without(views).1.iter().any(|(_, a)| is_at(a, c, r)))
+    let with_edges = views.iter().filter(|v| !v.lines.is_empty());
+    let across = with_edges.flat_map(|v| v.arcs.iter().filter(|a| a.whole()));
+    let beside = without(views).1.into_iter().map(|(_, a)| a);
+    let mut all = across.copied().chain(beside);
+    circle(&s.points).is_some_and(|(c, r)| all.any(|a| is_at(&a, c, r)))
 }
 
 pub(super) fn is_at(hole: &Arc, centre: P, radius: f64) -> bool {

@@ -163,6 +163,7 @@ pub fn check(given: &Given, fine: &Fine) -> Verdict {
             Tie::Rows(found) => {
                 rows.extend(found);
             }
+            Tie::NoPlace if size.from_nothing => findings.push(Finding::NoWord { size: n }),
             Tie::NoPlace => findings.push(Finding::NoPlace { size: n }),
             Tie::NoNumber => findings.push(Finding::NoNumber { size: n }),
             Tie::Aslant => findings.push(Finding::Aslant { size: n }),
@@ -234,11 +235,11 @@ pub fn check(given: &Given, fine: &Fine) -> Verdict {
     Verdict { findings, exact }
 }
 
-/// Whether a size that the check has no word for goes into this number: then a size says it, and only the check cannot ask it.
+/// Whether a size that the check has no word for, or that begins where the part has nothing, goes into this number: then a size says it, and only the check cannot ask it.
 fn by_no_word(given: &Given, model: &Model, unknown: usize) -> bool {
     let is = |size: &usize| {
         let its = given.sizes.get(*size);
-        its.is_some_and(|s| s.place == Place::NoWord)
+        its.is_some_and(|s| s.place == Place::NoWord || s.from_nothing)
     };
     model.unknowns[unknown]
         .num

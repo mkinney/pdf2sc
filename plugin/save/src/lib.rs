@@ -19,6 +19,8 @@ mod edges;
 mod features;
 #[path = "../../importer/src/formula.rs"]
 mod formula;
+#[path = "../../importer/src/looked.rs"]
+mod looked;
 #[path = "../../importer/src/meet.rs"]
 mod meet;
 #[path = "../../importer/src/model.rs"]
@@ -334,8 +336,13 @@ pub fn ready(
         _ => (1.0, "mm", 3),
     };
     let long = READ.map(|k| tidy((high[k] - low[k]) / by, digits).to_string());
-    let not = built.odd.iter().chain(&built.not);
-    let not = not.filter(|t| !of_the_sheet(t));
+    // The page has no size to show a mark at where the sizes that lead to such a place were measured. A place that has its mark at a
+    // size of the page is not said again.
+    let marks: Vec<&String> = check.range(..given).flat_map(|c| c.1).collect();
+    let marked = |t: &String| marks.iter().any(|mark| mark.contains(t));
+    let places = built.odd.iter().chain(&built.missing);
+    let places = places.filter(|t| !marked(t));
+    let not = places.chain(&built.not).filter(|t| !of_the_sheet(t));
     let not = not.cloned().collect();
     Ok(Ready {
         measures: format!("{} {sign}", long.join(" x ")),
@@ -358,7 +365,7 @@ impl Ready {
     pub fn save(&self, picture: Option<&[u8]>) -> Result<Vec<u8>, String> {
         let picture = picture.map(png::Picture::new).transpose()?;
         let design = design::design(&self.built, &self.unit, &self.sheet, picture.as_ref());
-        packed(&design, picture)
+        zip::packed(&design, picture)
     }
 }
 
@@ -375,22 +382,6 @@ impl Without {
             &self.sheet,
             picture.as_ref(),
         );
-        packed(&design, picture)
+        zip::packed(&design, picture)
     }
-}
-
-fn packed(design: &Value, picture: Option<png::Picture>) -> Result<Vec<u8>, String> {
-    let container = json!({
-        "format": "solidcraft-container/1",
-        "generator": {"name": "pdf2sc", "version": env!("CARGO_PKG_VERSION")},
-    });
-    let mut files = vec![
-        (
-            "container.json".to_string(),
-            container.to_string().into_bytes(),
-        ),
-        ("document.json".to_string(), design.to_string().into_bytes()),
-    ];
-    files.extend(picture.map(|p| (p.name, p.png.to_vec())));
-    zip::zip(&files)
 }

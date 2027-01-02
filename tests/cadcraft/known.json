@@ -4,8 +4,8 @@
   "plain-usual": {
    "number": -1,
    "is": "marked",
-   "issue": "#581",
-   "why": "CADCraft's usual sheet: filled arrows, a layout at 2:1. Its dashes are strokes of their own, so the hole in the view from above is not seen as hidden"
+   "issue": "#640",
+   "why": "CADCraft's usual sheet: filled arrows, a layout at 2:1. Its hidden lines are seen; two extension lines that run into the view to the middle of the hole are still asked about"
   },
   "plain-tick": {
    "number": -1,

@@ -130,6 +130,7 @@ fn without_lines(file: &File) -> File {
         despite: file.despite,
         other_scale: file.other_scale,
         texts: file.texts.clone(),
+        of_the_sheet: file.of_the_sheet.clone(),
         unread: file.unread.clone(),
         past_unread: file.past_unread,
         arrows: file.arrows.clone(),

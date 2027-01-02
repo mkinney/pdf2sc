@@ -69,8 +69,9 @@ impl Run {
     }
 }
 
+/// Not `hypot`: in WebAssembly that is worked out in many steps, and a sheet asks for millions of distances (#492).
 pub fn distance(p: Point, q: Point) -> f64 {
-    (q[0] - p[0]).hypot(q[1] - p[1])
+    ((q[0] - p[0]).powi(2) + (q[1] - p[1]).powi(2)).sqrt()
 }
 
 pub(crate) fn circle(a: Point, b: Point, c: Point) -> Option<(Point, f64)> {

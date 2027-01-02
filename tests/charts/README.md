@@ -66,7 +66,7 @@ The package folder is what `plugin/importer/package.sh` makes. Right, marked and
 
 For each size: **right**; **marked**, which is right with a "check this"; **missed**; **wrong**; or **invented**, a size where none is. It also says whether the size is **tied** to the right two places, or to the right round.
 
-What is not right today stands with its reason in [known-small.json](known-small.json), for the small set that is quick at the desk, and in [known-all.json](known-all.json), for all charts, which the CI runs with each pull request that touches code ([the table of the sets](../README.md#what-runs-where)). The runner fails when a chart does worse than its row, and also when it does better: then run it with `--write`, and give each new row its reason. A mark is not always a fault. "Of a ball" or "typical, how many is not said" is what a person should be told.
+What is not right today stands with its reason in [known-small.json](known-small.json), for the small set that is quick at the desk, and in [known-all.json](known-all.json), for all charts, which the CI runs with each pull request that touches code ([the table of the sets](../README.md#what-runs-where)). The runner fails when a chart does worse than its row, and also when it does better: then run it with `--write`, and give each new row its reason. The rows of the **filled shapes** (`A/shapes`) hold counts for all its typefaces, heights and directions, because the letters are read by a net: what has to stay 0 there is a size that is wrong or invented without a mark. A mark is not always a fault. "Of a ball" or "typical, how many is not said" is what a person should be told.
 
 ## The labels
 

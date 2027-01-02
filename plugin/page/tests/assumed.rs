@@ -5,6 +5,7 @@
 mod common;
 
 use common::key::key;
+use common::middle::PAPERS;
 use common::sheet::{Drawing, across, box_of, clamp, down, round, tapped_plate};
 use pdf2sc_page::make::{look, save};
 use pdf2sc_plugin::build::bites::AS_THE_EDGE;
@@ -14,7 +15,7 @@ use serde_json::{Value, json};
 use std::f64::consts::TAU;
 
 /// A plate of 80 x 40 x 10 mm with a hole that has no place, 3 points for a mm.
-fn plate(at: [f64; 2]) -> Value {
+fn plate_drawing(at: [f64; 2]) -> Drawing {
     let ([x, y], r) = (at, 9.0);
     let mut d = Drawing::new();
     d.solid.extend(box_of(100.0, 150.0, 340.0, 270.0));
@@ -28,7 +29,11 @@ fn plate(at: [f64; 2]) -> Value {
         across(10.0, 440.0, 470.0, 300.0),
         round("diameter", 6.0, at, r, [0.3, 2.4, 4.5]),
     ]);
-    d.file()
+    d
+}
+
+fn plate(at: [f64; 2]) -> Value {
+    plate_drawing(at).file()
 }
 
 /// A round that is drawn a little flatter than round (#598): the page says it before it saves, and the design has it.
@@ -76,6 +81,45 @@ fn a_measured_place_is_said_and_no_size_of_the_page_is_named_for_it() {
     // The page has four sizes, and opens the one with the number that stands here.
     let given = |c: &Value| c["size"].as_u64().is_some_and(|i| i < 4);
     assert!(can["check"].as_array().unwrap().iter().all(given), "{can}");
+}
+
+/// The cross of a hole that is not drawn (#384), between the edges and a hole whose two places were measured: no size of the page leads
+/// there, and the page says it all the same.
+#[test]
+fn a_hole_that_can_be_missing_is_said_beside_measured_sizes_too() {
+    let of = |chain: &[[f64; 4]]| {
+        let mut d = plate_drawing(BESIDE);
+        d.chain.extend(chain);
+        let can = said(&d.file(), json!({}));
+        assert_eq!(can["state"], "can", "{can}");
+        can
+    };
+    let crosses = |can: &Value| {
+        can["not"]
+            .to_string()
+            .contains("two middle lines cross in ")
+    };
+    assert!(!crosses(&of(&[])));
+    let can = of(&[[120.0, 165.0, 140.0, 165.0], [130.0, 155.0, 130.0, 175.0]]);
+    assert!(!can["check"].to_string().contains("middle lines"), "{can}");
+    assert!(crosses(&can), "{can}");
+}
+
+/// The same cross beside sizes that lead to the hole: the mark stands at these, and the page does not say it twice.
+#[test]
+fn a_hole_that_can_be_missing_is_said_once() {
+    let mut d = plate_drawing(BESIDE);
+    d.sizes.extend([
+        across(30.0, 100.0, 190.0, 130.0),
+        down(40.0 / 3.0, 150.0, 190.0, 370.0),
+    ]);
+    d.chain
+        .extend([[120.0, 165.0, 140.0, 165.0], [130.0, 155.0, 130.0, 175.0]]);
+    let can = said(&d.file(), json!({}));
+    assert_eq!(can["state"], "can", "{can}");
+    let words = "two middle lines cross in ";
+    assert!(can["check"].to_string().contains(words), "{can}");
+    assert!(!can["not"].to_string().contains(words), "{can}");
 }
 
 #[test]
@@ -216,5 +260,34 @@ fn a_size_for_two_radii_is_marked_in_the_design() {
         let saved = save(json!({"file": file}).to_string().as_bytes(), &[]);
         let saved = String::from_utf8_lossy(&saved);
         assert_eq!(saved.matches("?? check this: ").count(), marks);
+    }
+}
+
+/// Two holes with a size from the middle line each (#383): a number that is not as long as its line has its mark at that size, on the page
+/// and in the saved design, and a right one has none.
+#[test]
+fn a_number_off_its_line_is_marked_at_its_size() {
+    for (more, marks) in [(0.0, vec![]), (0.3, vec![4, 5]), (-0.3, vec![4, 5])] {
+        let mut d = PAPERS[0].beside_line(&[25.0, -20.0], more);
+        // From the right: 8 mm thick.
+        d.solid.extend(box_of(200.0, 100.0, 204.8, 136.0));
+        for y in [106.0, 112.0] {
+            d.dashed.push([200.0, y, 204.8, y]);
+        }
+        d.sizes.push(across(8.0, 200.0, 204.8, 176.0));
+        let file = d.file();
+        let can = said(&file, json!({}));
+        assert_eq!(can["state"], "can", "{can}");
+        let words = "does not fit its line, which is ";
+        let check = can["check"].as_array().unwrap().iter();
+        let check = check.filter(|c| c["why"].as_str().unwrap().contains(words));
+        let sizes: Vec<_> = check.map(|c| c["size"].as_u64().unwrap()).collect();
+        assert_eq!(sizes, marks, "{more}: {can}");
+        let asked = json!({"file": file, "unread": [], "texts": []});
+        let saved = save(asked.to_string().as_bytes(), &[]);
+        let saved = String::from_utf8_lossy(&saved);
+        let marked = saved.split("?? check this: ").skip(1);
+        let its = marked.filter(|t| t.split('"').next().unwrap().contains(words));
+        assert_eq!(its.count(), marks.len(), "{more}");
     }
 }

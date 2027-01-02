@@ -129,6 +129,7 @@ pub fn sheet(drawn: &[Body], part: &[Body], share: f64, own: bool) -> Given {
                 to: [b[0], at[1]],
                 line: [a, b],
             },
+            from_nothing: false,
             not_to_scale: false,
             words: format!("{wide}.00"),
         });

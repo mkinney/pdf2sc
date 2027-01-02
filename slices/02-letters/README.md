@@ -2,7 +2,7 @@
 
 Board: [#309](https://github.com/mkinney/pdf2sc/issues/309). Decision (in part proposed): [309-letters-slice.md](../../docs/decisions/309-letters-slice.md). The split into slices: [301-slices.md](../../docs/decisions/301-slices.md).
 
-One reader in Rust for letters, digits and signs that come as strokes of a pen, as filled shapes or as pixels of a picture. No dependency but the crate `sheet`, no network, no system library. **Its first user is the picture reader** (`reader/src/scan/second.rs`): on a scan or a picture this crate reads the rows where that reader says nothing, and each number from it has a doubt ([the counts](#beside-the-picture-reader-on-the-same-pictures)). What a PDF draws or names is read as before, without this crate. What is still to do stands at the end.
+One reader in Rust for letters, digits and signs that come as strokes of a pen, as filled shapes or as pixels of a picture. No dependency but the crate `sheet`, no network, no system library. **Its first user is the picture reader** (`reader/src/scan/second.rs`): on a scan or a picture this crate reads the rows where that reader says nothing, and each number from it has a doubt ([the counts](#beside-the-picture-reader-on-the-same-pictures)). What a PDF draws or names is read without this crate; filled letters of a PDF are read by the net of the picture reader ([below](#filled-letters-of-a-pdf)). What is still to do stands at the end.
 
 **The network of this crate was made on Linux x86-64**, and only there do its bytes come out again ([how](#the-numbers-of-the-network-how-they-are-made-again)).
 
@@ -359,10 +359,31 @@ Slice 3 gets `Vec<Found>`: the claims with their doubts, and `turned`. It choose
 
 The picture reader is the first user, for one kind of row: those of a picture where it says nothing itself. It gives this crate the picture with what it read painted over, takes only rows with a number, and gives each number a doubt, also where this crate is sure. Two readers that agree take away no doubt. Still to do:
 
-1. for what a PDF draws as strokes or outlines: the adapter from `reader::Page` to `Page` of this crate. It has to bring the filled outlines with all their corners, where `reader::Page` keeps only the box of one with more than 60;
+1. for what a PDF draws as strokes: the adapter from `reader::Page` to `Page` of this crate. Filled outlines are read already ([below](#filled-letters-of-a-pdf)), and `reader/src/shape.rs` keeps them with all their corners, so this crate can be their second reader;
 2. hand on which doubt it is. Today the person sees "its 5 is not clear", the sign that it can be instead, or the point that can be missing; the other names of `Doubt` and the `others` are not shown. The list `Doubt` then moves into `sheet`;
 3. count it on the real scans with labels;
 4. find a way to ask less: in a scan nearly each right number has a mark;
 5. know a decimal point again in a coarse picture: that is where it is behind the picture reader most;
 6. reach the aim first: `known.txt` empty, and the worn sheets counted in CI like the others;
 7. have fractions in the made-up sheets, with a slanted and with a level bar, and count them. The judge tells `1 1/2` from `11/2` already.
+
+## Filled letters of a PDF
+
+Many programs write no text into a PDF but draw each letter as one filled shape ([#492](https://github.com/mkinney/pdf2sc/issues/492)). `reader/src/scan/drawn.rs` reads them with the net and the rows of the picture reader:
+
+1. `reader/src/shape.rs` (slice 1) keeps each small filled path whole, with all its outlines. They are looked at only when the sheet has no text at all, or has drawn letters in rows and no number that is text stands at a line: a sheet with real text stays as it is.
+2. `drawn/heights.rs` finds how high the letters are. Each height is read by itself, and each way in which letters are turned too.
+3. `drawn/ink.rs` paints only these shapes, 24 pixels high, each row apart from the others. No line of the drawing is ever in that picture. Narrow letters are painted as wide as usual ones.
+4. `drawn/alike.rs`: letters with the same outline are one letter on the whole sheet. When two looks at it differ, none of them is sure.
+5. The texts go on at their place, and only the ink of letters that were read goes off the page. Ink that stays in a row that was read gives that row a doubt. Each size has the mark `DrawnLetters`, whatever the net says.
+
+**The score** is that of [pairs.py](../../tests/sheets/README.md#the-same-sheet-with-text-and-with-drawn-letters): the same sheet with text and with drawn letters. Counted on 2026-12-31:
+
+| | before | sizes the same as with text | other, with a mark of its own | not read | other, WITHOUT a mark of its own |
+|---|---|---|---|---|---|
+| outlines of eight typefaces, also narrow: 48 pairs, by which it was made | 0 of 290 | **284 of 290** | 4 | 2 | **0** |
+| the same: 64 pairs more | 0 of 395 | **382 of 395** | 6 | 7 | **0** |
+| our own lettering as filled shapes: both | 0 of 238 | **238 of 238** | 0 | 0 | **0** |
+| single strokes: both | 0 of 238 | 0 of 238 | 0 | 238 | **0** |
+
+Not done: single strokes, letters whose outline is one path for a whole word, and a name for one or two letters alone that could not be read (three or more in a row are named with their place).

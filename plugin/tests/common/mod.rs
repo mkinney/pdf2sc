@@ -2,12 +2,15 @@
 //! Provenance: original code.
 #![allow(dead_code)] // each test program uses a part of it
 
+pub mod block;
 pub mod key;
+pub mod middle;
 pub mod post;
 pub mod sheet;
 pub mod shop;
 pub mod spanned;
 pub mod stepped;
+pub mod tube;
 pub mod views;
 
 use pdf2sc_plugin::design::Parameter;
@@ -155,6 +158,15 @@ pub fn asked(file: &Value, words: &str) {
         text.starts_with("The part cannot be built: ") && text.contains(words),
         "{words}: {text}"
     );
+}
+
+/// How many middle lines of this sheet belong to no round that its views show. The finished part is compared with them.
+pub fn loose(file: &Value) -> usize {
+    let (kept, _) = open(file, &[]);
+    let part::Part::Can(plan) = &kept.part else {
+        panic!("no part: {}", told(file));
+    };
+    plan.sheet.across.iter().filter(|a| a.loose).count()
 }
 
 pub fn lines_of(points: &[[f64; 2]]) -> Vec<[f64; 4]> {

@@ -8,6 +8,7 @@ use crate::build::num::Num;
 use crate::build::page::near;
 use std::collections::BTreeSet;
 
+#[derive(Clone)]
 pub(super) struct Step {
     pub from: usize,
     pub to: usize,
@@ -16,7 +17,7 @@ pub(super) struct Step {
     pub size: Option<usize>,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct Axis {
     /// Places on the page, counted from the lowest end of the part.
     pub marks: Vec<f64>,

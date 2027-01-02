@@ -44,6 +44,9 @@ pub struct Size {
     pub place: Place,
     /// Its line is not as long as its number says, and that is no fault: a broken view, an underlined number.
     pub not_to_scale: bool,
+    /// It is measured from a line where the part has nothing, such as the middle line of the outline. That the part has nothing there is no
+    /// finding then, and only that: its number is held against its line as any other.
+    pub from_nothing: bool,
     /// As it stands on the sheet, for a sentence about it.
     pub words: String,
 }
@@ -76,6 +79,7 @@ impl Size {
             count: reading.count,
             view: span.view?,
             place,
+            from_nothing: false,
             not_to_scale: false,
             words: reading.text.clone(),
         })

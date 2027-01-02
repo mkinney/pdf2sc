@@ -44,13 +44,13 @@ In the labels, places are points of 1/72 inch from the top left corner of the pa
 | `hand` | a font that looks like lettering by hand; each seed is another person |
 | `no-table` | a font whose letters the PDF does not name: a person reads the sheet, and a copy of its text is nonsense. In half of the sheets the font itself still has its table |
 | `lines` | letters as strokes or as filled shapes, plain or by hand, and no text; sometimes only the title block is text |
-| `strokes` | each dash of a hidden line or a centre line is a line of its own |
+| `strokes` | each dash of a hidden line or a centre line is a line of its own, and the pattern begins anywhere, in a dash or in a gap |
 | `section` | one view is a section with hatching, and a line with two letters says where it is cut |
 | `detail` | a small place stands beside the views again, larger, and only there with its size |
 | `broken` | a piece of a long view is left out, so some sizes are longer than their lines |
 | `filled` | the faces of the views have a light colour |
 | `count` | "4 PLCS", "4 PLACES" or "TYP" behind a size and not "4X" before it |
-| `missing` | one size is not on the sheet. **No part may come from this style and the next three without a question** |
+| `missing` | one size is not on the sheet. **No part may come from this style and the next three without a question.** One exception: a length of `clamp` that its middle lines give ([#383](https://github.com/mkinney/pdf2sc/issues/383)). There the right part may come, and a wrong one is a fault as everywhere |
 | `contradicting` | two sizes do not agree: a row does not add up to the whole, or one length has two numbers |
 | `table` | two sizes are the letters A and B, and a table has their numbers for three parts |
 | `assembly` | several parts put together, with numbers in circles and a list. It has three sheets of its own: `collars`, `pins`, `capped` |
@@ -89,7 +89,7 @@ How many lines of a picture are found as one piece, by their kind: `cargo run --
 
 Whether edges in a row, such as the lands between slots or the parting line of a collar, come out as a dashed line: `--example edges`, with the rest as above, in three looks at 150 dots per inch, and with `-- --full` in seven looks and four resolutions. `-- --write FILE` writes down the wrong pictures of one version, and `-- --against FILE` fails when another version has a wrong one that is not among them. A version that is older than this program needs a copy of `reader/examples/edges`, of `parts.rs` and `lower.rs` in `reader/tests/common`, and of the lines for it in `reader/Cargo.toml`.
 
-On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`. Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there. Widths of lines, arrows, letters, gaps and the title block differ from seed to seed in every style, also in `tidy`.
+On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`. Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there. Widths of lines, arrows, letters, gaps and the title block differ from seed to seed in every style, also in `tidy`. [PAIRS.md](PAIRS.md) has the sheets that are made twice, with text and with drawn letters ([#492](https://github.com/mkinney/pdf2sc/issues/492)).
 
 ## Sheets on which not each shape is a view
 
@@ -371,6 +371,7 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [test_old.py](test_old.py) | checks the sheets by hand and the old scans: no two signs alike, all words in their boxes, each size still to be read, the lost one gone |
 | [test_make.py](test_make.py), [test_judge.py](test_judge.py) | check the truth against arithmetic by hand, the labels against the sheet, and the judge with wrong and mirrored parts. `SEEDS=40 python3 tests/sheets/test_make.py` tries more looks than the 2 of a pull request; the daily run has 20 |
 | [causes.py](causes.py), [more_causes.py](more_causes.py), [test_causes.py](test_causes.py) | the sheets with one trouble each, and their test |
+| [middles.py](middles.py), [slips.py](slips.py), [chains.py](chains.py), [test_middles.py](test_middles.py), [test_slips.py](test_slips.py), [test_chains.py](test_chains.py) | the sheets with sizes to a middle line, those where one number is a little off its line, those with chain lines that no hole explains, and their tests: [middle-lines.md](middle-lines.md) |
 | [eitherway.py](eitherway.py), [test_eitherway.py](test_eitherway.py) | the sheets that do not name their projection, and their test |
 | [leftout.py](leftout.py), [test_leftout.py](test_leftout.py) | the sheets that leave hidden lines out, and their test |
 | [missing.py](missing.py), [test_missing.py](test_missing.py) | the sheets on which one size is missing ([missing.md](missing.md): which there are, and what has to come out), and their test |

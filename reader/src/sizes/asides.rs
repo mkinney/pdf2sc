@@ -8,8 +8,8 @@ use super::inspected::told;
 use super::left_out::of_picture;
 use super::letters::{readable, tidy};
 use super::not_read::not_read;
+use super::of_sheet::counts_sheets;
 use super::pattern::patterns;
-use super::rows::is_month;
 use super::said::scale_of;
 use super::size_table::tables;
 use super::speaks::{shows_a_blank, speaks_of_shape};
@@ -22,8 +22,6 @@ use crate::shapes::distance;
 const MOST: usize = 6;
 
 patterns! {
-    /// 2026-12-24 and SHEET 1 OF 2 say nothing about the shape. 1-1/16 and 2-10-32 can, so a date needs its whole year.
-    OF_SHEET = any_case(r"^\d{{4}}[-./]\d{{1,2}}[-./]\d{{1,2}}$|^\d{{1,2}}[-./]\d{{1,2}}[-./]\d{{4}}$|^(?:(?:SHEET|PAGE|BLATT):? ?)?\d{{1,3}} (?:OF|VON) \d{{1,3}}$");
     SCALE = any_case(r"\d+(?:\.\d+)? ?[:/] ?\d+(?:\.\d+)?|\b(?:FULL|HALF) (?:SIZE|SCALE)\b");
     /// The words around a scale, and the size of the sheet that it is for: DRAWING SCALE, @ A3. In front, the number of the note.
     OF_SCALE = any_case(r"^\d{{1,2}}[.)] |\b(?:(?:DRAWING|PLOT|PRINT) )?(?:SCALE|SIZE)\b|(?:@|\b(?:AT|ON|FOR)\b)? ?\bA[0-4]\b");
@@ -184,7 +182,7 @@ fn no_number(sizes: &Sizes) -> Option<Aside> {
 
 /// Does a text that names a scale say more than that and the name of a view: SCALE 1:1, ALL CHAMFERS 1 X 45°? The two numbers of a
 /// scale can also be texts of their own, and those say no more.
-fn is_more_than_scale(text: &str) -> bool {
+pub(super) fn is_more_than_scale(text: &str) -> bool {
     let text = tidy(text);
     let Some(m) = SCALE.find(&text) else {
         return false;
@@ -192,12 +190,6 @@ fn is_more_than_scale(text: &str) -> bool {
     let rest = OF_SCALE.replaced(&format!("{} {}", m.before(), m.after()), |_| " ".into());
     let rest = tidy(rest.trim_matches(|c: char| !c.is_alphanumeric()));
     !rest.is_empty() && !is_idle(&rest, false)
-}
-
-/// Whether it is the date or the number of the sheet and nothing else: no size of a part.
-pub fn counts_sheets(text: &str) -> bool {
-    let text = tidy(text);
-    OF_SHEET.is(&text) || is_month(&text)
 }
 
 /// A caption or a name says nothing about the shape. What has a number, is a whole sentence or has one of the words of `speaks.rs`

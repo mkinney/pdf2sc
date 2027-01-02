@@ -175,6 +175,128 @@ fn what_is_like_the_symbol_for_the_first_angle_is_an_answer_or_a_doubt() {
     }
 }
 
+/// How a symbol is drawn: the circles have radii of 4 and 8, and the cone stands at their right.
+#[derive(Clone, Copy)]
+struct Hand {
+    /// Each end of the cone in two halves that meet at the centre line, as one half of it was drawn and mirrored.
+    halves: bool,
+    /// The slanted sides end so far beside the corners of the wide end.
+    beside: f64,
+    /// The small circle is so far out of the middle.
+    out: f64,
+    /// The cone is so many times as wide as its circles.
+    wide: f64,
+    long: f64,
+}
+
+const CLEAN: Hand = Hand {
+    halves: false,
+    beside: 0.0,
+    out: 0.0,
+    wide: 1.0,
+    long: 20.0,
+};
+
+fn by_hand([x, y]: [f64; 2], third: bool, hand: Hand) -> String {
+    let (near, far) = (x + 14.0, x + 14.0 + hand.long);
+    let [narrow, wide] = if third { [near, far] } else { [far, near] };
+    let [low, high] = [4.0, 8.0].map(|r| r * hand.wide);
+    let line = |a: [f64; 2], b: [f64; 2]| {
+        format!(
+            "\n0.5 w {:.3} {:.3} m {:.3} {:.3} l S",
+            a[0], a[1], b[0], b[1]
+        )
+    };
+    let mut out = circle([x + hand.out, y], 4.0) + &circle([x, y], 8.0);
+    for (at, r) in [(narrow, low), (wide, high)] {
+        if hand.halves {
+            out += &line([at, y - r], [at, y]);
+            out += &line([at, y], [at, y + r]);
+        } else {
+            out += &line([at, y - r], [at, y + r]);
+        }
+    }
+    for side in [-1.0, 1.0] {
+        let corner = [wide + hand.beside, y + side * high];
+        out += &line([narrow, y + side * low], corner);
+    }
+    out
+}
+
+/// What the reader makes of a sheet with these symbols and nothing else that names its projection.
+fn seen(all: &[([f64; 2], bool)], hand: Hand, more: &str) -> (Option<Projection>, bool) {
+    let drawn: String = all.iter().map(|(at, t)| by_hand(*at, *t, hand)).collect();
+    let read = read_from(by_symbols(&[], &(drawn + more)));
+    (
+        *read.file.drawing.projection,
+        read.guesses.doubts_projection,
+    )
+}
+
+/// Through the reader: to a person such a cone looks like each other one.
+#[test]
+fn a_cone_whose_ends_are_in_two_halves_is_seen() {
+    let (at, over) = ([700.0, 510.0], [700.0, 550.0]);
+    let (third, first) = (Some(Projection::Third), Some(Projection::First));
+    let touches = "\n0.5 w 692 502 46 16 re S";
+    let halves = Hand {
+        halves: true,
+        ..CLEAN
+    };
+    for (what, all, more, wanted) in [
+        ("third", vec![(at, true)], "", (third, false)),
+        ("first", vec![(at, false)], "", (first, false)),
+        ("in a cell", vec![(at, false)], touches, (None, true)),
+        ("twice", vec![(at, false), (over, false)], "", (None, true)),
+        ("both", vec![(at, true), (over, false)], "", (None, true)),
+    ] {
+        assert_eq!(seen(&all, CLEAN, more), wanted, "{what}, whole ends");
+        assert_eq!(seen(&all, halves, more), wanted, "{what}, halves");
+    }
+}
+
+/// Through the reader: one that is drawn too badly for an answer is still a doubt when it is like the one for the first angle.
+#[test]
+fn a_symbol_that_is_drawn_badly_is_a_doubt() {
+    let at = [700.0, 510.0];
+    let with = |change: fn(&mut Hand)| {
+        let mut hand = CLEAN;
+        change(&mut hand);
+        hand
+    };
+    for (what, good, bad) in [
+        (
+            "sides beside the corners",
+            with(|h| h.beside = 0.25),
+            with(|h| h.beside = 0.5),
+        ),
+        (
+            "a small circle out of the middle",
+            with(|h| h.out = 0.3),
+            with(|h| h.out = 0.6),
+        ),
+        (
+            "a cone wider than its circles",
+            with(|h| h.wide = 1.12),
+            with(|h| h.wide = 1.18),
+        ),
+        // Each side comes in by 4.
+        (
+            "a short cone",
+            with(|h| h.long = 8.4),
+            with(|h| h.long = 7.6),
+        ),
+    ] {
+        let first = (Some(Projection::First), false);
+        assert_eq!(seen(&[(at, false)], good, ""), first, "{what}");
+        assert_eq!(seen(&[(at, false)], bad, ""), (None, true), "{what}");
+        assert_eq!(seen(&[(at, true)], bad, ""), (None, false), "{what}");
+    }
+    // As steep as a countersink of 60 degrees: that is a hole, and no symbol.
+    let steep = with(|h| h.long = 6.93);
+    assert_eq!(seen(&[(at, false)], steep, ""), (None, false));
+}
+
 #[test]
 fn a_word_for_either_projection_wins_and_nothing_is_assumed() {
     let middle = |projection: Projection| {

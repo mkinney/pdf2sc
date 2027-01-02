@@ -150,8 +150,12 @@ pub fn one_scale(all: &[Held]) -> Option<Result<Range, Apart>> {
     Some(Err(out.map_or_else(|| ends(all), Apart::These)))
 }
 
-/// A scale of the whole sheet, in mm for a point, and whether its whole numbers count as rounded too. None when its sizes do not agree.
+/// A scale of the whole sheet, in mm for a point, and whether its whole numbers count as rounded too. None when its sizes do not agree,
+/// or agree without any rounding: `0.5` beside `0.375` has its zeros left out, and is as exact as that one.
 pub fn by_rounding(all: &[Held]) -> Option<(f64, bool)> {
+    if in_all(all.iter().map(|h| h.range(0.0))).is_some() {
+        return None;
+    }
     let range = one_scale(all)?.ok()?;
     let sure = in_all(all.iter().map(Held::sure)).is_some();
     Some((best(all, range), !sure))
@@ -303,6 +307,15 @@ mod tests {
             all[at].mm += 1.0;
             assert_eq!(one_scale(&all), Some(Err(Apart::These(vec![at]))), "{at}");
         }
+    }
+
+    #[test]
+    fn nothing_is_rounded_where_each_number_fits_its_line() {
+        // 3, 2.5, 0.5 and 0.375 in, with the zeros left out.
+        let mut all = written(&[76.2, 63.5, 12.7, 9.525], 2.8346, INCH, 4);
+        (all[1].half.sure, all[2].half.sure) = (1.27, 1.27);
+        assert_eq!(by_rounding(&all), None);
+        assert!(by_rounding(&written(&PART, 2.8346, INCH, 2)).is_some());
     }
 
     #[test]

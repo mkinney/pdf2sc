@@ -113,7 +113,7 @@ def sheet(form, numbers, seed=0, slip=0):
     exact = Sizes(unit, Luck(f"rounded/{form}/{seed}"), 2 if seed % 3 == 2 else 1)  # a large part is small on its sheet
     drawn = FORMS[form](exact)
     written = Sizes(unit, None)
-    written.all = {name: round(value, decimals) for name, value in exact.all.items()}
+    written.all = {name: round(round(value, 6) + 1e-9, decimals) for name, value in exact.all.items()}
     meant = dataclasses.replace(FORMS[form](written), unit=unit, sizes=())
     sizes, more = list(drawn.sizes), {}
     if slip:

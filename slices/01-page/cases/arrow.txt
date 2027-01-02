@@ -1,0 +1,5 @@
+# A filled triangle is an arrow, and only the line below is a line.
+pdf 0.5 w 20 20 m 60 20 l S
+pdf 100 300 m 108 301.6 l 108 298.4 l h f
+= filled 1
+= line 20 380 60 380 0.5 none

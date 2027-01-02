@@ -1,0 +1,12 @@
+# A plate with round ends: 40 between the middles, and a radius of 10. It is 60 long.
+scale 2
+projection third
+edge 120 210 200 210
+edge 200 250 120 250
+arc 200 230 20 270 180
+arc 120 230 20 90 180
+box 260 210 270 250
+size length 40 120 230 200 230
+size radius 10 at 200 230 20 x2
+size length 5 260 210 270 210
+= box 60 20 5

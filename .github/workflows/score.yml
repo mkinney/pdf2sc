@@ -1,0 +1,35 @@
+# The scoreboard of the slices (#301, tools/score/README.md): the small cases of each slice against the list of what is not right today, and
+# the tests of its judges. The whole table with the parts gained is for people to read: it is printed, and is no gate by itself.
+# No required check: it starts only for a change of what it measures.
+name: Score
+on:
+  push:
+    branches: [main]
+    paths: &paths ["tools/score/**", "slices/**", "reader/**", "plugin/**", "sheet/**", "tests/sheets/**", "tests/meaning/**", ".github/workflows/score.yml"]
+  pull_request:
+    paths: *paths
+permissions: {contents: read}
+concurrency:
+  group: score-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
+          rustup default 1.99.1
+      - run: python3 -I tools/score/test_score.py
+      - run: cargo fmt --check
+        working-directory: tools/score
+      - run: cargo clippy --release --locked --all-targets -- -D warnings
+        working-directory: tools/score
+      - run: cargo test --release --locked
+        working-directory: tools/score
+      - name: The table, and each small case as cases.tsv says
+        run: python3 -I tools/score/board.py --jobs 4 | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

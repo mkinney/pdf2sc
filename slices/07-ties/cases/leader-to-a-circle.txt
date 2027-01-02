@@ -1,0 +1,7 @@
+# A diameter at the end of a line that points to a circle.
+round 160 230 30
+thin 181.2 208.8 230 160
+thin 230 160 250 160
+arrow 181.2 208.8 -1 1
+text 262 163 Ø60
+= tie Ø60 round 160 230 30

@@ -1,0 +1,3 @@
+# A line outside of the window cannot be seen.
+pdf q 10 10 50 50 re W n 1 w 100 300 m 300 300 l S Q
+= none line

@@ -1,0 +1,8 @@
+# A bar from the side alone. The sign before the number says that it is round.
+scale 2
+box 100 210 220 250
+chain 90 230 230 230
+size length 60 100 210 220 210
+size diameter 20 at 240 230 20
+= kind turned
+= box 60 20 20

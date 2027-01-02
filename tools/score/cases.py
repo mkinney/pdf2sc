@@ -1,0 +1,159 @@
+"""The small cases of each slice (#301): one thing each, in one short text file, `slices/<slice>/cases/<name>.txt`. README.md beside this
+file has their words. `pdf2sc-score cases` says what the program of today answers; whether that is right is judged here, by the lines of
+the case that begin with `=`. Nothing of the program is used for that. Original code, no packages.
+
+    python3 -I tools/score/cases.py                  each slice
+    python3 -I tools/score/cases.py 05-views         one slice
+    python3 -I tools/score/cases.py two-views        one case, with what came out
+    python3 -I tools/score/cases.py --write          writes cases.tsv, what each case that is not right gives today
+"""
+
+import collections
+import json
+import pathlib
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+TOOL = HERE / "target" / "release" / "pdf2sc-score"
+KNOWN = HERE / "cases.tsv"
+STATES = ("right", "right, marked", "asked", "wrong, marked", "WRONG WITHOUT A MARK")
+# How far a number may be off: points of the page where a case has points, mm where it has a part, and a share of a volume.
+NEAR = {"line": 0.6, "round": 1, "text": 2, "view": 1.5, "length": 2, "tie": 2, "angle": 3, "box": 0.05, "hole": 0.05, "deep": 0.05, "says": 1e-6}
+PLACES = {"length", "round", "angle"}
+SHARE = {"volume": 0.005, "scale": 0.01}
+
+
+def number(word):
+    try:
+        return float(word)
+    except ValueError:
+        return None
+
+
+def same_word(kind, a, b):
+    """`*` in a case: whatever it is."""
+    x, y = number(a), number(b)
+    if a == "*" or a == b:
+        return True
+    if x is None or y is None:
+        return a.lower() == b.lower()
+    return abs(x - y) <= max(NEAR.get(kind, 1e-6), SHARE.get(kind, 0) * abs(x))
+
+
+def same(right, said):
+    """Is this line of the answer that line of the case? A line, a length and a tie may be named from either end."""
+    a, b = right.split(), said.split()
+    if len(a) != len(b) or a[0] != b[0]:
+        return False
+    turned = [b]
+    first = {"line": 1, "length": 1, "tie": 2}.get(a[0])
+    if first and len(b) >= first + 4 and number(b[first]) is not None:
+        turned.append(b[:first] + b[first + 2:first + 4] + b[first:first + 2] + b[first + 4:])
+    return any(all(same_word(a[0], x, y) for x, y in zip(a, one)) for one in turned)
+
+
+def pairs(right, said, whole=True):
+    """Has each line of the case one of the answer, and (with `whole`) the other way round?"""
+    left = list(said)
+    for one in right:
+        found = next((s for s in left if same(one, s)), None)
+        if found is None:
+            return False
+        left.remove(found)
+    return not left or not whole
+
+
+def judged(text, said):
+    """One of STATES. `text`: the case; `said`: the lines of the program."""
+    want = [line[1:].strip() for line in text.splitlines() if line.startswith("=")]
+    marked, asked = (any(s.split()[0] == word for s in said) for word in ("marked", "asked"))
+    asked_it = lambda kind: any(s.split() == [kind, "?"] for s in said)  # it says that this one thing is open
+    if "asked" in want:  # nobody can know it: a question is right, and a mark at a guess is the next best
+        return "right" if asked else "right, marked" if marked else STATES[4]
+    kinds = collections.defaultdict(list)
+    for line in want:
+        kind = line.split()[0]
+        if kind == "none":
+            kinds[line.split()[1]] = []
+        elif kind in ("row", "no"):
+            words = line.split(None, 1)[1].removeprefix("row ").lower()
+            kinds.setdefault("rows", []).append((kind == "row", words))
+        else:
+            kinds[kind].append(line)
+    rows = " ¦ ".join(s for s in said if s.split()[0] == "row").lower()
+    told = all((words in rows) == is_there for is_there, words in kinds.pop("rows", []))
+    said_of = lambda kind: [s for s in said if s.split()[0] == kind]
+    # The list of places is what a number can choose from: one more in it is no answer yet, and one that is not in it leaves its number
+    # without a place, and that is asked. Only a place where nobody measures anything is wrong here.
+    places, asked = set(kinds) <= PLACES, asked or any(map(asked_it, kinds))
+    is_false = any(said_of(kind) and not lines for kind, lines in kinds.items())
+    if told and all(pairs(lines, said_of(kind), whole=not (places and lines)) for kind, lines in kinds.items()):
+        return "right, marked" if marked else "right"
+    if "name" in kinds and told:  # slice 12: CHECK in a name that needs none is too careful, and no part is a question
+        want, name = kinds["name"][0].split()[1], said_of("name")[0].split()[1]
+        return {"none": "asked", "check": "right, marked"}.get(name if want != "none" else "", STATES[4])
+    return "asked" if asked or told and places and not is_false else "wrong, marked" if marked else STATES[4]
+
+
+def found(only=""):
+    """[(slice, name, text)]: all cases, or those of a slice, or the one with this name."""
+    files = sorted((ROOT / "slices").glob("*/cases/*.txt"))
+    all_cases = [(f.parents[1].name, f.stem, f.read_text(encoding="utf-8")) for f in files]
+    return [c for c in all_cases if not only or only in c[:2]]
+
+
+def number_of(folder):
+    """The number of a slice from the name of its folder: 05-views is 5."""
+    return folder.split("-")[0].lstrip("0")
+
+
+def run(cases, tool=TOOL):
+    """[(slice, name, state, what was said)]"""
+    jobs = [json.dumps({"slice": number_of(folder), "name": f"{folder}/{name}", "text": text}) for folder, name, text in cases]
+    done = subprocess.run([tool, "cases"], input="\n".join(jobs), stdout=subprocess.PIPE, text=True, check=True)
+    said = {r["name"]: r for r in map(json.loads, done.stdout.splitlines())}
+    out = []
+    for folder, name, text in cases:
+        row = said[f"{folder}/{name}"]
+        if "fault" in row:
+            raise SystemExit(f"{folder}/{name}: {row['fault']}")
+        out.append((folder, name, judged(text, row["said"]), row["said"]))
+    return out
+
+
+def counts(rows):
+    """{slice: {state: how many}}"""
+    out = collections.defaultdict(collections.Counter)
+    for folder, _, state, _ in rows:
+        out[folder][state] += 1
+    return out
+
+
+def known_lines(rows):
+    return [f"{folder}/{name}\t{state}" for folder, name, state, _ in rows if not state.startswith("right")]
+
+
+def main(args):
+    write = "--write" in args
+    only = next((a for a in args if not a.startswith("-")), "")
+    rows = run(found("" if write else only))
+    if not rows:
+        raise SystemExit(f"no slice and no case is called {only}")
+    if write:
+        head = "# What a small case gives today where it is not right (#301): its slice and its name, and the verdict. cases.py --write makes it.\n"
+        KNOWN.write_text(head + "\n".join(known_lines(rows)) + "\n", encoding="utf-8")
+    for folder, name, state, said in rows:
+        if only or not state.startswith("right"):
+            print(f"{folder}: {name}: {state}")
+            if only == name or only and not state.startswith("right"):
+                print(*(f"    {s}" for s in said), sep="\n")
+    for folder, count in counts(rows).items():
+        print(f"{folder}: {sum(count.values())} cases, " + ", ".join(f"{count[s]} {s}" for s in STATES if count[s]))
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    main(sys.argv[1:])

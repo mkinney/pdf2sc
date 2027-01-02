@@ -1,0 +1,23 @@
+# Each hole has its own diameter.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 270 260
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 5 260 200 270 200
+round 130 240 6
+dashed 260 234 270 234
+dashed 260 246 270 246
+size diameter 6 at 130 240 6 THRU
+size length 15 100 240 130 240
+size length 10 130 240 130 260
+round 190 220 10
+dashed 260 210 270 210
+dashed 260 230 270 230
+size diameter 10 at 190 220 10 THRU
+size length 45 100 220 190 220
+size length 20 190 220 190 260
+= hole 6 y 15 10
+= hole 10 y 45 20
+= volume 8466

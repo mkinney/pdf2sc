@@ -1,0 +1,6 @@
+# Nobody says the unit. Numbers with three places and no zero in front are inches.
+dim 100 200 244 200 30 2.000
+dim 244 200 244 254 30 .750
+text 300 350 1/4-20 UNC
+= unit inch
+= scale 72

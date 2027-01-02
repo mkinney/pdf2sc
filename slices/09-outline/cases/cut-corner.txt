@@ -1,0 +1,12 @@
+# A corner is cut away. The whole length and the whole height are there.
+scale 2
+projection third
+shape 100,200 200,200 220,220 220,260 100,260
+box 260 200 270 260
+edge 260 220 270 220
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 50 100 190 200 190
+size length 20 220 220 220 260
+size length 5 260 200 270 200
+= box 60 30 5

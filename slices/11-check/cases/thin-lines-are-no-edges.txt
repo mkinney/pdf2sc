@@ -1,0 +1,12 @@
+# An arrow line and a leader cross the view. They are thin, and the part need not have them.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+thin 100 190 220 190
+thin 150 210 250 170
+= check fits

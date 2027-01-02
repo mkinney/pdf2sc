@@ -1,0 +1,4 @@
+# A circle inside of an outline belongs to that view.
+box 100 200 220 260
+round 160 230 12
+= view 100 200 220 260 *

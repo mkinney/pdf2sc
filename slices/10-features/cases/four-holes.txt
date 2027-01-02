@@ -1,0 +1,26 @@
+# One size for four holes, and the places from hole to hole.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 270 260
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 5 260 200 270 200
+round 120 250 6
+dashed 260 244 270 244
+dashed 260 256 270 256
+size diameter 6 at 120 250 6 x4 THRU
+round 200 250 6
+round 120 210 6
+round 200 210 6
+dashed 260 204 270 204
+dashed 260 216 270 216
+size length 10 100 250 120 250
+size length 40 120 250 200 250
+size length 5 120 250 120 260
+size length 20 120 250 120 210
+= hole 6 y 10 5
+= hole 6 y 50 5
+= hole 6 y 10 25
+= hole 6 y 50 25
+= volume 8435

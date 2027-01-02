@@ -1,0 +1,10 @@
+# The sign for third angle: the rounds stand at the left, beside the narrow end of the cone.
+text 300 380 ALL DIMENSIONS IN MM
+dim 100 200 220 200 30 60
+round 500 350 10 thin
+round 500 350 5 thin
+path 520,345 545,340 545,360 520,355 520,345 thin
+chain 485 350 515 350
+chain 500 335 500 365
+chain 515 350 550 350
+= projection third

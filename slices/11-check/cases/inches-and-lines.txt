@@ -1,0 +1,10 @@
+# 2.362 in and the lines agree as 60 mm would.
+unit inch
+scale 50.8
+projection third
+box 100 200 220 260
+box 260 200 300 260
+size length 2.362 100 200 220 200
+size length 1.181 100 200 100 260
+size length 0.787 260 200 300 200
+= check fits

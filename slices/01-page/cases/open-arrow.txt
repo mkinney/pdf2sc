@@ -1,0 +1,4 @@
+# An arrow of two short lines.
+pdf 0.5 w 108 302 m 100 300 l 108 298 l S
+= line 108 98 100 100 0.5 none
+= line 100 100 108 102 0.5 none

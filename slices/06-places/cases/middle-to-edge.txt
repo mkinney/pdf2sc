@@ -1,0 +1,9 @@
+# From the edge to the middle line of a hole.
+box 100 200 220 260
+round 160 230 10
+chain 160 210 160 295
+thin 100 262 100 295
+thin 100 290 160 290
+arrow 100 290 -1 0
+arrow 160 290 1 0
+= length 100 290 160 290

@@ -1,0 +1,22 @@
+# A hole from above, 15 deep.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+round 140 140 8
+dashed 132 200 132 230
+dashed 148 200 148 230
+dashed 132 230 148 230
+dashed 272 200 272 230
+dashed 288 200 288 230
+dashed 272 230 288 230
+size diameter 8 at 140 140 8
+size depth 15 of 4
+size length 20 100 140 140 140
+size length 10 140 140 140 160
+= deep 8 15
+= volume 35246

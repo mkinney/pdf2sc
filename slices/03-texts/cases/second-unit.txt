@@ -1,0 +1,3 @@
+# The same size in inches, in square brackets: one size, and not two.
+dim 150 150 300 150 30 25.4 [1.000]
+= with 25.4

@@ -1,0 +1,8 @@
+# The arrow runs over the wider circle and ends at the narrower one.
+round 160 230 30
+round 160 230 15
+thin 170.6 219.4 230 160
+thin 230 160 250 160
+arrow 170.6 219.4 -1 1
+text 262 163 Ø30
+= tie Ø30 round 160 230 15

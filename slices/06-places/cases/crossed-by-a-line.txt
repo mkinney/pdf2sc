@@ -1,0 +1,8 @@
+# Another thin line runs across the dimension line: it ends nothing.
+thin 100 260 100 295
+thin 220 260 220 295
+thin 150 250 150 320
+thin 100 290 220 290
+arrow 100 290 -1 0
+arrow 220 290 1 0
+= length 100 290 220 290

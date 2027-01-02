@@ -1,0 +1,9 @@
+# Three views in a row: the front, a side and the back. Which of the two is the front is open.
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 340 200 460 260
+= view 100 200 220 260 *
+= view 260 200 300 260 *
+= view 340 200 460 260 *
+= parts one

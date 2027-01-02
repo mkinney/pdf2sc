@@ -1,0 +1,7 @@
+# Arrows at two outlines that stand apart: the edges themselves end the length.
+box 60 200 100 260
+box 200 200 240 260
+thin 100 230 200 230
+arrow 100 230 -1 0
+arrow 200 230 1 0
+= length 100 230 200 230

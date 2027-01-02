@@ -1,0 +1,3 @@
+# A note in words below the views.
+text 120 350 BREAK SHARP EDGES
+= text note BREAK SHARP EDGES

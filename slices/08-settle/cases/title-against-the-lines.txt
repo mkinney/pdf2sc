@@ -1,0 +1,6 @@
+# The title block says 1:1, and the lines are drawn in another scale: the sheet was printed smaller.
+text 300 365 SCALE 1:1
+text 300 380 ALL DIMENSIONS IN MM
+dim 100 200 220 200 30 60
+dim 220 200 220 260 30 30
+= asked

@@ -1,0 +1,11 @@
+# The same block in first angle.
+scale 2
+projection first
+box 100 120 220 180
+box 260 120 300 180
+box 100 220 220 260
+size length 60 100 120 220 120
+size length 30 100 120 100 180
+size length 20 260 120 300 120
+= kind block
+= box 60 30 20

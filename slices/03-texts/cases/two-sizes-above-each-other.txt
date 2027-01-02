@@ -1,0 +1,5 @@
+# Two dimension lines, one below the other: two texts.
+dim 200 100 300 100 30 25
+dim 150 100 300 100 50 40
+= text free 25
+= text free 40

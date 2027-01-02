@@ -1,0 +1,8 @@
+# The line to the far hole runs over the near one.
+round 160 230 10
+round 200 190 10
+thin 167.1 222.9 250 140
+thin 250 140 270 140
+arrow 167.1 222.9 -1 1
+text 282 143 Ø20
+= tie Ø20 round 160 230 10

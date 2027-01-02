@@ -1,0 +1,6 @@
+# How many holes, in words below the diameter.
+text 200 100 Ø6
+text 200 112 4 HOLES
+thin 150 140 184 104
+arrow 150 140 -1 0.9
+= with 4X Ø6

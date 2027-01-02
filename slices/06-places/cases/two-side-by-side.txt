@@ -1,0 +1,13 @@
+# Two lengths on one height that do not touch: two pairs, and not the far ends.
+thin 100 260 100 295
+thin 160 260 160 295
+thin 260 260 260 295
+thin 320 260 320 295
+thin 100 290 160 290
+thin 260 290 320 290
+arrow 100 290 -1 0
+arrow 160 290 1 0
+arrow 260 290 -1 0
+arrow 320 290 1 0
+= length 100 290 160 290
+= length 260 290 320 290

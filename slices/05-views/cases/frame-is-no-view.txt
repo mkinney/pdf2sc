@@ -1,0 +1,4 @@
+# The frame of the sheet goes around all.
+box 20 20 580 380 thin
+box 100 200 220 260
+= view 100 200 220 260 *

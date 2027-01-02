@@ -1,0 +1,5 @@
+# An upper and a lower limit, one over the other, behind the number.
+dim 150 150 300 150 30 25.4
+text 250 170 +0.1
+text 250 180 -0.2
+= with 25.4 tolerance 0.1 -0.2

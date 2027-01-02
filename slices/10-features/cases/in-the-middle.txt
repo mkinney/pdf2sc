@@ -1,0 +1,13 @@
+# No size says where the hole is, and it is drawn in the middle. It may be put there, with a mark.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 270 260
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 5 260 200 270 200
+round 160 230 8
+dashed 260 222 270 222
+dashed 260 238 270 238
+size diameter 8 at 160 230 8 THRU
+= asked

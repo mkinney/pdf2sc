@@ -1,0 +1,4 @@
+# One number, put down in two pieces with a little less room between them.
+pdf 0.5 w 20 20 m 60 20 l S
+pdf BT /F1 10 Tf 100 300 Td [(25) 20 (.4)] TJ ET
+= text 100 100 25.4

@@ -1,0 +1,5 @@
+# Thin lines and arrows beside the view.
+box 100 200 220 260
+dim 100 260 220 260 30 120
+dim 220 200 220 260 30 60
+= view 100 200 220 260 *

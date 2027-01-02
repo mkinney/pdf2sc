@@ -1,0 +1,10 @@
+# One view alone, and a note says how thick it is.
+scale 2
+projection third
+box 100 200 220 260
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+text 160 300 5 THICK
+note 5 THICK
+size thickness 5
+= box 60 30 5

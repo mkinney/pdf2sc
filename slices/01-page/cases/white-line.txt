@@ -1,0 +1,3 @@
+# White on white: nobody sees it.
+pdf 1 G 1 w 100 300 m 300 300 l S
+= none line

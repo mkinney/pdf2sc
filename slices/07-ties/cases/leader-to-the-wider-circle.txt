@@ -1,0 +1,8 @@
+# A hole and its counterbore: the arrow ends at the wider circle.
+round 160 230 30
+round 160 230 15
+thin 181.2 208.8 230 160
+thin 230 160 250 160
+arrow 181.2 208.8 -1 1
+text 262 163 Ø60
+= tie Ø60 round 160 230 30

@@ -29,5 +29,9 @@ png = "0.18"
 [dev-dependencies]
 pdf2sc-reader-page = { path = "../../reader/page" }
 
+# `score`: the way to the part with the true answer of one slice put in, for tools/score (#301). No release has it.
+[features]
+score = []
+
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wit-bindgen = "0.64"

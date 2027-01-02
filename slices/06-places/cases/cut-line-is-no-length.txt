@@ -1,0 +1,9 @@
+# The arrows of a cutting plane point across its ends.
+chain 160 180 160 280
+thin 160 180 175 180
+thin 160 280 175 280
+arrow 175 180 1 0
+arrow 175 280 1 0
+text 185 183 A
+text 185 283 A
+= none length

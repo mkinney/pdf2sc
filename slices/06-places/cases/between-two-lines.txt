@@ -1,0 +1,7 @@
+# Arrows at both ends of a thin line, each at a line that comes from the part: two places.
+thin 100 260 100 295
+thin 220 260 220 295
+thin 100 290 220 290
+arrow 100 290 -1 0
+arrow 220 290 1 0
+= length 100 290 220 290

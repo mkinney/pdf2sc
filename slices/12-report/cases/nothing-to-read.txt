@@ -1,0 +1,3 @@
+# A sheet without a line.
+text 300 200 NOTES
+= name none

@@ -1,0 +1,4 @@
+# After Q the pen is the one from before q.
+pdf 1.4 w q 0.5 w 100 300 m 300 300 l S Q 100 200 m 300 200 l S
+= line 100 100 300 100 0.5 none
+= line 100 200 300 200 1.4 none

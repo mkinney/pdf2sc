@@ -1,0 +1,19 @@
+# 12 DEEP, and the dashes run through.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+round 140 240 8
+dashed 260 232 300 232
+dashed 260 248 300 248
+dashed 132 160 132 120
+dashed 148 160 148 120
+size diameter 8 at 140 240 8
+size depth 12 of 4
+size length 20 100 240 140 240
+size length 10 140 240 140 260
+= asked

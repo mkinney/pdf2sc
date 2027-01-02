@@ -1,0 +1,11 @@
+# A turned part that stands.
+scale 2
+shape 130,200 190,200 190,240 180,240 180,300 140,300 140,240 130,240
+edge 140 240 180 240
+chain 160 190 160 310
+size diameter 30 at 160 190 30
+size diameter 20 at 160 310 20
+size length 20 200 200 200 240
+size length 50 210 200 210 300
+= kind turned
+= box 50 30 30

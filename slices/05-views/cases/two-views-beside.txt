@@ -1,0 +1,7 @@
+# Two outlines of one height, side by side: the front, and a side.
+projection third
+box 100 200 220 260
+box 260 200 300 260
+= view 100 200 220 260 front
+= view 260 200 300 260 right
+= parts one

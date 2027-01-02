@@ -1,0 +1,10 @@
+# An aslant picture of the part in the upper right corner lines up with nothing.
+projection third
+box 100 200 220 260
+box 260 200 300 260
+shape 420,90 472,60 506,80 454,110
+shape 420,90 454,110 454,136 420,116
+shape 454,110 506,80 506,106 454,136
+= view 100 200 220 260 front
+= view 260 200 300 260 right
+= parts one

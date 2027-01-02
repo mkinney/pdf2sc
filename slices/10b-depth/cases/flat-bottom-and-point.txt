@@ -1,0 +1,25 @@
+# The drill leaves a point below the depth. The size is that of the round part.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+round 140 240 8
+dashed 260 232 284 232
+dashed 260 248 284 248
+dashed 284 232 284 248
+dashed 284 232 288.8 240
+dashed 284 248 288.8 240
+dashed 132 160 132 136
+dashed 148 160 148 136
+dashed 132 136 148 136
+dashed 132 136 140 131.2
+dashed 148 136 140 131.2
+size diameter 8 at 140 240 8
+size depth 12 of 4
+size length 20 100 240 140 240
+size length 10 140 240 140 260
+= deep 8 12

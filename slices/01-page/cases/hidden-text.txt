@@ -1,0 +1,4 @@
+# Words that are written in no ink: a scan can have them under its picture. They are read, and nobody sees them on the sheet.
+pdf 0.5 w 20 20 m 60 20 l S
+pdf BT /F1 10 Tf 3 Tr 100 300 Td (25.4) Tj ET
+= asked

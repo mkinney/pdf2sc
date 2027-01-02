@@ -1,0 +1,28 @@
+# What stands in the title block is no size of the part: not its scale, its number or its date.
+box 20 20 580 380 thin
+box 380 290 580 380 thin
+thin 380 308 580 308
+thin 380 326 580 326
+thin 380 344 580 344
+thin 380 362 580 362
+thin 480 290 480 380
+text 410 302 TITLE
+text 520 302 PLATE
+text 410 320 DWG NO
+text 520 320 10452
+text 410 338 SCALE
+text 520 338 1:2
+text 410 356 DATE
+text 520 356 2026-05-14
+text 410 374 SHEET
+text 520 374 1 OF 1
+= text title TITLE
+= text title PLATE
+= text title DWG NO
+= text title 10452
+= text title SCALE
+= text title 1:2
+= text title DATE
+= text title 2026-05-14
+= text title SHEET
+= text title 1 OF 1

@@ -1,0 +1,9 @@
+# The length, the height and the depth are all there.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+= box 60 30 20

@@ -1,0 +1,6 @@
+# A line through the middle with an arrow at each side of the circle: its diameter.
+round 160 230 30
+thin 130 230 190 230
+arrow 130 230 -1 0
+arrow 190 230 1 0
+= round 160 230 30

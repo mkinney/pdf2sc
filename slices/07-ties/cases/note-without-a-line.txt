@@ -1,0 +1,5 @@
+# A diameter that no line leads anywhere, and two circles: nobody knows.
+round 160 230 10
+round 260 230 10
+text 420 100 Ø20
+= asked

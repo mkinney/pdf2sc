@@ -1,0 +1,7 @@
+# In first angle what stands at the right is seen from the left.
+projection first
+box 100 200 220 260
+box 260 200 300 260
+= view 100 200 220 260 front
+= view 260 200 300 260 left
+= parts one

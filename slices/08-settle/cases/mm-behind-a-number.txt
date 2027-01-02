@@ -1,0 +1,5 @@
+# One size has its unit behind it.
+dim 100 200 220 200 30 60 mm
+dim 220 200 220 260 30 30
+= unit mm
+= scale 2

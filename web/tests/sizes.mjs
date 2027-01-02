@@ -3,7 +3,7 @@
 // stands with its reason in reader/tests/differences.json. A difference that is not in it fails, and so does one that is in it
 // and is gone. One thing no list can allow: the library never calls a size sure that the page doubts, does not have, or reads as
 // another one, and it never refuses a page on which the page's reader finds sizes. The same holds for a note without a doubt.
-// The one exception is a Ø or R on a slanted leader that the truth of the sheet proves: tip.mjs (#501).
+// The one exception is a size that the truth of the sheet proves, at a slanted leader or at an end that the page does not know: tip.mjs.
 // One thing the page cannot know: on a sheet that mixes inch and mm (#301) a size with its own unit has its value in that of the sheet.
 // Original code, no packages.
 // Usage: node web/tests/sizes.mjs <built page> <example program "sizes" of reader/> [--list <differences.json> [--write]] <file.pdf or folder>...
@@ -17,7 +17,7 @@ import { basename, join, resolve } from "node:path";
 import { lost } from "./doubts-of.mjs";
 import { oldReader } from "./pdf.mjs";
 import { compareSheets } from "./sheet-of.mjs";
-import { HARMLESS, isByTip, truthOf } from "./tip.mjs";
+import { HARMLESS, isProven, truthOf } from "./tip.mjs";
 
 const args = process.argv.slice(2);
 const write = args.includes("--write");
@@ -143,7 +143,7 @@ function isConverted(s, t, unit) {
 }
 
 // What the exception of tip.mjs lets differ: the size has a line, and so it fits the scale.
-const BY_TIP = ["fits true, not null", "a line, the page has none"];
+const PROVEN = ["fits true, not null", "a line, the page has none"];
 
 // All differences on one page: {size, what}, and those that are never allowed. `rows`: its lines on the list.
 function compare(page, rust, file, rows) {
@@ -163,9 +163,9 @@ function compare(page, rust, file, rows) {
     if (!t) add(name(s), "only the page has it");
     else for (const what of unlike(s, t)) add(name(s), what);
     if (!t?.sure || isConverted(s, t, rust.unit)) continue;
-    const byTip = isByTip(s, t, rows.filter((row) => row.size === name(s)), truthOf(file));
-    if (!isSure(s) && !byTip) never.push(`${name(s)}: ${s.hints.join(" ") || `words ${s.words}`}`);
-    for (const what of other(s, t)) if (!byTip || !BY_TIP.includes(what)) never.push(`${name(s)}: ${what}`);
+    const proven = isProven(s, t, rows.filter((row) => row.size === name(s)), truthOf(file));
+    if (!isSure(s) && !proven) never.push(`${name(s)}: ${s.hints.join(" ") || `words ${s.words}`}`);
+    for (const what of other(s, t)) if (!proven || !PROVEN.includes(what)) never.push(`${name(s)}: ${what}`);
   }
   for (const t of left) {
     add(name(t), "only the library has it");

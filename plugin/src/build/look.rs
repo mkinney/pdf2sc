@@ -10,6 +10,7 @@ use super::look_curve::{Bend, curves};
 use super::look_hidden::{bare, has_hidden, shown_elsewhere};
 use super::look_middle::{pitch, ring};
 use super::look_mouth::through_the_mouth;
+use super::look_rounded::{Knots, between, knots, slack};
 use super::look_thread::{as_built, in_place, walls};
 use super::looked::{Beside, Looked};
 use super::page::{Arc, Line, P, View, dist, near};
@@ -17,7 +18,6 @@ use super::places::AGREE;
 use super::rounded::nearest;
 use super::sheet::{Lines, Marked, Sheet};
 use serde_json::Value;
-use std::f64::consts::TAU;
 
 /// Points: two lines at one place.
 pub const NEAR: f64 = 0.7;
@@ -25,21 +25,6 @@ pub const NEAR: f64 = 0.7;
 const STEP: f64 = 1.5;
 /// Points at both ends of a line that are not looked at.
 const ENDS: f64 = 1.2;
-
-/// How far a point is from a straight line with two ends.
-fn beside(p: P, (a, b): &Line) -> f64 {
-    let way = [b[0] - a[0], b[1] - a[1]];
-    let square = way[0] * way[0] + way[1] * way[1];
-    let t = ((p[0] - a[0]) * way[0] + (p[1] - a[1]) * way[1]) / square;
-    let t = t.clamp(0.0, 1.0);
-    dist(p, [a[0] + way[0] * t, a[1] + way[1] * t])
-}
-
-fn on_arc(p: P, c: &Arc) -> bool {
-    let slack = NEAR / c.radius;
-    let angle = (p[1] - c.centre[1]).atan2(p[0] - c.centre[0]);
-    c.whole() || (angle - c.from + slack).rem_euclid(TAU) < c.sweep + 2.0 * slack
-}
 
 /// Shares of a line of this length: its middle, or places between its ends.
 pub fn steps(long: f64) -> Vec<f64> {
@@ -51,34 +36,12 @@ pub fn steps(long: f64) -> Vec<f64> {
     (0..=n).map(share).collect()
 }
 
-impl Lines {
-    pub fn has(&self, p: P) -> bool {
-        self.lines.iter().any(|l| beside(p, l) < NEAR)
-            || self
-                .arcs
-                .iter()
-                .any(|c| (dist(p, c.centre) - c.radius).abs() < NEAR && on_arc(p, c))
-    }
-
-    /// Whether all places on these lines, but none near an end, are on one of the others.
-    pub fn all_on(&self, others: &[&Lines]) -> bool {
-        let on = |p: P| others.iter().any(|o| o.has(p));
-        let straight = |(a, b): &Line| {
-            let at = |t: f64| [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-            steps(dist(*a, *b)).into_iter().all(|t| on(at(t)))
-        };
-        let round = |c: &Arc| {
-            let all = steps(c.radius * c.sweep).into_iter();
-            all.map(|t| c.at(c.sweep * t)).all(on)
-        };
-        self.lines.iter().all(straight) && self.arcs.iter().all(round)
-    }
-}
-
 /// The lines of one view of the built part, in points of the page.
 pub struct Built {
     pub view: View,
     middle: P,
+    /// Half of how wide and high it is, in mm.
+    half: P,
     at: P,
     pub scale: f64,
     pub seen: Lines,
@@ -90,6 +53,8 @@ pub struct Built {
     pub bends: Vec<Bend>,
     /// mm along the paper's x and y: where a line ends, or a round has its middle or its side.
     pub(super) places: [Vec<f64>; 2],
+    /// On a sheet with rounded numbers: where its sizes have these places (look_rounded.rs).
+    knots: [Knots; 2],
     /// (middle in mm, radius in mm)
     pub rounds: Vec<(P, f64)>,
 }
@@ -106,9 +71,15 @@ fn boundary(shot: &Value) -> Option<[P; 2]> {
 
 impl Built {
     pub(super) fn new(shot: &Value, view: View, scale: f64) -> Option<Self> {
+        Self::with(shot, view, scale, Default::default())
+    }
+
+    /// `knots`: where the sizes of a sheet with rounded numbers have their places.
+    fn with(shot: &Value, view: View, scale: f64, knots: [Knots; 2]) -> Option<Self> {
         let [low, high] = boundary(shot)?;
         let mut out = Built {
             middle: [(low[0] + high[0]) / 2.0, (low[1] + high[1]) / 2.0],
+            half: [(high[0] - low[0]) / 2.0, (high[1] - low[1]) / 2.0],
             at: [(view.x0 + view.x1) / 2.0, (view.y0 + view.y1) / 2.0],
             scale,
             view,
@@ -118,6 +89,7 @@ impl Built {
             smooth_hidden: Lines::default(),
             bends: Vec::new(),
             places: Default::default(),
+            knots,
             rounds: Vec::new(),
         };
         for line in shot.get("lines")?.as_array()? {
@@ -140,11 +112,17 @@ impl Built {
         Some(out)
     }
 
+    /// The least and the greatest place along the paper's k, in mm.
+    pub(super) fn ends(&self, k: usize) -> [f64; 2] {
+        [self.middle[k] - self.half[k], self.middle[k] + self.half[k]]
+    }
+
     pub fn place(&self, p: P) -> P {
-        [
-            self.at[0] + (p[0] - self.middle[0]) * self.scale,
-            self.at[1] - (p[1] - self.middle[1]) * self.scale,
-        ]
+        let way = [self.scale, -self.scale];
+        [0, 1].map(|k| {
+            between(&self.knots[k], p[k], self.scale)
+                .unwrap_or(self.at[k] + (p[k] - self.middle[k]) * way[k])
+        })
     }
 
     fn add(&mut self, step: &Value, seen: bool, tangent: bool) -> Option<()> {
@@ -228,7 +206,10 @@ pub fn built(sheet: &Sheet, shots: &[Value]) -> Result<(f64, Vec<Built>), String
     }
     let most = |of: fn(&(f64, f64)) -> f64| sizes.iter().map(of).fold(0.0, f64::max);
     let scale = most(|s| s.0) / most(|s| s.1);
-    if !sizes.iter().all(|(p, m)| near(*p, m * scale, 1.5)) {
+    if !sizes
+        .iter()
+        .all(|(p, m)| near(*p, m * scale, 1.5 + slack(sheet, scale)))
+    {
         return Err("a view is larger or smaller than on the drawing".into());
     }
     let mut built = sheet
@@ -237,6 +218,11 @@ pub fn built(sheet: &Sheet, shots: &[Value]) -> Result<(f64, Vec<Built>), String
         .zip(shots)
         .map(|(v, shot)| Built::new(shot, v.view(), scale).ok_or_else(strange))
         .collect::<Result<Vec<_>, _>>()?;
+    if !sheet.prints.is_empty() {
+        let knots = knots(sheet, &built).into_iter().zip(shots).zip(built);
+        let moved = knots.map(|((knots, shot), b)| Built::with(shot, b.view, scale, knots));
+        built = moved.collect::<Option<_>>().ok_or_else(strange)?;
+    }
     let edges = slight(&built);
     for (part, edges) in built.iter_mut().zip(edges) {
         part.smooth.lines.extend(&edges);

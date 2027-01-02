@@ -2,6 +2,7 @@
 //! Provenance: original code.
 #![allow(dead_code)] // each test program uses a part of it
 
+pub mod bar;
 pub mod block;
 pub mod key;
 pub mod middle;

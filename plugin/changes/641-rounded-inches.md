@@ -1,0 +1,1 @@
+- Builds from drawings with rounded numbers, such as inches with two decimals ([#641](https://github.com/mkinney/pdf2sc/issues/641)): a size and its line may differ by as much as the number is rounded, and the scale is that which fits all sizes at once. Where whole numbers fit only as rounded ones, the size that is farthest off its line says "check this".

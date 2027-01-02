@@ -2,6 +2,7 @@
 //! importer from the sizes and the lines on, without a PDF: what the reader itself doubts is not counted here.
 //! Provenance: original code. What is checked where: docs/decisions/301-sanity.md.
 
+mod as_rounded;
 mod blame;
 mod declared;
 mod faults;

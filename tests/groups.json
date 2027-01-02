@@ -28,6 +28,8 @@
    "merge": {"run": "python3 plugin/importer/ci/test_slips.py \"$PACKAGE\" \"$SCRATCH\" --least 110 --least-right 120", "sheets": 288, "minutes": 0.9, "most": 2}},
   {"name": "chains", "about": "Chain lines without a round (#384)", "needs": ["open"], "job": "open-4",
    "merge": {"run": "python3 plugin/importer/ci/test_middles.py \"$PACKAGE\" \"$SCRATCH\" --of chains --least 17", "sheets": 40, "minutes": 0.14, "most": 1}},
+  {"name": "rounded", "about": "Numbers that are rounded, in inches and in mm, with their lines in one scale: no wrong part without a mark (#641)", "needs": ["open"], "job": "open-4",
+   "merge": {"run": "python3 plugin/importer/ci/test_rounded.py \"$PACKAGE\" \"$SCRATCH\" --least 115", "sheets": 540, "minutes": 1.4, "most": 4}},
   {"name": "plates", "about": "Blocks that look like a flat plate from above: on a merge those that were one, and one of each form (#382)", "needs": ["open"], "job": "open-2",
    "paths": ["tests/sheets/plates.py", "plugin/importer/ci/test_plates.py", "plugin/src/plate.rs", "plugin/src/build/no_flat_side.rs"],
    "merge": {"run": "python3 plugin/importer/ci/test_plates.py \"$PACKAGE\" \"$SCRATCH\" --small", "sheets": 93, "minutes": 0.75, "most": 2},

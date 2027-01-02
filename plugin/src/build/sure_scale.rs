@@ -3,10 +3,10 @@
 //! Provenance: original code; plane geometry. The rules are docs/decisions/201-assumed.md.
 
 use super::Given;
+use super::one_scale::{Held, one_scale, scale_or_two, whole_too};
 use super::other_scale::InLine;
 use super::page::{View, near};
 use super::true_scale::{Compared, all, longest};
-use crate::file::{File, PageUnit};
 
 /// What the sizes of a view say about its scale.
 #[derive(Clone, Debug, PartialEq)]
@@ -24,6 +24,8 @@ pub struct Sure {
     by: f64,
     /// Points: the longest size that says so along the paper's x, and along its y. None when no size runs that way.
     longest: [Option<f64>; 2],
+    /// How far that can be off in mm for a point, because the number of that longest size is rounded, when that is seen (#641).
+    loose: [f64; 2],
     /// Points: how far a line can be from its place.
     limit: f64,
 }
@@ -32,17 +34,19 @@ impl Sure {
     /// So many points along the paper's k in mm, and by how much that can be off.
     pub fn measure(&self, k: usize, points: f64) -> [f64; 2] {
         let beyond = self.longest[k].map_or(f64::INFINITY, |long| points / long);
-        [points * self.by, self.limit * self.by * (1.0 + beyond)]
+        let off = self.limit * self.by * (1.0 + beyond) + self.loose[k] * points;
+        [points * self.by, off]
     }
 
     /// Whether both say the same of a line that is as long as their sizes, within what each of them can be off.
     pub fn agrees(&self, other: &Sure) -> bool {
         let long = |s: &Sure| s.longest.into_iter().flatten().fold(0.0, f64::max);
         let points = long(self).min(long(other));
+        let loose = |s: &Sure| points * s.loose[0].max(s.loose[1]);
         near(
             points * self.by,
             points * other.by,
-            4.0 * self.limit * self.by,
+            4.0 * self.limit * self.by + loose(self) + loose(other),
         )
     }
 
@@ -56,25 +60,23 @@ impl Sure {
 /// this view speaks against it, or when no size says it the way in which they line up.
 pub fn borrowed(v: &View, sizes: &[&Given], from: &Sure, by: &InLine) -> Option<Sure> {
     let long = from.longest[by.k]?.min(by.points);
-    let (by, limit) = (from.by, from.limit);
-    let fits = |c: &Compared| near(c.points * by, c.mm, limit * (1.0 + c.points / long) * by);
-    let longest = [Some(long); 2];
-    let sure = Sure { by, longest, limit };
+    let (loose, by, limit) = ([from.loose[by.k]; 2], from.by, from.limit);
+    let sure = Sure {
+        by,
+        longest: [Some(long); 2],
+        loose,
+        limit,
+    };
+    let fits = |c: &Compared| {
+        let [mm, off] = sure.measure(0, c.points);
+        near(mm, c.mm, off + c.given.half.sure)
+    };
     all(v, sizes).iter().all(fits).then_some(sure)
 }
 
 /// `sizes`: all that the drawing gives, also those for reference. `limit`: how far a line can be from its place (true_scale.rs).
 pub fn scale_of(v: &View, sizes: &[&Given], limit: f64) -> Scale {
     scale_with(v, sizes, None, limit)
-}
-
-/// How many mm of the part a point of the page is, by the scale that the sheet states: `2:1` on a page in points of 1/72 inch.
-pub fn stated(file: &File) -> Option<f64> {
-    let text = file.drawing.title_block.scale.as_deref()?;
-    let (paper, part) = text.trim().split_once(':')?;
-    let [paper, part] = [paper, part].map(|n| n.trim().parse::<f64>().ok().filter(|n| *n > 0.0));
-    let in_points = matches!(file.drawing.page.unit, PageUnit::Pt);
-    Some(25.4 / 72.0 * part? / paper?).filter(|by| in_points && by.is_finite())
 }
 
 /// How far below and above its number the line of a size with two limits may be drawn, in mm: a CAD program draws it at either of them or at
@@ -101,7 +103,7 @@ pub fn scale_with(v: &View, sizes: &[&Given], stated: Option<f64>, limit: f64) -
     };
     let off = |c: &Compared| c.points * by - c.mm;
     let (exact, other): (Vec<_>, Vec<_>) =
-        (two.into_iter()).partition(|c| off(c).abs() < limit * by);
+        (two.into_iter()).partition(|c| off(c).abs() < limit * by + c.given.half.sure);
     let fits = |c: &Compared| {
         let [low, high] = drawn_within(c.given).unwrap_or_default();
         (-low - limit * by..high + limit * by).contains(&off(c))
@@ -113,6 +115,11 @@ pub fn scale_with(v: &View, sizes: &[&Given], stated: Option<f64>, limit: f64) -
     by_all(v, &plain, stated, limit)
 }
 
+/// A size with what its line can be off.
+fn held(c: &Compared, limit: f64) -> Held {
+    Held::new(c.given, c.points, limit)
+}
+
 /// What these sizes say, each by its one number.
 fn by_all(v: &View, all: &[Compared], stated: Option<f64>, limit: f64) -> Scale {
     // A number with a second reading may have been read by the length of its line: it cannot prove that line.
@@ -121,24 +128,31 @@ fn by_all(v: &View, all: &[Compared], stated: Option<f64>, limit: f64) -> Scale 
     let Some(first) = longest(witnesses()).or_else(|| longest(all.iter())) else {
         return no_size();
     };
-    let by = first.mm / first.points;
-    for c in all {
+    let mut by = first.mm / first.points;
+    let exact = |c: &Compared| {
         let slip = limit * (1.0 + c.points / first.points);
-        if !near(c.points * by, c.mm, slip * by) {
-            let why = format!(
-                "{} and {} are not drawn in one scale in {}",
-                first.given.name(),
-                c.given.name(),
-                v.called()
-            );
-            return Scale::Wrong(why);
+        near(c.points * by, c.mm, slip * by)
+    };
+    let is_exact = all.iter().all(exact);
+    let lines: Vec<Held> = all.iter().map(|c| held(c, limit)).collect();
+    if !is_exact {
+        match scale_or_two(&lines) {
+            Ok(its) => by = its,
+            Err(two) => {
+                let [a, b] = two.map(|i| all[i].given.name());
+                let why = format!("{a} and {b} are not drawn in one scale in {}", v.called());
+                return Scale::Wrong(why);
+            }
         }
     }
     if witnesses().next().is_none() {
         return no_size();
     }
     // Two sizes that are as long agree in any scale, such as those of two small holes that are drawn larger than they are.
-    let said_too = stated.is_some_and(|by| near(first.points * by, first.mm, 2.0 * limit * by));
+    let said_too = stated.is_some_and(|by| {
+        let off = 2.0 * limit * by + first.given.half.sure;
+        near(first.points * by, first.mm, off)
+    });
     if !said_too && witnesses().all(|c| near(c.points, first.points, 1.0)) {
         let why = format!(
             "only {} says the scale of {}",
@@ -147,9 +161,12 @@ fn by_all(v: &View, all: &[Compared], stated: Option<f64>, limit: f64) -> Scale 
         );
         return Scale::Unknown(why);
     }
+    let along = [0, 1].map(|k| longest(witnesses().filter(|c| c.along[k])));
+    let loose = |c: &Compared| c.given.half.of(whole_too(&lines)) / c.points;
     Scale::Sure(Sure {
         by,
-        longest: [0, 1].map(|k| longest(witnesses().filter(|c| c.along[k])).map(|c| c.points)),
+        longest: along.map(|c| c.map(|c| c.points)),
+        loose: along.map(|c| c.filter(|_| !is_exact).map_or(0.0, loose)),
         limit,
     })
 }
@@ -159,14 +176,8 @@ fn by_all(v: &View, all: &[Compared], stated: Option<f64>, limit: f64) -> Scale 
 pub fn can_be_stretched(v: &View, sizes: &[&Given], limit: f64) -> bool {
     let all = all(v, sizes);
     let [x, y] = [0, 1].map(|k| longest(all.iter().filter(|c| c.along[k])));
-    x.zip(y).is_none_or(|(x, y)| {
-        let by = x.mm / x.points;
-        !near(
-            y.points * by,
-            y.mm,
-            limit * (1.0 + y.points / x.points) * by,
-        )
-    })
+    x.zip(y)
+        .is_none_or(|(x, y)| !matches!(one_scale(&[held(x, limit), held(y, limit)]), Some(Ok(_))))
 }
 
 #[cfg(test)]

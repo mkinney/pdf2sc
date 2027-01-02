@@ -85,9 +85,11 @@ mod look_bend;
 pub mod look_chain;
 mod look_curve;
 pub mod look_hidden;
+mod look_lines;
 pub mod look_middle;
 mod look_mouth;
 pub mod look_odd;
+mod look_rounded;
 pub mod look_thread;
 pub mod looked;
 pub mod lost;
@@ -105,6 +107,7 @@ pub mod num;
 pub mod of_a_size;
 pub mod off_line;
 mod one_plate;
+pub mod one_scale;
 pub mod one_width;
 pub mod open_notes;
 pub mod open_windows;
@@ -231,6 +234,8 @@ pub struct Given {
     pub general: bool,
     /// Its two limits stand there, or it may be off one way only: so many mm it may be less, and more.
     pub limits: Option<[f64; 2]>,
+    /// How far its number can be rounded (one_scale.rs).
+    pub half: one_scale::Half,
     /// It was measured from the lines (assume.rs).
     pub measured: bool,
     /// Its text can be read in one way only.
@@ -263,6 +268,7 @@ impl Given {
             own: None,
             general: false,
             limits: None,
+            half: one_scale::Half::default(),
             measured: false,
             one_reading: true,
             reference: false,
@@ -280,11 +286,6 @@ impl Given {
         let point = self.drilled.as_ref().and_then(|d| d.point.as_ref());
         let of = |d: Option<&Depth>| d.map(|d| d.size);
         [Some(self.size), of(self.depth.as_ref()), of(point)]
-    }
-
-    /// Whether the sheet says that this hole goes through.
-    fn is_through(&self) -> bool {
-        self.through || self.noted
     }
 
     fn name(&self) -> String {

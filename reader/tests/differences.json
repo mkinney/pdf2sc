@@ -10,6 +10,7 @@
     "drawn-letters": "All numbers of this sheet are drawn as filled shapes. The library reads the letters by their form (#492) and marks each size. The page's rules find no text in this file; the page reads such a sheet as a picture.",
     "hole": "A plate drawn at home: `6mm HOLE`, `6 mm` or `DRILL 6MM THRU` at a leader that ends at a circle, without the sign of a diameter. The page takes a length or asks about the word. The library sees that the leader ends at one circle and takes its diameter; DRILL and HOLE at a round hole say nothing more (#301).",
     "tip": "A leader at a slant: it touches the circle and does not point at its middle, drawn by hand (#301) or by a program (#501). The page finds no line for it. The library takes the circle that the tip touches. Such a size may be sure only when the truth of the sheet has it at this place (web/tests/tip.mjs).",
+    "end": "The lines of these sizes end in a thick slash that is a filled shape (#577) or in an open arrow of 90 degrees (#578). The page knows neither: it finds no line for such a size, and no scale from it. Such a size may be sure only when the truth of the sheet has it at this place, with the line between the same two points (web/tests/tip.mjs).",
     "date": "A date in a table of changes, such as 2026-01-10. The page takes its year for a length without a line. The library knows a date by its form and takes no size from it (#311).",
     "alone": "`ANGLES ±0.5°` with no other word about tolerances. The page says nothing about it. The library takes it for all angles, with a mark: it is never sure of it (#311).",
     "word": "One word alone names the unit: MM, INCH. The page believes it, or does not see it. The library takes it only when the numbers, the tolerances and the lines do not speak for the other unit (#311).",
@@ -71,11 +72,6 @@
       {"size":"length 0.4 at 494,381","what":"another line","why":"small"},
       {"size":"a line without a number at 404,381","what":"only the library has it","why":"small"}
     ],
-    "draftforge/link-2600073-d0.pdf": [
-      {"size":"diameter Ø11.0 at 266,293","what":"fits true, not null","why":"flat"},
-      {"size":"diameter Ø11.0 at 266,293","what":"a line, the page has none","why":"flat"},
-      {"size":"diameter Ø11.0 at 266,293","what":"does not say NotJoined","why":"flat"}
-    ],
     "bars/sheets/triangle-0.4mm-1to2-lean.pdf": [
       {"size":"the sheet","what":"scale agree, not words","why":"small"},
       {"size":"the sheet","what":"perPoint 0.7055557504296974, not undefined","why":"small"},
@@ -87,10 +83,59 @@
       {"size":"length 0.4 at 494,381","what":"another line","why":"small"},
       {"size":"a line without a number at 404,381","what":"only the library has it","why":"small"}
     ],
+    "cadcraft/plain-open-90.pdf": [
+      {"size":"the sheet","what":"scale agree, not words","why":"end"},
+      {"size":"the sheet","what":"perPoint 0.17638885851714203, not undefined","why":"end"},
+      {"size":"length 10 at 385,162","what":"fits true, not null","why":"end"},
+      {"size":"length 10 at 385,162","what":"a line, the page has none","why":"end"},
+      {"size":"length 10 at 385,162","what":"does not say NotJoined","why":"end"},
+      {"size":"length 40 at 362,349","what":"fits true, not null","why":"end"},
+      {"size":"length 40 at 362,349","what":"a line, the page has none","why":"end"},
+      {"size":"length 40 at 362,349","what":"does not say NotJoined","why":"end"},
+      {"size":"diameter Ø12 at 832,349","what":"fits true, not null","why":"end"},
+      {"size":"diameter Ø12 at 832,349","what":"a line, the page has none","why":"end"},
+      {"size":"diameter Ø12 at 832,349","what":"does not say NotJoined","why":"end"},
+      {"size":"length 15 at 385,420","what":"fits true, not null","why":"end"},
+      {"size":"length 15 at 385,420","what":"a line, the page has none","why":"end"},
+      {"size":"length 15 at 385,420","what":"does not say NotJoined","why":"end"},
+      {"size":"length 18 at 476,485","what":"fits true, not null","why":"end"},
+      {"size":"length 18 at 476,485","what":"a line, the page has none","why":"end"},
+      {"size":"length 18 at 476,485","what":"does not say NotJoined","why":"end"},
+      {"size":"length 60 at 595,507","what":"fits true, not null","why":"end"},
+      {"size":"length 60 at 595,507","what":"a line, the page has none","why":"end"},
+      {"size":"length 60 at 595,507","what":"does not say NotJoined","why":"end"}
+    ],
+    "cadcraft/plain-tick.pdf": [
+      {"size":"the sheet","what":"scale agree, not words","why":"end"},
+      {"size":"the sheet","what":"perPoint 0.17638889565205593, not undefined","why":"end"},
+      {"size":"length 10 at 385,162","what":"fits true, not null","why":"end"},
+      {"size":"length 10 at 385,162","what":"a line, the page has none","why":"end"},
+      {"size":"length 10 at 385,162","what":"does not say NotJoined","why":"end"},
+      {"size":"length 40 at 362,349","what":"fits true, not null","why":"end"},
+      {"size":"length 40 at 362,349","what":"a line, the page has none","why":"end"},
+      {"size":"length 40 at 362,349","what":"does not say NotJoined","why":"end"},
+      {"size":"diameter Ø12 at 832,349","what":"fits true, not null","why":"end"},
+      {"size":"diameter Ø12 at 832,349","what":"a line, the page has none","why":"end"},
+      {"size":"diameter Ø12 at 832,349","what":"does not say NotJoined","why":"end"},
+      {"size":"length 15 at 385,420","what":"fits true, not null","why":"end"},
+      {"size":"length 15 at 385,420","what":"a line, the page has none","why":"end"},
+      {"size":"length 15 at 385,420","what":"does not say NotJoined","why":"end"},
+      {"size":"length 18 at 476,485","what":"fits true, not null","why":"end"},
+      {"size":"length 18 at 476,485","what":"a line, the page has none","why":"end"},
+      {"size":"length 18 at 476,485","what":"does not say NotJoined","why":"end"},
+      {"size":"length 60 at 595,507","what":"fits true, not null","why":"end"},
+      {"size":"length 60 at 595,507","what":"a line, the page has none","why":"end"},
+      {"size":"length 60 at 595,507","what":"does not say NotJoined","why":"end"}
+    ],
     "draftforge/eyebolt-1500195-d0.pdf": [
       {"size":"diameter Ø22 at 309,271","what":"fits true, not null","why":"tip"},
       {"size":"diameter Ø22 at 309,271","what":"a line, the page has none","why":"tip"},
       {"size":"diameter Ø22 at 309,271","what":"does not say NotJoined","why":"tip"}
+    ],
+    "draftforge/link-2600073-d0.pdf": [
+      {"size":"diameter Ø11.0 at 266,293","what":"fits true, not null","why":"flat"},
+      {"size":"diameter Ø11.0 at 266,293","what":"a line, the page has none","why":"flat"},
+      {"size":"diameter Ø11.0 at 266,293","what":"does not say NotJoined","why":"flat"}
     ],
     "drawings/05-angles.pdf": [
       {"size":"the general tolerance","what":"state marked, not none","why":"alone"},

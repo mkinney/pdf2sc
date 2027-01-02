@@ -534,6 +534,7 @@ reader/src/sizes/unsaid.rs	4
 reader/src/sizes/untoleranced.rs	4
 reader/src/sizes/value.rs	4
 reader/src/sizes/whole.rs	4
+reader/src/sizes/wide_ends.rs	6
 reader/src/sizes/word_behind.rs	4
 reader/src/sizes/words.rs	4
 reader/src/sizes/words_of.rs	8
@@ -611,6 +612,7 @@ reader/tests/unclear_signs.rs	3
 reader/tests/unit_by_scale.rs	8
 reader/tests/unit_signs.rs	4
 reader/tests/upright.rs	1
+reader/tests/wide_ends.rs	6
 reader/tests/zero_edge.rs	7
 reader/tests/zero_edge_meant.rs	7
 reader/tests/zero_edge_not.rs	7

@@ -1,0 +1,6 @@
+# From above the part is 40 points deep, from the right 52: that does not add up.
+projection third
+box 100 120 220 160
+box 100 200 220 260
+box 260 200 312 260
+= asked

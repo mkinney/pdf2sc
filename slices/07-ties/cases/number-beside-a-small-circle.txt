@@ -1,0 +1,7 @@
+# The circle has no room for 16, so its diameter line is drawn on to the number beside it.
+round 160 230 16
+thin 144 230 215 230
+arrow 144 230 -1 0
+arrow 176 230 1 0
+text 230 233 Ø16
+= tie Ø16 round 160 230 16

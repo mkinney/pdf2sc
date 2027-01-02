@@ -1,0 +1,22 @@
+# A plus with four like arcs, and R4 at one of them: the size belongs to this arc. That the others are like it is for a later step.
+edge 130 150 170 150
+edge 170 150 170 180
+arc 180 180 10 90 90
+edge 180 190 210 190
+edge 210 190 210 230
+edge 210 230 180 230
+arc 180 240 10 180 90
+edge 170 240 170 270
+edge 170 270 130 270
+edge 130 270 130 240
+arc 120 240 10 270 90
+edge 120 230 90 230
+edge 90 230 90 190
+edge 90 190 120 190
+arc 120 180 10 0 90
+edge 130 180 130 150
+thin 172.9 187.1 225 135
+thin 225 135 245 135
+arrow 172.9 187.1 -1 1
+text 257 138 R4
+= tie R4 round 180 180 10

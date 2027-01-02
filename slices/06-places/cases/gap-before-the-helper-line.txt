@@ -1,0 +1,8 @@
+# The helper lines start a little away from the edges that they belong to.
+box 100 200 220 260
+thin 100 265 100 295
+thin 220 265 220 295
+thin 100 290 220 290
+arrow 100 290 -1 0
+arrow 220 290 1 0
+= length 100 290 220 290

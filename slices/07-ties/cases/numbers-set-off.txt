@@ -1,0 +1,14 @@
+# Two lines, one over the other, and their numbers set off to the left and to the right of the middle.
+thin 100 200 100 255
+thin 230 200 230 235
+thin 280 200 280 255
+thin 100 230 230 230
+thin 100 250 280 250
+arrow 100 230 -1 0
+arrow 230 230 1 0
+arrow 100 250 -1 0
+arrow 280 250 1 0
+text 130 225 65
+text 225 245 90
+= tie 65 100 230 230 230
+= tie 90 100 250 280 250

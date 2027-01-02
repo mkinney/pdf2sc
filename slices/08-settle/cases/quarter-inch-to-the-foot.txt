@@ -1,0 +1,7 @@
+# A quarter of an inch on the paper is a foot: 1:48, so an inch of the part is 1.5 points.
+text 300 365 SCALE 1/4 IN. = 1 FT
+text 300 380 ALL DIMENSIONS IN INCHES
+dim 100 200 244 200 30 96.00
+dim 244 200 244 272 30 48.00
+= unit inch
+= scale 1.5

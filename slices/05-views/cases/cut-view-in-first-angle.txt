@@ -1,0 +1,15 @@
+# First angle with a hatched box at the right: it is the left side, cut.
+projection first
+box 100 200 220 260
+box 260 200 300 260
+edge 260 220 300 220
+edge 260 240 300 240
+thin 260 212 272 200
+thin 268 220 288 200
+thin 284 220 300 204
+thin 260 252 272 240
+thin 268 260 288 240
+thin 284 260 300 244
+= view 100 200 220 260 front
+= view 260 200 300 260 left
+= parts one

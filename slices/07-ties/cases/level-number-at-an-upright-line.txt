@@ -1,0 +1,11 @@
+# All numbers stand level: 35 stands in the gap of the upright line, and the level line near it has its own number.
+thin 222 200 255 200
+thin 222 270 255 270
+thin 250 200 250 226
+thin 250 244 250 270
+arrow 250 200 0 -1
+arrow 250 270 0 1
+text 250 238 35
+dim 262 200 352 200 30 45
+= tie 35 250 200 250 270
+= tie 45 262 230 352 230

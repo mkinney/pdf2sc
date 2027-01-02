@@ -1,0 +1,8 @@
+# 15 degrees between two legs: no room, so two short bows point at each other from outside.
+thin 100 260 220 260
+thin 100 260 215.9 228.9
+arc 100 260 100 0 15 thin
+arc 100 260 100 330 15 thin
+arrow 200 260 0 -1
+arrow 196.6 234.1 0.259 0.966
+= angle 100 260

@@ -3,7 +3,7 @@
 //! Provenance: original code; plane geometry. The rules are docs/decisions/201-assumed.md.
 
 use super::Given;
-use super::one_scale::{Held, one_scale, scale_or_two};
+use super::one_scale::{Held, one_scale, scale_or_two, whole_too};
 use super::other_scale::InLine;
 use super::page::{View, near};
 use super::true_scale::{Compared, all, longest};
@@ -134,8 +134,8 @@ fn by_all(v: &View, all: &[Compared], stated: Option<f64>, limit: f64) -> Scale 
         near(c.points * by, c.mm, slip * by)
     };
     let is_exact = all.iter().all(exact);
+    let lines: Vec<Held> = all.iter().map(|c| held(c, limit)).collect();
     if !is_exact {
-        let lines: Vec<Held> = all.iter().map(|c| held(c, limit)).collect();
         match scale_or_two(&lines) {
             Ok(its) => by = its,
             Err(two) => {
@@ -162,7 +162,7 @@ fn by_all(v: &View, all: &[Compared], stated: Option<f64>, limit: f64) -> Scale 
         return Scale::Unknown(why);
     }
     let along = [0, 1].map(|k| longest(witnesses().filter(|c| c.along[k])));
-    let loose = |c: &Compared| c.given.half.sure / c.points;
+    let loose = |c: &Compared| c.given.half.of(whole_too(&lines)) / c.points;
     Scale::Sure(Sure {
         by,
         longest: along.map(|c| c.map(|c| c.points)),

@@ -37,8 +37,8 @@ pub fn prints(sizes: &[Given]) -> Vec<(usize, f64)> {
     let Some((scale, whole)) = by_rounding(&lengths) else {
         return Vec::new();
     };
-    let half = |s: &Given| if whole { s.half.most } else { s.half.sure };
-    let all = sizes.iter().filter(drawn).map(|s| (s.size, half(s)));
+    let all = sizes.iter().filter(drawn);
+    let all = all.map(|s| (s.size, s.half.of(whole)));
     let all: Vec<_> = all.filter(|(_, half)| *half > 0.0).collect();
     if all.iter().any(|(_, half)| half / scale > SEEN) {
         all

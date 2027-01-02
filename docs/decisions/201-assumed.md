@@ -75,7 +75,7 @@ The scale of another view, or the one in the title block, proves nothing here: a
 
 - This comes after the exact comparison: what agrees without it is measured as before. Where rounding is needed, what is measured can be off by that much more.
 - When all sizes but one agree four times better than they have to, and they are three or more, they say the scale, and the other one cannot hide in the slack of each.
-- A whole number of mm is exact as a rule. It counts as rounded, by half a mm, only when two sizes or more do not fit without that, and not when each way of the paper has an exact scale of its own: then the drawing is stretched. On a sheet that leaves out the zeros at the end it is as exact as the finest number.
+- A whole number of mm is exact as a rule. It counts as rounded, by half a mm, only when two sizes or more do not fit without that, and not when each way of the paper has an exact scale of its own: then the drawing is stretched. When it is not clear which ones do not fit, as when leaving out 201 or 120 is as good, one of them can be wrong: nothing counts as rounded then. On a sheet that leaves out the zeros at the end it is as exact as the finest number.
 - The built part is laid over its drawing by the same rule ([look_rounded.rs](../../plugin/src/build/look_rounded.rs)): what a size says goes to where this size is marked, when its line is as long as rounding explains, and the limits of the look stay.
 
 What can go wrong: a number that is off by no more than it is rounded passes without a word. Nothing on the sheet tells the two apart.

@@ -29,6 +29,13 @@ pub struct Half {
     pub most: f64,
 }
 
+impl Half {
+    /// `whole`: a number without decimals counts as rounded too.
+    pub fn of(&self, whole: bool) -> f64 {
+        if whole { self.most } else { self.sure }
+    }
+}
+
 /// The scales, in mm for a point: from, to.
 type Range = [f64; 2];
 
@@ -131,7 +138,8 @@ pub enum Apart {
 /// The scales that explain all of these sizes, or those that do not fit. None without a size.
 ///
 /// A number without decimals is most often exact. It counts as rounded only when two sizes or more do not fit without that: rounding
-/// moves them all, and a wrong number only itself. Nor is it rounded when the drawing is stretched one way.
+/// moves them all, and a wrong number only itself. When it is not clear which ones do not fit, one of them can be wrong, and nothing
+/// counts as rounded. Nor is it rounded when the drawing is stretched one way.
 pub fn one_scale(all: &[Held]) -> Option<Result<Range, Apart>> {
     if all.is_empty() {
         return None;
@@ -141,7 +149,7 @@ pub fn one_scale(all: &[Held]) -> Option<Result<Range, Apart>> {
         return Some(off.map_or(Ok(range), |i| Err(Apart::These(vec![i]))));
     }
     let out = outside(all);
-    if out.as_ref().is_none_or(|out| out.len() > 1) {
+    if out.as_ref().is_some_and(|out| out.len() > 1) {
         let rounded = all.iter().map(|h| h.range(h.half.most));
         if let Some(range) = in_all(rounded).filter(|_| all.len() > 2 && !is_stretched(all)) {
             return Some(Ok(range));
@@ -157,8 +165,12 @@ pub fn by_rounding(all: &[Held]) -> Option<(f64, bool)> {
         return None;
     }
     let range = one_scale(all)?.ok()?;
-    let sure = in_all(all.iter().map(Held::sure)).is_some();
-    Some((best(all, range), !sure))
+    Some((best(all, range), whole_too(all)))
+}
+
+/// Whether sizes that agree do so only when their whole numbers count as rounded too.
+pub fn whole_too(all: &[Held]) -> bool {
+    in_all(all.iter().map(Held::sure)).is_none()
 }
 
 /// The two that are farthest apart.
@@ -306,6 +318,20 @@ mod tests {
             let mut all = written(&[80.0, 41.0, 20.0, 60.0], k, 1.0, 0);
             all[at].mm += 1.0;
             assert_eq!(one_scale(&all), Some(Err(Apart::These(vec![at]))), "{at}");
+        }
+    }
+
+    #[test]
+    fn a_wrong_whole_number_that_another_one_could_be_is_not_rounded() {
+        // At 1:2. Without 200 or without 120 the short ones fit: 0.2 points are much for them.
+        let mut all = written(&[200.0, 25.0, 12.0, 20.0, 120.0, 10.0], 1.4173, 1.0, 0);
+        for wrong in [199.0, 201.0] {
+            all[0].mm = wrong;
+            let Some(Err(Apart::Two(a, b))) = one_scale(&all) else {
+                panic!("{wrong}: {:?}", one_scale(&all));
+            };
+            assert_eq!([a.min(b), a.max(b)], [0, 4], "{wrong}");
+            assert_eq!(by_rounding(&all), None, "{wrong}");
         }
     }
 

@@ -1,7 +1,7 @@
 //! A sheet in inches that says nothing of its projection, and whose lines do not tell it either (#636): it is built in third angle, as is
 //! usual in the US, and the part says so. It is the last thing that is tried: a word, the sign, and lines that fit only one of the two
-//! (either_way.rs) come first, and so does each part that needs no projection. A sheet in mm, one that names both, and one with a
-//! section stay a question (docs/decisions/201-always-a-file.md).
+//! (either_way.rs) come first, and so does each part that needs no projection. A sheet in mm, one that names both or has
+//! something like the symbol for the first angle, and one with a section stay a question (docs/decisions/201-always-a-file.md).
 //! Provenance: original code; that US sheets are in third angle and most others in first is rule 107 of docs/standards/RULES.md.
 
 use crate::part::Why;
@@ -14,6 +14,7 @@ use pdf2sc_plugin::whole_sheet::{Assumed, Topic};
 
 /// The first line of the report and its first row say it (guesses.rs). `MORE` stands behind the row.
 pub const USUAL: &str = "third-angle projection, which the drawing does not say";
+pub const IF_FIRST: &str = "If it is in first angle, the part is mirrored";
 pub const MORE: &str = "most drawings in inches have it. If this one is in first-angle projection, the part is wrong, such as its mirror image";
 
 /// A saved file was asked about at the page, so only the sheet itself counts.
@@ -22,7 +23,7 @@ fn is_silent(read: &Read) -> bool {
     drawing.projection.is_none()
         && drawing.unit == Some(Unit::Inch)
         && read.file.unread.is_some()
-        && !read.guesses.names_both_angles
+        && !read.guesses.doubts_projection
 }
 
 /// Its views make it, with all their lines, and none of them is a section.

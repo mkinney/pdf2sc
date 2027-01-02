@@ -4,7 +4,7 @@
 
 use crate::answers_tests::common::sheet::{Drawing, across, box_of, down, round};
 use crate::ask::Question;
-use crate::named_tests::by_symbols;
+use crate::named_tests::{by_symbols, circle};
 use crate::part::Why;
 use crate::points::ROW;
 use crate::report::Report;
@@ -12,7 +12,7 @@ use crate::rows::assumed;
 use crate::sizes::Read;
 use crate::tests::read_from;
 use crate::tried::{Answers, Doubt, Tried, tried};
-use crate::usual_way::USUAL;
+use crate::usual_way::{IF_FIRST, USUAL};
 use pdf2sc_plugin::build::views::NO_PROJECTION;
 use pdf2sc_plugin::file::Projection;
 use serde_json::json;
@@ -112,13 +112,14 @@ fn the_first_line_and_the_first_row_say_it() {
         report.part(&usual);
         let out = report.json();
         let line = out["summary"].as_str().expect("a line");
-        let begins = format!("Built in {USUAL}. Next: check the points below");
+        let begins = format!("Built in {USUAL}. {IF_FIRST}. Next: check the points below");
         assert!(line.starts_with(&begins), "{line}");
         let rows = out["items"].as_array().expect("rows").iter();
         let rows: Vec<&str> = rows.filter_map(|i| i["title"].as_str()).collect();
-        let row = format!("Assumed: {USUAL}");
+        let row = "Assumed: third angle. If it is in first angle, the part is mirrored";
+        assert!(line.contains("If it is in first angle, the part is mirrored."));
         assert!(row.chars().count() <= ROW && rows[0] == row, "{rows:?}");
-        assert_eq!(rows.iter().filter(|r| r.contains(USUAL)).count(), 1);
+        assert_eq!(rows.iter().filter(|r| r.contains("third")).count(), 1);
         assert_eq!(rows.iter().any(|r| r.contains("is it 20?")), is_doubtful);
         let again = |t: &String| assumed(t, &usual.built.params);
         assert!(
@@ -132,20 +133,45 @@ fn the_first_line_and_the_first_row_say_it() {
     }
 }
 
-/// Through the reader: one symbol is an answer, and both are none, one over the other or side by side.
+/// Through the reader: a clear symbol is an answer. Without one, whatever is drawn like the symbol for the first angle is a doubt.
 #[test]
-fn a_sheet_with_the_symbols_of_both_angles_names_both() {
-    let (at, over, beside) = ([700.0, 510.0], [730.0, 550.0], [750.0, 510.0]);
-    for (all, names_both) in [
-        (vec![(at, true)], false),
-        (vec![(at, true), (over, true)], false),
-        (vec![(at, true), (over, false)], true),
-        (vec![(at, true), (beside, false)], true),
+fn what_is_like_the_symbol_for_the_first_angle_is_an_answer_or_a_doubt() {
+    let (at, aside) = ([700.0, 510.0], [730.0, 550.0]);
+    let (over, beside) = ([700.0, 550.0], [750.0, 510.0]);
+    let (third, first) = (Some(Projection::Third), Some(Projection::First));
+    // A cell whose lines touch the larger circle, one that is free of it, and a circle in the row of the symbol.
+    let touches = "\n0.5 w 694 504 41 12 re S";
+    let free = "\n0.5 w 692 502 45 16 re S";
+    let round = circle([765.0, 510.0], 9.0);
+    for (what, all, more, says, doubts) in [
+        ("third", vec![(at, true)], "", third, false),
+        (
+            "third twice",
+            vec![(at, true), (aside, true)],
+            "",
+            third,
+            false,
+        ),
+        ("first", vec![(at, false)], "", first, false),
+        ("in a free cell", vec![(at, false)], free, first, false),
+        ("in a cell", vec![(at, false)], touches, None, true),
+        ("a circle", vec![(at, false)], &round, None, true),
+        ("twice", vec![(at, false), (over, false)], "", None, true),
+        ("a row", vec![(at, false), (beside, false)], "", None, true),
+        ("both", vec![(at, true), (aside, false)], "", None, true),
+        (
+            "a row of both",
+            vec![(at, true), (beside, false)],
+            "",
+            None,
+            true,
+        ),
+        // Nothing here speaks for the first angle.
+        ("third in a cell", vec![(at, true)], touches, None, false),
     ] {
-        let read = read_from(by_symbols(&all));
-        assert_eq!(read.guesses.names_both_angles, names_both, "{all:?}");
-        let has_one = read.file.drawing.projection.is_some();
-        assert_eq!(has_one, !names_both, "{all:?}");
+        let read = read_from(by_symbols(&all, more));
+        assert_eq!(*read.file.drawing.projection, says, "{what}");
+        assert_eq!(read.guesses.doubts_projection, doubts, "{what}");
     }
 }
 
@@ -175,9 +201,9 @@ fn what_is_no_silent_inch_sheet_stays_a_question() {
         ("in mm", made(&d, "mm", Doubt::Build, |_| ())),
         ("stop", made(&d, "inch", Doubt::Stop, |_| ())),
         (
-            "both are named",
+            "both are named, or a symbol is not clear",
             made(&d, "inch", Doubt::Build, |r| {
-                r.guesses.names_both_angles = true
+                r.guesses.doubts_projection = true
             }),
         ),
         (

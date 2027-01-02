@@ -263,7 +263,7 @@ pub fn read_in(
             || (taken.told.is_some() && !taken.is_said)
             || page.lines_left > 0,
         unit_is_said: taken.is_said,
-        names_both_angles: page.names_both_angles(),
+        doubts_projection: page.doubts_projection(),
         several: several::guess(sizes),
         unit: taken.guess,
         not_read: not_read(source.pages, &sheet_facts(page, sizes).sheets),

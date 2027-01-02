@@ -262,12 +262,11 @@ pub fn symbol(page: &Page) -> Option<&'static str> {
     said.iter().all(|s| *s == first).then_some(first)
 }
 
-/// Whether the page has something like a symbol for each of the two angles. Two symbols in one row are in line with each other, so
-/// none of them is one for sure (`alone`): that is enough for a doubt, and never for an answer.
-pub(super) fn has_both(page: &Page) -> bool {
-    let all = shapes(page);
-    let has = |which: &str| all.iter().any(|s| s.says() == which);
-    has("third") && has("first")
+/// Whether something on the page is drawn like the symbol for the first angle, also when it is not one for sure (`alone`): its cell
+/// touches it, or something is in line with it. That is enough for a doubt, and never for an answer. Two symbols for the third angle
+/// in one row are a doubt too, for the circles of the one and the cone of the other are drawn like one for the first.
+pub(super) fn is_like_first(page: &Page) -> bool {
+    shapes(page).iter().any(|s| s.says() == "first")
 }
 
 #[cfg(test)]

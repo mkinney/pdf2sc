@@ -41,6 +41,7 @@ pub fn arc(page: &mut Page, centre: Point, radius: f64, from: f64, sweep: f64) {
             from,
             sweep,
             off: 0.0,
+            flat: None,
         },
         pen(),
     ));

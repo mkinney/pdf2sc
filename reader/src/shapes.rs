@@ -2,6 +2,8 @@
 //! Provenance: port of `web/page/content.js` (arcOf, flatsOf, cutAt, split, runs, filled) and of `circle` in
 //! `web/page/geometry.js`, both of this repository.
 
+pub use crate::flat_rounds::Flat;
+use crate::flat_rounds::flat_round;
 use crate::scan::CAPITAL_HIGH;
 use crate::stairs;
 use hayro_interpret::kurbo::{Affine, BezPath, PathEl};
@@ -42,6 +44,8 @@ pub struct Arc {
     pub sweep: f64,
     /// How far its farthest point is from this circle.
     pub off: f64,
+    /// It is drawn a little flatter than round (flat_rounds.rs).
+    pub flat: Option<Box<Flat>>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -133,7 +137,7 @@ fn arc_of(points: &[Point]) -> Option<Arc> {
 }
 
 /// The arc from the first to the last of these places, when each is so near to the circle and they go on in one direction.
-fn arc_on(points: &[Point], (centre, radius): (Point, f64), off: f64) -> Option<Arc> {
+pub(crate) fn arc_on(points: &[Point], (centre, radius): (Point, f64), off: f64) -> Option<Arc> {
     let (a, z) = (*points.first()?, *points.last()?);
     let farthest = points.iter().fold(0.0_f64, |most, p| {
         most.max((distance(*p, centre) - radius).abs())
@@ -161,6 +165,7 @@ fn arc_on(points: &[Point], (centre, radius): (Point, f64), off: f64) -> Option<
         from: (first[1] - centre[1]).atan2(first[0] - centre[0]),
         sweep: f64::abs(sweep).min(TAU),
         off: farthest,
+        flat: None,
     })
 }
 
@@ -230,6 +235,12 @@ pub fn split(run: &Run, stairs: bool, out: &mut Found) {
         } else {
             cut_at(&flats, points, out);
         }
+        return;
+    }
+    if arc_of(points).is_none()
+        && let Some(round) = flat_round(run)
+    {
+        out.arcs.push(round);
         return;
     }
     if stairs && stairs::split(run, out) {

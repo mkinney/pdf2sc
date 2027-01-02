@@ -9,6 +9,7 @@ use super::assembly::signs_of;
 use super::bare::bare_lines;
 use super::beside::{Texts as Beside, beside};
 use super::doubt::Doubt;
+use super::drawn_flat::judge;
 use super::drawn_words::drawn_beside;
 use super::finish::{Round, Whole, count_circles, doubt_file, finish, is_stray};
 use super::frames::{frames, joined};
@@ -266,6 +267,7 @@ pub fn sizes_of(ties: Ties<'_>) -> Result<Sizes, Refusal> {
     round_or_flat(&mut sizes, &pairs, (&ground, &drawn, &runs, &notes));
     from_picture(&mut sizes, &mut notes, page, lines.as_ref());
     count_circles(&mut sizes, &at, &drawn.circles);
+    let rings = judge(&mut sizes, &ground, per_point);
     order(&mut sizes);
     inspected::pair(&mut numbered, &mut sizes, &mut notes);
     inspected::set_outside(&mut numbered, &sizes, &ground);
@@ -293,7 +295,10 @@ pub fn sizes_of(ties: Ties<'_>) -> Result<Sizes, Refusal> {
         return Err(Refusal::Crowded);
     }
     let arrows = drawn.arrows.before_tips();
-    let (signs, projections) = sheet_signs(page, &ground, (&runs, &sheet), (&sizes, &arrows));
+    let (signs, symbols) = sheet_signs(page, &ground, (&runs, &sheet), (&sizes, &arrows));
+    let flat = rings.outside(&symbols);
+    let middle = |[low, high]: &[[f64; 2]; 2]| [0, 1].map(|k| (low[k] + high[k]) / 2.0);
+    let projections = symbols.iter().map(middle).collect();
     let views = sheet.views.iter().map(|v| v.text.clone()).collect();
     let mut scale = weigh(sheet.scale.as_ref(), sheet.unsure, unit, lines.as_ref());
     scale.views = views;
@@ -346,6 +351,8 @@ pub fn sizes_of(ties: Ties<'_>) -> Result<Sizes, Refusal> {
         projections,
         unseen: page.unseen + ground.far,
         way: way_of(&ground),
+        flat,
+        ovals: rings.ovals,
         frames: frames(&ground, &runs, &sheet.others, &items),
         joined: joined(&runs, &sheet.others),
         holes: None,

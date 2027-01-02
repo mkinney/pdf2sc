@@ -28,6 +28,8 @@ pub struct Way {
     pub end: End,
     /// The colors of the sheet said which lines are edges.
     pub by_color: bool,
+    /// No part, and strokes of the page were put together to dashed lines (reader/src/strokes.rs).
+    pub joined: bool,
     /// The views, when there is no part.
     pub sketches: Option<Sketches>,
 }
@@ -39,6 +41,8 @@ pub struct Look<'a> {
     pub taken: usize,
     /// Of a picture that is looked at again: the views of the first look.
     pub before: Option<&'a Sketches>,
+    /// Of a PDF without the dashed lines that its strokes are: one flat plate, which leaves out what the other views show, does not count.
+    pub apart: bool,
 }
 
 impl Look<'_> {

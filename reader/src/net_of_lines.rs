@@ -326,6 +326,7 @@ mod tests {
             from: 0.0,
             sweep: TAU,
             off: 0.0,
+            flat: None,
         }));
         let pieces = net(&all, 1.0);
         let closes = |of: usize| pieces.iter().filter(|p| p.of == of).all(|p| p.closes);
@@ -341,6 +342,7 @@ mod tests {
             from: 0.0,
             sweep: TAU,
             off: 0.0,
+            flat: None,
         });
         let pieces = net(&[round, line([0.0, 20.0], [0.0, 60.0])], 1.0);
         assert_eq!(pieces[0].heap, pieces[1].heap);

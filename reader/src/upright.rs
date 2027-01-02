@@ -157,6 +157,9 @@ impl Page {
             .for_each(|l| l.0.iter_mut().for_each(on));
         for (arc, _) in &mut self.arcs {
             on(&mut arc.centre);
+            arc.flat
+                .iter_mut()
+                .for_each(|f| f.ring.iter_mut().for_each(on));
             // A whole round begins where it began: it has no ends that count.
             if arc.sweep < TAU {
                 arc.from =

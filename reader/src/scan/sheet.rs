@@ -226,6 +226,7 @@ impl Trace {
                     from: b.from.rem_euclid(TAU),
                     sweep: b.sweep,
                     off: 0.0,
+                    flat: None,
                 };
                 (arc, pen(self.pens.width(b.weight), "none", *color))
             })

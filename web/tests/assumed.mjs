@@ -111,6 +111,19 @@ const MARK = "?? check this: ";
   assert.ok(its?.comment.startsWith(MARK) && its.comment.includes("H3: X 60, Y -25, Ø8"), its?.comment);
 }
 
+// A hole that the file draws 3 % flatter than round (#598): no number fits both its ways, so the work and the design name it.
+{
+  const ring = (x, y, r) => `${Array.from({ length: 32 }, (_, i) => `${(x + r * Math.cos((i * Math.PI) / 16)).toFixed(3)} ${(y + 0.97 * r * Math.sin((i * Math.PI) / 16)).toFixed(3)} ${i ? "l" : "m"}`).join(" ")} h S\n`;
+  const [, x, y, d] = HOLES[2];
+  const flat = `${plate({ without: "H3" })}1.2 w ${ring(200 + 2 * x, 160 + 2 * y, d)}`;
+  const { own, result } = await work(flat);
+  const entry = own.drawing.assumed?.find(({ about }) => about === "rounds");
+  assert.match(entry?.text ?? "", /^1 round is drawn 3 % flatter than round, and no size proves that it is a circle\./);
+  assert.equal(result.lost.filter((t) => t.includes("flatter than round")).length, 1, "once beside the button of the part");
+  const its = parameters(await rules("save", { file: own })).find(({ name }) => name === "flat_rounds");
+  assert.ok(its?.comment.startsWith(`${MARK}1 round is drawn 3 % flatter`), its?.comment);
+}
+
 // Each size in both units: which one was taken, and how far they are apart.
 {
   const { own, result } = await work(level('.39"', 60, 340, 144, "10 mm") + level('3.00"', 60, 250, 216, "76.20 mm"));

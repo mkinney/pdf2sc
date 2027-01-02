@@ -49,8 +49,8 @@ fn note(n: &Note, page: [f64; 2]) -> Value {
 }
 
 fn said(bytes: Vec<u8>) -> Result<Value, Refusal> {
-    let (page, turned) = page(bytes)?;
-    let got = page.sizes()?;
+    let (mut page, turned) = page(bytes)?;
+    let got = page.sizes_settled(None)?;
     let paper = [page.width, page.height];
     Ok(json!({
         "page": paper, "turned": turned, "unit": got.unit.map(|u| u.to_string()), "scale": got.scale.said,

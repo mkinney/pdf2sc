@@ -3,6 +3,7 @@
 //! repository.
 
 use super::Unit;
+use super::drawn_flat::FlatRound;
 use super::odd::Odd;
 use super::round_or_flat::AsDiameter;
 pub use super::word_behind::Word;
@@ -145,6 +146,8 @@ pub enum Doubt {
     /// The file does not name this sign: only its shape tells it, and nothing on the sheet confirms it.
     ByShape(char),
     OtherCircle,
+    /// Its circle is drawn a little flatter than round, and the number does not fit both ways (#598).
+    DrawnFlat(FlatRound),
     /// One arrow stands for several sizes, and the circles do not show which of them has this one.
     WhichCircle,
     /// Another number of circles is drawn than the callouts of this size say.
@@ -297,6 +300,10 @@ impl fmt::Display for Doubt {
             Self::Circles { said, found } => write!(
                 f,
                 "The drawing says {said} of this size, but {found} circles of it are drawn."
+            ),
+            Self::DrawnFlat(round) => write!(
+                f,
+                "Its circle is drawn {round}, and its number does not prove that it is one. Look whether it is a circle or an oval."
             ),
             Self::Where(place) => write!(
                 f,

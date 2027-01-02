@@ -4,7 +4,7 @@
 use super::geometry::{Area, around, box_of};
 use super::near::{Near, Work};
 use crate::pen::TakenOut;
-use crate::shapes::{Point, distance};
+use crate::shapes::{Flat, Point, distance};
 use crate::{Page, Text};
 use std::cell::Cell;
 use std::cmp::Ordering;
@@ -40,6 +40,7 @@ pub struct Round {
     pub dash: bool,
     pub ends: [Point; 2],
     pub off: f64,
+    pub flat: Option<Box<Flat>>,
 }
 
 impl Round {
@@ -192,6 +193,7 @@ impl Ground {
                     dash: pen.dash != "none",
                     ends: [a.centre; 2],
                     off: a.off,
+                    flat: a.flat.clone(),
                 };
                 round.ends = [round.at(a.from), round.at(a.from + a.sweep)];
                 round

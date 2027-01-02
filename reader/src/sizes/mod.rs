@@ -32,6 +32,7 @@ mod depth;
 mod doubt;
 mod doubt_plain;
 mod drawn;
+mod drawn_flat;
 mod drawn_numbers;
 mod drawn_words;
 mod dual;
@@ -179,6 +180,7 @@ pub use areas::Why;
 pub use asides::{Aside, Topic};
 pub use assembly::{Sign, are_several};
 pub use doubt::{Doubt, Taken, Word};
+pub use drawn_flat::FlatRound;
 pub use facts::{
     About as FactAbout, Asked, Fact, GeneralSaid, PartsSaid, Projection, ScaleSaid, SheetFacts,
     SheetsSaid, Sure, UnitKind, UnitSaid, sheet_facts, unit_that_fits,
@@ -188,7 +190,7 @@ pub use general::{General, Open, Question};
 pub use hole_table::{Holes, Off};
 pub use inspected::Numbered;
 pub use kinds::{Kinds, Other, Proof, SheetKind, Witness};
-pub use main_unit::Sign as MainSign;
+pub use main_unit::{Both, Sign as MainSign};
 pub use meaning::{Meaning, meaning};
 pub use no_sizes::NoSizes;
 pub use odd::Odd;
@@ -325,20 +327,6 @@ pub struct Left {
     pub lined: bool,
 }
 
-/// One size of the sheet in both units, as it is written there.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Both {
-    pub mm: String,
-    pub inch: String,
-    /// How far the two numbers are apart, in mm.
-    pub apart: f64,
-    /// What says that the unit that was taken is the main one, and what says the other one.
-    pub by: MainSign,
-    pub against: Vec<MainSign>,
-    /// Some sizes are round in mm only, and others in inches only.
-    pub mixed: bool,
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub struct Sizes {
     /// The one unit that the drawing names, and what says so.
@@ -392,6 +380,9 @@ pub struct Sizes {
     pub way: f64,
     pub frames: Vec<InFrame>,
     pub joined: Vec<[Point; 4]>,
+    /// The rings a little flatter than round that were taken as circles and that no size proves, and the middles of those that are none.
+    pub flat: Vec<FlatRound>,
+    pub(crate) ovals: Vec<Point>,
     /// The table that some of the sizes are from.
     pub holes: Option<Holes>,
 }

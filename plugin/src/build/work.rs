@@ -15,6 +15,8 @@ pub struct Work {
     pub planned: u64,
     /// How often the hidden lines of a view were looked through for the mouths of its holes.
     pub mouths: u64,
+    /// How many hidden lines were looked at for it, for each end of a wall all of them.
+    pub mouth_lines: u64,
 }
 
 thread_local! {
@@ -24,6 +26,7 @@ thread_local! {
             grouped: 0,
             planned: 0,
             mouths: 0,
+            mouth_lines: 0,
         })
     };
 }
@@ -48,6 +51,10 @@ pub fn planned() {
 
 pub fn mouths() {
     add(|w| w.mouths += 1);
+}
+
+pub fn mouth_lines(many: usize) {
+    add(|w| w.mouth_lines += many as u64);
 }
 
 pub fn done() -> Work {

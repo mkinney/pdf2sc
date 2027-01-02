@@ -1,0 +1,1 @@
+- A plate with very many holes takes the builder no longer than its other steps do ([#442](https://github.com/mkinney/pdf2sc/issues/442)). Before, the look for walls that are drawn on through a counterbore took over a minute for 130 holes, also where no hole has one.

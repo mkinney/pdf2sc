@@ -28,10 +28,16 @@ fn ways(line: &Line) -> [(P, P); 2] {
 fn mouth(at: P, along: P, wall: &Line, hidden: &[Line]) -> f64 {
     let across = |p: P| (dot(from(at, p), along)).abs() < NEAR;
     let on = |f: &Line, p: P| dist(f.0, p) + dist(p, f.1) < dist(f.0, f.1) + NEAR;
-    let floors = || hidden.iter().filter(|f| across(f.0) && across(f.1));
+    // The floor of a counterbore or the rim of a cone. Most walls end at a face, and there is neither.
+    let floor = |f: &&Line| across(f.0) && across(f.1) && on(f, at);
+    super::work::mouth_lines(hidden.len());
+    let floors: Vec<&Line> = hidden.iter().filter(floor).collect();
+    if floors.is_empty() {
+        return 0.0;
+    }
     // The wall of the hole ends inside of the floor, and the wall of the mouth at its end: the mouth is the wider one.
-    let inside = |f: &Line| on(f, at) && dist(f.0, at) > NEAR && dist(f.1, at) > NEAR;
-    let on_floor = |p: P| floors().any(|f| inside(f) && on(f, p));
+    let inside = |f: &Line| dist(f.0, at) > NEAR && dist(f.1, at) > NEAR;
+    let on_floor = |p: P| floors.iter().any(|f| inside(f) && on(f, p));
     // How far back a line runs that begins here, and whether it runs as the wall does, only the other way.
     let back = |begin: P, end: P| {
         let far = -dot(from(begin, end), along);
@@ -45,21 +51,24 @@ fn mouth(at: P, along: P, wall: &Line, hidden: &[Line]) -> f64 {
             && !as_the_wall
             && dot(from(begin, end), from(p, q)) < 0.0
     };
-    let all = || hidden.iter().filter(|l| *l != wall).flat_map(ways);
+    let all = || {
+        super::work::mouth_lines(hidden.len());
+        hidden.iter().filter(|l| *l != wall).flat_map(ways)
+    };
     // Where the other wall of the hole ends at the same rim, with a cone of its own.
-    let partner = || {
+    let partner = {
         let other = all().filter(|(begin, end)| {
             let (far, as_the_wall) = back(*end, *begin);
             as_the_wall && far > NEAR && across(*begin) && dist(*begin, at) > NEAR
         });
-        let with_rim = other.filter(|(begin, _)| floors().any(|f| on(f, at) && on(f, *begin)));
+        let with_rim = other.filter(|(begin, _)| floors.iter().any(|f| on(f, *begin)));
         let mut places = with_rim.map(|(begin, _)| begin);
         places.find(|q| all().any(|side| opens(*q, at, side)))
     };
     let mut far: f64 = 0.0;
     for (begin, end) in all() {
         let (reach, as_the_wall) = back(begin, end);
-        let cone = || partner().is_some_and(|q| opens(at, q, (begin, end)));
+        let cone = || partner.is_some_and(|q| opens(at, q, (begin, end)));
         let bore = as_the_wall && dist(begin, at) > NEAR && on_floor(begin);
         if bore || cone() {
             far = far.max(reach);
@@ -94,6 +103,7 @@ pub fn through_the_mouth(hidden: &Lines) -> Lines {
 
 #[cfg(test)]
 mod tests {
+    use super::super::work::done;
     use super::*;
 
     fn lines(all: &[[f64; 4]]) -> Lines {
@@ -166,5 +176,25 @@ mod tests {
             [65.0, 12.0, 75.0, 12.0],
         ];
         assert!(through_the_mouth(&lines(&two)).lines.is_empty());
+    }
+
+    /// Holes side by side, each with these lines.
+    fn row(holes: usize, one: &[[f64; 4]]) -> Lines {
+        let on = |i: usize| one.iter().map(move |l| (30.0 * i as f64, l));
+        let moved = |(by, l): (f64, &[f64; 4])| [l[0] + by, l[1], l[2] + by, l[3]];
+        lines(&(0..holes).flat_map(on).map(moved).collect::<Vec<_>>())
+    }
+
+    /// For each end of a wall all lines are looked through a few times, and not once more for each line (#442).
+    #[test]
+    fn many_holes_take_the_second_power_of_their_lines() {
+        let plain = [[45.0, 0.0, 45.0, 30.0], [55.0, 0.0, 55.0, 30.0]];
+        for (hidden, through) in [(row(40, &plain), 0), (row(15, &BORE), 30)] {
+            let n = hidden.lines.len() as u64;
+            let before = done().mouth_lines;
+            assert_eq!(through_the_mouth(&hidden).lines.len(), through);
+            let looked = done().mouth_lines - before;
+            assert!(0 < looked && looked <= 12 * n * n, "{looked} for {n}");
+        }
     }
 }

@@ -1,17 +1,17 @@
 # Right answers today, with or without a mark: fewer is red.
-open	sign	1093
+open	sign	1442
 open	touch	0
-open	near	145
-open	fraction	3
-open	word	38
+open	near	178
+open	fraction	7
+open	word	45
 open	row	2
-open	number	40
-open	size	19
-test only	sign	329
+open	number	42
+open	size	38
+test only	sign	384
 test only	touch	0
-test only	near	104
+test only	near	108
 test only	fraction	0
-test only	word	23
+test only	word	24
 test only	row	0
 test only	number	1
 test only	size	3

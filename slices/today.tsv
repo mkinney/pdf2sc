@@ -258,6 +258,7 @@ reader/src/clip.rs	1
 reader/src/closed_views.rs	5
 reader/src/comments.rs	1
 reader/src/enlarge.rs	1
+reader/src/flat_rounds.rs	1
 reader/src/in_rows.rs	5
 reader/src/lib.rs	1
 reader/src/line_colors.rs	5
@@ -383,6 +384,7 @@ reader/src/sizes/depth.rs	4
 reader/src/sizes/doubt.rs	road
 reader/src/sizes/doubt_plain.rs	road
 reader/src/sizes/drawn.rs	2
+reader/src/sizes/drawn_flat.rs	8
 reader/src/sizes/drawn_numbers.rs	3
 reader/src/sizes/drawn_words.rs	2
 reader/src/sizes/dual.rs	8
@@ -542,6 +544,8 @@ reader/tests/dashes.rs	1
 reader/tests/dates.rs	3
 reader/tests/edges.rs	1
 reader/tests/ends.rs	6
+reader/tests/flat_rounds.rs	8
+reader/tests/flat_rounds_named.rs	8
 reader/tests/for_some_sizes.rs	4
 reader/tests/fractions.rs	3
 reader/tests/frame_inside.rs	3
@@ -572,6 +576,7 @@ reader/tests/second_reader.rs	2
 reader/tests/sheet_signs.rs	3
 reader/tests/sight.rs	1
 reader/tests/size_table.rs	4
+reader/tests/slanted_leaders.rs	6
 reader/tests/symbol_hidden.rs	5
 reader/tests/symbol_pictures.rs	5
 reader/tests/texts.rs	3
@@ -623,6 +628,7 @@ slices/02-letters/src/rows.rs	2
 slices/02-letters/src/settle.rs	2
 slices/02-letters/src/sheet.rs	2
 slices/02-letters/src/signs.rs	2
+slices/02-letters/src/stroke.rs	2
 slices/02-letters/src/stubs.rs	2
 slices/02-letters/src/through.rs	2
 slices/02-letters/src/turn.rs	2

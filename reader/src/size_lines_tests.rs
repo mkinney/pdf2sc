@@ -14,6 +14,7 @@ fn taken(rounds: &[(f64, f64)], unclear: Vec<Doubtful>) -> usize {
         from,
         sweep,
         off: 0.0,
+        flat: None,
     };
     let mut lines = Lines {
         all: Vec::new(),

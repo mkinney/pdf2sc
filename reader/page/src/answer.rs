@@ -78,7 +78,7 @@ fn look(page: &mut Page) -> Value {
         let state = if is_scan { "scan" } else { "no text" };
         return none(state, sheet::comments(page), Vec::new());
     }
-    match page.sizes() {
+    match page.sizes_settled(None) {
         Ok(sizes) => {
             let mut out = read(page, &sizes);
             out["lines"] = lines(page, &sizes);

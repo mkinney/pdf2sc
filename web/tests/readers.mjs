@@ -1,6 +1,8 @@
 // The Rust reader (reader/, #166) finds on the first page of each PDF what the page's reader before #303 (old-reader/content.js on pdf.js)
 // finds. Then the texts and lines of both go through the page's rules (read.js): the same sizes have to come out. That
 // holds until read.js goes, which scans still need. Original code, no packages.
+// One thing the page's reader cannot see: a circle that is drawn a little flatter than round (#598). A size at one stands in the list of
+// sizes.mjs (reader/tests/differences.json) with the reason `flat`: its difference is printed and does not fail. No other passes.
 // Usage: node web/tests/readers.mjs <built page> <example program "read" of reader/> [-v] <file.pdf or folder>...
 
 import assert from "node:assert/strict";
@@ -12,6 +14,7 @@ import { oldReader } from "./pdf.mjs";
 
 const verbose = process.argv.includes("-v");
 const [dir, program, ...given] = process.argv.slice(2).filter((a) => a !== "-v");
+const known = JSON.parse(readFileSync(new URL("../../reader/tests/differences.json", import.meta.url), "utf8"));
 const inFolder = (g) => readdirSync(g, { recursive: true }).filter((n) => n.endsWith(".pdf")).sort().map((n) => join(g, n));
 const files = given.flatMap((g) => (statSync(g).isDirectory() ? inFolder(g) : [g]));
 assert.ok(files.length, "no PDF is given");
@@ -59,6 +62,12 @@ const SAME = {
 };
 // All sizes that the page proposes, each as one line of text, with what makes it doubtful.
 const sizesOf = (got, sheet) => readPage(got, sheet).sizes.map((s) => JSON.stringify([s.kind, s.text, s.value, s.count, s.tolerance ?? null, s.words ?? null, Boolean(s.look), s.fits ?? null, s.points.map((p) => p.map(Math.round))]));
+// The sizes at flat circles of this file, as the beginnings of such lines.
+const placeOf = (file) => file.split("\\").join("/").match(/(?:^|\/)tests\/(.+)$/)?.[1];
+function flatOf(file) {
+  const names = (known.files[placeOf(file)] ?? []).filter((d) => d.why === "flat").map((d) => /^(\S+) (.*) at -?\d+,-?\d+$/.exec(d.size));
+  return new Set(names.filter(Boolean).map(([, kind, text]) => JSON.stringify([kind, text]).slice(0, -1) + ","));
+}
 // The letters of a page without what stands between them: a text can be cut in another place, but none may be missing.
 const letters = (texts) => [...texts.map((t) => plain(t.text)).join("")].sort().join("");
 
@@ -72,6 +81,16 @@ for (const file of files) {
   const other = { ...rust, sizes: sizesOf(rust, js) };
   for (const [name, same] of Object.entries(SAME)) {
     const [x, y] = alone(both[name], other[name], same);
+    // The same size on both sides, and only its line is another one.
+    const pairs = name === "sizes" ? [...flatOf(file)].map((own) => [x, y].map((all) => all.filter((s) => s.startsWith(own)))) : [];
+    for (const [a, b] of pairs.filter((p) => p.every((found) => found.length === 1))) {
+      const [[i], [j]] = [a, b];
+      const [s, t] = [i, j].map((one) => JSON.stringify(JSON.parse(one).slice(0, 7)));
+      if (s !== t) continue;
+      x.splice(x.indexOf(i), 1);
+      y.splice(y.indexOf(j), 1);
+      console.log(`listed: ${file}: ${j}`);
+    }
     [both[name].length, other[name].length, x.length, y.length].forEach((n, i) => { sum[name][i] += n; });
     if (verbose || name === "sizes") for (const [who, list] of [["page", x], ["Rust", y]]) for (const one of list.slice(0, 12)) console.error(`${file}, ${name}, only ${who}: ${typeof one === "string" ? one : JSON.stringify(one)}`);
     if (name === "sizes") failed += x.length + y.length;

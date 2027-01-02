@@ -142,7 +142,7 @@ assert.deepEqual([plate, pin].map((file) => newest(file).drawing.unit_from), ["p
 for (const file of [plate, lined]) {
   const assumed = (list) => broken(file, (f, d, w) => { w.assumed = list; });
   const one = { about: "projection", text: "From the symbol." };
-  assert.deepEqual([assumed([]), assumed([one])], [[], []]);
+  assert.deepEqual([assumed([]), assumed([one]), assumed([{ ...one, about: "rounds" }])], [[], [], []]);
   assert.match(assumed([{ ...one, about: "name" }])[0], /^drawing\.assumed\[0\]\.about: must be one of/);
   assert.match(assumed([{ ...one, text: "" }])[0], /^drawing\.assumed\[0\]\.text: must not be empty/);
   assert.match(assumed(Array(11).fill(one))[0], /^drawing\.assumed: has too many entries/);

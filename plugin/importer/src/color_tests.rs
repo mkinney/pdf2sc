@@ -133,7 +133,11 @@ pub fn alone(color: &str) -> Vec<u8> {
 
 /// `more` has its own colors.
 pub fn alone_with(color: &str, upright: f64, more: &str) -> Vec<u8> {
-    let hole = round(200.0, 200.0, 20.0);
+    with_hole(&round(200.0, 200.0, 20.0), color, upright, more)
+}
+
+/// The same with the hole drawn in another way.
+pub fn with_hole(hole: &str, color: &str, upright: f64, more: &str) -> Vec<u8> {
     let sizes = sizes_at(Leads::Closed, upright);
     bytes(&format!(
         "{FRAME}{PLATE}{hole}{color} RG {color} rg {sizes}{more}"

@@ -9,6 +9,7 @@ mod clip;
 mod closed_views;
 mod comments;
 mod enlarge;
+mod flat_rounds;
 mod in_rows;
 mod line_colors;
 mod linework;

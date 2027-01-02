@@ -111,6 +111,13 @@ fn list(page: &Page, sizes: &Sizes) -> Vec<(&'static str, String)> {
             out.push(("holes", rows(holes)));
         }
     }
+    // Those with a size too: the work does not save why a size is in doubt.
+    if let Some(said) = sizes.flat_said() {
+        out.push((
+            "rounds",
+            format!("{said}. It was taken so. Look whether the drawing means an oval there."),
+        ));
+    }
     out
 }
 

@@ -6,7 +6,7 @@ use super::arrows::{Arrows, far_end};
 use super::doubt::Doubt;
 use super::geometry::{along, around, box_of, cross, dot, holds, minus};
 use super::ground::Ground;
-use super::leaders::{Circle, over_tip};
+use super::leaders::{Circle, Needs, over_tip};
 use super::pairs::{Open, Pair};
 use super::parted::part;
 use super::reading::{Reading, Sort};
@@ -54,6 +54,7 @@ pub struct Leader {
     pub arrow: usize,
     pub path: Vec<Point>,
     pub circle: usize,
+    pub needs: Needs,
 }
 
 /// The places of a page at which a size can stand.

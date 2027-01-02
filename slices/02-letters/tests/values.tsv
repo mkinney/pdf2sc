@@ -47,7 +47,7 @@ hole note of two rows: 3xØ3.4 ⏎ ⌴ Ø6.5 ↧ 3.5 in PathwayGothicOne	wrong, 
 plus and minus: 24±0.1 in PathwayGothicOne	wrong, marked	24 0.1 ¦ ±
 plus and minus: 90±0.3 in PathwayGothicOne	wrong, marked	90 0.3 ¦ ±
 two limits: Ø22 ¦ -0.02 ¦ -0.04 in PathwayGothicOne	wrong, marked	Ø22�-0.04 ¦ 0.02
-two limits: 12.5 ¦ +0.2 ¦ 0 in PathwayGothicOne	wrong, marked	12.5� ¦ 0.2
+two limits: 12.5 ¦ +0.2 ¦ 0 in PathwayGothicOne	wrong, marked	12.51 ¦ 0.2
 a lower limit of 0 beside the size: 2xØ4 ¦ 0 in PathwayGothicOne	WRONG	2xØ40
 a lower limit of 0 beside the size: Ø7.5 ¦ 0 in PathwayGothicOne	wrong, marked	Ø7.50
 fit: Ø20H7 in PathwayGothicOne	wrong, marked	Ø2OH7
@@ -57,7 +57,7 @@ finish, not machined: ∀25 in PathwayGothicOne	WRONG	25
 finish, not machined: ∀6.3 in PathwayGothicOne	WRONG	6.3
 finish, any way: ✓3.2 in PathwayGothicOne	WRONG	3.2
 finish, any way: ✓12.5 in PathwayGothicOne	WRONG	12.5
-frame of a tolerance: [∥][0.1][B] in PathwayGothicOne	wrong, marked	// ¦ 0.1 ¦ B
+frame of a tolerance: [∥][0.1][B] in PathwayGothicOne	wrong, marked	11 ¦ 0.1 ¦ B
 frame of a tolerance: [⟂][0.05][C] in PathwayGothicOne	wrong, marked	0.05 ¦ C
 datum letter in its box: [B] in PathwayGothicOne	wrong, marked	B
 datum letter in its box: [E] in PathwayGothicOne	wrong, marked	E
@@ -143,7 +143,7 @@ finish, not machined: ∀25 in OldStandard	WRONG	25
 finish, not machined: ∀6.3 in OldStandard	WRONG	6.3
 finish, any way: ✓3.2 in OldStandard	WRONG	3.2
 finish, any way: ✓12.5 in OldStandard	WRONG	12.5
-frame of a tolerance: [∥][0.1][B] in OldStandard	wrong, marked	// ¦ 0.1 ¦ B
+frame of a tolerance: [∥][0.1][B] in OldStandard	wrong, marked	11 ¦ 0.1 ¦ B
 frame of a tolerance: [⟂][0.05][C] in OldStandard	wrong, marked	0.05 ¦ C
 datum letter in its box: [B] in OldStandard	wrong, marked	B
 datum letter in its box: [E] in OldStandard	wrong, marked	E
@@ -177,8 +177,8 @@ hole note of two rows: Ø7 ⏎ ⌴ Ø11 ↧ 7 in CourierPrime	wrong, marked	Ø7 
 plus and minus: Ø18±0.05 in CourierPrime	wrong, marked	Ø18±0. ¦ 05
 plus and minus: 45°±1° in CourierPrime	right, marked	45 ¦ °±1°
 two limits: Ø14 ¦ +0.03 ¦ 0 in CourierPrime	wrong, marked	Ø14 0 ¦ +0. ¦ 03
-two limits: 8 ¦ +0.05 ¦ -0.05 in CourierPrime	wrong, marked	8 ¦ - ¦ +0. ¦ ° ¦ .0s ¦ os
-two limits: 104 ¦ 0 ¦ 0 in CourierPrime	wrong, marked	104 0 ¦ °
+two limits: 8 ¦ +0.05 ¦ -0.05 in CourierPrime	wrong, marked	8 ¦ - ¦ +0. ¦ o ¦ .0s ¦ os
+two limits: 104 ¦ 0 ¦ 0 in CourierPrime	wrong, marked	104 0 ¦ o
 a lower limit of 0 beside the size: Ø16 ¦ 0 in CourierPrime	right, marked	Ø16 0
 a lower limit of 0 beside the size: 60 ¦ 0 in CourierPrime	right, marked	60 0
 fit: Ø12g6 in CourierPrime	right, marked	Ø12g6
@@ -191,7 +191,7 @@ finish, any way: ✓6.3 in CourierPrime	wrong, marked	6 ¦ .3
 finish, any way: ✓0.8 in CourierPrime	wrong, marked	0. ¦ 8
 frame of a tolerance: [⟂][0.02][A] in CourierPrime	wrong, marked	T ¦ o ¦ .02 ¦ A
 frame of a tolerance: [◎][Ø0.03][A] in CourierPrime	wrong, marked	° Ø0. A ¦ 03
-datum letter in its box: [C] in CourierPrime	wrong, marked	c
+datum letter in its box: [C] in CourierPrime	wrong, marked	C
 datum letter in its box: [F] in CourierPrime	wrong, marked	F
 basic size in its box: [12.5] in CourierPrime	wrong, marked	12. ¦ 5
 basic size in its box: [30°] in CourierPrime	wrong, marked	□ ¦ 30°
@@ -202,7 +202,7 @@ weld: ◺10 in CourierPrime	wrong, marked	10
 note in Chinese: M4-6H 完全贯穿 in CourierPrime	wrong, marked	M4 ¦ - ¦ 6H �z�n ¦ - ¦ '
 note in Chinese: 2-M3 贯穿 in CourierPrime	wrong, marked	2 ¦ - ¦ M3 �n ¦ '
 two letters of a section: A-A in CourierPrime	right, marked	A ¦ - ¦ A
-two letters of a section: D-D in CourierPrime	wrong, marked	a ¦ - ¦ a
+two letters of a section: D-D in CourierPrime	right, marked	D ¦ - ¦ D
 a wide gap behind the point: 32․5 in CourierPrime	wrong, marked	32. ¦ 5
 a wide gap behind the point: Ø5․50 in CourierPrime	wrong, marked	Ø5. ¦ 50
 DraftForge: M10x0.75 at 242.3,318.3 of locknut-1400071-d0	right, marked	M10x0.75

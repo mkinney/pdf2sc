@@ -14,7 +14,7 @@ use pdf2sc_reader_page::answer::answer;
 use serde_json::{Value, json};
 
 /// The file that the page saves when the person confirms all that was read.
-fn file_of(answer: &Value) -> Value {
+pub fn file_of(answer: &Value) -> Value {
     let sizes = answer["sizes"].as_array().expect("sizes").iter();
     let sizes = sizes.enumerate().map(|(i, s)| {
         let unit = match s["kind"].as_str() {

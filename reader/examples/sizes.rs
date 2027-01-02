@@ -118,7 +118,7 @@ fn as_json(got: &Sizes) -> Value {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     for path in std::env::args().skip(1) {
         let page = Drawing::open(std::fs::read(path)?)?.read(0);
-        let line = match page.and_then(|page| page.sizes()) {
+        let line = match page.and_then(|mut page| page.sizes_settled(None)) {
             Ok(sizes) => as_json(&sizes),
             Err(why) => json!({"refused": why.to_string()}),
         };

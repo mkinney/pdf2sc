@@ -51,6 +51,7 @@ mod faces;
 pub mod far_side;
 pub mod far_wall;
 pub mod fine_sides;
+mod fine_steps;
 pub mod flat;
 pub mod flat_holes;
 pub mod flat_plan;

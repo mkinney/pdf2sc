@@ -71,6 +71,8 @@ mod either_way;
 mod facts_tests;
 mod features;
 #[cfg(test)]
+mod flat_rounds_tests;
+#[cfg(test)]
 mod form_tests;
 mod formula;
 #[cfg(test)]
@@ -258,7 +260,7 @@ fn one_way(
         kind,
     };
     let sizes = page
-        .sizes_in(want.unit)
+        .sizes_settled(want.unit)
         .map_err(|why| Why::new(why.to_string()));
     if let Ok(sizes) = &sizes {
         page.without_numbers(&sizes.numbered);

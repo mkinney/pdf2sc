@@ -254,6 +254,7 @@ pub fn read_in(
     let scale = &sizes.scale;
     about.extend(assumed(page, sizes, choice));
     about.extend(circles::unread(sizes));
+    about.extend(circles::flat(sizes));
     let mut about: Vec<Row> = about.into_iter().map(Row::assumed).collect();
     about.extend(basic(sizes).map(Row::fact));
     let mut guesses = Guesses {

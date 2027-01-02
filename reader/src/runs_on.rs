@@ -169,6 +169,7 @@ mod tests {
                 from: 0.0,
                 sweep: std::f64::consts::TAU,
                 off: 0.0,
+                flat: None,
             }];
             all.round_is = vec![Is::Edge];
             all.loose_ends(vec![0], slashed, None);

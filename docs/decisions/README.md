@@ -61,6 +61,7 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [201-drawn-holes.md](201-drawn-holes.md) | Holes in another line, corners like holes, and the axes of a sheet |
 | [360-one-or-several.md](360-one-or-several.md) | Which lines are one view, which views are one part, and the sketches without a part |
 | [362-levels.md](362-levels.md) | Proposed: parts whose places have different heights, and when two of them fit |
+| [598-flat-rounds.md](598-flat-rounds.md) | Proposed: a ring that is drawn a little flatter than round |
 
 ## SolidCraft: the plugin, the files, the release
 

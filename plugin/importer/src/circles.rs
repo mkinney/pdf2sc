@@ -131,6 +131,20 @@ pub fn asked([row, more]: &[String; 2]) -> Why {
     }
 }
 
+/// The row about rounds without a size that are drawn a little flatter than round (#598).
+pub fn flat(sizes: &Sizes) -> Option<[String; 2]> {
+    let (alone, said) = sizes.flat_alone()?;
+    let row = match alone.as_slice() {
+        [one] => format!("Assumed: a round drawn {one} is a circle"),
+        all => format!(
+            "Assumed: {} rounds drawn a little flat are circles",
+            all.len()
+        ),
+    };
+    let more = format!("{said}. Look whether the drawing means an oval there.");
+    Some([row, more])
+}
+
 /// The row about signs in circles whose digits are drawn as lines, with the sizes that they stand beside. Each of these sizes has a doubt of
 /// its own.
 pub fn unread(sizes: &Sizes) -> Option<[String; 2]> {

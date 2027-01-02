@@ -20,6 +20,8 @@ pub enum Topic {
     Origin,
     /// Rows of a table of holes that fit no circle.
     Holes,
+    /// Rounds that are drawn a little flatter than round and were taken as circles, and no size proves it (#598).
+    Rounds,
 }
 
 impl Topic {
@@ -30,6 +32,7 @@ impl Topic {
             Topic::Unit => None,
             Topic::Origin => Some(["table_origin", "no hole"]),
             Topic::Holes => Some(["table_of_holes", "not all fit"]),
+            Topic::Rounds => Some(["flat_rounds", "taken as circles"]),
         }
     }
 }

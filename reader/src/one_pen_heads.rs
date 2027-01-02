@@ -318,6 +318,7 @@ mod tests {
             from: 0.0,
             sweep: std::f64::consts::TAU,
             off: 0.0,
+            flat: None,
         };
         assert_eq!(heads(&cross[1..2], &cross[..1], &[&round], &[]).len(), 1);
     }

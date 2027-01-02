@@ -3,6 +3,7 @@
 // stands with its reason in reader/tests/differences.json. A difference that is not in it fails, and so does one that is in it
 // and is gone. One thing no list can allow: the library never calls a size sure that the page doubts, does not have, or reads as
 // another one, and it never refuses a page on which the page's reader finds sizes. The same holds for a note without a doubt.
+// The one exception is a Ø or R on a slanted leader that the truth of the sheet proves: tip.mjs (#501).
 // One thing the page cannot know: on a sheet that mixes inch and mm (#301) a size with its own unit has its value in that of the sheet.
 // Original code, no packages.
 // Usage: node web/tests/sizes.mjs <built page> <example program "sizes" of reader/> [--list <differences.json> [--write]] <file.pdf or folder>...
@@ -16,6 +17,7 @@ import { basename, join, resolve } from "node:path";
 import { lost } from "./doubts-of.mjs";
 import { oldReader } from "./pdf.mjs";
 import { compareSheets } from "./sheet-of.mjs";
+import { HARMLESS, isByTip, truthOf } from "./tip.mjs";
 
 const args = process.argv.slice(2);
 const write = args.includes("--write");
@@ -38,7 +40,6 @@ function byRust(list) {
 }
 
 const away = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-const HARMLESS = /^(?:THRU(?: ALL)?|counterbore|countersink)$/i;
 // A size that the page has no question about.
 const isSure = (s) => s.points.length > 0 && s.fits === true && s.value !== null && !s.others.length && !s.look && !s.reference
   && (s.words ?? "").split(", ").filter(Boolean).every((w) => HARMLESS.test(w));
@@ -141,8 +142,11 @@ function isConverted(s, t, unit) {
   return s.kind === t.kind && same(value, t.value) && limits;
 }
 
-// All differences on one page: {size, what}, and those that are never allowed.
-function compare(page, rust) {
+// What the exception of tip.mjs lets differ: the size has a line, and so it fits the scale.
+const BY_TIP = ["fits true, not null", "a line, the page has none"];
+
+// All differences on one page: {size, what}, and those that are never allowed. `rows`: its lines on the list.
+function compare(page, rust, file, rows) {
   const [out, never] = [[], []];
   const add = (size, what) => out.push({ size, what });
   if (rust.refused) {
@@ -159,8 +163,9 @@ function compare(page, rust) {
     if (!t) add(name(s), "only the page has it");
     else for (const what of unlike(s, t)) add(name(s), what);
     if (!t?.sure || isConverted(s, t, rust.unit)) continue;
-    if (!isSure(s)) never.push(`${name(s)}: ${s.hints.join(" ") || `words ${s.words}`}`);
-    for (const what of other(s, t)) never.push(`${name(s)}: ${what}`);
+    const byTip = isByTip(s, t, rows.filter((row) => row.size === name(s)), truthOf(file));
+    if (!isSure(s) && !byTip) never.push(`${name(s)}: ${s.hints.join(" ") || `words ${s.words}`}`);
+    for (const what of other(s, t)) if (!byTip || !BY_TIP.includes(what)) never.push(`${name(s)}: ${what}`);
   }
   for (const t of left) {
     add(name(t), "only the library has it");
@@ -186,7 +191,7 @@ const fail = (text) => {
   console.error(text);
 };
 for (const [i, file] of files.entries()) {
-  const { out, never, both, sure = 0, own = 0 } = compare(await byPage(file), rust[i]);
+  const { out, never, both, sure = 0, own = 0 } = compare(await byPage(file), rust[i], file, known.files[placeOf(file)] ?? []);
   sum.sizes += both;
   sum.sure += sure;
   sum.own += own;

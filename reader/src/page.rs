@@ -118,6 +118,7 @@ impl Page {
 
     pub(crate) fn finish(&mut self) {
         self.flush();
+        self.keep_ovals();
         let (texts, unseen) = std::mem::take(&mut self.rows).finish();
         self.texts = texts;
         std::mem::take(&mut self.numbered).finish(&mut self.texts);
@@ -127,6 +128,9 @@ impl Page {
     fn stroked(&mut self, run: &Run, pen: &Pen) {
         let mut found = Found::default();
         shapes::split(run, self.fine, &mut found);
+        // A flat ring can become its strokes again, so they count for the limit.
+        let rings = found.arcs.iter().filter_map(|a| a.flat.as_ref());
+        self.hidden += rings.map(|f| f.ring.len()).sum::<usize>();
         self.lines
             .extend(found.lines.into_iter().map(|l| (l, Some(pen.clone()))));
         self.arcs

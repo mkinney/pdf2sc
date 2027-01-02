@@ -1,0 +1,22 @@
+# The half-round slot is turned to the eye: in front a plain rectangle, and only the view from above shows its round floor.
+unit inch
+scale 80
+projection third
+shape 100,170 136.68,170 137.07,169.05 182.93,169.05 183.32,170 280,170 280,110 100,110
+arc 160 179 25 203.46 133.08 dashed
+round 350 230 30
+chain 160 190 160 270
+chain 90 230 290 230
+chain 160 100 160 190
+box 100 200 280 260
+box 136.68 222.5 183.32 237.5
+dashed 320.95 222.5 336 222.5
+dashed 320.95 237.5 336 237.5
+dashed 336 222.5 336 237.5
+size length 2.25 100 260 280 260
+size diameter 0.75 at 350 230 30
+size length 0.1875 136.68 222.5 136.68 237.5
+size length 0.55 336 230 380 230
+size length 0.75 100 200 160 200
+size radius 0.3125 at 160 179 25
+= volume 16036

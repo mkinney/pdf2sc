@@ -1,0 +1,12 @@
+# The cut view is hatched in the pen of the edges: it stays one view.
+pens 0.7 0.7
+projection third
+box 100 200 220 260
+box 260 200 300 260
+thin 260 220 280 200
+thin 260 240 300 200
+thin 260 260 300 220
+thin 280 260 300 240
+= view 100 200 220 260 front
+= view 260 200 300 260 right
+= parts one

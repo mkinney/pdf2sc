@@ -1,0 +1,19 @@
+# The slot is turned to the eye: in front two lines and its end. .625 is from the far side of the shaft.
+unit inch
+scale 80
+projection third
+box 100 200 280 260
+edge 205 222.5 280 222.5
+edge 205 237.5 280 237.5
+edge 205 222.5 205 237.5
+round 350 230 30
+edge 320.95 222.5 330 222.5
+edge 320.95 237.5 330 237.5
+edge 330 222.5 330 237.5
+chain 90 230 290 230
+size length 2.25 100 260 280 260
+size diameter 0.75 at 350 230 30
+size length 0.9375 205 222.5 280 222.5
+size length 0.1875 205 222.5 205 237.5
+size length 0.625 330 230 380 230
+= volume 15940

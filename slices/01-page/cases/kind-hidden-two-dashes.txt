@@ -1,0 +1,5 @@
+# A thin plate from its edge, and two strokes across it. Nothing repeats: hidden, centre or two short edges?
+box 200 100 215 220
+strokes thin 6,3 200 160 215 160
+which 203 160
+= asked

@@ -1,0 +1,11 @@
+# A cutting plane as a thick line of a long dash and two short ones, with arrows at both ends.
+box 100 100 300 220
+edge 80 160 80 146
+arrow 80 138 0 -1
+edge 320 160 320 146
+arrow 320 138 0 -1
+text 80 170 A
+text 320 170 A
+drawn edge 16,3,4,3,4,3 80 160 320 160
+which 187 160
+= kind 187 160 cutting

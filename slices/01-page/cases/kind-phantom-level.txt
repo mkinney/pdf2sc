@@ -1,0 +1,5 @@
+# Thin, a long dash and two short ones: the edge of the part beside this one.
+box 100 100 300 220
+drawn thin 16,3,4,3,4,3 300 130 420 130
+which 374 130
+= kind 374 130 phantom

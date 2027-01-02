@@ -1,0 +1,5 @@
+# Strokes with long dashes, as on a large sheet.
+box 100 100 300 220
+strokes thin 24,4,2,4 200 90 200 230
+which 200 170
+= kind 200 170 centre

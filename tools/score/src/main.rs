@@ -9,6 +9,8 @@
 mod add;
 mod answers;
 mod case;
+mod drawn;
+mod kinds;
 mod look;
 mod truth;
 

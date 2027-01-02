@@ -1,0 +1,5 @@
+# The round end of an arm in its other position.
+box 100 100 300 220
+drawn thin 16,3,4,3,4,3 380 160 30
+which 408.94 167.91
+= kind 408.94 167.91 phantom

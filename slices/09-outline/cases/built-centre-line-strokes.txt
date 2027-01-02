@@ -1,0 +1,13 @@
+# A centre line across the block, in strokes: no edge, and nothing is round.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+strokes thin 10,2,2,2 160 190 160 270
+strokes thin 10,2,2,2 160 110 160 170
+= kind block
+= box 60 30 20

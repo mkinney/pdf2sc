@@ -1,0 +1,9 @@
+# One pen for all: the zigzag alone says it.
+pens 0.7 0.7
+path 250,100 100,100 100,220 250,220
+path 250,92 250,150 244,154 256,166 250,170 250,228
+dim 100 100 100 220 -30 60
+which 250 120
+which 250 160
+= kind 250 120 long-break
+= kind 250 160 long-break

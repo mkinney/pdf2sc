@@ -1,0 +1,5 @@
+# A circle in strokes.
+box 100 100 300 220
+strokes thin 12,2,2,2,2,2 380 160 30
+which 409.4 165.96
+= kind 409.4 165.96 phantom

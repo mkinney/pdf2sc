@@ -1,0 +1,6 @@
+# The edge of a hole.
+box 100 100 300 220
+round 200 160 30
+dim 100 220 300 220 30 100
+which 230 160
+= kind 230 160 visible

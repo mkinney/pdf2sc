@@ -8,6 +8,8 @@ python3 -I tools/score/board.py --quick       without the whole sheets
 python3 -I tools/score/cases.py               the small cases of each slice, in a second
 python3 -I tools/score/cases.py 05-views      one slice
 python3 -I tools/score/cases.py two-parts     one case, with what came out
+python3 -I tools/score/kinds.py               the cases by the kind of line that they try
+python3 -I tools/score/shapes.py              the cases for holes and key slots by their shape
 ```
 
 `cases.py` needs the tool: `cargo build --release --manifest-path tools/score/Cargo.toml`. `board.py` builds it by itself. The numbers of today are in [docs/architecture.md](../../docs/architecture.md#the-score-of-each-slice).
@@ -25,10 +27,12 @@ Each slice gets the true answer of the slices before it. So a fault counts where
 |---|---|
 | `slices/<slice>/cases/*.txt` | The small cases. |
 | `cases.py`, `cases.tsv` | Judges them. The list has those that are not right today: a new one is red, and so is one that is right now and still stands there (`--write` brings it up to date). "Right, marked" counts as right there: from right to right with a mark is not red. |
+| `kinds.py` | The cases for the kinds of lines ([#658](https://github.com/mkinney/pdf2sc/issues/658)) in two tables: is the kind seen (`kind-...`, `pair-...`), and is the line used as that kind (`use-...` in a view, `built-...` in a part)? |
+| `shapes.py` | The cases for holes and key slots ([#660](https://github.com/mkinney/pdf2sc/issues/660)) in one table: `shape-...`, and `near-...` for what looks like another shape. |
 | `mix.py` | The fixed mix of whole sheets, from the makers in [tests/sheets](../../tests/sheets/README.md): plates, blocks and turned parts; inch and mm; first and third angle and sheets that do not say it; a picture, a detail, a section. Always the same seeds. |
 | `worth.py` | Judges the parts, and counts what each true answer gains. |
 | `board.py` | Runs all of it and the lists that slices have already, and prints the one table. |
-| `src/` | The tool in Rust: what the program of today says to a case (`case.rs`, `look.rs`), and a sheet with true answers put in (`truth.rs`). It never sees what is right in a case. |
+| `src/` | The tool in Rust: what the program of today says to a case (`case.rs`, `drawn.rs`, `look.rs`, `kinds.rs`), and a sheet with true answers put in (`truth.rs`). It never sees what is right in a case. |
 | `test_score.py`, `tests/same_way.rs` | Tests of the judges; and that the tool gives a part exactly where the plugin does. |
 
 Slices 2 and 4 have their small cases elsewhere: [values.tsv](../../slices/02-letters/tests/VALUES.md) and [tests/meaning](../../tests/meaning/README.md).
@@ -54,6 +58,10 @@ The first line says what it tries. Lines with `=` are the right answer: they com
 | What is there | |
 |---|---|
 | `edge`, `thin`, `dashed`, `chain` `x1 y1 x2 y2` | a line in this pen |
+| `drawn PEN 6,3 x1 y1 x2 y2` | a line with these dashes and gaps in points, as a file with a dash pattern has it. `PEN` is `edge` or `thin`; `x y r` in the place of the ends is a circle |
+| `strokes PEN 6,3 x1 y1 x2 y2` | the same, each dash a stroke of its own. In both the reader of today says what it is, so it can be wrong in a later slice too |
+| `pens 0.7 0.7` | how wide `edge` and `thin` are from here on. Both alike: one pen for all, and the program looks at it as at such a sheet |
+| `which x y` | for slice 1: which kind of line is at this place? |
 | `box x1 y1 x2 y2`, `path x,y x,y ...`, `shape x,y x,y ...` | four lines; an open and a closed row of lines. A pen may stand behind it, else it is an edge |
 | `round x y r`, `arc x y r from sweep` | degrees, clockwise as the page is seen |
 | `arrow x y dx dy` | its tip, and where it points |
@@ -61,6 +69,7 @@ The first line says what it tries. Lines with `=` are the right answer: they com
 | `dim x1 y1 x2 y2 off WORDS` | a whole dimension from place to place, its line `off` points beside |
 | `size length V x1 y1 x2 y2`, `size diameter V at x y r`, `size radius V at x y r`, `size depth V of N`, `size thickness V` | a size that is read and at its place already; `N` is the number of the size before it. Behind it `x4` and words |
 | `doubt N` | size N was read with doubt |
+| `limits N 0.05 0` | how much size N may be more, and less: `0.05 -0.02` |
 | `unit inch`, `projection first`, `scale 2` (points for one unit), `note WORDS` | what the sheet says. Without `unit`: mm |
 | `page W H`, `pdf OPERATORS` | another page; the page itself, for slice 1 |
 
@@ -70,13 +79,14 @@ The first line says what it tries. Lines with `=` are the right answer: they com
 | `= asked` | nobody can know it: a question is right, a mark at a guess is right with a mark, a sure answer is WRONG |
 | `*` in the place of a word | whatever it is |
 | 1 | `line x1 y1 x2 y2 WIDTH DASH`, `round x y r SWEEP DASH`, `text x y WORDS`, `filled N` |
+| 1, with `which` | `kind x y KIND`: `visible`, `hidden`, `centre`, `symmetry`, `freehand` (a break), `long-break`, `dimension`, `extension`, `leader`, `section`, `cutting`, `phantom`, `stitch`, `chain`. `thin` is what the program says of a thin whole line of which it knows no more, `size` of one that belongs to a size |
 | 3 | `text KIND WORDS`, `with TEXT WORDS`, `note WORDS` |
 | 5 | `view x1 y1 x2 y2 front` (or `above`, `below`, `right`, `left`, `behind`, `-`), `parts one` (or `several`, `unsure`) |
 | 6 | `length x1 y1 x2 y2`, `round x y r`, `angle x y`. More places than these are no fault |
 | 7 | `tie TEXT x1 y1 x2 y2`, `tie TEXT round x y r` |
 | 8 | `unit mm`, `scale N`, `projection first` (or `third`, `either`) |
 | 9 | `kind turned` (or `block`), `box A B C`, the longest first |
-| 10 | `hole D AXIS U V`, `volume V`. Axes: x to the right, y away, z up in the front view; the place from the lowest corner |
+| 10 | `hole D AXIS U V`, `volume V`, `limits V UPPER LOWER` in the unit of the sheet. Axes: x to the right, y away, z up in the front view; the place from the lowest corner |
 | 10b | `deep D through`, `deep D 12`, `volume V` |
 | 11 | `check fits`, `check differs` |
 | 12 | `name check` (or `plain`, `none`), `row WORDS`, `no row WORDS`: these words stand in the report, or do not |

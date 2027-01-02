@@ -1,0 +1,12 @@
+# Two short thick strokes across each end of the line of symmetry: they are no edges, and the view stays as large as it is.
+projection third
+box 100 200 220 260
+box 260 200 300 260
+drawn thin 10,2,2,2 84 230 236 230
+edge 88 224 88 236
+edge 91 224 91 236
+edge 229 224 229 236
+edge 232 224 232 236
+= view 100 200 220 260 front
+= view 260 200 300 260 right
+= parts one

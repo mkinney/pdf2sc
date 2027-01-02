@@ -1,0 +1,5 @@
+# A seam of dots.
+box 100 100 300 220
+drawn thin 0.5,2 100 108 300 108
+which 200.25 108
+= kind 200.25 108 stitch

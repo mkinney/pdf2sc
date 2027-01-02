@@ -1,0 +1,13 @@
+# A cutting plane with one pen for all: its arrows and letters say it.
+pens 0.7 0.7
+box 100 100 300 220
+dim 300 100 300 220 30 60
+edge 200 80 214 80
+arrow 222 80 1 0
+edge 200 240 214 240
+arrow 222 240 1 0
+text 190 80 A
+text 190 240 A
+drawn edge 16,3,4,3,4,3 200 80 200 240
+which 200 154
+= kind 200 154 cutting

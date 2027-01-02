@@ -76,20 +76,22 @@ The next steps are in [the decision](decisions/301-slices.md#the-way-there).
 
 | Slice | Small cases | Right | Right, marked | Asked | Wrong, marked | WRONG without a mark | Gained, made-up | Gained, real |
 |---|---|---|---|---|---|---|---|---|
-| 1 Page | 35 | 32 | 1 | 1 | 0 | **1** | 0 | not tried |
+| 1 Page | 117 | 65 | 3 | 1 | 2 | **46** | 0 | not tried |
 | 2 Letters | 352 | 141 | 46 | 0 | 126 | **39** | 13 | not tried |
 | 3 Texts | 35 | 33 | 0 | 0 | 0 | **2** | 0 | not tried |
 | 4 Statements | 6236 | 5549 | 444 | 243 | 0 | 0 | 4 | not tried |
-| 5 Views | 34 | 27 | 4 | 1 | 1 | **1** | 0 | 4 |
-| 6 Places | 25 | 21 | 0 | 4 | 0 | 0 | 9 | not tried |
+| 5 Views | 48 | 37 | 4 | 1 | 1 | **5** | 0 | 4 |
+| 6 Places | 26 | 22 | 0 | 4 | 0 | 0 | 9 | not tried |
 | 7 Ties | 23 | 20 | 1 | 2 | 0 | 0 | 0 | not tried |
 | 8 Settle | 23 | 14 | 7 | 2 | 0 | 0 | 0 | 3 |
-| 9 Outline | 26 | 19 | 7 | 0 | 0 | 0 | 7 | 0 |
-| 10 Features | 22 | 17 | 5 | 0 | 0 | 0 | 0 | not tried |
-| 10b Depth | 21 | 15 | 3 | 3 | 0 | 0 | 1 | 8 |
+| 9 Outline | 42 | 22 | 17 | 2 | 1 | 0 | 7 | 0 |
+| 10 Features | 47 | 22 | 13 | 12 | 0 | 0 | 0 | not tried |
+| 10b Depth | 44 | 26 | 6 | 12 | 0 | 0 | 1 | 8 |
 | 11 Check | 23 | 17 | 2 | 1 | 3 | 0 | 0 | not tried |
 | 12 Report | 21 | 17 | 4 | 0 | 0 | 0 | 0 | 0 |
 
+- **Slices 1, 5, 6, 9, 10 and 10b** have the cases for [the kinds of lines](https://github.com/mkinney/pdf2sc/issues/658) too, 115 of them. 45 of the 46 in slice 1 that are wrong without a mark are theirs: the program has words for whole, dashed and chain lines, and none for a phantom line, a stitch line, a break, a cutting plane or a line of symmetry. `python3 -I tools/score/kinds.py` counts them by kind.
+- **Slices 5, 9, 10 and 10b** have 46 cases for [holes and key slots](https://github.com/mkinney/pdf2sc/issues/660). None is wrong without a mark. 18 end with a question where the drawing says all: countersinks, the word SF of a spotface, slots in a shaft, and some views in section. `python3 -I tools/score/shapes.py` counts them by shape.
 - **Slice 2** gains on the 13 made-up sheets whose letters are strokes without a name. That says how many such sheets are in the mix, not how common they are.
 - **Slice 4** is the table of [what a text means](../tests/meaning/README.md), which holds slices 3 and 4 together. Its marks may stand at a right value or at a wrong one. "Asked" holds 46 texts there of which the reader says nothing, or that it only lists as a note.
 - **Not tried** on real drawings: nobody has written down the true answer of that slice for them. For the set of 35 that is so for slices 9 and 10b too.

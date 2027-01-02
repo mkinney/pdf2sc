@@ -22,6 +22,8 @@ KNOWN = HERE / "cases.tsv"
 STATES = ("right", "right, marked", "asked", "wrong, marked", "WRONG WITHOUT A MARK")
 # How far a number may be off: points of the page where a case has points, mm where it has a part, and a share of a volume.
 NEAR = {"line": 0.6, "round": 1, "text": 2, "view": 1.5, "length": 2, "tie": 2, "angle": 3, "box": 0.05, "hole": 0.05, "deep": 0.05, "says": 1e-6}
+# The program has one word for the three lines of a size.
+OF_A_SIZE = {"dimension", "extension", "leader"}
 PLACES = {"length": 5, "round": 4, "angle": 3}  # slice 6, and how many words such a line has: a round of slice 1 has more
 OWN_MARK = {"tie", "unit", "scale", "projection"}  # a mark of these stands right behind its line
 SHARE = {"volume": 0.005, "scale": 0.01}
@@ -37,7 +39,7 @@ def number(word):
 def same_word(kind, a, b):
     """`*` in a case: whatever it is."""
     x, y = number(a), number(b)
-    if a == "*" or a == b:
+    if a == "*" or a == b or kind == "kind" and b == "size" and a in OF_A_SIZE:
         return True
     if x is None or y is None:
         return a.lower() == b.lower()

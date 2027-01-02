@@ -1,0 +1,13 @@
+# A centre line with two short strokes across each end, and one pen for all.
+pens 0.7 0.7
+dim 100 220 300 220 30 100
+box 100 100 300 220
+drawn thin 10,2,2,2 84 160 316 160
+edge 88 154 88 166
+edge 91 154 91 166
+edge 309 154 309 166
+edge 312 154 312 166
+which 201 160
+which 88 157
+= kind 201 160 symmetry
+= kind 88 157 symmetry

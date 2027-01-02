@@ -1,0 +1,5 @@
+# Each dash is a stroke of its own.
+box 100 100 300 220
+strokes thin 10,2,2,2 90 160 310 160
+which 207 160
+= kind 207 160 centre

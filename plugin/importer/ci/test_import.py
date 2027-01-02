@@ -24,11 +24,13 @@ import flat  # noqa: E402
 import shop  # noqa: E402
 from asked import STOP, asks, names_what_it_lacks, no_plate_with_a_step  # noqa: E402
 from assumed import assumes  # noqa: E402
+from beside_strokes import no_floor_goes_on  # noqa: E402
 from bevel import has_its_bevel  # noqa: E402
 from both_units import both_units  # noqa: E402
 from by_edges import BY_EDGES, says_its_projection  # noqa: E402
 from clicks import LIST, Host  # noqa: E402
 from draftforge import from_draftforge  # noqa: E402
+from in_strokes import IN_STROKES, no_hole_through_its_floor, sees_what_is_hidden  # noqa: E402
 from no_part import a_little_off, is_refused  # noqa: E402
 from only_end import goes_through, without_unit  # noqa: E402
 from pictures import from_pictures  # noqa: E402
@@ -115,6 +117,8 @@ def is_built(host, name, path, volume, box, drawn, unit=1):
         has_its_holes(holes, body, DRILL)
     if name in BY_EDGES:
         says_its_projection(name, report)
+    if name in IN_STROKES:
+        sees_what_is_hidden(name, report)
     if name == "plate":
         low = body["bbox"]["min"]
         places = sorted([*(round(h["center"][k] - low[k], 6) for k in (0, 2)), round(h["diameter"], 6)] for h in holes["holes"])
@@ -372,8 +376,8 @@ def main(package, scratch, cli="solidcraft-cli"):
     likely = module("tests/unit/make.py").SHEETS["mm-by-lines"][1]
     # The long ones first, so that none is left alone at the end.
     jobs = [in_each_style, lambda host, folder: a_little_off(host, folder, MEASURE, LIST)]
-    jobs += [lambda host, folder, one=one: drawn_here(host, folder, *one) for one in (SHEETS | SEATS).items()]
-    jobs += [lambda host, folder, one=one: wrong_numbers(host, *one, folder) for one in (SHEETS | SEATS).items()]
+    jobs += [lambda host, folder, one=one: drawn_here(host, folder, *one) for one in (SHEETS | SEATS | IN_STROKES).items()]
+    jobs += [lambda host, folder, one=one: wrong_numbers(host, *one, folder) for one in (SHEETS | SEATS | IN_STROKES).items()]
     jobs += [lambda host, folder: wrong_numbers(host, "mm-by-lines", lambda: (likely(),), folder)]
     jobs += [lambda host, folder, one=one: sample(host, *one, plates) for one in samples.items()]
     jobs += [typed_answers, depth_and_thickness, saved_flat_plate, says_what_is_not_used, asks_on_a_full_sheet, names_what_it_cannot_read]
@@ -382,6 +386,8 @@ def main(package, scratch, cli="solidcraft-cli"):
     jobs += [lambda host, folder, test=test: test(host, folder, MEASURE) for test in more]
     jobs += [lambda host, folder: saved_sizes(host), lambda host, folder: the_unit_is_chosen(host, plates)]
     jobs += [lambda host, folder: from_pictures(host, plates)]
+    ways = [(test, own, anywhere) for test in (no_hole_through_its_floor, no_floor_goes_on) for own in (False, True) for anywhere in (False, True)]
+    jobs += [lambda host, folder, test=test, how=how: test(host, folder, MEASURE, LIST, *how) for test, *how in ways]
     package = pathlib.Path(package).resolve()
     side_by_side([Importer(cli, package, scratch / f"host-{i}") for i in range(AT_ONCE)], scratch, jobs)
     print(f"{len(jobs)} tests, all as they should be", flush=True)

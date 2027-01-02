@@ -10,6 +10,7 @@ use super::axis_holes::{GAP, either, side_of, turned_with_holes};
 use super::beside::beside_the_views;
 use super::beyond::no_line_beyond;
 use super::chamfers::chamfers;
+use super::cross_holes::{CrossHoles, NO_HOLE, with_cross_holes};
 use super::diameters::threads_inside;
 use super::drawn_holes::late_holes;
 use super::flat::{is_flat, no_thickness};
@@ -71,7 +72,8 @@ pub(super) fn drawn(file: &File, chosen: &Chosen, first: bool, which: Which) -> 
 fn with(file: &File, chosen: &Chosen, first: bool, which: Which) -> Res<Plan> {
     let d = &file.drawing;
     let turn = Turn::new(d.turn)?;
-    let is_flat = chosen.reading.is_none() && is_flat(file, &chosen.groups);
+    let other = chosen.reading.is_some() || chosen.across;
+    let is_flat = !other && is_flat(file, &chosen.groups);
     let mut all = sizes_of(file, &turn, &chosen.skip, is_flat)?;
     for s in all
         .used
@@ -87,10 +89,12 @@ fn with(file: &File, chosen: &Chosen, first: bool, which: Which) -> Res<Plan> {
         let strange = strange(&chosen.groups, &all.threads, by.or_else(|| all.scale()));
         return flat_plan(file, chosen, &all, (by.map(|by| 1.0 / by), strange));
     }
-    let other = chosen.reading.is_some();
     no_thickness(file, &chosen.groups, &all)
         .or_else(|why| if other { Ok(()) } else { Err(why) })?;
     let made = |all| with_rounding(file, all, |all| made(file, chosen, first, &turn, all));
+    if chosen.across {
+        return made(all);
+    }
     match either(&all, made) {
         // Without any size for reference it would be the same again, and a list of missing sizes asks many times.
         Err(why) if all.aside.is_empty() => Err(why),
@@ -139,6 +143,11 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     // The part is turned without the bites at its rim, and the lines of the sheet stay as they are for all that compares them.
     let bitten = before_the_bites(&views).filter(|_| all.beside_axis);
     let as_drawn = bitten.map(|(whole, closed)| (std::mem::replace(&mut views, whole), closed));
+    let mut cross = None;
+    if chosen.across {
+        let found = CrossHoles::taken(&mut views, &all.used);
+        cross = Some(found.ok_or_else(|| stop(NO_HOLE, ""))?);
+    }
     // What the person calls a flat plate is no turned part, though one without holes looks like it.
     let side = side_of(&views, all.beside_axis)?.filter(|_| file.plate.is_none());
     // Only a part from one view needs the thickness said: elsewhere a view shows it, and it belongs to a place there.
@@ -151,6 +160,9 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     }
     if read.is_some() && side.is_none() {
         return Err(stop(NOT_SO, ""));
+    }
+    if cross.as_ref().is_some_and(|c| side != Some(c.side)) {
+        return Err(stop(NO_HOLE, ""));
     }
     assumed.extend(only_for_reference(&mut all, side.is_some())?);
     if all.beside_axis {
@@ -195,18 +207,39 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
                 return Err(stop("a radius on a turned part", &s.name()));
             }
             let (axis, sign) = toward(Role::Front);
-            let section = (hatching(groups, &views[i]) > 0).then_some(Section {
+            // The leader of a hole across the axis goes aslant too.
+            let least = if cross.is_some() { HATCH } else { 1 };
+            let section = (hatching(groups, &views[i]) >= least).then_some(Section {
                 view: i,
                 axis,
                 sign,
                 at: 0.0,
             });
-            threads_inside(&all.threads, &views, i, by, &mut sizes, &mut assumed)?;
+            let mut notes = all.threads.clone();
+            let mut cut = None;
+            if let Some(c) = &mut cross {
+                if section.is_some() {
+                    return Err(stop(NO_HOLE, ""));
+                }
+                c.roles(&views, first);
+                c.taps(&mut notes, by, &mut sizes, &mut assumed)?;
+                without_signs(&mut c.drawn, &sizes);
+                let sized = c.sized(&mut sizes);
+                let lacks = |why| with_lack(why, file, turn, &c.drawn, &all, side);
+                cut = Some(sized.map_err(lacks)?);
+            }
+            threads_inside(&notes, &views, i, by, &mut sizes, &mut assumed)?;
             without_signs(&mut views, &sizes);
             let known = (edges.edges.as_slice(), &all.angles);
             let draft = turned_with_holes(groups, &views, i, &sizes, known);
             let lacks = |why| with_lack(hint(why), file, turn, &views, &all, side);
-            (draft.map_err(lacks)?, section)
+            let mut draft = draft.map_err(lacks)?;
+            if let Some((c, sized)) = cross.zip(cut) {
+                c.cut((groups, &views), &sized, &sizes, &mut draft)?;
+                sizes.extend(sized.used);
+                views = c.drawn;
+            }
+            (draft, section)
         }
         None => {
             let told = level(&mut views, &all, file);
@@ -351,6 +384,7 @@ fn new_plan(file: &File, which: Which) -> Res<Plan> {
     let lost = (chosen.as_ref()).map_or_else(|_| Vec::new(), |c| fine_sides::told(file, c));
     let out = chosen.and_then(|c| another_way(file, c, which));
     let out = out.or_else(|why| without_curves(file, &turn, which).ok_or(why));
+    let out = with_cross_holes(file, &turn, which, out);
     let out = out.map(|plan| fine_sides::with(plan, lost));
     let out = out.map(|plan| crate::whole_sheet::told(file, by_sizes_alone(file, plan)));
     out.map_err(|why| Stop {

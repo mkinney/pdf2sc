@@ -81,6 +81,8 @@ a size that no place of the part goes by | it is not clear what one size measure
 a size that ends at no edge | one size ends at no edge of the part | there: check the size that is named below
 a length that belongs to no view | one length stands at no view of the part | there: check the size that is named below
 a length that lies aslant | it has a slanted length | yourself
+a hole across a turned part that is not a plain one | it has a hole across its axis that the builder cannot cut | yourself
+a turned part without a hole across it | no hole across the axis of the turned part was found | yourself
 a radius on a turned part | it is a turned part with a radius | yourself
 a diameter off the middle of a turned part | it is a turned part with a hole off its middle | yourself
 holes around the axis that are not drawn evenly | no size says at which angles its holes stand | yourself

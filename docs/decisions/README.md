@@ -101,3 +101,4 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [458-merge-and-daily.md](458-merge-and-daily.md) | Which tests run on each merge, which once a day, and who tells a red run |
 | [415-kernel-for-tests.md](415-kernel-for-tests.md) | The LGPL geometry kernel below build123d, for tests only |
 | [417-old-books.md](417-old-books.md) | Proposed: plates from textbooks that were printed before 1931 |
+| [378-cross-holes.md](378-cross-holes.md) | Proposed: round holes across the axis of a turned part |

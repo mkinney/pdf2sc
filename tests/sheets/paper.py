@@ -52,6 +52,7 @@ class Paper(pen.Sheet):
         self.tips = 0  # so many arrow heads are drawn
         self.labels = {"views": [], "sizes": [], "others": []}
         self.hand, self.luck = look["hand"], Luck(f"{look.get('sheet')}/ink")  # who writes now, and how the pen runs
+        self.starts = Luck(f"{look.get('sheet')}/starts")  # where in its pattern each dashed line begins
         if self.look["by_hand"]:
             self.out.append("1 J 1 j")  # a pen is round
 
@@ -85,6 +86,11 @@ class Paper(pen.Sheet):
         """A dashed line as some programs write it: each dash is a line of its own, and nothing says that they belong together."""
         way = marks(dash)
         i, left = 0, way[0]
+        if self.look["strokes"] == "anywhere":  # the pattern begins in a dash or in a gap, as each program likes
+            gone = self.starts.between(0, 0.99 * sum(way))
+            while gone >= way[i]:
+                i, gone = i + 1, gone - way[i]
+            left = way[i] - gone
         for (x1, y1), (x2, y2) in zip(points, points[1:]):
             long, at = math.hypot(x2 - x1, y2 - y1), 0.0
             while long - at > 1e-6:

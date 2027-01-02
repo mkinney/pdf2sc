@@ -103,6 +103,9 @@ plugin/src/build/chamfers.rs	10
 plugin/src/build/closed.rs	5
 plugin/src/build/corners.rs	9
 plugin/src/build/counts.rs	10
+plugin/src/build/cross_build.rs	10b
+plugin/src/build/cross_holes.rs	10
+plugin/src/build/cross_sizes.rs	10b
 plugin/src/build/cut.rs	5
 plugin/src/build/dashes.rs	5
 plugin/src/build/deep.rs	10b
@@ -120,6 +123,7 @@ plugin/src/build/equal_chamfers.rs	10
 plugin/src/build/explain.rs	10
 plugin/src/build/faces.rs	5
 plugin/src/build/far_side.rs	10
+plugin/src/build/far_wall.rs	10b
 plugin/src/build/fine_sides.rs	11
 plugin/src/build/flat.rs	9
 plugin/src/build/flat_holes.rs	10
@@ -136,6 +140,7 @@ plugin/src/build/heads.rs	5
 plugin/src/build/heaps.rs	5
 plugin/src/build/hole_edges.rs	7
 plugin/src/build/hole_ends.rs	11
+plugin/src/build/hollows.rs	10b
 plugin/src/build/in_line.rs	5
 plugin/src/build/in_pieces.rs	5
 plugin/src/build/in_rows.rs	11
@@ -149,6 +154,7 @@ plugin/src/build/levels/body.rs	10b
 plugin/src/build/levels/edge.rs	10b
 plugin/src/build/levels/fit.rs	10b
 plugin/src/build/levels/grid.rs	10b
+plugin/src/build/levels/hollow.rs	10b
 plugin/src/build/levels/join.rs	10b
 plugin/src/build/levels/mod.rs	10b
 plugin/src/build/levels/shape.rs	10b
@@ -525,6 +531,7 @@ reader/src/sizes/zero_meant.rs	7
 reader/src/sizes/zero_rows.rs	7
 reader/src/sizes/zones.rs	3
 reader/src/stairs.rs	1
+reader/src/strokes.rs	5
 reader/src/unpack.rs	1
 reader/src/upright.rs	1
 reader/src/views_alone.rs	5
@@ -573,6 +580,9 @@ reader/tests/sheet_signs.rs	3
 reader/tests/sight.rs	1
 reader/tests/size_table.rs	4
 reader/tests/slanted_leaders.rs	6
+reader/tests/strokes.rs	5
+reader/tests/strokes_beside.rs	5
+reader/tests/strokes_left.rs	5
 reader/tests/symbol_hidden.rs	5
 reader/tests/symbol_pictures.rs	5
 reader/tests/texts.rs	3

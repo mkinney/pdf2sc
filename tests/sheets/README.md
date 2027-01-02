@@ -44,7 +44,7 @@ In the labels, places are points of 1/72 inch from the top left corner of the pa
 | `hand` | a font that looks like lettering by hand; each seed is another person |
 | `no-table` | a font whose letters the PDF does not name: a person reads the sheet, and a copy of its text is nonsense. In half of the sheets the font itself still has its table |
 | `lines` | letters as strokes or as filled shapes, plain or by hand, and no text; sometimes only the title block is text |
-| `strokes` | each dash of a hidden line or a centre line is a line of its own |
+| `strokes` | each dash of a hidden line or a centre line is a line of its own, and the pattern begins anywhere, in a dash or in a gap |
 | `section` | one view is a section with hatching, and a line with two letters says where it is cut |
 | `detail` | a small place stands beside the views again, larger, and only there with its size |
 | `broken` | a piece of a long view is left out, so some sizes are longer than their lines |

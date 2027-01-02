@@ -27,6 +27,7 @@ plugin/src/build/axis_holes.rs plugin/src/build/floors.rs 1
 plugin/src/build/axis_holes.rs plugin/src/build/unseen.rs 1
 plugin/src/build/axis_holes.rs plugin/src/build/walls.rs 1
 plugin/src/build/behind.rs plugin/src/build/floors.rs 2
+plugin/src/build/behind.rs plugin/src/build/hollows.rs 1  # a hole from behind is noted down where it is cut, so that the one rule about the far wall of a hollow part sees it too (#378)
 plugin/src/build/bent.rs plugin/src/build/lack.rs 1
 plugin/src/build/bent.rs plugin/src/build/unplaced.rs 5
 plugin/src/build/beside.rs plugin/src/build/look_thread.rs 1
@@ -34,6 +35,8 @@ plugin/src/build/beside.rs plugin/src/build/over.rs 1
 plugin/src/build/beyond.rs plugin/src/build/side_drill.rs 1
 plugin/src/build/broken.rs plugin/src/build/scale.rs 1
 plugin/src/build/corners.rs plugin/src/build/lost.rs 1
+plugin/src/build/cross_holes.rs plugin/src/build/far_wall.rs 1  # the words for a hole through one wall, which stand with the rule that says them (#378)
+plugin/src/build/cross_sizes.rs plugin/src/build/look_thread.rs 3  # how small and how large a drawing shows the hole of a thread, and whether the note of one can be for a hole with its size, in the same words as unplaced.rs asks it there (#378)
 plugin/src/build/cut.rs plugin/src/build/explain.rs 4
 plugin/src/build/cut.rs plugin/src/build/places.rs 2
 plugin/src/build/cut.rs plugin/src/build/sheet.rs 1
@@ -87,6 +90,7 @@ plugin/src/build/prism.rs plugin/src/build/bites.rs 1
 plugin/src/build/prism.rs plugin/src/build/chamfers.rs 1
 plugin/src/build/prism.rs plugin/src/build/explain.rs 5
 plugin/src/build/prism.rs plugin/src/build/floors.rs 3
+plugin/src/build/prism.rs plugin/src/build/hollows.rs 2  # the older builder asks the one rule about the far wall of a hollow part when all its holes are cut (#378)
 plugin/src/build/prism.rs plugin/src/build/lengths.rs 1
 plugin/src/build/prism.rs plugin/src/build/look_thread.rs 1
 plugin/src/build/prism.rs plugin/src/build/lost.rs 1

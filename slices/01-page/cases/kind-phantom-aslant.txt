@@ -1,0 +1,5 @@
+# An arm in its other position.
+box 100 100 300 220
+drawn thin 12,2,2,2,2,2 300 200 400 120
+which 356.22 155.02
+= kind 356.22 155.02 phantom

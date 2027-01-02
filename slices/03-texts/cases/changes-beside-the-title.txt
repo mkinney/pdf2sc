@@ -1,0 +1,20 @@
+# The list of changes along the lower edge: the old value 32 is no size.
+box 20 20 580 380 thin
+box 380 344 580 380 thin
+thin 380 362 580 362
+thin 480 344 480 380
+text 430 356 DWG NO
+text 530 356 20655
+text 430 374 SCALE
+text 530 374 1:1
+box 120 344 380 380 thin
+thin 120 362 380 362
+thin 160 344 160 380
+thin 290 344 290 380
+text 140 356 REV
+text 225 356 CHANGE
+text 335 356 DATE
+text 140 374 A
+text 225 374 WAS 32
+text 335 374 2026-11-08
+= none with

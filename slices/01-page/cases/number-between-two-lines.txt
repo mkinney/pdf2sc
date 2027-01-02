@@ -1,0 +1,6 @@
+# A number in the gap of its own line: the ends of the line are no minus.
+pdf 0.5 w 100 300 m 147 300 l S 164 300 m 211 300 l S
+pdf BT /F1 10 Tf 150 296.5 Td (27) Tj ET
+= text 150 103.5 27
+= line 100 100 147 100 0.5 none
+= line 164 100 211 100 0.5 none

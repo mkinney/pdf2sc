@@ -1,0 +1,19 @@
+# The same centre lines, each dash a stroke of its own: one hole, and no edge.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 280 260
+round 140 240 8
+dashed 260 232 280 232
+dashed 260 248 280 248
+strokes thin 10,2,2,2 88 240 232 240
+strokes thin 10,2,2,2 140 188 140 272
+strokes thin 10,2,2,2 248 240 292 240
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 10 260 200 280 200
+size diameter 8 at 140 240 8 THRU
+size length 20 100 240 140 240
+size length 10 140 240 140 260
+= hole 8 y 20 10
+= volume 17497

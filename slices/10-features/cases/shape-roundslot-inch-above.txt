@@ -1,0 +1,26 @@
+# The slot with round ends is seen from above. In the front view it is dashed, and the upper edge sinks a little.
+unit inch
+scale 80
+projection third
+shape 100,200 152.5,200 156.25,200.71 160,200.95 220,200.95 223.75,200.71 227.5,200 280,200 280,260 100,260
+dashed 152.5 210 227.5 210
+dashed 152.5 200 152.5 210
+dashed 227.5 200 227.5 210
+box 100 110 280 170
+edge 160 132.5 220 132.5
+edge 160 147.5 220 147.5
+arc 220 140 7.5 270 180
+arc 160 140 7.5 90 180
+round 350 230 30
+chain 90 230 290 230
+chain 90 140 290 140
+dashed 342.5 200.95 342.5 210
+dashed 357.5 200.95 357.5 210
+dashed 342.5 210 357.5 210
+size length 2.25 100 260 280 260
+size diameter 0.75 at 350 230 30
+size length 0.75 160 140 220 140
+size length 0.1875 190 132.5 190 147.5
+size length 0.75 100 140 160 140
+size length 0.625 350 210 350 260
+= volume 15955

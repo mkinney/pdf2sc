@@ -1,0 +1,23 @@
+# THRU from above in the low part: 16 deep, and not the 34 of the whole block.
+scale 2
+projection third
+shape 100,192 148,192 148,228 228,228 228,260 100,260
+box 260 192 304 260
+edge 260 228 304 228
+box 100 116 228 160
+edge 148 116 148 160
+round 188 138 10
+dashed 178 228 178 260
+dashed 198 228 198 260
+dashed 272 228 272 260
+dashed 292 228 292 260
+size length 64 100 260 228 260
+size length 34 100 192 100 260
+size length 24 100 192 148 192
+size length 16 228 228 228 260
+size length 22 260 192 304 192
+size diameter 10 at 188 138 10 THRU
+size length 44 100 138 188 138
+size length 11 188 138 188 160
+= deep 10 16
+= volume 30775

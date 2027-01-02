@@ -1,0 +1,25 @@
+# The hatch of the cut view is in two pieces, above and below the hole: it is one view.
+projection third
+box 100 200 220 260
+box 260 200 280 260
+round 140 240 8
+round 140 240 14
+edge 260 226 268 226
+edge 260 254 268 254
+edge 268 226 268 254
+edge 268 232 280 232
+edge 268 248 280 248
+thin 260 206 266 200
+thin 260 214 274 200
+thin 260 222 280 202
+thin 264 226 280 210
+thin 268 230 280 218
+thin 274 232 280 226
+thin 260 260 266 254
+thin 268 252 272 248
+thin 268 260 280 248
+thin 276 260 280 256
+note SECTION A-A
+= view 100 200 220 260 front
+= view 260 200 280 260 right
+= parts one

@@ -1,0 +1,18 @@
+# A disc with a bore, and beside it the same disc cut: hatching over and under the gap of the bore.
+projection third
+round 160 230 30
+round 160 230 8
+box 240 200 270 260
+edge 240 222 270 222
+edge 240 238 270 238
+thin 240 212 252 200
+thin 240 222 262 200
+thin 250 222 270 202
+thin 262 222 270 214
+thin 240 250 252 238
+thin 240 260 262 238
+thin 250 260 270 240
+thin 262 260 270 252
+= view 130 200 190 260 *
+= view 240 200 270 260 *
+= parts one

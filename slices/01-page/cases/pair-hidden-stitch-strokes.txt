@@ -1,0 +1,8 @@
+# Above a hidden line, below a seam, in strokes: the dashes of the seam are as short as its gaps.
+box 100 100 300 220
+strokes thin 6,3 100 140 300 140
+strokes thin 1.5,1.5 100 180 300 180
+which 202 140
+which 199.75 180
+= kind 202 140 hidden
+= kind 199.75 180 stitch

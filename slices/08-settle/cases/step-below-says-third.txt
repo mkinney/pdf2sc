@@ -1,0 +1,13 @@
+# The same step. The view below shows it dashed near its upper edge: seen from below.
+scale 2
+box 100 200 220 260
+edge 100 220 220 220
+box 100 300 220 340
+dashed 100 312 220 312
+shape 272,200 300,200 300,260 260,260 260,220 272,220
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 10 220 200 220 220
+size length 20 260 260 300 260
+size length 6 260 220 272 220
+= projection third

@@ -1,0 +1,20 @@
+# A flat title along the whole lower edge: its numbers at the left are no sizes either.
+box 20 20 580 380 thin
+thin 20 360 580 360
+thin 80 360 80 380
+thin 150 360 150 380
+thin 300 360 300 380
+thin 380 360 380 380
+thin 480 360 480 380
+text 50 372 SCALE
+text 115 372 1:5
+text 225 372 COVER
+text 340 372 DWG NO
+text 430 372 30418
+text 530 372 SHEET 1
+= text title SCALE
+= text title 1:5
+= text title COVER
+= text title DWG NO
+= text title 30418
+= text title SHEET 1

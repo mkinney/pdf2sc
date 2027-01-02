@@ -1,0 +1,14 @@
+# A cutting plane of which only the two thick ends are drawn, outside of the view.
+box 100 100 300 220
+edge 200 80 200 94
+edge 200 226 200 240
+edge 200 80 214 80
+arrow 222 80 1 0
+edge 200 240 214 240
+arrow 222 240 1 0
+text 190 80 A
+text 190 240 A
+which 200 87
+which 200 233
+= kind 200 87 cutting
+= kind 200 233 cutting

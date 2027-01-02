@@ -1,0 +1,4 @@
+# NTS above one number: this size is not drawn to scale, and it is still a size.
+dim 150 150 210 150 30 120
+text 180 163 NTS
+= with 120 NTS

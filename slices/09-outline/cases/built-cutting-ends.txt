@@ -1,0 +1,17 @@
+# Only the two thick ends of a cutting plane at the block: no edge.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+edge 190 180 190 194
+edge 190 180 204 180
+arrow 212 180 1 0
+edge 190 266 190 280
+edge 190 280 204 280
+arrow 212 280 1 0
+note SECTION A-A
+= box 60 30 20

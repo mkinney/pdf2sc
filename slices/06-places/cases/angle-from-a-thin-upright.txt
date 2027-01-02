@@ -1,0 +1,8 @@
+# An edge leans 30 degrees, and the bow begins at a thin line that stands on its lower end.
+edge 100 260 220 260
+edge 100 260 150 173.4
+thin 100 258 100 170
+arc 100 260 80 270 30 thin
+arrow 100 180 -1 0
+arrow 140 190.72 0.866 0.5
+= angle 100 260

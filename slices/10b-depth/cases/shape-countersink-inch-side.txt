@@ -1,0 +1,22 @@
+# The round is in the view from the right. A cone of 82 degrees at the mouth of the hole, 0.35 wide at the face.
+unit inch
+scale 80
+projection third
+box 100 200 120 260
+box 160 200 280 260
+round 200 240 8
+round 200 240 14
+dashed 120 226 113.1 232
+dashed 120 254 113.1 248
+dashed 113.1 232 113.1 248
+dashed 113.1 232 100 232
+dashed 113.1 248 100 248
+size length 1.5 160 200 280 200
+size length 0.75 160 200 160 260
+size length 0.25 100 200 120 200
+size diameter 0.2 at 200 240 8 THRU
+size diameter 0.35 at 200 240 14 countersink, 82°
+size length 0.5 160 240 200 240
+size length 0.25 200 240 200 260
+= deep 5.08 through
+= volume 4439

@@ -1,0 +1,8 @@
+# In a slanted picture a size line is as aslant as its edge, and its helper lines are upright.
+shape 200,200 260,234.6 260,284.6 200,250
+thin 200 252 200 285
+thin 260 287 260 320
+thin 200 280 260 314.6
+arrow 200 280 -0.866 -0.5
+arrow 260 314.6 0.866 0.5
+= length 200 280 260 314.6

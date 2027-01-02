@@ -1,0 +1,8 @@
+# REF in the row below the 14: the word belongs to this size and not to the others.
+dim 100 150 200 150 30 25
+dim 200 150 256 150 30 14
+text 228 187 REF
+dim 100 150 256 150 60 39
+= with 25
+= with 14 REF
+= with 39

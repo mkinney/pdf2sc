@@ -1,0 +1,8 @@
+# It ends in a dot on the face of the part, and its words speak of that face.
+box 100 100 300 220
+round 180 180 1 thin
+thin 180 180 240 250
+thin 240 250 252 250
+text 282 250 POLISH
+which 210 215
+= kind 210 215 leader

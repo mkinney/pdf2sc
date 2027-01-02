@@ -1,0 +1,12 @@
+# A narrow wall that is cut: the lines are short.
+box 140 100 152 200
+thin 140 107.07 147.07 100
+thin 140 121.21 152 109.21
+thin 140 135.36 152 123.36
+thin 140 149.5 152 137.5
+thin 140 163.64 152 151.64
+thin 140 177.78 152 165.78
+thin 140 191.92 152 179.92
+thin 146.07 200 152 194.07
+which 146 157.64
+= kind 146 157.64 section

@@ -1,0 +1,16 @@
+# The slot in the shaft has a width and a length, and nobody says how deep it is: that has to be marked, or asked.
+scale 3
+projection third
+shape 100,200 205,200 205,201.38 280,201.38 280,260 100,260
+dashed 205 210.5 280 210.5
+dashed 205 201.38 205 210.5
+round 350 230 30
+edge 341 201.38 341 210.5
+edge 359 201.38 359 210.5
+edge 341 210.5 359 210.5
+chain 90 230 290 230
+size length 60 100 260 280 260
+size diameter 20 at 350 230 30
+size length 25 205 200 280 200
+size length 6 341 210.5 359 210.5
+= asked volume

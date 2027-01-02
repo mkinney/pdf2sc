@@ -1,0 +1,11 @@
+# The view from behind can stand at the left end of the row too.
+projection third
+box 40 200 160 260
+box 190 200 230 260
+box 260 200 380 260
+box 260 120 380 160
+= view 40 200 160 260 behind
+= view 190 200 230 260 left
+= view 260 200 380 260 front
+= view 260 120 380 160 above
+= parts one

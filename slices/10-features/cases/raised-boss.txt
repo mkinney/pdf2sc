@@ -1,0 +1,20 @@
+# Two circles with one middle. Beside them full lines stand out of the plate: metal, and no counterbore.
+# 70 x 40 x 10, a boss of 26 that is 7 high, and a hole of 11 through 17.
+scale 2
+projection third
+box 100 200 240 280
+round 160 240 26
+round 160 240 11
+shape 274,200 294,200 294,280 274,280 274,266 260,266 260,214 274,214
+edge 274 214 274 266
+dashed 260 229 294 229
+dashed 260 251 294 251
+size length 70 100 200 240 200
+size length 40 100 200 100 280
+size length 10 274 200 294 200
+size length 7 260 266 274 266
+size diameter 26 at 160 240 26
+size diameter 11 at 160 240 11 THRU
+size length 30 100 240 160 240
+size length 20 160 240 160 280
+= volume 30101

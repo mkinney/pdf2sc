@@ -1,0 +1,8 @@
+# Half of a plate. The pairs of thick strokes on its middle line are a sign: no edges and no view.
+path 160,200 100,200 100,260 160,260
+chain 160 180 160 280
+edge 154 184 166 184
+edge 154 188 166 188
+edge 154 272 166 272
+edge 154 276 166 276
+= view 100 200 160 260 *

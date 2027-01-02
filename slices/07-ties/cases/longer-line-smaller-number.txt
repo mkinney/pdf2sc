@@ -1,0 +1,6 @@
+# From one edge the line of 40 is shorter than the line of 18: one of the two numbers is wrong.
+dim 100 200 136 200 30 40
+dim 100 200 180 200 50 18
+dim 100 200 250 200 70 75
+= asked tie 40
+= asked tie 18

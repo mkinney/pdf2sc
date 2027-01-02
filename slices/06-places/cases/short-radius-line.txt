@@ -1,0 +1,7 @@
+# The line of the radius ends long before the middle: the middle is that of the arc.
+edge 100 212 160 212
+edge 208 260 208 300
+arc 160 260 48 270 90
+thin 193.94 226.06 185.45 234.55
+arrow 193.94 226.06 1 -1
+= round 160 260 48

@@ -1,0 +1,5 @@
+# A count has no blank before its X, two lengths have one: the blanks stay as they are.
+pdf 0.5 w 20 20 m 60 20 l S
+pdf BT /F1 10 Tf 100 300 Td (6X 14) Tj 0 -60 Td (6 X 14) Tj ET
+= text 100 100 6X 14
+= text 100 160 6 X 14

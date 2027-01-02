@@ -1,0 +1,14 @@
+# The helper line at 160 is broken where another size crosses it: both pieces belong to the edge at 160.
+shape 100,200 220,200 220,260 160,260 160,240 100,240
+thin 100 242 100 288
+thin 220 262 220 315
+thin 160 262 160 279
+thin 160 287 160 315
+thin 100 283 220 283
+arrow 100 283 -1 0
+arrow 220 283 1 0
+thin 160 310 220 310
+arrow 160 310 -1 0
+arrow 220 310 1 0
+= length 100 283 220 283
+= length 160 310 220 310

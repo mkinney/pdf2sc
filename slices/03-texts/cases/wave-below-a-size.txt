@@ -1,0 +1,10 @@
+# An old sheet has a wave below a number that is not drawn to scale: the number is a size all the same.
+thin 150 150 150 184
+thin 250 150 250 184
+thin 150 180 185 180
+thin 215 180 250 180
+arrow 150 180 -1 0
+arrow 250 180 1 0
+text 200 180 84
+path 190,189 194,187 198,189 202,187 206,189 210,187 thin
+= with 84

@@ -1,0 +1,7 @@
+# The circle of some holes, in strokes.
+box 100 100 300 220
+round 240 160 6
+round 160 160 6
+strokes thin 10,2,2,2 200 160 40
+which 239.69 164.99
+= kind 239.69 164.99 centre

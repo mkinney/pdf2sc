@@ -25,3 +25,5 @@ R.12 // behind 2 PLACES | count 2 .12 | sure | RULES 62
 R.06 // behind TYP | count ? .06 | asked | shop use: TYP says that there are more of them alike, and not how many
 R3 TYP | count ? 3 | asked | shop use
 .500 // below TYP | count ? .5 | asked | shop use
+Ø11, 5 HOLES | count 5 11 | sure | shop use: the count in words behind a comma
+6X 14 | count 6 14 | sure | RULES 62: the X touches its number, so it is a count

@@ -1,0 +1,6 @@
+# No note: a whole number without a point, and a zero before the point, as mm are written.
+dim 100 200 260 200 30 8
+dim 100 200 170 200 60 3.5
+dim 260 200 260 216 30 0.8
+= unit mm
+= scale 20

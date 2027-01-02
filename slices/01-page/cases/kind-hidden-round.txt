@@ -1,0 +1,5 @@
+# A hole that is seen from behind.
+box 100 100 300 220
+drawn thin 4,2 200 160 30
+which 229.93 162
+= kind 229.93 162 hidden

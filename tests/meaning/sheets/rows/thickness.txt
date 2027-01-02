@@ -29,3 +29,8 @@ PLATING THICKNESS .0004 | thick - | sure | STANDARDS std-coating: a coat is adde
 PAINT 50 µm THICK | thick - | sure | STANDARDS std-coating
 SHEET 2 OF 3 | thick - | sure | shop use: the number of the sheet of paper, not sheet metal
 MATERIAL: 6061-T6 | thick - | sure | shop use: the name of an alloy has no size in it
+WALLS 2.5 THK | thick - | sure | shop use: each wall of a hollow part is 2.5 thick, and the part is no flat plate of 2.5
+ALL WALLS .06 THK | thick - | sure | shop use, as above
+MATERIAL // below 5 mm STEEL PLATE | thick 5 | marked | https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8303279817: a thickness that stands only in the material box is used
+MATERIAL: 1018 STEEL | thick - | sure | the same comment: the number of a steel is no thickness
+BOARD SIZES ARE NOMINAL ¦ 2 X 8 | thick ? | asked | shop use: 2 by 8 is the name of a board; the true one is smaller, and the sheet does not say it

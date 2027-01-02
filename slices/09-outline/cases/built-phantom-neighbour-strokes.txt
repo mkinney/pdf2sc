@@ -1,0 +1,13 @@
+# A block, and the part below it in phantom lines, in strokes: that one is not built.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+strokes thin 16,3,4,3,4,3 80 260 80 300
+strokes thin 16,3,4,3,4,3 80 300 240 300
+strokes thin 16,3,4,3,4,3 240 300 240 260
+= box 60 30 20

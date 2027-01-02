@@ -1,0 +1,21 @@
+# The dashes end inside, and no number says how deep the pocket is. With a mark it may be taken from the lines.
+scale 2
+projection third
+box 100 196 224 260
+box 260 196 304 260
+box 100 116 224 160
+box 128 212 180 240
+dashed 260 212 278 212
+dashed 260 240 278 240
+dashed 278 212 278 240
+dashed 128 160 128 142
+dashed 180 160 180 142
+dashed 128 142 180 142
+size length 62 100 196 224 196
+size length 32 100 196 100 260
+size length 22 260 196 304 196
+size length 26 128 212 180 212
+size length 14 128 212 128 240
+size length 14 100 226 128 226
+size length 10 128 240 128 260
+= asked volume

@@ -1,0 +1,9 @@
+# The same without a unit: beside PLATE a small number is still the thickness, and it is used with a mark.
+text 450 40 THIRD ANGLE PROJECTION
+text 450 60 DIMENSIONS IN mm
+text 450 350 MATERIAL: 3 BRASS PLATE
+box 100 200 260 270
+dim 100 270 260 270 25 80
+dim 100 200 100 270 -25 35
+= name check
+= row thick

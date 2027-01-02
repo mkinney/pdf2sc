@@ -1,0 +1,27 @@
+# The narrow hole comes from the front and meets a wide one that is 9 deep from the back: 22 - 9 = 13 are left for it.
+scale 2
+projection third
+box 100 196 224 260
+box 260 196 304 260
+box 100 116 224 160
+round 144 236 8
+round 144 236 16 dashed
+dashed 260 228 286 228
+dashed 260 244 286 244
+dashed 286 220 304 220
+dashed 286 252 304 252
+dashed 286 220 286 252
+dashed 136 160 136 134
+dashed 152 160 152 134
+dashed 128 134 128 116
+dashed 160 134 160 116
+dashed 128 134 160 134
+size length 62 100 196 224 196
+size length 32 100 196 100 260
+size length 22 260 196 304 196
+size diameter 8 at 144 236 8
+size diameter 16 at 144 236 16
+size depth 9 of 5
+size length 22 100 236 144 236
+size length 12 144 236 144 260
+= volume 41185

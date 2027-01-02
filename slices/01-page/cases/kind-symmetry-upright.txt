@@ -1,0 +1,11 @@
+# A line of symmetry that stands.
+box 100 100 300 220
+drawn thin 12,3,3,3 200 84 200 236
+edge 194 88 206 88
+edge 194 91 206 91
+edge 194 229 206 229
+edge 194 232 206 232
+which 200 153
+which 197 88
+= kind 200 153 symmetry
+= kind 197 88 symmetry

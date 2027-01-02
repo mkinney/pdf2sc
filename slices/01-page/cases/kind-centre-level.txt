@@ -1,0 +1,5 @@
+# Thin, a long and a short dash by turns, and it runs over the edges.
+box 100 100 300 220
+drawn thin 10,2,2,2 90 160 310 160
+which 207 160
+= kind 207 160 centre

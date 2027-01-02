@@ -11,6 +11,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import board  # noqa: E402
 import cases  # noqa: E402
+import kinds  # noqa: E402
+import shapes  # noqa: E402
 import worth  # noqa: E402
 
 RIGHT, MARKED, ASKED, WRONG, SILENT = cases.STATES
@@ -179,6 +181,54 @@ class Cases(unittest.TestCase):
         self.assertEqual(cases.judged(drawn, ["filled 0"]), SILENT)
         self.assertEqual(cases.judged(drawn, ["round 300 200 50 360 none", "round 9 9 5 360 none"]), SILENT)
 
+    def test_a_line_of_a_size_is_one_of_three_kinds(self):
+        self.assertEqual(cases.judged("= kind 9 9 leader", ["kind 9 9 size"]), RIGHT)
+        self.assertEqual(cases.judged("= kind 9 9 cutting", ["kind 9 9 size"]), SILENT)
+        self.assertEqual(cases.judged("= kind 9 9 hidden", ["kind 9 9 thin"]), SILENT)
+        self.assertEqual(cases.judged("= asked kind 9 9", ["kind 9 9 hidden"]), SILENT)
+        self.assertEqual(cases.judged("= asked kind 9 9", ["kind 9 9 hidden", "marked the line at 9 9"]), MARKED)
+        self.assertEqual(cases.judged("= asked kind 9 9", ["kind 9 9 hidden", "marked the line at 9 12"]), SILENT)
+        self.assertEqual(cases.judged("= kind 9 9 cutting", ["kind 9 9 hidden", "marked the line at 9 9"]), WRONG)
+
+    def test_a_shape_without_a_line_of_its_own_is_open_by_its_volume(self):
+        self.assertEqual(cases.judged("= asked volume", ["asked a place without a size"]), RIGHT)
+        self.assertEqual(cases.judged("= asked volume", ["volume 900", "marked Check 4 mm: no line shows how long it is"]), MARKED)
+        self.assertEqual(cases.judged("= asked volume", ["volume 900", "marked several parts"]), SILENT)
+        self.assertEqual(cases.judged("= asked volume", ["volume 900"]), SILENT)
+        arc = "marked The front view has a hidden circle or arc that the part does not have."
+        self.assertEqual(cases.judged("= asked volume", ["volume 900", arc]), MARKED)
+
+    def test_a_line_that_does_not_fit_is_a_mark_at_the_check(self):
+        for mark in ("View 2 has a line that no other view shows.", "the view from above is drawn without its hidden lines"):
+            self.assertEqual(cases.judged("= asked check", ["check fits", f"marked {mark}"]), MARKED)
+        self.assertEqual(cases.judged("= asked check", ["check fits", "marked Check 15 mm: is it right?"]), SILENT)
+
+    def test_each_kind_of_line_has_cases(self):
+        found = [kinds.kind_of(name) for _, name, _ in cases.found()]
+        self.assertEqual(kinds.kind_of("use-long-break"), (kinds.USED, "long-break"))
+        self.assertIsNone(kinds.kind_of("chain"))
+        for kind in kinds.KINDS:
+            self.assertTrue(any(f and f[1] == kind for f in found), kind)
+        for _, name, _ in cases.found():
+            if name.split("-")[0] in kinds.SEEN + kinds.USED:
+                self.assertIsNotNone(kinds.kind_of(name), name)
+
+    def test_each_shape_has_cases(self):
+        names = [name for _, name, _ in cases.found()]
+        self.assertEqual(shapes.shape_of("shape-keyslot-mm"), "keyslot")
+        self.assertIsNone(shapes.shape_of("slot"))
+        for shape in shapes.SHAPES:
+            self.assertTrue(any(shapes.shape_of(n) == shape for n in names), shape)
+        for name in names:
+            if name.split("-")[0] in ("shape", "near"):
+                self.assertIsNotNone(shapes.shape_of(name), name)
+        row = shapes.table([("10-features", "shape-keyslot-mm", ASKED, ["asked no place: the front view"])])[2]
+        self.assertEqual(row, "| Key slot in a shaft, open at its end | 1 | 0 | 0 | 1 | 0 | 0 | no place |")
+
+    def test_limits_are_a_part_of_the_answer(self):
+        self.assertEqual(cases.judged("= limits 8 0.05 0", ["limits 8 +0.05 0"]), RIGHT)
+        self.assertEqual(cases.judged("= limits 8 0.05 0", ["volume 9000"]), SILENT)
+
     def test_the_report(self):
         case = "= name check\n= row 60\n= no row 80"
         self.assertEqual(cases.judged(case, ["name check", "row Check 60 mm"]), RIGHT)
@@ -188,6 +238,14 @@ class Cases(unittest.TestCase):
         self.assertEqual(cases.judged(case, ["name none", "row 60 mm"]), ASKED)
         self.assertEqual(cases.judged("= name plain", ["name check"]), MARKED)
         self.assertEqual(cases.judged("= name none", ["name plain"]), SILENT)
+
+    def test_a_row_may_name_one_number_or_the_others(self):
+        case = "= row 38 or 22 and 64"
+        self.assertEqual(cases.judged(case, ["name check", "row 38 from the right"]), RIGHT)
+        self.assertEqual(cases.judged(case, ["name check", "row 22 does not fit to 64"]), RIGHT)
+        self.assertEqual(cases.judged(case, ["name check", "row 22 from the left"]), SILENT, "one of the two alone")
+        self.assertEqual(cases.judged(case, ["name check", "row 22 from the left", "row 64 long"]), SILENT, "each in a row of its own")
+        self.assertEqual(cases.judged("= no row 38 or 22 and 64", ["name check", "row 22 does not fit to 64"]), SILENT)
 
     def test_each_case_says_what_it_tries_and_what_is_right(self):
         names = []

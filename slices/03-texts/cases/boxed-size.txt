@@ -1,0 +1,4 @@
+# A number alone in a box at its line is an exact size: 65, and no tolerance frame.
+dim 200 150 300 150 30 65
+box 242 168 258 179 thin
+= with 65

@@ -48,6 +48,15 @@ impl Page {
         !self.scanned && (self.texts.is_empty() || has_rows())
     }
 
+    /// Does a size that is text belong to a line or a round, in any way that it can? Then its numbers are text, and what looks like letters
+    /// beside them stays what it is (#492).
+    pub(crate) fn has_sizes_as_text(&self) -> bool {
+        let has_digit = |t: &crate::Text| t.text.contains(|c: char| c.is_ascii_digit());
+        let is_joined = |s: &Size| s.value.is_some() && !s.points.is_empty();
+        self.texts.iter().any(has_digit)
+            && (self.sizes()).is_ok_and(|all| all.sizes.iter().any(is_joined))
+    }
+
     /// None: a size stands at a line, or there are sizes and nothing says that the others are missing.
     pub fn no_sizes(&self, sizes: &Sizes) -> Option<NoSizes> {
         // "4X ØD THRU" at a circle is a size that nobody can use.

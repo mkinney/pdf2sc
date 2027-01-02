@@ -13,6 +13,7 @@ use crate::pen::Pen;
 use crate::shape::Shapes;
 use crate::shapes::{self, Arc, Found, Point, Run, distance};
 use crate::sight::{Rows, Sight, Text, is_clear};
+use crate::thin::Thin;
 use hayro_interpret::DrawProps;
 use hayro_interpret::kurbo::{Affine, Rect};
 
@@ -101,9 +102,12 @@ pub struct Page {
     groups: Vec<Sight>,
     /// Of each marked content: does it stand on a layer whose rule hayro may not know?
     layers: Vec<bool>,
-    row: Option<(Run, Pen)>,
+    /// The strokes that go on end to end, and whether a person sees them for sure.
+    row: Option<(Run, Pen, bool)>,
     /// The small filled paths, each of which can be a letter that is drawn (shape.rs).
     pub(crate) shapes: Shapes,
+    /// The short strokes, a few of which can be a letter (thin.rs).
+    pub(crate) thin: Thin,
     /// So many texts were read from such letters (drawn_sheet.rs).
     pub drawn_letters: Option<usize>,
     /// Where the first letter of the last text that was filled stands, and how it is seen: its outline follows as a second text.
@@ -132,7 +136,8 @@ impl Page {
         self.unseen += unseen;
     }
 
-    fn stroked(&mut self, run: &Run, pen: &Pen) {
+    fn stroked(&mut self, run: &Run, pen: &Pen, is_seen: bool) {
+        let before = (self.lines.len(), self.arcs.len());
         let mut found = Found::default();
         shapes::split(run, self.fine, &mut found);
         // A flat ring can become its strokes again, so they count for the limit.
@@ -142,19 +147,23 @@ impl Page {
             .extend(found.lines.into_iter().map(|l| (l, Some(pen.clone()))));
         self.arcs
             .extend(found.arcs.into_iter().map(|a| (a, pen.clone())));
+        if is_seen {
+            let (lines, arcs) = (before.0..self.lines.len(), before.1..self.arcs.len());
+            self.thin.keep(&run.points, pen, lines, arcs);
+        }
     }
 
     pub(crate) fn flush(&mut self) {
-        if let Some((run, pen)) = self.row.take() {
-            self.stroked(&run, &pen);
+        if let Some((run, pen, is_seen)) = self.row.take() {
+            self.stroked(&run, &pen, is_seen);
         }
     }
 
     /// Single straight strokes that go on end to end are one run: a round can be written like that (#89).
-    fn stroke(&mut self, run: Run, pen: Pen) {
+    fn stroke(&mut self, run: Run, pen: Pen, is_seen: bool) {
         let one = run.points.len() == 2 && !run.bent[0];
         if one
-            && let Some((row, with)) = &mut self.row
+            && let Some((row, with, is_sure)) = &mut self.row
             && *with == pen
             && row
                 .points
@@ -163,13 +172,14 @@ impl Page {
         {
             row.points.push(run.points[1]);
             row.bent.push(false);
+            *is_sure &= is_seen;
             return;
         }
         self.flush();
         if one {
-            self.row = Some((run, pen));
+            self.row = Some((run, pen, is_seen));
         } else {
-            self.stroked(&run, &pen);
+            self.stroked(&run, &pen, is_seen);
         }
     }
 
@@ -212,7 +222,7 @@ impl Page {
                 let mut left = run.lines();
                 for piece in clip::seen(&run, clip.inflate(half, half)) {
                     left = left.saturating_sub(piece.lines());
-                    self.stroke(piece, pen.clone());
+                    self.stroke(piece, pen.clone(), sight == Sight::Seen);
                     drawn = true;
                 }
                 self.hidden += if drawn { left } else { 0 };
@@ -249,7 +259,7 @@ impl Page {
     }
 
     fn is_too_much(&self) -> bool {
-        let row = self.row.as_ref().map_or(0, |(run, _)| run.points.len());
+        let row = self.row.as_ref().map_or(0, |(run, ..)| run.points.len());
         self.lines.len() + self.arcs.len() + self.fills.len() + self.hidden + row > MOST_LINES
             || self.rows.len() > MOST_TEXTS
             || self.rows.letters() > MOST_LETTERS

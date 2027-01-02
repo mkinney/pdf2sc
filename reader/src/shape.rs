@@ -11,7 +11,7 @@ use std::collections::HashSet;
 use std::ops::Range;
 
 /// Points: no letter of a size is larger, as in shapes.rs.
-const LARGEST: f64 = 30.0;
+pub(crate) const LARGEST: f64 = 30.0;
 /// With more paths that have them, or with more corners in all, the page is a picture that is made of shapes, and none is kept.
 const MOST: usize = 8000;
 const MOST_POINTS: usize = 500_000;
@@ -30,6 +30,8 @@ pub(crate) struct Shape {
     runs: Vec<usize>,
     /// What each of them left on the page: lines, fills, blots and arcs.
     left: Vec<[Range<usize>; 4]>,
+    /// It is a sign of single strokes, and its outlines are those of a pen (thin_letters.rs).
+    pub is_thin: bool,
 }
 
 /// So many lines, fills, blots and arcs were on the page.
@@ -50,6 +52,27 @@ impl Shape {
             path,
             runs: Vec::new(),
             left: Vec::new(),
+            is_thin: false,
+        }
+    }
+
+    /// A sign of single strokes, with the lines and the arcs that they left on the page.
+    pub fn of_strokes(
+        rings: Vec<Vec<Point>>,
+        turned: f64,
+        lines: Vec<Range<usize>>,
+        arcs: Vec<usize>,
+    ) -> Self {
+        let lines = lines.into_iter().map(|l| [l, 0..0, 0..0, 0..0]);
+        let arcs = arcs.into_iter().map(|a| [0..0, 0..0, 0..0, a..a + 1]);
+        Self {
+            rings,
+            is_even_odd: false,
+            turned,
+            path: 0,
+            runs: Vec::new(),
+            left: lines.chain(arcs).collect(),
+            is_thin: true,
         }
     }
 
@@ -115,6 +138,7 @@ impl Page {
                 path: self.shapes.paths,
                 runs: numbers,
                 left: Vec::new(),
+                is_thin: false,
             })
         };
         let all = parts(runs).unwrap_or_default();

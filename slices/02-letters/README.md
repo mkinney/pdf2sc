@@ -375,7 +375,8 @@ Many programs write no text into a PDF but draw each letter as one filled shape 
 2. `drawn/heights.rs` finds how high the letters are. Each height is read by itself, and each way in which letters are turned too.
 3. `drawn/ink.rs` paints only these shapes, 24 pixels high, each row apart from the others. No line of the drawing is ever in that picture. Narrow letters are painted as wide as usual ones.
 4. `drawn/alike.rs`: letters with the same outline are one letter on the whole sheet. When two looks at it differ, none of them is sure.
-5. The texts go on at their place, and only the ink of letters that were read goes off the page. Ink that stays in a row that was read gives that row a doubt. Each size has the mark `DrawnLetters`, whatever the net says.
+5. Letters of **single strokes** take the same way, after the filled ones and apart from them, and only when no size is known by then, as text or from filled letters. `reader/src/thin.rs` (slice 1) keeps each short stroke with the lines and arcs that it left on the page. In `thin_letters.rs` strokes that touch are one sign, and a sign that touches a longer line is none. In `thin_rows.rs` a sign is a letter only where it stands in a row, level, upright or along a slanted line of the sheet: one pen, one height, close together. A sign alone has to be as high as such rows, by the same pen, and to stand at a line. Any other short line, a dash, a hatching or a centre mark, stays a line of the part. What is left is painted as a pen leaves it that is 0.12 of a capital wide, and goes to 2.
+6. The texts go on at their place, and only the ink of letters that were read goes off the page. Ink that stays in a row that was read gives that row a doubt. Each size has the mark `DrawnLetters`, whatever the net says.
 
 **The score** is that of [pairs.py](../../tests/sheets/README.md#the-same-sheet-with-text-and-with-drawn-letters): the same sheet with text and with drawn letters. Counted on 2026-12-31:
 
@@ -384,6 +385,11 @@ Many programs write no text into a PDF but draw each letter as one filled shape 
 | outlines of eight typefaces, also narrow: 48 pairs, by which it was made | 0 of 290 | **284 of 290** | 4 | 2 | **0** |
 | the same: 64 pairs more | 0 of 395 | **382 of 395** | 6 | 7 | **0** |
 | our own lettering as filled shapes: both | 0 of 238 | **238 of 238** | 0 | 0 | **0** |
-| single strokes: both | 0 of 238 | 0 of 238 | 0 | 238 | **0** |
+| single strokes: 48 pairs | 0 of 103 | **103 of 103** | 0 | 0 | **0** |
+| the same: 64 pairs more | 0 of 117 | **116 of 117** | 0 | 1 | **0** |
 
-Not done: single strokes, letters whose outline is one path for a whole word, and a name for one or two letters alone that could not be read (three or more in a row are named with their place).
+The rows for single strokes were counted on 2027-01-01, on sheets with other seeds than the 238 of the rows above them.
+
+Not done for single strokes: letters that touch a line, a row by several pens, and rows that turn in a way that no line of the sheet has. An open 4 of straight strokes, as on a display, is read as an H, with the mark. CADCraft's A is not read. Most texts of the charts of `tests/charts`, which have many more signs, heights and hands, are still missed or wrong, each wrong one with a mark.
+
+Not done: letters whose outline is one path for a whole word, and a name for one or two letters alone that could not be read (three or more in a row are named with their place).

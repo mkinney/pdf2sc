@@ -6,13 +6,14 @@ mod alike;
 mod heights;
 mod ink;
 
-use self::alike::{compared, outlines};
+use self::alike::{compared, in_pieces, outlines, sign_at};
 use self::heights::{FINE, Heights};
 use self::ink::{Letters, Patch};
 use super::CAP;
 use super::crowd::{Load, Pass};
 use super::grey::Piece;
 use super::meant::spaced;
+use super::net::NONE;
 use super::sheet::{CAPITAL, Doubtful};
 use super::signs::{Known, Sheet};
 use super::spent::Spent;
@@ -308,11 +309,23 @@ impl Sheets<'_> {
                     )
                 })
                 .collect();
+            let pieces = in_pieces(&said, |id| {
+                let is_thin = self.shapes[place(id)].is_thin;
+                middles.get(&id).copied().filter(|_| is_thin)
+            });
             compared(&mut said, |id| {
+                (!pieces.contains(&id)).then_some(())?;
                 Some((self.outline[place(id)], *middles.get(&id)?))
             });
             for (s, n) in said.iter().zip(&of) {
-                out.taken.extend(s.ids.iter().map(|id| place(*id)));
+                // A stroke that is no sign for the net can be a line of the part: it stays, and the row has a doubt (doubted).
+                let is_taken = |id: &&u16| {
+                    let at = middles.get(id).and_then(|at| sign_at(s, *at));
+                    let c = at.and_then(|k| s.text.chars().nth(k));
+                    !self.shapes[place(**id)].is_thin || c.is_some_and(|c| c != NONE)
+                };
+                let taken = s.ids.iter().filter(is_taken);
+                out.taken.extend(taken.map(|id| place(*id)));
                 out.texts.push(text(s, k, sheet.moved[*n], way));
             }
             let seen: HashSet<u16> = words

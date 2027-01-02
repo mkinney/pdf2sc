@@ -291,9 +291,10 @@ fn a_chain_of_equal_sizes_stays() {
     stays(&(strokes(100.0, 200.0, &[14.0; 5], 3.0) + &six(17.0, arrow)));
 }
 
-/// Words whose letters are strokes: their bars lie on one line, as even as dashes.
+/// Words whose letters are strokes: their bars lie on one line, as even as dashes. None of them is put together as a dashed line. How
+/// many lines stay is not asked: a row of digits can be read as a number, and its strokes are then no lines of the drawing (#492).
 #[test]
-fn letters_of_strokes_stay() {
+fn letters_of_strokes_are_no_dashes() {
     let letters: [&[&[[f64; 2]]]; 6] = [
         &[
             &[[0.0, 0.0], [0.0, 7.0]],
@@ -323,7 +324,8 @@ fn letters_of_strokes_stay() {
             };
             letter.iter().map(moved).collect()
         };
-        stays(&six(7.5, at));
+        let (_, rows) = kinds(&six(7.5, at));
+        assert!(rows.is_empty(), "{rows:?}");
     }
 }
 

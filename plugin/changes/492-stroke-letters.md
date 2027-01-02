@@ -1,0 +1,1 @@
+- Reads the sizes of a PDF whose letters are drawn as single strokes too, as many CAD programs write them, level, upright and along a slanted line ([#492](https://github.com/mkinney/pdf2sc/issues/492)). Each size says "?? check this:", and a short line that stands in no row of letters stays a line of the part.

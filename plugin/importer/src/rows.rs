@@ -28,7 +28,7 @@ pub fn behind(topic: Topic) -> (&'static str, &'static str) {
         Topic::NoNumber => ("no_number", "Look on the drawing which size it is."),
         Topic::Drawn => (
             "drawn",
-            "These letters are lines or shapes in the PDF, and only texts are read here. They can be a size, a note or the unit: compare the drawing. Or save the PDF again so that its texts stay text, when the CAD program can do that.",
+            "These letters are lines or shapes in the PDF, no text, and they were not read. They can be a size, a note or the unit: compare the drawing. Or save the PDF again so that its texts stay text, when the CAD program can do that.",
         ),
         Topic::Unseen => (
             "unseen",

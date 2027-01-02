@@ -176,10 +176,10 @@ def clear(labels):
     return all(apart(a, b) for i, a in enumerate(sizes) for b in sizes[i + 1:] + others) and all(apart(a, b) for a in views for b in others)
 
 
-def sheet(part, style, seed=0):
-    """(the sheet, the truth of its part)"""
+def sheet(part, style, seed=0, other=None):
+    """(the sheet, the truth of its part). `other`: what of its look is not as the style has it (pairs.py)."""
     words = sheet_name(part, style, seed)
-    look, made = looks(style, Luck(words)), PARTS[part]()
+    look, made = {**looks(style, Luck(words)), **(other or {})}, PARTS[part]()
     look["sheet"] = words
     if not fits(part, style):
         raise ValueError(f"{part}: this part has nothing for the style {style}")

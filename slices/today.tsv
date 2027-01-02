@@ -269,6 +269,7 @@ reader/src/by_color.rs	5
 reader/src/clip.rs	1
 reader/src/closed_views.rs	5
 reader/src/comments.rs	1
+reader/src/drawn_sheet.rs	2
 reader/src/enlarge.rs	1
 reader/src/flat_rounds.rs	1
 reader/src/in_rows.rs	5
@@ -302,6 +303,7 @@ reader/src/scan/continued.rs	1
 reader/src/scan/crowd.rs	1
 reader/src/scan/cut.rs	2
 reader/src/scan/dots.rs	1
+reader/src/scan/drawn.rs	2
 reader/src/scan/ends.rs	1
 reader/src/scan/fit.rs	1
 reader/src/scan/floors.rs	1
@@ -360,6 +362,8 @@ reader/src/scan/wash.rs	1
 reader/src/scan/ways.rs	2
 reader/src/scan/words.rs	2
 reader/src/scan/worn.rs	1
+reader/src/shape.rs	1
+reader/src/shape_parts.rs	1
 reader/src/shapes.rs	1
 reader/src/sight.rs	1
 reader/src/sign_shape.rs	2
@@ -555,6 +559,7 @@ reader/tests/contradictions.rs	3
 reader/tests/counts.rs	4
 reader/tests/crowded.rs	7
 reader/tests/dates.rs	3
+reader/tests/drawn_letters.rs	2
 reader/tests/ends.rs	6
 reader/tests/ends_on_the_way.rs	6
 reader/tests/flat_rounds.rs	8

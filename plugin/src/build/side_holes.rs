@@ -217,12 +217,7 @@ fn find(views: &[View], groups: &[Group], sizes: &Sizes, scale: Option<f64>) -> 
     let Ok(loops) = views.iter().map(outer_loop).collect::<Res<Vec<_>>>() else {
         return Ok(Found::default());
     };
-    let ctx = Ctx {
-        views,
-        loops: &loops,
-        groups,
-        used: &sizes.used,
-    };
+    let ctx = Ctx::new(views, &loops, groups, &sizes.used);
     let mut out = Found::default();
     for s in sizes
         .used

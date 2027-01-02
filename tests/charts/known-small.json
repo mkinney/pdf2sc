@@ -86,7 +86,7 @@
  "A/97 WEIGHT 1.25 LB (strokes, typewriter)": {"is": "invented with a mark", "why": "The gaps between the words are wide in these letters: the reader takes one row for two or more texts."},
  "A/no table/*": {"is": "missed", "why": "The font does not say which letter is which. The importer has no other way to read letters."},
  "A/strokes/*": {"is": "missed", "why": "The letters are lines, and the importer reads only text."},
- "A/shapes/*": {"is": "missed", "why": "The letters are filled shapes, and the importer reads only text."},
+ "A/shapes/*": {"is": "17 right, 52 marked, 23 missed, 2 letters, 9 wrong, 7 invented; 0 wrong or invented without a mark", "why": "Filled letters are read since #492, and each size from them has a mark. Not read yet: rows that lean without a matrix that says so, frames, the signs of a depth, a square and a degree, many fractions and tolerances, and lettering by hand."},
  "A/clean/*": {"is": "missed", "why": "The importer refuses a page that is only a picture, and says so. The web page reads pictures."},
  "A/rough/*": {"is": "missed", "why": "The importer refuses a page that is only a picture, and says so. The web page reads pictures."},
  "B1/8 text on a shoulder": {"is": "marked, not tied", "why": "The reader does not join it to its line: the number stands on a shoulder away from it."},

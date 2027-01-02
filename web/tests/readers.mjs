@@ -32,6 +32,7 @@ function byRust(file, from) {
   const ends = (a) => [a.from, a.from + a.sweep].map((t) => [a.centre[0] + a.radius * Math.cos(t), a.centre[1] + a.radius * Math.sin(t)]);
   return {
     ...from,
+    drawn: got.drawn_letters,
     texts: got.texts,
     lines: got.lines.map((l) => [l.a, l.b, dashed(l.pen)]),
     arcs: got.arcs.map(({ pen, ...a }) => ({ ...a, off: 0, ends: ends(a), dash: dashed(pen) })),
@@ -77,6 +78,11 @@ for (const file of files) {
   const { found, width, height } = await old(readFileSync(file));
   const js = { got: found, width, height };
   const rust = byRust(file, js.got);
+  // Letters that are drawn: the Rust reader makes texts of them and takes their ink off the page (#492). The page's reader never did.
+  if (rust.drawn) {
+    console.log(`${file}: ${rust.drawn} texts from drawn letters, not compared`);
+    continue;
+  }
   const both = { ...js.got, sizes: sizesOf(js.got, js) };
   const other = { ...rust, sizes: sizesOf(rust, js) };
   for (const [name, same] of Object.entries(SAME)) {

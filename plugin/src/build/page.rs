@@ -116,8 +116,9 @@ pub fn way_of(p: P, q: P) -> usize {
     usize::from(!level)
 }
 
+/// Not `hypot`: in WebAssembly that is worked out in many steps, and a sheet asks for millions of distances (#492).
 pub fn dist(a: P, b: P) -> f64 {
-    (a[0] - b[0]).hypot(a[1] - b[1])
+    ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2)).sqrt()
 }
 
 impl Arc {

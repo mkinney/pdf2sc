@@ -33,6 +33,7 @@ from texts import HEIGHTS, TURNS, chart, chart_name  # noqa: E402
 KNOWN = {part: HERE / f"known-{part}.json" for part in ("small", "all")}
 WORKERS = 4  # as many as a runner of the CI has cores
 FONTS = [*REAL, *STROKES]
+SCORED = {"shapes"}  # filled letters are read, and far from all of them (#492)
 Row = collections.namedtuple("Row", "chart font form high turn family box name words state why marked tied lost")
 
 
@@ -133,6 +134,20 @@ def names(rows):
     return out
 
 
+def scores(rows):
+    """One row for each form that is read in part (SCORED): how many of its texts come out how, in all letters, heights and directions. A
+    row for each text would be a list of thousands. A text that is no size counts as `letters`, when not all of it is read."""
+    out = {}
+    for form in sorted({r.form for r in rows if r.chart == "A"} & SCORED):
+        own = [r for r in rows if r.chart == "A" and r.form == form]
+        is_size = lambda r: not r.why.startswith("letters lost")  # noqa: E731
+        n = collections.Counter(r.state if is_size(r) else "letters" for r in own)
+        silent = sum(r.state in ("wrong", "invented") and not r.marked and is_size(r) for r in own)
+        states = ", ".join(f"{n[s]} {s}" for s in ("right", "marked", "missed", "letters", "wrong", "invented"))
+        out[f"A/{form}/*"] = f"{states}; {silent} wrong or invented without a mark"
+    return out
+
+
 def small(states):
     """Forms that the reader can not read at all have one row for each form, and not one for each text."""
     out, forms = {}, collections.defaultdict(set)
@@ -183,7 +198,7 @@ def main():
         pathlib.Path(options.json).write_text(json.dumps([r._asdict() for r in rows], ensure_ascii=False), encoding="utf-8")
     print(words)
     print(f"{len(whats)} charts, {len(rows)} rows, in {time.monotonic() - start:.0f} s", flush=True)
-    now, part = small(names(rows)), "all" if options.all else "small"
+    now, part = {**small(names([r for r in rows if r.form not in SCORED])), **scores(rows)}, "all" if options.all else "small"
     lists = {name: json.loads(path.read_text(encoding="utf-8")) if path.exists() else {} for name, path in KNOWN.items()}
     known = {name: said_ for name, said_ in lists[part].items() if wanted(name[0], form_of(name))}
     if options.write:

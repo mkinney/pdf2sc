@@ -168,6 +168,7 @@ pub fn lettered(
             pic,
             id: &all.id,
             paper,
+            known: None,
             specked,
         };
         let mut both = lies.clone();

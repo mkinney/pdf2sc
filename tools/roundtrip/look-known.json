@@ -13,12 +13,11 @@
   "005-turned-inch/paper": {"is": "marked", "why": "diameters stand close together, and two are measured from the lines"},
   "plain/circle": {"is": "no part", "issue": 559, "why": "no rule makes an open circle the end of a line"},
   "plain/no-ends": {"is": "no part", "issue": 560, "why": "a line with nothing at its ends is read in a picture only"},
-  "plain/outlines": {"is": "no part", "issue": 492, "why": "letters that are drawn as outlines are not read"}
+  "plain/outlines": {"is": "marked", "why": "its letters are outlines, and sizes that were read from them ask to be checked"}
  },
  "looks": {
   "circle": {"issue": 559, "why": "no rule makes an open circle the end of a line"},
   "no-ends": {"issue": 560, "why": "a line with nothing at its ends is read in a picture only"},
-  "exact": {"issue": 563, "why": "a short size in a box is not read"},
-  "outlines": {"issue": 492, "why": "letters that are drawn as outlines are not read"}
+  "exact": {"issue": 563, "why": "a short size in a box is not read"}
  }
 }

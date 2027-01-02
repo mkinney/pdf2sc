@@ -12,6 +12,7 @@ import ruler
 import script
 from font import code, objects
 from letters import CBORE, DEEP, DEG, DIA, PM
+from outlines import face_of, shapes_of
 from styles import BY_MACHINE, Luck
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -169,7 +170,7 @@ class Paper(pen.Sheet):
     def wide(self, words, size=None):
         if self.letters == "written":
             return script.wide(words, self.hand) * (size or self.size)
-        if self.letters != "helvetica":
+        if self.letters not in ("helvetica", "outlines"):
             return letters.wide(words, None if self.letters == "printed" else self.look["hand"]) * (size or self.size)
         drawn = lambda c: c in pen.DRAWN and (self.signs != "text" or c in (DEEP, CBORE))
         return sum(pen.DRAWN[c] if drawn(c) else LETTERS[c] / 1000 for c in words) * (size or self.size)
@@ -182,6 +183,9 @@ class Paper(pen.Sheet):
         look, size, co, si = self.look, size or self.size, math.cos(math.radians(turn)), math.sin(math.radians(turn))
         if self.letters == "written":
             self.ribbon([(x + (u * co - v * si) * size, y + (u * si + v * co) * size, w * size) for u, v, w in stroke] for stroke in script.write(words, self.hand, look["pen"], self.luck))
+            return
+        if self.letters == "outlines":  # as long as in Helvetica: the sheet with text has each number at the same place
+            self.out += shapes_of(face_of(look["face"]), words, self.wide(words, size), size, (x, y, co, si), look.get("narrow", 1.0))
             return
         hand = None if self.letters == "printed" else look["hand"]
         if self.letters == "font":
@@ -205,7 +209,8 @@ class Paper(pen.Sheet):
         size = size or self.size
         self.text(x, y, words, round(size, 2), turn)
         co, si, long = math.cos(math.radians(turn)), math.sin(math.radians(turn)), self.wide(words, size)
-        low, high = (-0.13 if self.letters == "helvetica" else -0.17) * size, (0.8 if self.letters == "helvetica" else 0.92) * size  # signs reach a little under the line and above the capitals
+        plain = self.letters in ("helvetica", "outlines")
+        low, high = (-0.13 if plain else -0.17) * size, (0.8 if plain else 0.92) * size  # signs reach a little under the line and above the capitals
         if self.letters == "written":  # no two signs of a hand stand as high
             low, high = (n * size for n in script.reach(words, self.hand))
         corners = [(x + u * co - v * si, y + u * si + v * co) for u in (0, long) for v in (low, high)]

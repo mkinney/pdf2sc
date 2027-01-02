@@ -62,7 +62,7 @@ After the rule for one stroke (#487), the height of a letter alone (#486), the u
 | touch | 0 | 0 | 11 | 0 | 42 | 53 |
 | near | 36 | 142 | 193 | 1 | 32 | 404 |
 | fraction | 0 | 104 | 24 | 0 | 1 | 129 |
-| word | 7 | 38 | 120 | 0 | 6 | 171 |
+| word | 7 | 38 | 121 | 0 | 5 | 171 |
 | row | 0 | 2 | 24 | 0 | 1 | 27 |
 | number | 4 | 41 | 42 | 0 | 2 | 89 |
 | size | 5 | 114 | 119 | 0 | 8 | 246 |

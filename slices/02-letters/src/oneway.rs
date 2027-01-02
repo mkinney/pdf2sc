@@ -121,6 +121,29 @@ impl Reader {
         all.into_iter().partition(Fraction::is_fraction)
     }
 
+    /// A sign that is not sure, or what it is with the ink of the line that ran along it, when that is sure or the only
+    /// reading. The row has its mark for the line.
+    fn or_with_hidden(&self, sign: Sign, sheet: &Sheet, which: &[usize], row: &Row) -> Sign {
+        if sign.sure {
+            return sign;
+        }
+        let ways = sheet.with_hidden(which, &row.frame, &row.lines);
+        let ways: Vec<Sign> = ways.iter().map(|input| self.judge.sign(input)).collect();
+        let whole = ways.iter().find(|s| s.sure);
+        let any = || {
+            ways.iter()
+                .find(|s| s.letter != NONE && sign.letter == NONE)
+        };
+        let Some(mut whole) = whole.or_else(any).cloned() else {
+            return sign;
+        };
+        if sign.letter != NONE && sign.letter != whole.letter {
+            whole.alts.retain(|c| *c != sign.letter);
+            whole.alts.insert(0, sign.letter);
+        }
+        whole
+    }
+
     /// `asked`: the one who asks says that this is writing, and how high.
     pub(crate) fn line(&self, sheet: &Sheet, row: &Row, asked: bool) -> Line {
         let mut pixels: Option<f64> = None;
@@ -148,12 +171,16 @@ impl Reader {
             let high = seen.and_then(|(_, high)| high);
             pixels = high.map(|h| pixels.map_or(h, |p| p.min(h))).or(pixels);
             thin.push(seen.is_some_and(|(input, _)| slim(&input)));
-            let read = |input: &_| match part {
-                Some((_, Part::Inch)) => self.judge.inch(input),
-                Some(_) => self.judge.digit(input),
-                None => self.judge.sign(input),
-            };
-            signs.push(seen.map_or(unknown.clone(), |(input, _)| read(&input)));
+            // A digit at the bar of a fraction is read by the height of its own number, and not by that of the row.
+            let sign = seen.map_or(unknown.clone(), |(input, _)| match part {
+                Some((_, Part::Inch)) => self.judge.inch(&input),
+                Some(_) => self.judge.digit(&input),
+                None => self.judge.sign(&input),
+            });
+            signs.push(match part {
+                Some(_) => sign,
+                None => self.or_with_hidden(sign, sheet, which, row),
+            });
             inputs.push(seen.map(|(input, _)| input));
         }
         // A point that is smaller than the points of this writing can be is dust as likely as a point.

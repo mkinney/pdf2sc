@@ -1,0 +1,1 @@
+- Reads a number in a picture or in drawn letters more often when a line of the drawing runs through it, also a line that is hardly longer than the digit ([#530](https://github.com/mkinney/pdf2sc/issues/530)). Where the line may hide a digit or a point, the number says "check this".

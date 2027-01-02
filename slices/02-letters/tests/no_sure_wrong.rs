@@ -114,18 +114,12 @@ fn in_strokes() -> Vec<Drawn> {
 
 /// What is sure and wrong on these pages also without the reading of fractions: one digit of a number that came apart, where no
 /// fraction is found. Nothing may be added here.
-const AS_BEFORE: [&str; 11] = [
-    "64|2,5 pen 0.9 gap 1 side false scale 1: 2",
+const AS_BEFORE: [&str; 5] = [
     "64|2,5 pen 0.9 gap 1 side true scale 1: 2",
-    "64|2,5 pen 0.9 gap 1 side true scale 1.25: 2",
-    "64|2,5 pen 0.9 gap 1 side true scale 1.25: ,5",
     "1,5|32 pen 0.9 gap 1 side true scale 3: 5",
     "1,5|32 pen 0.9 gap 1.3 side true scale 1.5: 5",
     "1,5|32 pen 0.9 gap 1.3 side true scale 3: 5",
-    "64|3,5 pen 0.9 gap 1 side false scale 1: 3",
     "64|3,5 pen 0.9 gap 1 side true scale 1: 3",
-    "64|3,5 pen 0.9 gap 1 side true scale 1.25: 3",
-    "64|3,5 pen 0.9 gap 1 side true scale 1.25: ,5",
 ];
 
 /// Each page with what was read on it.

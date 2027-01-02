@@ -1,0 +1,5 @@
+# The sheet says the other one.
+text 300 365 ALL DIMENSIONS IN MM
+text 300 380 FIRST ANGLE PROJECTION
+dim 100 200 220 200 30 60
+= projection first

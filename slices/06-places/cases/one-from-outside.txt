@@ -1,0 +1,7 @@
+# One arrow inside and one outside of its line.
+thin 100 260 100 295
+thin 130 260 130 295
+thin 100 290 160 290
+arrow 100 290 -1 0
+arrow 130 290 -1 0
+= length 100 290 130 290

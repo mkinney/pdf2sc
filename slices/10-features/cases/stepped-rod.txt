@@ -1,0 +1,13 @@
+# Three diameters from left to right.
+scale 2
+shape 100,200 140,200 140,210 180,210 180,220 220,220 220,240 180,240 180,250 140,250 140,260 100,260
+edge 140 210 140 250
+edge 180 220 180 240
+chain 90 230 230 230
+size diameter 30 at 90 230 30
+size diameter 20 at 160 230 20
+size diameter 10 at 230 230 10
+size length 20 100 270 140 270
+size length 20 140 270 180 270
+size length 20 180 270 220 270
+= volume 21991

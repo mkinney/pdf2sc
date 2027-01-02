@@ -57,6 +57,7 @@ plugin/importer/src/reasons.txt	12
 plugin/importer/src/report.rs	12
 plugin/importer/src/rows.rs	12
 plugin/importer/src/saved.rs	road
+plugin/importer/src/score.rs	road
 plugin/importer/src/second.rs	road
 plugin/importer/src/several.rs	5
 plugin/importer/src/sha256.rs	12

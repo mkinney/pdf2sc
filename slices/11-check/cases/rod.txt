@@ -1,0 +1,11 @@
+# A rod with two diameters.
+scale 2
+projection third
+shape 100,200 140,200 140,210 200,210 200,250 140,250 140,260 100,260
+edge 140 210 140 250
+chain 90 230 210 230
+size diameter 30 at 90 230 30
+size length 20 100 270 140 270
+size length 30 140 270 200 270
+size diameter 20 at 210 230 20
+= check fits

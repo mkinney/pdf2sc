@@ -1,0 +1,13 @@
+# A corner is cut off in the front view, and the view from above has no edge there.
+box 260 200 300 260
+box 100 120 220 160
+scale 2
+projection third
+shape 100,200 200,200 220,220 220,260 100,260
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+size length 50 100 200 200 200
+size length 20 220 220 220 260
+edge 260 220 300 220
+= check differs

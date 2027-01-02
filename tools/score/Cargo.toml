@@ -1,0 +1,25 @@
+# What each slice (#301) says today about a small case or a whole sheet, for the scoreboard (tools/score/README.md). For measuring only:
+# no part of a release, and no member of the workspace above, because it switches on the feature `score` of the importer.
+[package]
+name = "pdf2sc-score"
+description = "Shows what each step from a drawing to a part says today, and what its true answer would be worth"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+publish = false
+
+[workspace]
+
+# All three are crates of this repository. serde_json (MIT or Apache-2.0) hands the answers to the judge, which is Python.
+[dependencies]
+pdf2sc-importer = { path = "../../plugin/importer", features = ["score"] }
+pdf2sc-plugin = { path = "../../plugin", default-features = false }
+pdf2sc-reader = { path = "../../reader", features = ["picture"] }
+pdf2sc-sheet = { path = "../../sheet" }
+serde_json = "1"
+
+# It is built again for each change of a slice, so it builds fast and not small.
+[profile.release]
+opt-level = 2
+codegen-units = 16

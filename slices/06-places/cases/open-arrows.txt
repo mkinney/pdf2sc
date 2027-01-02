@@ -1,0 +1,9 @@
+# Arrows of two strokes.
+thin 100 260 100 295
+thin 220 260 220 295
+thin 100 290 220 290
+thin 108 288 100 290
+thin 100 290 108 292
+thin 212 288 220 290
+thin 220 290 212 292
+= length 100 290 220 290

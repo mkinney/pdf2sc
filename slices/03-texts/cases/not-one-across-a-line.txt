@@ -1,0 +1,8 @@
+# Two numbers beside each other, and the end of a dimension between them: two texts.
+text 190 100 20
+text 212 100 30
+thin 201 80 201 130
+thin 150 106 201 106
+thin 201 106 260 106
+= text free 20
+= text free 30

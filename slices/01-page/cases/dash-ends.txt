@@ -1,0 +1,4 @@
+# The pattern is switched off again.
+pdf 0.5 w [6 3] 0 d 100 300 m 300 300 l S [] 0 d 100 200 m 300 200 l S
+= line 100 100 300 100 0.5 dash
+= line 100 200 300 200 0.5 none

@@ -1,0 +1,5 @@
+# A sign for the surface, with its number.
+text 200 100 Ra 3.2
+thin 180 112 186 120
+thin 186 120 196 98
+= text finish Ra 3.2

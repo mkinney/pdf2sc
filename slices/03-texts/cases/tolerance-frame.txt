@@ -1,0 +1,10 @@
+# A frame for a tolerance of position: 0.1 is no size of the part.
+box 180 92 280 108 thin
+thin 200 92 200 108
+thin 240 92 240 108
+text 190 100 ⌖
+text 220 100 0.1
+text 260 100 A
+= text frame ⌖
+= text frame 0.1
+= text frame A

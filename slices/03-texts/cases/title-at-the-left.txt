@@ -1,0 +1,28 @@
+# A title block may be anywhere at the edge: here the same one in the lower left corner.
+box 20 20 580 380 thin
+box 20 290 220 380 thin
+thin 20 308 220 308
+thin 20 326 220 326
+thin 20 344 220 344
+thin 20 362 220 362
+thin 120 290 120 380
+text 50 302 TITLE
+text 160 302 PLATE
+text 50 320 DWG NO
+text 160 320 10452
+text 50 338 SCALE
+text 160 338 1:2
+text 50 356 DATE
+text 160 356 2026-05-14
+text 50 374 SHEET
+text 160 374 1 OF 1
+= text title TITLE
+= text title PLATE
+= text title DWG NO
+= text title 10452
+= text title SCALE
+= text title 1:2
+= text title DATE
+= text title 2026-05-14
+= text title SHEET
+= text title 1 OF 1

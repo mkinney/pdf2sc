@@ -1,0 +1,6 @@
+# A rectangle is four lines.
+pdf 1.4 w 100 100 200 50 re S
+= line 100 300 300 300 1.4 none
+= line 300 300 300 250 1.4 none
+= line 300 250 100 250 1.4 none
+= line 100 250 100 300 1.4 none

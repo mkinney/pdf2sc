@@ -60,10 +60,52 @@ Between See and Read stands a text with its place, what else its letters can be,
 | This order of the slices | **Planned.** Today the unit is chosen before the sizes are tied to their places, and the builder finds the views last, with the help of the sizes |
 | The types at the seams, and the test that no doubt gets lost | **Built** in `sheet/`. The reader shows in them what its steps found in slices 3, 4, 6 and 7, but **nothing goes by them yet**. What slices 10, 11 and 12 hand on has no type there yet |
 | Each doubt goes through all slices | **Planned.** Today some are lost between the reader and the builder ([the plan](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8197724416), part 3) |
-| A score for each slice alone | **Begun**, with [slice 2](../slices/02-letters/README.md#the-made-up-sheets-with-the-true-input), [slices 6 to 8](../slices/07-ties/sheets/README.md#the-result), [slices 10 and 10b](../slices/10b-depth/README.md#how-it-is-tried) and [slice 11](../slices/11-check/README.md#how-it-is-measured). For the others there is: a table of [what a text means](../tests/meaning/README.md), for slices 3 and 4, where no text of the table of texts is wrong without a mark any more (seven rows of the table of sheets still are), and [made-up sheets](../tests/sheets/README.md) that judge the whole part |
+| A score for each slice alone | **Built**: [the table below](#the-score-of-each-slice), one command for all thirteen. Slices 2, 6 to 8, 10, 10b and 11 have larger scores of their own besides: [2](../slices/02-letters/README.md#the-made-up-sheets-with-the-true-input), [6 to 8](../slices/07-ties/sheets/README.md#the-result), [10 and 10b](../slices/10b-depth/README.md#how-it-is-tried), [11](../slices/11-check/README.md#how-it-is-measured) |
 | A folder for each slice | **Begun**, and two of the five folders are in use. `slices/02-letters/` reads letters that the file does not name: on a picture it is asked where the reader in `reader/src/scan/` says nothing, and all else is read in `reader/src/`. `slices/07-ties/` has [slices 6 to 8](../slices/07-ties/README.md) in one crate ([decided](https://github.com/mkinney/pdf2sc/pull/346#issuecomment-8227962528)). `slices/10-features/` and `slices/10b-depth/` find the holes, steps and slots and how deep they are; what builds a part is still `plugin/src/build/`. `slices/11-check/` has the check of slice 11: the importer runs it beside `plugin/src/build/look.rs`, and the web page only the second. All else is where [today.tsv](../slices/today.tsv) says |
 | A check in CI that a pull request changes one slice | The script [one_slice.py](../scripts/one_slice.py) is **built**. That CI runs it on each pull request is **planned** |
 
 The next steps are in [the decision](decisions/301-slices.md#the-way-there).
 
 **The web page** reads a PDF with the same Rust reader, in `reader/` ([how](reading.md), [#303](https://github.com/mkinney/pdf2sc/issues/303)). Only scans and photos are still read in JavaScript, until a decision moves them: `web/page/read.js` and `read-*.js` are there for them alone and get no new repair.
+
+## The score of each slice
+
+`python3 -I tools/score/board.py` prints this table in less than a minute ([how it counts](../tools/score/README.md)). Counted on 2027-01-01 at `c99ae3d2`; the small cases and the made-up sheets again on 2027-01-02, with the judge that is here now. Each slice gets the true answer of the slices before it, and what is scored is the program of today; only for slice 2 it is the crate that reads drawn letters.
+
+**Parts gained**: how many more parts come out right when this one slice gives the true answer and all else stays as it is. *Made-up* are the 236 sheets of the command, of which 202 give the right part today (159 of them with a mark), 34 end with a question and none is wrong. *Real* are three private sets of CAD drawings, where 75 of 126 parts are right today (7 of 35, 63 of 80, 5 of 11). There the true answer is one that a person could give in the dialog.
+
+| Slice | Small cases | Right | Right, marked | Asked | Wrong, marked | WRONG without a mark | Gained, made-up | Gained, real |
+|---|---|---|---|---|---|---|---|---|
+| 1 Page | 35 | 32 | 1 | 1 | 0 | **1** | 0 | not tried |
+| 2 Letters | 352 | 141 | 46 | 0 | 126 | **39** | 13 | not tried |
+| 3 Texts | 35 | 33 | 0 | 0 | 0 | **2** | 0 | not tried |
+| 4 Statements | 6236 | 5549 | 444 | 243 | 0 | 0 | 4 | not tried |
+| 5 Views | 34 | 27 | 4 | 1 | 1 | **1** | 0 | 4 |
+| 6 Places | 25 | 21 | 0 | 4 | 0 | 0 | 9 | not tried |
+| 7 Ties | 23 | 20 | 1 | 2 | 0 | 0 | 0 | not tried |
+| 8 Settle | 23 | 14 | 7 | 2 | 0 | 0 | 0 | 3 |
+| 9 Outline | 26 | 19 | 7 | 0 | 0 | 0 | 7 | 0 |
+| 10 Features | 22 | 17 | 5 | 0 | 0 | 0 | 0 | not tried |
+| 10b Depth | 21 | 15 | 3 | 3 | 0 | 0 | 1 | 8 |
+| 11 Check | 23 | 17 | 2 | 1 | 2 | **1** | 0 | not tried |
+| 12 Report | 21 | 17 | 4 | 0 | 0 | 0 | 0 | 0 |
+
+- **Slice 2** gains on the 13 made-up sheets whose letters are strokes without a name. That says how many such sheets are in the mix, not how common they are.
+- **Slice 4** is the table of [what a text means](../tests/meaning/README.md), which holds slices 3 and 4 together. Its marks may stand at a right value or at a wrong one. "Asked" holds 46 texts there of which the reader says nothing, or that it only lists as a note.
+- **Not tried** on real drawings: nobody has written down the true answer of that slice for them. For the set of 35 that is so for slices 9 and 10b too.
+- Two true answers together gain most with 2 + 6 (22), 2 + 9 (20), 2 + 4 (17) and 2 + 10b (14); without slice 2 with 4 + 6 (13) and 6 + 9 (12). On real drawings with 10b + 8 (9).
+- No single answer is enough for most of the set of 35: with the best one 26 of them still do not come out right.
+
+### The order of work
+
+By parts gained, real drawings before made-up ones:
+
+1. **10b Depth**: 8 on real drawings
+2. **5 Views**: 4 on real drawings, and a view that is lost without a mark
+3. **8 Settle**, the projection: 3 on real drawings
+4. **6 Places**: 9 on made-up sheets
+5. **9 Outline**: 7 on made-up sheets, and 0 on the real ones where it was tried
+6. **4 Statements**: 4 on made-up sheets
+7. **2 Letters**: 13 on made-up sheets, once drawings with such letters count
+
+What is WRONG without a mark (slices 1, 2, 3, 5 and 11) has to go whatever it gains.

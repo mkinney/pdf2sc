@@ -1,0 +1,6 @@
+# The sheet says inches.
+text 300 380 ALL DIMENSIONS IN INCHES
+dim 100 200 244 200 30 2.000
+dim 244 200 244 272 30 1.000
+= unit inch
+= scale 72

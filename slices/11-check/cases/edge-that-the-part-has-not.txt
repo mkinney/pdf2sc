@@ -1,0 +1,11 @@
+# A line goes through the front view, and no size makes a step there.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+edge 100 225 220 225
+= check differs

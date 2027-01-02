@@ -1,0 +1,5 @@
+# A view without one number.
+box 100 200 220 260
+box 260 200 300 260
+= name none
+= row size

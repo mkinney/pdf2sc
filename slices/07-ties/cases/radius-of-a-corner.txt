@@ -1,0 +1,9 @@
+# An arrow from outside at the round corner of a plate.
+edge 100 200 200 200
+edge 220 220 220 260
+arc 200 220 20 270 90
+thin 214.1 205.9 250 170
+thin 250 170 270 170
+arrow 214.1 205.9 -1 1
+text 285 173 R20
+= tie R20 round 200 220 20

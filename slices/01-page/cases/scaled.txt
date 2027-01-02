@@ -1,0 +1,3 @@
+# The file draws in another scale: the line is twice as long and twice as wide.
+pdf q 2 0 0 2 0 0 cm 1 w 50 150 m 150 150 l S Q
+= line 100 100 300 100 2 none

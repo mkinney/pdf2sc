@@ -1,0 +1,5 @@
+# A hole beside a length: the number of the length stays at its line.
+box 100 200 220 260
+round 160 240 8
+dim 100 260 160 260 30 60
+= tie 60 100 290 160 290

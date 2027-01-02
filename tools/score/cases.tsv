@@ -1,0 +1,23 @@
+# What a small case gives today where it is not right (#301): its slice and its name, and the verdict. cases.py --write makes it.
+01-page/clipped-away	asked
+01-page/white-line	WRONG WITHOUT A MARK
+03-texts/material-note	WRONG WITHOUT A MARK
+03-texts/parts-list	WRONG WITHOUT A MARK
+05-views/broken-view	WRONG WITHOUT A MARK
+05-views/detail-is-no-view	wrong, marked
+05-views/round-with-flat	asked
+06-places/dots-in-a-chain	asked
+06-places/half-of-a-diameter	asked
+06-places/one-from-outside	asked
+06-places/slashes-for-arrows	asked
+07-ties/aslant-number	asked
+07-ties/short-one-in-a-chain	asked
+08-settle/one-hole-beside-the-middle	asked
+08-settle/scale-of-one-size	asked
+10b-depth/counterbore-with-a-length	asked
+10b-depth/depth-as-a-length	asked
+10b-depth/flat-bottom-and-point	asked
+11-check/dashes-of-a-hole-at-another-height	WRONG WITHOUT A MARK
+11-check/edge-at-another-height	wrong, marked
+11-check/edge-that-the-part-has-not	asked
+11-check/lost-decimal-point	wrong, marked

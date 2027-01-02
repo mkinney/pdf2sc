@@ -1,0 +1,31 @@
+# A table of holes, with the letter of each hole and its places.
+box 380 30 580 90 thin
+thin 380 50 580 50
+thin 380 70 580 70
+thin 430 30 430 90
+thin 480 30 480 90
+thin 530 30 530 90
+text 405 42 HOLE
+text 455 42 X
+text 505 42 Y
+text 555 42 SIZE
+text 405 62 A1
+text 455 62 10
+text 505 62 15
+text 555 62 Ø5
+text 405 82 A2
+text 455 82 40
+text 505 82 15
+text 555 82 Ø5
+= text table HOLE
+= text table X
+= text table Y
+= text table SIZE
+= text table A1
+= text table 10
+= text table 15
+= text table Ø5
+= text table A2
+= text table 40
+= text table 15
+= text table Ø5

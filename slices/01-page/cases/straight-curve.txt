@@ -1,0 +1,3 @@
+# A curve whose four points lie on one line is no round, however large.
+pdf 1 w 100 300 m 150 300 250 300 300 300 c S
+= none round

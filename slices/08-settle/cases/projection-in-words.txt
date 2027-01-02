@@ -1,0 +1,5 @@
+# The sheet says it.
+text 300 365 ALL DIMENSIONS IN MM
+text 300 380 THIRD ANGLE PROJECTION
+dim 100 200 220 200 30 60
+= projection third

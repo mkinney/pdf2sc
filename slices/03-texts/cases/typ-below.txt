@@ -1,0 +1,6 @@
+# TYP below a radius: the word belongs to it.
+text 200 100 R3
+text 200 112 TYP
+thin 150 140 190 104
+arrow 150 140 -1 0.9
+= with R3 TYP

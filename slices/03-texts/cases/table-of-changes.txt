@@ -1,0 +1,12 @@
+# The letters, the words and the dates of changes are no sizes.
+box 380 30 580 70 thin
+thin 380 50 580 50
+thin 420 30 420 70
+thin 510 30 510 70
+text 400 42 REV
+text 465 42 CHANGE
+text 545 42 DATE
+text 400 62 B
+text 465 62 WAS 12.5
+text 545 62 2026-03-02
+= none with

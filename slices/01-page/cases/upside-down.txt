@@ -1,0 +1,3 @@
+# Many CAD programs count from the top.
+pdf q 1 0 0 -1 0 400 cm 1 w 100 100 m 300 150 l S Q
+= line 100 100 300 150 1 none

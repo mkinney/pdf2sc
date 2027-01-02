@@ -1,0 +1,6 @@
+# The sheet says mm.
+text 300 380 ALL DIMENSIONS IN MM
+dim 100 200 220 200 30 60
+dim 220 200 220 260 30 30
+= unit mm
+= scale 2

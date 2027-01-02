@@ -1,0 +1,6 @@
+# Two sizes say 2 points for 1 mm and a third one not: the scale of the two, and a mark at the third, which is not looked at here.
+text 300 380 ALL DIMENSIONS IN MM
+dim 100 200 220 200 30 60
+dim 100 200 160 200 60 30
+dim 220 200 220 260 30 90
+= scale 2

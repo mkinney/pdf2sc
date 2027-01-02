@@ -1,0 +1,19 @@
+# The middle length has no room for its number, which stands over it with a thin line to it.
+thin 100 260 100 295
+thin 160 260 160 295
+thin 168 260 168 295
+thin 228 260 228 295
+thin 100 290 160 290
+thin 168 290 228 290
+thin 160 290 168 290
+arrow 100 290 -1 0
+arrow 160 290 1 0
+arrow 168 290 -1 0
+arrow 228 290 1 0
+text 130 284 60
+text 198 284 60
+text 190 320 8
+thin 164 290 184 316
+= tie 60 100 290 160 290
+= tie 60 168 290 228 290
+= tie 8 160 290 168 290

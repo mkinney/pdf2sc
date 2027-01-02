@@ -1,0 +1,6 @@
+# A note says inches and the title block says mm.
+text 300 360 UNLESS OTHERWISE SPECIFIED DIMENSIONS ARE IN INCHES
+text 300 380 DIMENSIONS IN MM
+dim 100 200 220 200 30 60
+dim 220 200 220 260 30 30
+= asked unit

@@ -1,0 +1,9 @@
+# A bar without a sign for round and with a square end.
+scale 2
+projection third
+box 100 210 220 250
+box 260 210 300 250
+size length 60 100 210 220 210
+size length 20 100 210 100 250
+size length 20 260 210 300 210
+= box 60 20 20

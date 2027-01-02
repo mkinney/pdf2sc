@@ -1,0 +1,19 @@
+# The circle is in the view from the right: the hole runs along the length.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+round 272 230 8
+dashed 100 222 220 222
+dashed 100 238 220 238
+dashed 100 140 220 140
+dashed 100 156 220 156
+size diameter 8 at 272 230 8 THRU
+size length 6 260 230 272 230
+size length 15 272 230 272 260
+= hole 8 x 6 15
+= volume 32984

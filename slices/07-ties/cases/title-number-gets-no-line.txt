@@ -1,0 +1,10 @@
+# A number in the corner of the sheet, near a dimension line that has its own number.
+box 400 330 580 380 thin
+thin 490 330 490 380
+thin 400 355 580 355
+text 440 346 DWG NO
+text 530 346 120
+text 440 371 SCALE
+text 530 371 1:1
+dim 420 280 540 280 20 60
+= tie 60 420 300 540 300

@@ -1,0 +1,9 @@
+# The line is broken for its number: still one length.
+thin 100 260 100 295
+thin 220 260 220 295
+thin 100 290 145 290
+thin 175 290 220 290
+arrow 100 290 -1 0
+arrow 220 290 1 0
+text 160 290 120
+= length 100 290 220 290

@@ -1,0 +1,14 @@
+# No room for arrows between three lines: dots stand there.
+thin 100 260 100 295
+thin 108 260 108 295
+thin 116 260 116 295
+thin 75 290 100 290
+thin 100 290 116 290
+thin 116 290 141 290
+arrow 100 290 1 0
+arrow 116 290 -1 0
+round 108 290 1.2 thin
+text 104 284 8
+text 112 284 8
+= length 100 290 108 290
+= length 108 290 116 290

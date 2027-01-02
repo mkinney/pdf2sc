@@ -1,0 +1,5 @@
+# The count and the diameter are two pieces on one row.
+text 200 100 4X
+text 226 100 Ø6.5
+thin 160 140 185 104
+= with 4X Ø6.5

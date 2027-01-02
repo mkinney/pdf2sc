@@ -1,0 +1,6 @@
+# The depth stands below the diameter, in the same note.
+text 200 100 Ø6.5
+text 200 112 12 DEEP
+thin 150 140 180 104
+= with Ø6.5
+= note 12 DEEP

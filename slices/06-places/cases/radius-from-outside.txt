@@ -1,0 +1,8 @@
+# An arrow from outside at the same corner.
+edge 100 200 200 200
+edge 220 220 220 260
+arc 200 220 20 270 90
+thin 214.1 205.9 250 170
+thin 250 170 270 170
+arrow 214.1 205.9 -1 1
+= round 200 220 20

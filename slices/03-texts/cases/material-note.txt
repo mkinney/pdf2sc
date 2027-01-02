@@ -1,0 +1,3 @@
+# A number in a word for a material is no size.
+text 120 350 MATERIAL: 6061-T6
+= text note MATERIAL: 6061-T6

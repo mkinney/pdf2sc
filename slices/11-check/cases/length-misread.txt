@@ -1,0 +1,10 @@
+# The sheet is twice as large as the part, and one number says 80 where 60 is drawn.
+scale 2
+projection third
+box 100 200 220 260
+box 260 200 300 260
+box 100 120 220 160
+size length 80 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+= check differs

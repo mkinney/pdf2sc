@@ -1,0 +1,10 @@
+# Four times: one line points to one of the four holes.
+round 120 210 6
+round 200 210 6
+round 120 250 6
+round 200 250 6
+thin 204.2 205.8 240 170
+thin 240 170 260 170
+arrow 204.2 205.8 -1 1
+text 285 173 4X Ø12
+= tie Ø12 round 200 210 6

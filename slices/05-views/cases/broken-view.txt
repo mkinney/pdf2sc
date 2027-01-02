@@ -1,0 +1,10 @@
+# A long bar with a piece left out: two halves, and one view.
+projection third
+path 190,200 100,200 100,260 190,260
+path 210,200 300,200 300,260 210,260
+path 190,200 186,215 194,230 186,245 190,260 thin
+path 210,200 206,215 214,230 206,245 210,260 thin
+box 340 200 400 260
+= view 100 200 300 260 front
+= view 340 200 400 260 right
+= parts one

@@ -1,0 +1,8 @@
+# Little room: the arrows stand outside and point at each other.
+thin 100 260 100 295
+thin 112 260 112 295
+thin 75 290 100 290
+thin 112 290 137 290
+arrow 100 290 1 0
+arrow 112 290 -1 0
+= length 100 290 112 290

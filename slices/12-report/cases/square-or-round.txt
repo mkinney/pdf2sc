@@ -1,0 +1,8 @@
+# A lone rectangle with a middle line and no sign of a diameter: a bar or a rod.
+scale 2
+projection third
+box 100 200 220 260
+chain 90 230 230 230
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+= name none

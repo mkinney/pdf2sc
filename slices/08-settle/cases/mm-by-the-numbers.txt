@@ -1,0 +1,6 @@
+# Nobody says the unit. Whole numbers and a metric thread.
+dim 100 200 220 200 30 60
+dim 220 200 220 260 30 30
+text 300 350 M6 X 1
+= unit mm
+= scale 2

@@ -1,0 +1,8 @@
+# A length along an aslant edge.
+edge 100 260 180 200
+thin 112 276 103 264
+thin 192 216 183 204
+thin 109 272 189 212
+arrow 109 272 -0.8 0.6
+arrow 189 212 0.8 -0.6
+= length 109 272 189 212

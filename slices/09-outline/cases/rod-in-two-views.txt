@@ -1,0 +1,10 @@
+# A bar from the side and from its end.
+scale 2
+projection third
+box 100 210 220 250
+chain 90 230 230 230
+round 280 230 20
+size length 60 100 210 220 210
+size diameter 20 at 280 230 20
+= kind turned
+= box 60 20 20

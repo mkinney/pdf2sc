@@ -1,0 +1,4 @@
+# A number that is read from the right side of the sheet.
+upright 100 200 45
+thin 106 150 106 250
+= text free 45

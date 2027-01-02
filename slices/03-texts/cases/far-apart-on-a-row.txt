@@ -1,0 +1,7 @@
+# Two numbers on one height, far from each other: two texts.
+text 100 100 20
+text 400 100 30
+thin 60 106 140 106
+thin 360 106 440 106
+= text free 20
+= text free 30

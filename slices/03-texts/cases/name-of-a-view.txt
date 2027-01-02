@@ -1,0 +1,5 @@
+# The word below a view, and its scale.
+text 300 300 DETAIL B
+text 300 314 SCALE 2:1
+= text note DETAIL B
+= text scale SCALE 2:1

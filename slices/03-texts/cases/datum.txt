@@ -1,0 +1,5 @@
+# A letter in a box at an edge: a letter alone, and no size.
+box 192 92 208 108 thin
+text 200 100 A
+thin 200 108 200 130
+= text letter A

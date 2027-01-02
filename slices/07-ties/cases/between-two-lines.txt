@@ -1,0 +1,14 @@
+# A number between two lines stands over its own: it belongs to the lower one.
+thin 100 260 100 325
+thin 160 260 160 295
+thin 220 260 220 325
+thin 100 290 160 290
+thin 100 312 220 312
+arrow 100 290 -1 0
+arrow 160 290 1 0
+arrow 100 312 -1 0
+arrow 220 312 1 0
+text 130 285 60
+text 140 306 120
+= tie 60 100 290 160 290
+= tie 120 100 312 220 312

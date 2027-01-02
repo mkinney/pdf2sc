@@ -1,0 +1,9 @@
+# Front, from above and from the right, in third angle.
+projection third
+box 100 120 220 160
+box 100 200 220 260
+box 260 200 300 260
+= view 100 120 220 160 above
+= view 100 200 220 260 front
+= view 260 200 300 260 right
+= parts one

@@ -1,0 +1,5 @@
+# What is said of a hole belongs to its diameter.
+text 200 100 Ø6.5
+text 234 100 THRU
+thin 160 140 185 104
+= with Ø6.5 THRU

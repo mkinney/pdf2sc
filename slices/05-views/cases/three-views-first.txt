@@ -1,0 +1,9 @@
+# The same part in first angle: from above is below, from the left is at the right.
+projection first
+box 100 200 220 260
+box 100 300 220 340
+box 260 200 300 260
+= view 100 200 220 260 front
+= view 100 300 220 340 above
+= view 260 200 300 260 left
+= parts one

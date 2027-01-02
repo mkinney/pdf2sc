@@ -1,0 +1,20 @@
+# A second hole from the front. Now the other projection gives the mirror image, and no line says which one is right.
+scale 2
+box 100 200 220 260
+round 120 240 6
+dashed 100 224 220 224
+dashed 100 236 220 236
+box 260 200 300 260
+round 270 230 6
+dashed 260 234 300 234
+dashed 260 246 300 246
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 260 200 300 200
+size diameter 6 at 270 230 6 THRU
+size length 5 260 230 270 230
+size length 15 270 230 270 260
+size diameter 6 at 120 240 6 THRU
+size length 10 100 240 120 240
+size length 10 120 240 120 260
+= asked projection

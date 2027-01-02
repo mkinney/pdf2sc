@@ -1,0 +1,4 @@
+# A number alone in the empty sheet.
+box 100 200 220 260
+text 420 100 35
+= asked tie 35

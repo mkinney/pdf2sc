@@ -1,0 +1,13 @@
+# A step at the right end.
+scale 2
+projection third
+shape 100,200 140,200 140,230 220,230 220,260 100,260
+box 260 200 300 260
+edge 260 230 300 230
+size length 60 100 200 220 200
+size length 30 100 200 100 260
+size length 20 100 200 140 200
+size length 15 220 230 220 260
+size length 20 260 200 300 200
+= none hole
+= volume 24000

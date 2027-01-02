@@ -72,7 +72,7 @@ The signs of `tests/signs` as they were on 2026-12-29 (1,581 cases with our two 
 
 The examples alone are nearly never sure. The network alone is right most often and wrong in silence three times. Both together lose 11 right answers and no wrong one is left. The zones stay in the code for this trial only (`--way zones`).
 
-**Today `tests/signs` has more signs: 1,916 cases, 702 right, 1,128 unsure, 86 none, 0 WRONG.** Since [#486](https://github.com/mkinney/pdf2sc/issues/486) a letter alone that can be the large or the small one, and a D alone, are not sure: that took "sure" from 22. Right by door before that (font / by hand): letters 87 of 216 / 275 of 610; words 3 of 18 / 24 of 52; symbol 0 of 20 / 12 of 77; strokes 14 of 81 / 18 of 97; beside 32 of 111 / 30 of 132; filled 9 of 37; our door letters-strokes 9 of 21 / 171 of 341; letters-filled 40 of 103.
+**Today `tests/signs` has more signs: 1,916 cases, 701 right, 1,129 unsure, 86 none, 0 WRONG.** Since [#486](https://github.com/mkinney/pdf2sc/issues/486) a letter alone that can be the large or the small one, and a D alone, are not sure: that took "sure" from 22. Right by door (font / by hand): letters 85 of 216 / 264 of 610; words 3 of 18 / 24 of 52; symbol 0 of 20 / 12 of 77; strokes 14 of 81 / 18 of 97; beside 32 of 111 / 30 of 132; filled 9 of 37; our door letters-strokes 9 of 21 / 162 of 341; letters-filled 39 of 103.
 
 What main does on the six doors that it has (1,451 cases, `known.json` of `tests/signs`): 737 right, 472 unsure, 141 none, **101 WRONG**. This slice has 504 right there and 0 WRONG: fewer right, and none wrong in silence. The doors `symbol` and `strokes` ask main only whether a sign is one of the 14 characteristics; here a sign that is none of them is judged as a sign.
 
@@ -86,11 +86,12 @@ One of the new signs showed a fault: `OZ` by hand was read as a sure `0Z`, at tw
 |---|---|---|---|---|---|---|
 | main today (screenshots not measured) | 4,910 | 0 | 2,170 | 0 | **1,063** | 8,143 |
 | this slice before the rules for a stroke and a letter alone | 3,789 read + 3,014 named = **6,803** | 1,035 | 1,498 | 165 | **1** | 9,502 |
-| **this slice**, with these rules (#486, #487, #488) | 3,762 read + 3,014 named = **6,776** | 1,071 | 1,491 | 163 | **1** | 9,502 |
+| with these rules (#486, #487, #488) | 3,762 read + 3,014 named = **6,776** | 1,071 | 1,491 | 163 | **1** | 9,502 |
+| **this slice**, also with those for a line through a number (#530) | 3,744 read + 3,014 named = **6,758** | 1,086 | 1,495 | 162 | **1** | 9,502 |
 
 The row of main counts only a mark at the text itself. For 929 of its 1,063 it hands on nothing, most of them letters that are drawn as lines; whether the importer says so for the whole sheet is not in this count. Main reads the style `hand` from the names in the file (1,348 right); here its letters are read by their shape.
 
-By style (right / right, marked / asked / wrong, marked / WRONG): hand, by hand 828 / 266 / 220 / 33 / 1; lines, by hand 223 / 82 / 145 / 26 / 0 and 186 named; lines, plain 391 / 63 / 2 / 5 / 0 and 214 named; no-table, by hand 334 / 66 / 44 / 10 / 0; no-table, plain 758 / 128 / 7 / 12 / 0; scan, by hand 135 / 52 / 177 / 8 / 0; scan, plain 458 / 164 / 342 / 23 / 0; screenshot, by hand 127 / 53 / 174 / 18 / 0; screenshot, plain 391 / 188 / 380 / 28 / 0; strokes 60 / 5 / 0 / 0 / 0 and 1,314 named; tidy 57 / 4 / 0 / 0 / 0 and 1,300 named.
+By style (right / right, marked / asked / wrong, marked / WRONG): hand, by hand 820 / 274 / 220 / 33 / 1; lines, by hand 223 / 82 / 145 / 26 / 0 and 186 named; lines, plain 389 / 65 / 2 / 5 / 0 and 214 named; no-table, by hand 332 / 68 / 44 / 10 / 0; no-table, plain 756 / 131 / 7 / 11 / 0; scan, by hand 134 / 53 / 177 / 8 / 0; scan, plain 456 / 164 / 343 / 24 / 0; screenshot, by hand 127 / 53 / 175 / 17 / 0; screenshot, plain 390 / 187 / 382 / 28 / 0; strokes 60 / 5 / 0 / 0 / 0 and 1,314 named; tidy 57 / 4 / 0 / 0 / 0 and 1,300 named.
 
 **The one that is left, and is not solved:** `STEPPED PIN` by hand, where I and N touch and are read as one sure N. It is 1.13 times as wide as an N of that hand, and hands vary by as much: a bound of 1.12 takes "sure" from 176 right texts and still does not find it. It needs signs that touch in the teaching; the teaching that has them was tried and not taken (above). It stands by name in [known.txt](tests/known.txt).
 
@@ -100,13 +101,13 @@ How the rounds of the work compare was counted on the 36 sheets for each style t
 
 ### Lettering by hand, counted apart
 
-Texts of the sheets whose letters are by hand (3,208; the 186 of them that the PDF names are left out of "right"): **1,647** right, 1 wrong without a mark (above). In the doors, signs by a hand: 511 right, 732 unsure, 66 none, 0 wrong of 1,309. The second round did not make lettering by hand better: what it built for it is in the teaching that was not taken. Fractions with a slanted or level bar and degree signs are not in the made-up sheets, so nothing is measured for them.
+Texts of the sheets whose letters are by hand (3,208; the 186 of them that the PDF names are left out of "right"): **1,636** right, 1 wrong without a mark (above). In the doors, signs by a hand: 510 right, 733 unsure, 66 none, 0 wrong of 1,309. The second round did not make lettering by hand better: what it built for it is in the teaching that was not taken. Fractions with a slanted or level bar and degree signs are not in the made-up sheets, so nothing is measured for them.
 
 **Real lettering by hand** is measured since [#477](https://github.com/mkinney/pdf2sc/issues/477), on 2,511 signs and 1,484 pairs, fractions, words, rows, numbers and sizes cut out of the public plates of 16 books, six of them for the test only. Of the signs 479 are right, 1,347 right with a mark, 328 wrong with a mark, **10 WRONG without a mark**, and for 347 nothing is read. Of 285 whole sizes 41 are right, and of 243 words 69. [tests/hand/README.md](tests/hand/README.md) has the tables, and what they do not say.
 
 ### Our own values in the patterns of real sheets
 
-Since [#529](https://github.com/mkinney/pdf2sc/issues/529) 374 patterns of real sheets are filled with values of our own and drawn in 27 fonts, in each size and quality, with what sheets do to a number, and turned. Of 1,461 values with one trouble each 668 are right, 299 right with a mark, 73 right in pieces, 373 wrong with a mark, **28 WRONG without a mark** at the part that is wrong, and for 20 nothing is read. [tests/own/README.md](tests/own/README.md) has what they show. They are tests: teaching takes other seeds.
+Since [#529](https://github.com/mkinney/pdf2sc/issues/529) 374 patterns of real sheets are filled with values of our own and drawn in 27 fonts, in each size and quality, with what sheets do to a number, and turned. Of 1,521 values with one trouble each 666 are right, 356 right with a mark, 73 right in pieces, 381 wrong with a mark, **25 WRONG without a mark** at the part that is wrong, and for 20 nothing is read. [tests/own/README.md](tests/own/README.md) has what they show. They are tests: teaching takes other seeds.
 
 ### The signs of a size, one by one
 
@@ -149,21 +150,43 @@ The doors (1,916 signs), by where the letters are from:
 
 | letters | right | unsure | none | WRONG | all |
 |---|---|---|---|---|---|
-| a font that the teaching never saw (9 fonts) | 69 | 125 | 12 | 0 | 206 |
-| a font that the teaching has (4 fonts) | 51 | 89 | 7 | 0 | 147 |
-| a hand | 511 | 732 | 66 | 0 | 1,309 |
+| a font that the teaching never saw (9 fonts) | 70 | 124 | 12 | 0 | 206 |
+| a font that the teaching has (4 fonts) | 50 | 90 | 7 | 0 | 147 |
+| a hand | 510 | 733 | 66 | 0 | 1,309 |
 | our own strokes | 71 | 182 | 1 | 0 | 254 |
-| all | 702 | 1,128 | 86 | 0 | 1,916 |
+| all | 701 | 1,129 | 86 | 0 | 1,916 |
 
-A font that was never seen is read as often as one that was taught (34 % and 35 %), and never wrong in silence.
+A font that was never seen is read as often as one that was taught (34 % each), and never wrong in silence.
 
 ## Text that hangs together with a line
 
 In a picture, ink that is much longer than a letter is high goes through three steps before it is cut into pieces (`lines`, `arcs`, `mend`). Straight lines are found as runs of ink along the pixel lines of each slope, with one pixel of play to each side; a stroke that stands at a line and goes on beside it is kept. Arcs are circles through three pixels of the ink that many other pixels lie on, fitted by least squares. What was taken between two pieces of ink that stayed is put back, so that a 4 keeps its bar where a line ran through it. In a vector page a straight stroke that is more than three capitals long is a line of the drawing and is not joined with the signs that it crosses (`through`). What is left of a line at the end of a row is no sign of it (`stubs`). A row with ink that was cut, with ink taken out of its box, or with a line through it gets the mark `Crossed`; a row of three signs or more that was cut and cannot be read is handed on with that mark, not dropped.
 
+### A line through a number
+
+Since [#530](https://github.com/mkinney/pdf2sc/issues/530) a line that is hardly longer than its digit is told from a stem too (`short`, and `short_ink` in pictures): it goes on past the signs at both ends, and is 1.5 times as long as they are high. The stroke of a Ø, the bar of a fraction, a `1`, an `l`, a `|` and a sign alone on a line stay. A digit that lost a side to a line along it is looked at once more with the ink of that line (`hidden`). A torn sign at the end of a row that is as high as a digit and stands where one does is no stub: `10` was read as `0`.
+
+And a number beside which something can be lost has a mark: beside a text or a piece that a line crossed, at a line that runs across the end of its row, before a text that begins with a point, and beside what is left of a digit that could not be read.
+
+`tests/own/crossed.py` draws each value clean and with five kinds of line. Of 1,000 values 627 are right when they are clean. So many of these stay right with the line, and so many of all 1,000 are wrong without a mark that are not so when clean:
+
+| a line | right before | right now | WRONG before | WRONG now |
+|---|---|---|---|---|
+| thin, past the text on both sides | 85 % | **91 %** | 11 | 3 |
+| hardly longer than the digit | 4 % | **78 %** | 87 | 1 |
+| thick, three times as wide | 55 % | **65 %** | 15 | 5 |
+| aslant | 81 % | **86 %** | 4 | 1 |
+| along the row | 69 % | **85 %** | 0 | 0 |
+
+Counted again together with the rules for one stroke (#487): 636 are right when they are clean; of these 91, 78, 66, 87 and 86 % stay right, and 3, 2, 5, 2 and 0 are WRONG, in the order of the table.
+
+On whole sheets, six rounds of `damage.py`, the texts that the file does not name and that got a line: of 339 drawn ones 299 were right with a mark and 317 are, of 164 in pictures 45 and 69. In pictures 4 were lost without a word; none is now. Its price is in the tables here: 18 of 3,789 texts that were right and sure have a mark now or are asked, and 123 more scraps of the 273 whole sheets are handed on as `�`.
+
+**Not solved:** a thick line on the side of a digit covers what tells a 6 from a 5; there the mark is the answer. And the 10 that are left in the table: most are values that are read wrong when they are clean too, with a mark, and lose it where the line changes how the row is cut.
+
 ## Input that is damaged on purpose
 
-`tests/damage.py` damages one label text of each sheet: a letter of another size, a stroke missing, a line through the text; in pictures a blot, a line, or half a letter erased. Of the 960 damaged texts (703 of them named, where the damage does not reach the letters) 54 are right, 84 right with a mark, 71 asked, 44 wrong with a mark and **4 WRONG without a mark**. On the sheets of 2026-12-29 (860 texts) the first round had 49, the second 10.
+`tests/damage.py` damages one label text of each sheet: a letter of another size, a stroke missing, a line through the text; in pictures a blot, a line, or half a letter erased. Of the 960 damaged texts (703 of them named, where the damage does not reach the letters) 54 are right, 89 right with a mark, 74 asked, 36 wrong with a mark and **4 WRONG without a mark**. On the sheets of 2026-12-29 (860 texts) the first round had 49, the second 10.
 
 **What is left of a sign** that was erased by half is handed on as `�` now, from a quarter of the usual height on, where no line of the drawing touches it and it is no dash (`alone.rs`). That gave 6 texts their mark and took none from a right one. Its price: 410 more scraps of the 273 whole sheets are handed on with a mark where no text stands, 353 of them on the 78 sheets that are pictures, four or five on each. The tables above do not count them.
 
@@ -175,18 +198,18 @@ In a picture, ink that is much longer than a letter is high goes through three s
 
 | wear | right | right, marked | asked | wrong, marked | WRONG without a mark |
 |---|---|---|---|---|---|
-| as made | 1,124 | 440 | 1,076 | 78 | **0** |
-| paper grain and fibres | 1,082 | 422 | 1,107 | 103 | **4** |
-| uneven light and a shadow | 1,132 | 440 | 1,062 | 84 | **0** |
-| half of the sheet in faint ink | 909 | 424 | 1,240 | 130 | **15** |
-| thin strokes with gaps | 652 | 389 | 1,418 | 239 | **22** |
-| thick strokes that run together | 290 | 214 | 2,006 | 167 | **46** |
-| blueprint, light on dark | 1,102 | 426 | 1,099 | 86 | **5** |
-| fax: black and white, ragged, dots | 628 | 482 | 1,478 | 118 | **12** |
-| JPEG blocks | 435 | 279 | 1,851 | 134 | **19** |
-| 100 pixels to the inch | 418 | 408 | 1,774 | 103 | **17** |
-| 300 pixels to the inch | 1,055 | 313 | 1,239 | 109 | **2** |
-| 600 pixels to the inch | 774 | 211 | 1,654 | 77 | **2** |
+| as made | 1,120 | 440 | 1,080 | 78 | **0** |
+| paper grain and fibres | 1,078 | 423 | 1,111 | 102 | **4** |
+| uneven light and a shadow | 1,126 | 442 | 1,066 | 84 | **0** |
+| half of the sheet in faint ink | 908 | 423 | 1,240 | 131 | **16** |
+| thin strokes with gaps | 655 | 391 | 1,413 | 240 | **22** |
+| thick strokes that run together | 283 | 215 | 2,027 | 161 | **37** |
+| blueprint, light on dark | 1,097 | 426 | 1,103 | 88 | **4** |
+| fax: black and white, ragged, dots | 625 | 479 | 1,478 | 123 | **13** |
+| JPEG blocks | 432 | 277 | 1,850 | 146 | **14** |
+| 100 pixels to the inch | 416 | 408 | 1,773 | 107 | **16** |
+| 300 pixels to the inch | 1,052 | 312 | 1,242 | 110 | **2** |
+| 600 pixels to the inch | 771 | 206 | 1,655 | 84 | **2** |
 
 Grain and blueprint have more than before the rules for signs that look alike (3 and 3). The texts that came in were lost before too: the judge gave them the wrong reading `I OF I` that stood in their field, and that one is right now.
 

@@ -608,6 +608,7 @@ slices/02-letters/src/draft.rs	2
 slices/02-letters/src/form.rs	2
 slices/02-letters/src/frame.rs	2
 slices/02-letters/src/heads.rs	2
+slices/02-letters/src/hidden.rs	2
 slices/02-letters/src/ink.rs	2
 slices/02-letters/src/joined.rs	2
 slices/02-letters/src/judge.rs	2
@@ -629,6 +630,8 @@ slices/02-letters/src/row.rs	2
 slices/02-letters/src/rows.rs	2
 slices/02-letters/src/settle.rs	2
 slices/02-letters/src/sheet.rs	2
+slices/02-letters/src/short.rs	2
+slices/02-letters/src/short_ink.rs	2
 slices/02-letters/src/signs.rs	2
 slices/02-letters/src/stroke.rs	2
 slices/02-letters/src/stubs.rs	2

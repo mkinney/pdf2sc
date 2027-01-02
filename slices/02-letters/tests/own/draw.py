@@ -142,6 +142,19 @@ def line_through(v, luck):
     v.marks.append((0.02, [[(x, y0 - 1.2), (x, y1 + 1.2)]]))
 
 
+def crossing(half, past, lean=0.0, along=False):
+    """A line through the number that goes on `past` it on both sides, in capitals. `along`: with the row, not across it."""
+    def draw(v, luck):
+        (x0, y0, x1, y1), more = v.parts[0][1], luck.uniform(*past)
+        if along:
+            y = luck.uniform(y0 + 0.15, y1 - 0.15)
+            v.marks.append((half, [[(x0 - more, y), (x1 + more, y)]]))
+        else:
+            x, off = luck.uniform(x0 + 0.05, x1 - 0.05), luck.choice((-1, 1)) * lean * (y1 - y0 + 2 * more) / 2
+            v.marks.append((half, [[(x - off, y0 - more), (x + off, y1 + more)]]))
+    return draw
+
+
 def arrow(v, luck):
     """The tip of an arrow touches the number. It is no letter."""
     side, first = luck.choice((-1, 1)), [m for m in v.marks if inside(m, v.parts[0][1])]
@@ -173,6 +186,9 @@ def inside(mark, place):
 CLEAN, ZERO, TWO = "clean", "a limit of 0 beside it", "two numbers over each other"
 DONE = {CLEAN: None, "underlined": underline, "a line through it": line_through, "an arrow touches it": arrow, "an extension line touches it": extension,
         "a surface sign beside it": surface, ZERO: None, TWO: None}
+# Other lines through a number (#530). They are no part of DONE, so that each seed stays the value that it was.
+CROSSED = {"a line through it": line_through, "a short line through it": crossing(0.02, (0.3, 0.7)), "a thick line through it": crossing(0.06, (1.2, 2.5)),
+           "a line aslant through it": crossing(0.025, (1.2, 2.5), 0.4), "a line along it": crossing(0.02, (1.2, 2.5), along=True)}
 
 
 def can(pattern, done):
@@ -191,8 +207,8 @@ def made(case, other=None):
     if case.done == TWO:
         v.marks += moved(row(case.font, other, luck)[0], luck.uniform(0.15, 0.5), luck.choice((-1, 1)) * luck.uniform(0.1, 0.35))
         v.asks = True
-    elif DONE[case.done]:
-        DONE[case.done](v, luck)
+    elif do := {**DONE, **CROSSED}[case.done]:
+        do(v, luck)
     return v, luck
 
 

@@ -16,6 +16,10 @@ const SHAPE: [f64; 2] = [0.7, 2.2];
 /// line of the drawing touches it and it is no dash.
 const PART: f64 = 0.25;
 const DASH: f64 = 2.5;
+/// A shape that a line of the drawing touches can be two digits that hang together by it. They are about as wide as they are
+/// high, and are handed on from a lower height on than another shape.
+const COMPACT: f64 = 1.6;
+const CROSSED: f64 = 0.55;
 /// Two bars are dashes of one line when they lie at most this many of their lengths apart, and this part of a length
 /// beside each other.
 const DASHES: f64 = 3.0;
@@ -24,7 +28,7 @@ const IN_LINE: f64 = 0.3;
 const UNLIKE: [f64; 2] = [0.6, 2.5];
 /// Ink that was not read counts for the text beside it when it is at most this far away and at most this large, in
 /// heights of a capital of the text.
-const NEAR: f64 = 0.5;
+pub const NEAR: f64 = 0.5;
 const HIGH: f64 = 2.2;
 
 /// A sign that stands alone and that nothing leads, as it would be handed on.
@@ -86,6 +90,7 @@ pub fn kept(alone: Vec<Alone>, usual: Option<f64>) -> (Vec<Found>, Vec<Area>) {
         let band = match (one.bar, part) {
             (true, _) => LIKE,
             (_, true) => [PART, SHAPE[1]],
+            _ if crossed && long < COMPACT * across => [CROSSED, SHAPE[1]],
             _ => SHAPE,
         };
         let like = usual.is_some_and(|u| (band[0] * u..=band[1] * u).contains(&one.size));
@@ -120,8 +125,18 @@ pub fn unlike(texts: &mut [Found], caps: &[f64], usual: Option<f64>, before: Opt
     }
 }
 
-/// Ink of the size of a sign that was not read and stands at a text that was: the text may go on in it.
-pub fn beside(texts: &mut [Found], caps: &[f64], shapes: &[Area]) {
+/// Where one or two signs stand that a line crossed: what is left of a digit can be read as a sign that lies on its side, and
+/// is no text of the row beside it then.
+pub fn torn(texts: &[Found]) -> Vec<Area> {
+    let few = |t: &&Found| t.claim.value().letters.chars().count() <= 2;
+    let crossed = |t: &&Found| named(&t.claim).any(|d| d == Doubt::Crossed);
+    let torn = texts.iter().filter(few).filter(crossed);
+    torn.map(|t| t.claim.value().area).collect()
+}
+
+/// Ink of the size of a sign that was not read and stands at a text that was: the text may go on in it. `near`: how far away
+/// it counts, in heights of a capital.
+pub fn beside(texts: &mut [Found], caps: &[f64], shapes: &[Area], near: f64) {
     for (text, cap) in texts.iter_mut().zip(caps).filter(|(t, _)| !t.named) {
         let own = text.claim.value().area;
         let at = |s: &&Area| {
@@ -133,7 +148,7 @@ pub fn beside(texts: &mut [Found], caps: &[f64], shapes: &[Area]) {
                 && s.top >= own.top
                 && s.bottom <= own.bottom;
             let size = (0.3 * cap..=HIGH * cap).contains(&length(s));
-            size && !own_sign && apart.max(off) <= NEAR * cap
+            size && !own_sign && apart.max(off) <= near * cap
         };
         if shapes.iter().any(|s| at(&s)) {
             text.claim.doubt(Slice::Letters, Doubt::Beside);
@@ -232,10 +247,26 @@ mod tests {
             &mut texts,
             &[10.0, 10.0],
             &[Area::of([18.0, 8.0, 30.0, 22.0])],
+            NEAR,
         );
         assert_eq!(texts[0].claim.doubts().len(), 1);
         assert!(texts[1].claim.doubts().is_empty());
         assert_eq!(usual(&[0.0, 8.0, 10.0, 30.0]), Some(10.0));
+    }
+
+    #[test]
+    fn what_is_left_of_a_crossed_digit_marks_its_number_whichever_way_it_was_read() {
+        let mut texts = vec![
+            found("M12X1.7", [10.0, 10.0, 60.0, 20.0]),
+            found("n", [61.0, 10.0, 66.0, 20.0]),
+        ];
+        assert!(torn(&texts).is_empty());
+        texts[1].turned = 90.0;
+        texts[1].claim.doubt(Slice::Letters, Doubt::Crossed);
+        let areas = torn(&texts);
+        beside(&mut texts, &[10.0, 5.0], &areas, NEAR);
+        let marks: Vec<usize> = texts.iter().map(|t| t.claim.doubts().len()).collect();
+        assert_eq!(marks, [1, 1]);
     }
 
     #[test]

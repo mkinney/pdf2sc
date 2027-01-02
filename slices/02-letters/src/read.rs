@@ -4,7 +4,7 @@
 //! `docs/standards/RULES.md`: level first, then from the right, and a mark where both read.
 
 use crate::alike::ring_or_d;
-use crate::alone::{Alone, beside, kept, unlike, usual};
+use crate::alone::{Alone, NEAR, beside, kept, torn, unlike, usual};
 use crate::claim::{Said, claim};
 use crate::doubt::Doubt;
 use crate::form::bar;
@@ -19,7 +19,7 @@ use crate::rows::{Lead, Row, rows};
 use crate::settle::any_size;
 use crate::sheet::Sheet;
 use crate::signs::{plain, small};
-use crate::stubs::{all_stubs, at_ends};
+use crate::stubs::{UNKNOWN_NEXT, all_stubs, as_digits, as_high, at_ends};
 use crate::turn::{as_two, on_its_head, on_its_side};
 use pdf2sc_sheet::{Area, Claim, Text};
 
@@ -40,6 +40,8 @@ enum Left {
     Apart(Vec<usize>),
     /// With the box of each of its signs: a text beside one of them gets a mark.
     Shape(Vec<Area>),
+    /// What is left of a line, or a digit that a line spoiled.
+    Stub(Area),
 }
 
 pub struct Reader {
@@ -121,9 +123,14 @@ impl Reader {
         let torn = |which: &Vec<usize>| sheet.torn(which, &row.frame, cap);
         let torn: Vec<bool> = row.signs.iter().map(torn).collect();
         if all_stubs(&line.signs, &line.slim, &torn) {
-            return Err(Left::Line);
+            // As high as a digit it can be one that the line spoiled: a text beside it gets a mark.
+            return Err(match as_high(&row.spans[0], cap) {
+                true => Left::Stub(sheet.area(&row.pieces())),
+                false => Left::Line,
+            });
         }
-        let (first, last) = at_ends(&line.signs, &torn);
+        let digits = as_digits(&line.signs, &row.spans, cap);
+        let (first, last) = at_ends(&line.signs, &torn, &digits);
         if first + last > 0 && first + last < row.signs.len() {
             let keep = first..row.signs.len() - last;
             let mut cut = row.clone();
@@ -216,8 +223,7 @@ impl Reader {
         }
         // What stands beside a text is handed on, also when it is plain or not known: only bare lines are dropped there.
         // Elsewhere a row has to say something.
-        let on_page = sheet.span(&row.pieces(), &LEVEL);
-        let area = Area::of([on_page.u0, on_page.v0, on_page.u1, on_page.v1]);
+        let area = sheet.area(&row.pieces());
         let bars = |all: &str| line.signs.iter().all(|s| s.bare && all.contains(s.letter));
         let nothing = line.signs.iter().all(|s| s.nothing);
         let (line_only, idle) = match (asked, alone && row.led, row.beside) {
@@ -233,16 +239,14 @@ impl Reader {
         if idle && lone.is_none() {
             let unknown = line.signs.iter().all(|s| s.letter == NONE);
             // Two signs or more that a line of the drawing ran through are a text that the line cut: handed on, marked.
+            // Where no witness sees a sign in them, they have to be as high as digits.
             let cut = row.signs.len() > 1
                 && row.lines.placed
-                && !nothing
+                && (!nothing || row.spans.iter().all(|s| as_high(s, cap)))
                 && (row.crossed || sheet.crossed(&row.signs.concat(), &frame, cap));
             if cut {
             } else if !(alone && !row.led && unknown) {
-                let each = row.signs.iter().map(|which| {
-                    let s = sheet.span(which, &LEVEL);
-                    Area::of([s.u0, s.v0, s.u1, s.v1])
-                });
+                let each = row.signs.iter().map(|which| sheet.area(which));
                 return Err(Left::Shape(each.collect()));
             }
             lone = Some(false);
@@ -261,13 +265,19 @@ impl Reader {
             faint: line.pixels.is_some_and(|p| p < FAINT),
             framed,
             parted: row.parted,
-            crossed: row.crossed || sheet.crossed(&row.signs.concat(), &frame, cap),
+            crossed: row.crossed
+                || sheet.crossed(&row.signs.concat(), &frame, cap)
+                || sheet.ends_at_line(
+                    &row.signs.concat(),
+                    &frame,
+                    cap,
+                    line.letters().starts_with('.'),
+                ),
         });
         let lost = line.signs.iter().zip(&row.signs);
-        let lost = lost.filter(|(s, _)| s.letter == NONE).map(|(_, which)| {
-            let s = sheet.span(which, &LEVEL);
-            Area::of([s.u0, s.v0, s.u1, s.v1])
-        });
+        let lost = lost
+            .filter(|(s, _)| s.letter == NONE)
+            .map(|(_, which)| sheet.area(which));
         let wide = line.signs.iter().zip(&row.spans).zip(&row.rings);
         let wide = wide
             .filter(|((s, _), ring)| {
@@ -316,7 +326,7 @@ impl Reader {
                 wide: Vec::new(),
             });
         }
-        let mut shapes: Vec<Area> = Vec::new();
+        let (mut shapes, mut stubs): (Vec<Area>, Vec<Area>) = Default::default();
         let mut alone: Vec<Alone> = Vec::new();
         let box_high = |n: &Named| (n.area.bottom - n.area.top).min(n.area.right - n.area.left);
         let mut caps: Vec<f64> = page.named.iter().map(box_high).collect();
@@ -337,6 +347,7 @@ impl Reader {
                     }
                     Err(Left::Shape(areas)) => shapes.extend(areas),
                     Err(Left::Alone(one)) => alone.push(*one),
+                    Err(Left::Stub(area)) => stubs.push(area),
                     Err(Left::Line) => {}
                     Err(Left::Apart(marks)) => {
                         rows_read -= 1;
@@ -371,7 +382,9 @@ impl Reader {
         shapes.extend(not_read);
         shapes.extend(texts.iter().flat_map(|t| t.unread.iter().copied()));
         left += rows_read + page.named.len() - texts.len();
-        beside(&mut texts, &caps, &shapes);
+        beside(&mut texts, &caps, &shapes, NEAR);
+        stubs.extend(torn(&texts));
+        beside(&mut texts, &caps, &stubs, UNKNOWN_NEXT);
         joined(&mut texts);
         cut(&mut texts, &caps);
         Ok(Read { texts, left })

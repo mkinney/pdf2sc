@@ -1,0 +1,1 @@
+- A number that a line of the drawing crosses is read more often: of the numbers that are right without the line 78 of 100 stay right with a short line through them (before: 4), 91 with a thin long one (85), 65 with a thick one (55). What a line may have hidden has a mark (#530).

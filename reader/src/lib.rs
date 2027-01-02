@@ -41,6 +41,7 @@ mod size_lines;
 mod size_lines_tests;
 pub mod sizes;
 mod stairs;
+mod strokes;
 mod unpack;
 mod upright;
 mod views_alone;

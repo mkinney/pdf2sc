@@ -98,13 +98,13 @@ C#.##	C5.42	plain	8.3	clean	clean	0	picture	0	right	C5.42
 ##.#°	82.0°	plain	8.3	clean	clean	0	picture	0	right	82.0°
 R###	R745	plain	8.3	clean	clean	0	picture	0	right	R745
 Ø ###	Ø 612	plain	8.3	clean	clean	0	picture	0	right	Ø 612
-# : ±#.#	3 : ±0.5	plain	8.3	clean	clean	0	picture	0	wrong, marked	3 | . (?) | . (?) | ±0.5
+# : ±#.#	3 : ±0.5	plain	8.3	clean	clean	0	picture	0	wrong, marked	3 (?) | . (?) | . (?) | ±0.5
 # x Ø #.# ↧ ##.# ⏎ M# - #H ↧ ##.#	7 x Ø 1.6 ↧ 79.3 ⏎ M2 - 6H ↧ 73.5	plain	8.3	clean	clean	0	picture	0	right, in pieces	7 x Ø 1.6 ↧ 79.3 ¦ M2 | - (?) | 6H ↧ 73.5
 ##.# ¦ +#.## ¦ +#.##	14.7 ¦ +0.06 ¦ +0.03	plain	8.3	clean	clean	0	picture	0	right, marked	14.7 ¦ +0.06 (?) ¦ +0.03 (?)
 #- Ø #	4- Ø 9	plain	8.3	clean	clean	0	picture	0	wrong, marked	4 (?) | - Ø 9
-#.# : ±#.#	8.6 : ±0.2	plain	8.3	clean	clean	0	picture	0	wrong, marked	8.6 | . (?) | . (?) | ±0.2
-#.## : ±#.##	7.67 : ±0.08	plain	8.3	clean	clean	0	picture	0	wrong, marked	7.67 | . (?) | . (?) | ±0.08
-#.### : ±#.###	5.980 : ±0.091	plain	8.3	clean	clean	0	picture	0	wrong, marked	5.980 | . (?) | . (?) | ±0.091
+#.# : ±#.#	8.6 : ±0.2	plain	8.3	clean	clean	0	picture	0	wrong, marked	8.6 (?) | . (?) | . (?) | ±0.2
+#.## : ±#.##	7.67 : ±0.08	plain	8.3	clean	clean	0	picture	0	wrong, marked	7.67 (?) | . (?) | . (?) | ±0.08
+#.### : ±#.###	5.980 : ±0.091	plain	8.3	clean	clean	0	picture	0	wrong, marked	5.980 (?) | . (?) | . (?) | ±0.091
 #°	3°	plain	8.3	clean	clean	0	picture	0	right	3°
 Ø ## ¦ +#.## ¦ +#.##	Ø 60 ¦ +0.22 ¦ +0.11	plain	8.3	clean	clean	0	picture	0	right, marked	Ø 60 (?) ¦ +0.22 ¦ +0.11
 Ø# ¦ +#.## ¦ #	Ø3 ¦ +0.07 ¦ 0	plain	8.3	clean	clean	0	picture	0	wrong, marked	Ø3 ¦ +0.07 (?) ¦ o (?)
@@ -598,7 +598,7 @@ M#↧##	M2↧64	plain	8.3	clean	clean	0	pdf	0	right	M2↧64
 ##.#	50.8	mono	8.3	clean	clean	0	lines	0	wrong, marked	50. (?) | 8 (?)
 Ø##.##	Ø86.58	mono	8.3	clean	clean	0	lines	0	WRONG	Ø86. | 58 (?)
 #-M#	7-M7	mono	8.3	clean	clean	0	lines	0	wrong, marked	7 (?) | -M7
-##±#.#	81±0.4	mono	8.3	clean	clean	0	lines	0	WRONG	81 | ± | 0 (?) | .4
+##±#.#	81±0.4	mono	8.3	clean	clean	0	lines	0	wrong, marked	81 | ± | 0 (?) | .4 (?)
 ###	126	mono	8.3	clean	clean	0	lines	0	right	126
 ##.#	50.8	geometric	8.3	clean	clean	0	picture	0	wrong, marked	�0.8 (?)
 Ø##.##	Ø86.58	geometric	8.3	clean	clean	0	picture	0	wrong, marked	Ø80.58 (?)
@@ -631,7 +631,7 @@ M#↧##	M2↧64	plain	8.3	clean	clean	0	pdf	0	right	M2↧64
 ##±#.#	81±0.4	serif	8.3	clean	clean	0	lines	0	right	81±0.4
 ###	126	serif	8.3	clean	clean	0	lines	0	right	126
 ##.#	50.8	typewriter	8.3	clean	clean	0	picture	0	wrong, marked	50. (?) | 8 (?)
-Ø##.##	Ø86.58	typewriter	8.3	clean	clean	0	picture	0	WRONG	Ø86 (?) | .58
+Ø##.##	Ø86.58	typewriter	8.3	clean	clean	0	picture	0	wrong, marked	Ø86 (?) | .58 (?)
 #-M#	7-M7	typewriter	8.3	clean	clean	0	picture	0	wrong, marked	7 (?) | -M7 (?)
 ##±#.#	81±0.4	typewriter	8.3	clean	clean	0	picture	0	wrong, marked	81±0. (?) | 4 (?)
 ###	126	typewriter	8.3	clean	clean	0	picture	0	right, marked	126 (?)
@@ -680,12 +680,12 @@ M#↧##	M2↧64	plain	8.3	clean	clean	0	pdf	0	right	M2↧64
 #-M#	7-M7	narrow-2	8.3	clean	clean	0	lines	0	right	7-M7
 ##±#.#	81±0.4	narrow-2	8.3	clean	clean	0	lines	0	wrong, marked	± | 81 0.4 (?)
 ###	126	narrow-2	8.3	clean	clean	0	lines	0	right	126
-##.#	50.8	typewriter-2	8.3	clean	clean	0	picture	0	WRONG	50 | . (?) | 8
+##.#	50.8	typewriter-2	8.3	clean	clean	0	picture	0	WRONG	50 (?) | . (?) | 8
 Ø##.##	Ø86.58	typewriter-2	8.3	clean	clean	0	picture	0	WRONG	Ø86. (?) | 58
 #-M#	7-M7	typewriter-2	8.3	clean	clean	0	picture	0	wrong, marked	7 (?) | -M7
 ##±#.#	81±0.4	typewriter-2	8.3	clean	clean	0	picture	0	WRONG	81±0 (?) | . (?) | 4
 ###	126	typewriter-2	8.3	clean	clean	0	picture	0	right, marked	126 (?)
-##.#	50.8	typewriter-2	8.3	clean	clean	0	lines	0	WRONG	50 | . (?) | 8
+##.#	50.8	typewriter-2	8.3	clean	clean	0	lines	0	WRONG	50 (?) | . (?) | 8
 Ø##.##	Ø86.58	typewriter-2	8.3	clean	clean	0	lines	0	WRONG	Ø86. | 58
 #-M#	7-M7	typewriter-2	8.3	clean	clean	0	lines	0	wrong, marked	7 (?) | -M7
 ##±#.#	81±0.4	typewriter-2	8.3	clean	clean	0	lines	0	WRONG	81±0 (?) | . (?) | 4
@@ -761,7 +761,7 @@ M#↧##	M2↧64	plain	8.3	clean	clean	0	pdf	0	right	M2↧64
 ##±#.#	81±0.4	narrow-3	8.3	clean	clean	0	lines	0	wrong, marked	± | 81 0.4 (?)
 ###	126	narrow-3	8.3	clean	clean	0	lines	0	right	126
 ##.#	50.8	mono-slash	8.3	clean	clean	0	picture	0	wrong, marked	50. . (?) | 8 (?)
-Ø##.##	Ø86.58	mono-slash	8.3	clean	clean	0	picture	0	WRONG	Ø86 (?) | .58
+Ø##.##	Ø86.58	mono-slash	8.3	clean	clean	0	picture	0	wrong, marked	Ø86 (?) | .58 (?)
 #-M#	7-M7	mono-slash	8.3	clean	clean	0	picture	0	wrong, marked	7 (?) | -M7
 ##±#.#	81±0.4	mono-slash	8.3	clean	clean	0	picture	0	wrong, marked	81±0. . (?) | 4 (?)
 ###	126	mono-slash	8.3	clean	clean	0	picture	0	right	126
@@ -899,8 +899,8 @@ M#↧##	M2↧64	plain	8.3	clean	clean	0	pdf	0	right	M2↧64
 #.##	7.41	plain	8.3	clean	a line through it	0	lines	0	right, marked	7.41 (?)
 ##	58	plain	8.3	clean	a line through it	0	pdf	0	right, marked	58 (?)
 #	8	plain	8.3	clean	a line through it	0	pdf	0	right, marked	8 (?)
-##.#	50.8	plain	8.3	clean	a line through it	0	pdf	0	right	50.8
-Ø##	Ø16	plain	8.3	clean	a line through it	0	pdf	0	right	Ø16
+##.#	50.8	plain	8.3	clean	a line through it	0	pdf	0	right, marked	50.8 (?)
+Ø##	Ø16	plain	8.3	clean	a line through it	0	pdf	0	right, marked	Ø16 (?)
 #.##	7.41	plain	8.3	clean	a line through it	0	pdf	0	right, marked	7.41 (?)
 ##	58	plain	8.3	clean	an arrow touches it	0	picture	0	right, marked	58 (?)
 #	8	plain	8.3	clean	an arrow touches it	0	picture	0	right, marked	8 (?)
@@ -977,6 +977,66 @@ M#↧##	M2↧64	plain	8.3	clean	clean	0	pdf	0	right	M2↧64
 ##.#	50.8	plain	8.3	clean	two numbers over each other	0	pdf	0	right, marked	m (?)
 Ø##	Ø16	plain	8.3	clean	two numbers over each other	0	pdf	0	right, marked	� (?)
 #.##	7.41	plain	8.3	clean	two numbers over each other	0	pdf	0	right, marked	7.4� (?)
+##	58	plain	8.3	clean	a short line through it	0	picture	0	right, marked	58 (?)
+#	8	plain	8.3	clean	a short line through it	0	picture	0	wrong, marked	� (?)
+##.#	50.8	plain	8.3	clean	a short line through it	0	picture	0	right, marked	50.8 (?)
+Ø##	Ø16	plain	8.3	clean	a short line through it	0	picture	0	right, marked	Ø16 (?)
+#.##	7.41	plain	8.3	clean	a short line through it	0	picture	0	right, marked	7.41 (?)
+##	58	plain	8.3	clean	a short line through it	0	lines	0	right, marked	58 (?)
+#	8	plain	8.3	clean	a short line through it	0	lines	0	wrong, marked	81 (?)
+##.#	50.8	plain	8.3	clean	a short line through it	0	lines	0	right, marked	50.8 (?)
+Ø##	Ø16	plain	8.3	clean	a short line through it	0	lines	0	right, marked	Ø16 (?)
+#.##	7.41	plain	8.3	clean	a short line through it	0	lines	0	right, marked	7.41 (?)
+##	58	plain	8.3	clean	a short line through it	0	pdf	0	right, marked	58 (?)
+#	8	plain	8.3	clean	a short line through it	0	pdf	0	wrong, marked	� (?)
+##.#	50.8	plain	8.3	clean	a short line through it	0	pdf	0	right, marked	50.8 (?)
+Ø##	Ø16	plain	8.3	clean	a short line through it	0	pdf	0	right, marked	Ø16 (?)
+#.##	7.41	plain	8.3	clean	a short line through it	0	pdf	0	right, marked	7.41 (?)
+##	58	plain	8.3	clean	a thick line through it	0	picture	0	wrong, marked	5B (?)
+#	8	plain	8.3	clean	a thick line through it	0	picture	0	right, marked	8 (?)
+##.#	50.8	plain	8.3	clean	a thick line through it	0	picture	0	right, marked	50.8 (?)
+Ø##	Ø16	plain	8.3	clean	a thick line through it	0	picture	0	right, marked	Ø16 (?)
+#.##	7.41	plain	8.3	clean	a thick line through it	0	picture	0	right, marked	7.41 (?)
+##	58	plain	8.3	clean	a thick line through it	0	lines	0	right, marked	58 (?)
+#	8	plain	8.3	clean	a thick line through it	0	lines	0	right, marked	8 (?)
+##.#	50.8	plain	8.3	clean	a thick line through it	0	lines	0	right, marked	50.8 (?)
+Ø##	Ø16	plain	8.3	clean	a thick line through it	0	lines	0	right, marked	Ø16 (?)
+#.##	7.41	plain	8.3	clean	a thick line through it	0	lines	0	right, marked	7.41 (?)
+##	58	plain	8.3	clean	a thick line through it	0	pdf	0	right, marked	58 (?)
+#	8	plain	8.3	clean	a thick line through it	0	pdf	0	right, marked	8 (?)
+##.#	50.8	plain	8.3	clean	a thick line through it	0	pdf	0	right, marked	50.8 (?)
+Ø##	Ø16	plain	8.3	clean	a thick line through it	0	pdf	0	wrong, marked	1Ø16 (?)
+#.##	7.41	plain	8.3	clean	a thick line through it	0	pdf	0	right, marked	7.41 (?)
+##	58	plain	8.3	clean	a line aslant through it	0	picture	0	right, marked	58 (?)
+#	8	plain	8.3	clean	a line aslant through it	0	picture	0	right, marked	8 (?)
+##.#	50.8	plain	8.3	clean	a line aslant through it	0	picture	0	right, marked	50.8 (?)
+Ø##	Ø16	plain	8.3	clean	a line aslant through it	0	picture	0	right, marked	Ø16 (?)
+#.##	7.41	plain	8.3	clean	a line aslant through it	0	picture	0	right, marked	7.41 (?)
+##	58	plain	8.3	clean	a line aslant through it	0	lines	0	right, marked	58 (?)
+#	8	plain	8.3	clean	a line aslant through it	0	lines	0	right, marked	8 (?)
+##.#	50.8	plain	8.3	clean	a line aslant through it	0	lines	0	right, marked	50.8 (?)
+Ø##	Ø16	plain	8.3	clean	a line aslant through it	0	lines	0	right, marked	Ø16 (?)
+#.##	7.41	plain	8.3	clean	a line aslant through it	0	lines	0	right, marked	7.41 (?)
+##	58	plain	8.3	clean	a line aslant through it	0	pdf	0	right, marked	58 (?)
+#	8	plain	8.3	clean	a line aslant through it	0	pdf	0	right, marked	8 (?)
+##.#	50.8	plain	8.3	clean	a line aslant through it	0	pdf	0	right, marked	50.8 (?)
+Ø##	Ø16	plain	8.3	clean	a line aslant through it	0	pdf	0	right, marked	Ø16 (?)
+#.##	7.41	plain	8.3	clean	a line aslant through it	0	pdf	0	right, marked	7.41 (?)
+##	58	plain	8.3	clean	a line along it	0	picture	0	right, marked	58 (?)
+#	8	plain	8.3	clean	a line along it	0	picture	0	right, marked	8 (?)
+##.#	50.8	plain	8.3	clean	a line along it	0	picture	0	right, marked	50.8 (?)
+Ø##	Ø16	plain	8.3	clean	a line along it	0	picture	0	right, marked	Ø16 (?)
+#.##	7.41	plain	8.3	clean	a line along it	0	picture	0	right, marked	7.41 (?)
+##	58	plain	8.3	clean	a line along it	0	lines	0	right, marked	58 (?)
+#	8	plain	8.3	clean	a line along it	0	lines	0	right, marked	8 (?)
+##.#	50.8	plain	8.3	clean	a line along it	0	lines	0	right, marked	50.8 (?)
+Ø##	Ø16	plain	8.3	clean	a line along it	0	lines	0	right, marked	Ø16 (?)
+#.##	7.41	plain	8.3	clean	a line along it	0	lines	0	right, marked	7.41 (?)
+##	58	plain	8.3	clean	a line along it	0	pdf	0	right, marked	58 (?)
+#	8	plain	8.3	clean	a line along it	0	pdf	0	right, marked	8 (?)
+##.#	50.8	plain	8.3	clean	a line along it	0	pdf	0	right, marked	50.8 (?)
+Ø##	Ø16	plain	8.3	clean	a line along it	0	pdf	0	right, marked	Ø16 (?)
+#.##	7.41	plain	8.3	clean	a line along it	0	pdf	0	right, marked	7.41 (?)
 ##.#	50.8	plain	8.3	clean	clean	-175	picture	0	right, marked	50.8 (?)
 Ø##.##	Ø86.58	plain	8.3	clean	clean	-175	picture	0	right, marked	Ø86.58 (?)
 #-M#	7-M7	plain	8.3	clean	clean	-175	picture	0	right, marked	7-M7 (?)
@@ -1471,11 +1531,11 @@ M#↧#	M8↧2	stencil-slanted	4.3	clean	an extension line touches it	0	lines	952
 #x##	8x14	mono	19	clean	an extension line touches it	0	lines	974	WRONG	-8x14
 Ø## ¦ #	Ø68 ¦ 0	round	5.8/4.6	clean	clean	0	lines	975	WRONG	Ø680 ¦ nothing
 #	4	stencil-round	8.3	slight turn	underlined	0	picture	1000	WRONG	g
-#.##	7.57	mono-slash	19	clean	underlined	0	pdf	1072	WRONG	7 (?) | .57
+#.##	7.57	mono-slash	19	clean	underlined	0	pdf	1072	wrong, marked	7 (?) | .57 (?)
 #- Ø ##	9- Ø 86	slanted	19	clean	clean	0	picture	1174	wrong, marked	9 (?) | - Ø 86
 #-R##.#	7-R16.7	mono-dot	19	clean	underlined	90	lines	1177	WRONG	7 | -R16. | 7
 ##°	82°	serif	4.3	clean	an extension line touches it	0	lines	1187	WRONG	-82°
-##.##	79.54	typewriter	15.3	clean	clean	0	picture	1292	WRONG	79 (?) | .54
+##.##	79.54	typewriter	15.3	clean	clean	0	picture	1292	wrong, marked	79 (?) | .54 (?)
 ###	546	mono	15.3	clean	an extension line touches it	0	lines	1455	WRONG	-546
 #-M#↧#	5-M5↧5	mono-slash	15.3	clean	underlined	0	picture	1512	wrong, marked	5 (?) | -M5↧5
 #	6	narrow-2	6.5	clean	an arrow touches it	-89	pdf	1676	WRONG	9

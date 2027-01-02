@@ -103,7 +103,7 @@ impl Page {
     }
 
     /// The width of the edges: the widest pen near whose lines most arrow heads of the page are.
-    fn width_of_edges(&self) -> Option<f64> {
+    pub(crate) fn width_of_edges(&self) -> Option<f64> {
         let lines = self.lines.iter();
         let whole = lines.filter(|(_, p)| p.as_ref().is_some_and(|p| p.dash == "none"));
         let all: Vec<Line> = whole.clone().map(|(line, _)| *line).collect();

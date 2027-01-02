@@ -1,0 +1,1 @@
+- Hidden lines and centre lines that a PDF holds as single short strokes, as CADCraft and Autodesk Fusion write them, are seen as such when their strokes repeat evenly and no edge touches their gaps, and when none is left over ([#581](https://github.com/mkinney/pdf2sc/issues/581)). Before, such a drawing could give a part with a guess, or a question about each dash.

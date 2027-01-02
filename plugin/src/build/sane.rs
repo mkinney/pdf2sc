@@ -6,6 +6,7 @@
 use super::Given;
 use super::given::Turn;
 use super::not_to_scale;
+use super::one_scale::{Apart, Half, Held, half, one_scale};
 use super::page::{P, View, bounds, circle, dist, near, views_of};
 use super::true_scale::{against, all, limit};
 use super::unplaced::is_round;
@@ -42,12 +43,25 @@ pub(super) struct Seen {
     /// Points: how exactly that is known, and mm: how exactly the number is.
     off: f64,
     rounded: f64,
+    /// The same when a number without decimals is a rounded one (one_scale.rs).
+    most: f64,
 }
 
 impl Seen {
     /// mm of the part for a point of the page.
     pub fn by(&self) -> f64 {
         self.given.value / self.points
+    }
+
+    fn held(&self) -> Held {
+        let half = Half {
+            sure: self.rounded,
+            most: self.most,
+        };
+        Held {
+            half,
+            ..Held::new(&self.given, self.points, self.off)
+        }
     }
 
     /// Whether it fits the scale that the other one says.
@@ -88,6 +102,7 @@ fn seen(file: &File, turn: &Turn, views: &[View], i: usize) -> Option<Seen> {
         .tolerance
         .map_or(0.0, |t| t.upper.abs().max(t.lower.abs()));
     let rounded = rounded(file, i) + band * factor;
+    let most = rounded.max(half(file, i).most + band * factor);
     // On a turned part a diameter stands from edge to edge.
     let round = circle(&given.points).filter(|_| given.kind == Kind::Diameter);
     let across = round.into_iter().flat_map(|([x, y], r)| {
@@ -120,6 +135,7 @@ fn seen(file: &File, turn: &Turn, views: &[View], i: usize) -> Option<Seen> {
         points,
         off,
         rounded,
+        most,
     })
 }
 
@@ -269,12 +285,37 @@ fn odd_of(file: &File) -> (Vec<Odd>, usize) {
         return Default::default();
     }
     let all = seen_all(file, &turn);
-    let fit = |by: &Seen| all.iter().filter(|s| s.fits(by)).count();
     let Some(best) = best(&all.iter().collect::<Vec<_>>()) else {
         return Default::default();
     };
-    let others: Vec<&Seen> = all.iter().filter(|s| !s.fits(best)).collect();
-    let odd = match (fit(best), others.as_slice()) {
+    // Each of them can fit the best one, and still there is no ONE scale for all (#641).
+    let held: Vec<Held> = all.iter().map(Seen::held).collect();
+    let apart = match one_scale(&held) {
+        Some(Err(apart)) => apart,
+        _ => return Default::default(),
+    };
+    let mut best = best;
+    let mut others: Vec<&Seen> = all.iter().filter(|s| !s.fits(best)).collect();
+    match apart {
+        Apart::Two(a, b) if others.is_empty() => {
+            let odd = Odd {
+                or: Some(all[b].given.size),
+                ..odd_one(file, &all, &all[a], &all[b])
+            };
+            return (vec![odd], 1);
+        }
+        Apart::These(out) if others.is_empty() => {
+            let (wrong, right): (Vec<_>, Vec<_>) =
+                all.iter().enumerate().partition(|(i, _)| out.contains(i));
+            others = wrong.into_iter().map(|s| s.1).collect();
+            let long = right.into_iter().map(|s| s.1);
+            best = long
+                .max_by(|a, b| a.points.total_cmp(&b.points))
+                .unwrap_or(best);
+        }
+        _ => {}
+    }
+    let odd = match (all.len() - others.len(), others.as_slice()) {
         (1, &[other]) => vec![Odd {
             or: Some(best.given.size),
             ..odd_one(file, &all, other, best)

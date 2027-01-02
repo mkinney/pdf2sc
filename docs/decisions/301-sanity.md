@@ -29,6 +29,7 @@ All views of a part have one scale, unless the sheet has a detail. `sane.rs` com
 - Two sizes or more that agree with each other in another scale are a detail and are not named, unless that other scale is 25.4 times the first.
 - Nothing is said when more than three do not fit, in a picture, and on a sheet that says that it is not to scale. A single size that the sheet calls so is neither named nor a witness.
 - How exactly a line and a number are known counts: 0.2 points for a line that was found, 1 point and 2 % for a mark, half the last decimal, and the tolerance.
+- One scale has to fit all sizes at once, not only each of them the longest one ([#641](https://github.com/mkinney/pdf2sc/issues/641), *proposed*; the rule is in [201](201-assumed.md#when-the-scale-is-sure)). When each fits the longest one and still no scale fits all, the one without which the others agree is named, or else the two that are farthest apart.
 
 It never stops a part. Behind a refusal it adds its sentence. On a part that is built all the same it is a mark.
 

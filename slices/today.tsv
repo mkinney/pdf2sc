@@ -169,9 +169,11 @@ plugin/src/build/look_bend.rs	11
 plugin/src/build/look_chain.rs	11
 plugin/src/build/look_curve.rs	11
 plugin/src/build/look_hidden.rs	11
+plugin/src/build/look_lines.rs	11
 plugin/src/build/look_middle.rs	11
 plugin/src/build/look_mouth.rs	11
 plugin/src/build/look_odd.rs	11
+plugin/src/build/look_rounded.rs	11
 plugin/src/build/look_thread.rs	11
 plugin/src/build/looked.rs	11
 plugin/src/build/lost.rs	11
@@ -190,6 +192,7 @@ plugin/src/build/num.rs	road
 plugin/src/build/of_a_size.rs	5
 plugin/src/build/off_line.rs	11
 plugin/src/build/one_plate.rs	9
+plugin/src/build/one_scale.rs	8
 plugin/src/build/one_width.rs	5
 plugin/src/build/open_notes.rs	10b
 plugin/src/build/open_windows.rs	10b

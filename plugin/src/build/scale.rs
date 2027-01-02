@@ -6,7 +6,7 @@ use super::far_side::only_dashed;
 use super::look_thread::shown_as;
 use super::page::{Arc, View, circle, dist, near};
 use super::unplaced::{EQUAL, OFF, ROUNDED, is_round, own};
-use crate::file::{Drawing, Kind, Unit};
+use crate::file::{Drawing, File, Kind, PageUnit, Unit};
 use crate::measure::tidy;
 
 /// A size whose round is drawn in another size than its number says.
@@ -37,6 +37,15 @@ pub fn scale(drawing: &Drawing) -> Option<f64> {
     let (scale, unit) = (drawing.scale.as_ref()?, drawing.unit?);
     let long = dist(scale.from, scale.to);
     (long > 0.0).then(|| scale.distance * unit.factor() / long)
+}
+
+/// How many mm of the part a point of the page is, by the scale that the sheet states: `2:1` on a page in points of 1/72 inch.
+pub fn stated(file: &File) -> Option<f64> {
+    let text = file.drawing.title_block.scale.as_deref()?;
+    let (paper, part) = text.trim().split_once(':')?;
+    let [paper, part] = [paper, part].map(|n| n.trim().parse::<f64>().ok().filter(|n| *n > 0.0));
+    let in_points = matches!(file.drawing.page.unit, PageUnit::Pt);
+    Some(25.4 / 72.0 * part? / paper?).filter(|by| in_points && by.is_finite())
 }
 
 /// The marked diameters that are drawn in another size than the number says, each with the one that is drawn, in mm. The look

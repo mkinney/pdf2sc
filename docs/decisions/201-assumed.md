@@ -71,6 +71,15 @@ The scale of another view, or the one in the title block, proves nothing here: a
 
 **The limit is 0.2 points of the paper** (0.07 mm), and in proportion more for a length, compared with the longest size that proves the scale the same way. It was chosen from 141 comparisons of a size with its lines on real drawings: 120 were within 0.12 points, one was at 0.25, one at 0.7, and 19 were off by more than 15. So 0.2 lies in the gap between how exactly CAD programs draw and what is not drawn to scale. A limit in per cent would let a long size be off by more than a small step is long.
 
+**A number that is rounded** (*proposed* for [#641](https://github.com/mkinney/pdf2sc/issues/641)): `3.15` inches stands for 80 mm, and its line is as long as 80 mm. So each size allows a range of scales: its number give or take half of its last decimal, over its line give or take 0.2 points. The sizes agree when ONE scale lies in the range of each ([one_scale.rs](../../plugin/src/build/one_scale.rs)). A long size has a narrow range and counts for most.
+
+- This comes after the exact comparison: what agrees without it is measured as before. Where rounding is needed, what is measured can be off by that much more.
+- When all sizes but one agree four times better than they have to, and they are three or more, they say the scale, and the other one cannot hide in the slack of each.
+- A whole number of mm is exact as a rule. It counts as rounded, by half a mm, only when two sizes or more do not fit without that, and not when each way of the paper has an exact scale of its own: then the drawing is stretched. On a sheet that leaves out the zeros at the end it is as exact as the finest number.
+- The built part is laid over its drawing by the same rule ([look_rounded.rs](../../plugin/src/build/look_rounded.rs)): what a size says goes to where this size is marked, when its line is as long as rounding explains, and the limits of the look stay.
+
+What can go wrong: a number that is off by no more than it is rounded passes without a word. Nothing on the sheet tells the two apart.
+
 **On a picture the limit is 0.4 pixels** of the picture, before it is made larger for reading (*proposed* in [#405](https://github.com/mkinney/pdf2sc/pull/405)). Its page has no size of its own: it is made so large that the letters of the sizes are as high as usual. So 0.2 points were another number of pixels on each sheet, and the same lines could be measured on one page and not on another. On made-up pictures at 100, 150, 200 and 300 dots per inch, 1567 lengths were compared with their lines. In pixels they are about as exact at each resolution: 95 of 100 were within 0.31 to 0.41, and 98 within 0.55 to 0.68. In points the 95 were within 0.22 at 100 and 0.09 at 300. A level line stands where the middle of its ink is, also between two rows of pixels; before, it stood on a whole row, and a length could be off by a whole pixel.
 
 ### When one size is missing

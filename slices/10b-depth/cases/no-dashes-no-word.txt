@@ -1,4 +1,4 @@
-# A circle in the front view alone: nobody says how deep.
+# A circle in the front view alone, and nobody says how deep: it goes through. That it is marked is asked in 12-report.
 scale 2
 projection third
 box 100 200 220 260
@@ -11,4 +11,5 @@ round 140 240 8
 size diameter 8 at 140 240 8
 size length 20 100 240 140 240
 size length 10 140 240 140 260
-= asked
+= deep 8 through
+= volume 34995

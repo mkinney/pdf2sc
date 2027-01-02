@@ -1,0 +1,30 @@
+# THRU in the flange of a turned part: the four holes are as deep as the flange, 10, and not 35.
+scale 2
+projection third
+shape 100,160 120,160 120,196 170,196 170,264 120,264 120,300 100,300
+edge 120 196 120 264
+chain 90 230 180 230
+dashed 100 170 120 170
+dashed 100 186 120 186
+dashed 100 222 120 222
+dashed 100 238 120 238
+dashed 100 274 120 274
+dashed 100 290 120 290
+round 280 230 70
+round 280 230 34
+round 280 230 52 chain
+round 332 230 8
+round 228 230 8
+round 280 178 8
+round 280 282 8
+size diameter 70 at 280 230 70
+size diameter 34 at 280 230 34
+size diameter 52 at 280 230 52
+size diameter 8 at 332 230 8 x4 THRU
+size length 10 100 310 120 310
+size length 25 120 310 170 310
+= deep 8 10
+= deep 8 10
+= deep 8 10
+= deep 8 10
+= volume 59172

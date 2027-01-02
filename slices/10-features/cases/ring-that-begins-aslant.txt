@@ -1,0 +1,23 @@
+# EQ SP gives no angle. The circles are drawn half a turn beside the middle lines: 23 x cos 45 = 16.26 to each side of 32.
+scale 2
+projection third
+round 170 230 64
+round 170 230 46 chain
+round 202.53 197.47 6
+round 137.47 197.47 6
+round 202.53 262.53 6
+round 137.47 262.53 6
+box 270 166 282 294
+dashed 270 191.47 282 191.47
+dashed 270 203.47 282 203.47
+dashed 270 256.53 282 256.53
+dashed 270 268.53 282 268.53
+size diameter 64 at 170 230 64
+size diameter 46 at 170 230 46
+size diameter 6 at 202.53 197.47 6 x4 THRU EQ SP
+size length 6 270 166 282 166
+= hole 6 * 48.26 48.26
+= hole 6 * 15.74 48.26
+= hole 6 * 48.26 15.74
+= hole 6 * 15.74 15.74
+= volume 18623

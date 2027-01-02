@@ -1,0 +1,17 @@
+# 22 from the left and 42 from the right: both say the same place.
+scale 2
+projection third
+box 100 200 228 256
+box 260 200 270 256
+round 144 232 6
+dashed 260 226 270 226
+dashed 260 238 270 238
+size length 64 100 200 228 200
+size length 28 100 200 100 256
+size length 5 260 200 270 200
+size diameter 6 at 144 232 6 THRU
+size length 22 100 232 144 232
+size length 42 144 232 228 232
+size length 12 144 232 144 256
+= hole 6 y 22 12
+= volume 8819

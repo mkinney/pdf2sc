@@ -1,0 +1,17 @@
+# R8 stands at an upper corner. The lower ones are drawn much smaller, and no size is theirs.
+scale 2
+projection third
+edge 116 192 216 192
+edge 232 208 232 254
+edge 226 260 106 260
+edge 100 254 100 208
+arc 116 208 16 180 90
+arc 216 208 16 270 90
+arc 226 254 6 0 90
+arc 106 254 6 90 90
+box 260 192 270 260
+size length 66 100 192 232 192
+size length 34 100 192 100 260
+size length 5 260 192 270 192
+size radius 8 at 216 208 16
+= asked

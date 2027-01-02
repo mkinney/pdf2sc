@@ -1,0 +1,27 @@
+# The same tube, and the dashes are in both walls.
+scale 2
+projection third
+box 100 172 168 260
+chain 90 216 178 216
+dashed 100 192 168 192
+dashed 100 240 168 240
+dashed 120 172 120 192
+dashed 148 172 148 192
+dashed 120 240 120 260
+dashed 148 240 148 260
+round 304 216 44
+round 304 216 24
+dashed 290 174.3 290 196.5
+dashed 318 174.3 318 196.5
+dashed 290 235.5 290 257.7
+dashed 318 235.5 318 257.7
+box 100 60 168 148
+round 134 104 14
+dashed 100 80 168 80
+dashed 100 128 168 128
+size diameter 44 at 304 216 44
+size diameter 24 at 304 216 24 THRU
+size length 34 100 260 168 260
+size diameter 14 at 134 104 14
+size length 17 100 104 134 104
+= volume 33160

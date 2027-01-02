@@ -1,0 +1,13 @@
+# The picture is shorter than the number, and the break lines say why: nothing is wrong.
+scale 2
+path 186,214 124,214 124,206 100,206 100,254 124,254 124,246 186,246
+edge 124 214 124 246
+path 194,214 280,214 280,246 194,246
+path 186,214 182,222 190,238 186,246 thin
+path 194,214 190,222 198,238 194,246 thin
+chain 90 230 290 230
+size length 240 100 270 280 270
+size length 12 100 262 124 262
+size diameter 24 at 90 230 24
+size diameter 16 at 290 230 16
+= check fits

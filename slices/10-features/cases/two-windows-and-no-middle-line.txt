@@ -1,0 +1,17 @@
+# The same without the middle line: no word and no sign says where the right window is.
+scale 2
+projection third
+box 100 200 300 280
+box 128 230 152 250
+box 248 230 272 250
+box 330 200 342 280
+dashed 330 230 342 230
+dashed 330 250 342 250
+size length 100 100 200 300 200
+size length 40 100 200 100 280
+size length 6 330 200 342 200
+size length 14 100 240 128 240
+size length 12 128 230 152 230
+size length 10 128 230 128 250
+size length 15 128 250 128 280
+= asked

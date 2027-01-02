@@ -1,0 +1,11 @@
+# The round end runs smoothly out of the flat sides: the view from above has no line there, and that is right.
+scale 2
+projection third
+path 198,192 100,192 100,260 198,260
+arc 198 226 34 270 180
+box 260 192 272 260
+box 100 148 232 160
+size length 49 100 226 198 226
+size radius 17 at 198 226 34
+size length 6 260 192 272 192
+= check fits

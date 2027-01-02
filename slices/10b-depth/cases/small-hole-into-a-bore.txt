@@ -1,0 +1,26 @@
+# The 6 from above has no depth, and its dashes end at the bore of 14: it goes no further.
+scale 2
+projection third
+box 100 196 224 260
+box 260 196 304 260
+box 100 116 224 160
+round 282 228 14
+dashed 100 214 224 214
+dashed 100 242 224 242
+dashed 100 124 224 124
+dashed 100 152 224 152
+round 140 138 6
+dashed 134 196 134 214
+dashed 146 196 146 214
+dashed 276 196 276 215.4
+dashed 288 196 288 215.4
+size length 62 100 260 224 260
+size length 32 100 196 100 260
+size length 22 260 260 304 260
+size diameter 14 at 282 228 14 THRU
+size length 11 260 228 282 228
+size length 16 282 228 282 260
+size diameter 6 at 140 138 6
+size length 20 100 138 140 138
+size length 11 140 138 140 160
+= volume 33845

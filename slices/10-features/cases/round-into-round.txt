@@ -1,0 +1,14 @@
+# The head R14 runs into R8, and R8 into a level edge 12 high. The middle of R8 needs no size:
+# 12 + 8 = 20 high, and 14 + 8 = 22 from the middle of the head.
+scale 2
+projection third
+path 128,260 240,260 240,236 170.33,236
+arc 170.33 220 16 90 74.17
+arc 128 232 28 90 254.17
+box 280 204 290 260
+size length 70 100 260 240 260
+size length 12 240 236 240 260
+size radius 14 at 128 232 28
+size radius 8 at 170.33 220 16
+size length 5 280 204 290 204
+= volume 5856

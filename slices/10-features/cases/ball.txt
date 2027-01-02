@@ -1,0 +1,7 @@
+# A round in both views and one size with SPHERICAL: a ball, and no disc.
+scale 2
+projection third
+round 160 230 26
+round 260 230 26
+size diameter 26 at 160 230 26 SPHERICAL
+= volume 9203

@@ -1,0 +1,22 @@
+# 19 DEEP, DO NOT BREAK THRU in a block of 22: the word THRU is there, and 3 of metal stay.
+scale 2
+projection third
+box 100 196 224 260
+box 260 196 304 260
+box 100 116 224 160
+round 144 236 9
+dashed 260 227 298 227
+dashed 260 245 298 245
+dashed 298 227 298 245
+dashed 135 160 135 122
+dashed 153 160 153 122
+dashed 135 122 153 122
+size length 62 100 196 224 196
+size length 32 100 196 100 260
+size length 22 260 196 304 196
+size diameter 9 at 144 236 9 DO NOT BREAK THRU
+size depth 19 of 4
+size length 22 100 236 144 236
+size length 12 144 236 144 260
+= deep 9 19
+= volume 42439

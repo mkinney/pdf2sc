@@ -1,0 +1,16 @@
+# 72 less 30 less 24 is 18, and the bracket says 15: one of the numbers is wrong.
+scale 2
+projection third
+shape 100,192 160,192 160,216 208,216 208,240 244,240 244,260 100,260
+box 280 192 320 260
+edge 280 216 320 216
+edge 280 240 320 240
+size length 72 100 270 244 270
+size length 30 100 182 160 182
+size length 24 160 182 208 182
+size length 15 208 182 244 182 REF
+size length 34 100 192 100 260
+size length 22 208 216 208 260
+size length 10 244 240 244 260
+size length 20 280 192 320 192
+= asked

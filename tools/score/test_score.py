@@ -108,6 +108,39 @@ class Cases(unittest.TestCase):
         self.assertEqual(cases.judged("= check differs", ["check fits", f"{thick} | It was not drawn again and held against the sheet"]), WRONG)
         self.assertEqual(cases.judged("= row 60", ["row all is well", several]), SILENT)
 
+    def test_a_mark_at_the_projection_names_only_the_side_of_a_view(self):
+        guess, doubt = "marked Assumed: first-angle projection, which the drawing does not say", "marked Are all views of one part? That is not sure"
+        front, upper = "view 100 120 220 180 front", "view 100 200 220 260 above"
+        case = f"= {front}\n= {upper}"
+        halves = [front, "view 100 200 220 226 above", "view 100 234 220 260 -"]
+        self.assertEqual(cases.judged(case, [*halves, guess]), SILENT)
+        self.assertEqual(cases.judged(case, [*halves, doubt]), WRONG)
+        self.assertEqual(cases.judged(f"= {front}", [front, upper, guess]), SILENT, "a view too many")
+        self.assertEqual(cases.judged(case, [front, "view 100 200 220 240 above", guess]), SILENT, "another outline")
+        self.assertEqual(cases.judged(case, [front, "view 100 200 220 260 below", guess]), WRONG)
+        self.assertEqual(cases.judged(case, [front, "view 100 200 220 260 below"]), SILENT)
+        for two in (case, f"= {upper}\n= {front}"):  # each stands for the one with its outline, and not for the one with its side
+            swapped = [front.replace("front", "above"), upper.replace("above", "front")]
+            self.assertEqual(cases.judged(two, [*swapped, guess]), WRONG)
+            self.assertEqual(cases.judged(two, [*swapped[::-1], guess]), WRONG)
+
+    def test_what_is_open_stands_beside_what_is_known(self):
+        case, good = "= tie 60 0 0 60 0\n= asked tie 35", "tie 60 0 0 60 0"
+        guess = ["tie 35 0 9 35 9", "marked 35: [OnlyFits]"]
+        self.assertEqual(cases.judged(case, [good, *guess]), MARKED)
+        self.assertEqual(cases.judged(case, [good, "asked where 35 belongs"]), RIGHT)
+        self.assertEqual(cases.judged(case, [good, guess[0]]), SILENT, "a guess without a mark")
+        self.assertEqual(cases.judged(case, ["tie 60 9 9 69 9", *guess]), SILENT, "the known one is wrong")
+        self.assertEqual(cases.judged(case, guess), SILENT, "the known one is lost")
+        self.assertEqual(cases.judged(case, [good, *guess, "tie 8 0 0 8 0"]), SILENT, "one that the case has not")
+        known, place = "hole 6 y 15 10", "marked Check Ø10 mm: is it in the middle?"
+        case = f"= {known}\n= asked hole 10 y"
+        self.assertEqual(cases.judged(case, [known, "hole 10 y 41 18", place]), MARKED)
+        self.assertEqual(cases.judged(case, ["hole 6 y 25 10", "hole 10 y 41 18", place]), SILENT)
+        same = "= tie 60 0 0 60 0\n= asked tie 60"  # the known one is no guess at the open one, though it has its number
+        self.assertEqual(cases.judged(same, [good, "tie 60 0 9 60 9", "marked 60: [OnlyFits]"]), MARKED)
+        self.assertEqual(cases.judged(same, [good, "tie 60 0 9 60 9"]), SILENT)
+
     def test_a_volume_is_marked_by_a_size_that_is_not_right(self):
         case, through = "= deep 8 through\n= volume 8749", "marked Check Ø8 mm: does it go through?"
         self.assertEqual(cases.judged(case, ["deep 8 through", "volume 9500", through]), SILENT, "the depth is right, so it is something else")

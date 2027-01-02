@@ -73,23 +73,27 @@ def unpaired(right, said):
     return missing, left
 
 
+def is_named_alike(said, right):
+    """Do both lines name the same thing: the same number, or a view with the same outline? A part has one box, and a sheet one unit."""
+    a, b = right.split(), said.split()
+    head = HEAD.get(a[0], 0)
+    return all(x == y if a[0] == "tie" else same_word(a[0], x, y) for x, y in zip(a[1:head + 1], b[1:head + 1]))
+
+
 def stands_for(said, right):
     """Is this false line an answer to that line of the case? Yes with the same number, or at the same place."""
-    a, b = right.split(), said.split()
-    head = HEAD.get(a[0])
-    if not head:  # a part has one box, and a sheet one unit
-        return True
-    one = all(x == y if a[0] == "tie" else same_word(a[0], x, y) for x, y in zip(a[1:head + 1], b[1:head + 1]))
-    return one or same(" ".join([a[0], *"*" * head, *a[head + 1:]]), said)
+    a = right.split()
+    head = HEAD.get(a[0], 0)
+    return is_named_alike(said, right) or same(" ".join([a[0], *"*" * head, *a[head + 1:]]), said)
 
 
 def partners(false, missing):
-    """{place of a false line: the line that it stands for}: as many as there can be, each once."""
+    """{place of a false line: the line that it stands for}: as many as there can be, each once, and the one that is named alike first."""
     of = {}
 
     def finds(n, seen):
-        for m, line in enumerate(missing):
-            if m not in seen and stands_for(false[n][1], line):
+        for m in sorted(range(len(missing)), key=lambda m: not is_named_alike(false[n][1], missing[m])):
+            if m not in seen and stands_for(false[n][1], missing[m]):
                 seen.add(m)
                 if m not in of or finds(of[m], seen):
                     of[m] = n
@@ -146,12 +150,12 @@ def of_a_tie(question):
     return words[2] if words[1:2] == ["where"] and words[3:] == ["belongs"] else None
 
 
-def of_kind(kind, want, said):
+def of_kind(kind, want, said, guesses):
     """What is not right in the answer of one kind, as a list of STATES. A question excuses only what it asks for, and a mark covers only
-    what it names."""
+    what it names. `guesses`: the lines of `said` that `of_open` has judged."""
     _, _, asked, marked_wrong, silent = STATES
     lines = [line for line in want if line.split()[0] == kind]
-    missing, more = unpaired(lines, [(n, s) for n, s in enumerate(said) if s.split()[0] == kind])
+    missing, more = unpaired(lines, [(n, s) for n, s in enumerate(said) if s.split()[0] == kind and n not in guesses])
     # The list of places is what a number can choose from: one more in it is no answer yet, and one that is not in it leaves its number
     # without a place, and that is asked. Only a place where nobody measures anything is wrong here.
     if lines and len(lines[0].split()) == PLACES.get(kind):
@@ -178,25 +182,27 @@ def of_kind(kind, want, said):
     return out
 
 
-def of_open(line, said):
+def of_open(line, said, known):
     """What `= asked` says behind it nobody can know: `unit`, `tie 35`, `box 60 30 ?`. What is open is `?`, and all behind the last word.
-    The state, and the questions that are right here."""
+    `known`: the lines of the case without `asked`; a line of the answer that is one of them is no guess. The state, the questions that
+    are right here, and the places of the guesses."""
     kind, *words = line.split()
+    _, rest = unpaired([k for k in known if k.split()[0] == kind], [(n, s) for n, s in enumerate(said) if s.split()[0] == kind])
     guesses = []
-    for n, s in enumerate(said):
+    for n, s in rest:
         its = s.split()[1:]
-        if s.split()[0] == kind and its != ["?"] and len(words) <= len(its):
+        if its != ["?"] and len(words) <= len(its):
             if all(w == "?" or (w == x if kind == "tie" else same_word(kind, w, x)) for w, x in zip(words, its)):
                 guesses.append((n, {i for i in range(1, len(its) + 1) if words[i - 1:i] in ([], ["?"])}))
     right = [s for s in said if s.startswith("asked") and of_a_tie(s) == (words[0] if kind == "tie" else None)]
     if guesses:
         is_told = volume_is_marked(said, []) if kind == "volume" else all(is_marked(said, *guess) for guess in guesses)
-        return STATES[1] if is_told else STATES[4], right
+        return STATES[1] if is_told else STATES[4], right, {n for n, _ in guesses}
     if right or f"{kind} ?" in said:
-        return STATES[0], right
+        return STATES[0], right, set()
     # `hidden` is no line of an answer, only a mark
     is_told = kind in WORDS and not any(s.split()[0] == kind for s in said) and any(named(mark, line + " ?") for mark in marks(said))
-    return STATES[1] if is_told else STATES[4], right
+    return STATES[1] if is_told else STATES[4], right, set()
 
 
 def judged(text, said):
@@ -205,13 +211,14 @@ def judged(text, said):
     if "asked" in want:
         raise ValueError("`= asked` has to say what is open, as in `= asked unit`")
     rows = " ¦ ".join(s for s in said if s.split()[0] == "row").lower()
-    states, kinds, right = ["right, marked" if marks(said) else "right"], {}, []
+    states, kinds, right, guesses = ["right, marked" if marks(said) else "right"], {}, [], set()
     for line in want:
         kind, _, words = line.partition(" ")
         if kind == "asked":
-            state, questions = of_open(words, said)
+            state, questions, its = of_open(words, said, [one for one in want if not one.startswith("asked ")])
             states.append(state)
             right += questions
+            guesses |= its
         elif kind in ("row", "no"):  # slice 12: no mark names a row
             if (words.removeprefix("row ").lower() in rows) != (kind == "row"):
                 states.append(STATES[4])
@@ -225,7 +232,7 @@ def judged(text, said):
             # slice 12: CHECK in a name that needs none is too careful, and no part is a question
             states.append({"none": "asked", "check": "right, marked"}.get(name[0], STATES[4]))
         else:
-            states += of_kind(kind, want, said)
+            states += of_kind(kind, want, said, guesses)
     return max(states, key=STATES.index)
 
 

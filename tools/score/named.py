@@ -7,7 +7,7 @@ import re
 # A thing that has no number of its own is named by words. A kind that is neither here nor in SIZED is named by no mark.
 WORDS = {
     "unit": r"\bthe unit\b", "scale": r"\bthe scale\b", "projection": r"\bprojection\b", "parts": r"\bone part\b|\bseveral parts\b",
-    "view": r"\bviews of one part\b|\bprojection\b", "kind": r"\bflat plate\b", "check": r"\bheld against the sheet\b|\bnot the whole part\b|\bline that no other view shows\b|\bwithout its hidden lines\b",
+    "view": r"\bviews of one part\b", "kind": r"\bflat plate\b", "check": r"\bheld against the sheet\b|\bnot the whole part\b|\bline that no other view shows\b|\bwithout its hidden lines\b",
     "hidden": r"\bmay be hidden\b"}
 SIZED = {"box", "hole", "deep"}
 SIZE = re.compile(r"(?<!about )(?<![\d.])(Ø|\bR|\bhole of )?(\d+(?:\.\d+)?)(?: (mm\b|in\b(?! [a-z])))?")
@@ -58,7 +58,10 @@ def named(mark, line, long=()):
     if kind == "kind" and len(words) == 3:  # slice 1: what a line is, and not what kind of part
         return everything if mark == f"the line at {words[0]} {words[1]}" else set()
     if kind in WORDS:
-        return everything if re.search(WORDS[kind], mark) else set()
+        if re.search(WORDS[kind], mark):
+            return everything
+        # The projection decides from where a view is seen, and never its outline.
+        return {5} if kind == "view" and re.search(WORDS["projection"], mark) else set()
     if kind == "box":
         return {n for n, word in enumerate(words, 1) if any(near(size, float(word)) for _, size in sizes(mark))}
     return of_a_hole(mark, kind, words, long) if kind in SIZED else set()

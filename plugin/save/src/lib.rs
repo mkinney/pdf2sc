@@ -100,6 +100,7 @@ use pdf2sc_plugin::assume::assume;
 use pdf2sc_plugin::build::alike::ONE_MIDDLE;
 use pdf2sc_plugin::build::bites::AS_THE_EDGE;
 use pdf2sc_plugin::build::chamfer_note::TWO_SIZES;
+use pdf2sc_plugin::build::hole_edges::SMALL;
 use pdf2sc_plugin::build::left_lines::of_the_sheet;
 use pdf2sc_plugin::build::num::{named, sizes_in};
 use pdf2sc_plugin::build::over_round::OVER_ROUND;
@@ -298,7 +299,7 @@ pub fn ready(
         // A window is no hole, and goes through by the same rule (open_windows.rs).
         let is_taken = |t: &&String| {
             let of_round = t.contains(ONE_MIDDLE) || t.ends_with(OVER_ROUND);
-            let ends = [ONLY_END, AS_THE_EDGE, NO_SIGN];
+            let ends = [ONLY_END, AS_THE_EDGE, NO_SIGN, SMALL];
             let by_its_end = ends.iter().any(|end| t.ends_with(end));
             t.starts_with(HOLE) || by_its_end || of_round
         };

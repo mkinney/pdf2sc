@@ -38,6 +38,7 @@ pub mod settle;
 pub mod sheet;
 pub mod signs;
 pub mod stacked;
+pub mod stroke;
 pub mod stubs;
 pub mod through;
 pub mod turn;

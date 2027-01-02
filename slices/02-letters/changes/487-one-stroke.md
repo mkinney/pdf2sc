@@ -1,0 +1,1 @@
+- In lettering by hand a slanted 1 or I is no longer taken for a slash, a tick or a dash, a letter that stands alone is not turned, and a large S or C alone is not taken for the small one. What cannot be told apart is marked with both readings (#486, #487, #488).

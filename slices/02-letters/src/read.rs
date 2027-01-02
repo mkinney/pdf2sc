@@ -3,6 +3,7 @@
 //! Provenance: original code. That a row is tried from its other end when it cannot be read follows rule 10 of
 //! `docs/standards/RULES.md`: level first, then from the right, and a mark where both read.
 
+use crate::alike::ring_or_d;
 use crate::alone::{Alone, beside, kept, unlike, usual};
 use crate::claim::{Said, claim};
 use crate::doubt::Doubt;
@@ -17,6 +18,7 @@ use crate::line::says_nothing;
 use crate::net::{NONE, Net};
 use crate::row::lead;
 use crate::rows::{Lead, Row, rows};
+use crate::settle::any_size;
 use crate::sheet::Sheet;
 use crate::signs::{plain, small};
 use crate::stacked::Halves;
@@ -93,7 +95,7 @@ impl Reader {
     /// `asked`: the one who asks says that this is writing, and how high.
     fn text(&self, sheet: &Sheet, row: &Row, asked: bool) -> Result<Found, Left> {
         let mut row = row.clone();
-        let mut line = self.line(sheet, &row);
+        let mut line = self.line(sheet, &row, asked);
         // What is left of a line of the drawing: the stub of a leader, the head of an arrow (`stubs`). A row of nothing
         // else is no text; at the ends of a row they are no signs of it, and the row gets its mark for the line.
         let cap = row.lines.cap();
@@ -123,7 +125,7 @@ impl Reader {
             {
                 return Err(Left::Apart(row.guests.clone()));
             }
-            let rest = self.line(sheet, &cut);
+            let rest = self.line(sheet, &cut, asked);
             // Where what is left cannot be read either, the line ran through a text: the whole row stays, marked.
             if rest.is_sure() || row.signs.len() < 3 {
                 (row, line) = (cut, rest);
@@ -142,18 +144,23 @@ impl Reader {
                 turned.extend([90.0, -90.0].map(|by| on_its_side(sheet, &row, by)));
                 turned.extend(as_two(sheet, &row));
             }
-            let read = turned.into_iter().map(|row| (self.line(sheet, &row), row));
+            let read = turned
+                .into_iter()
+                .map(|row| (self.line(sheet, &row, asked), row));
             // A ± on its head has the outline of a ↧: as it stands on the sheet it says which of them it is.
             let level = line.letters();
             let same = |turned: &str| turned == level || (turned == "↧" && level == "±");
             let mut read = read.filter(|(l, _)| l.is_sure() && !same(&l.letters()));
             if let Some((turned, as_turned)) = read.next() {
-                if line.is_sure() {
+                let said = line.signs.iter().any(|s| s.letter != NONE);
+                // One sign alone stands as it is read upright: nothing says that it is turned, but for two signs that are
+                // both sure from the side.
+                let one = alone && as_turned.signs.len() == 1;
+                if line.is_sure() || (one && said) {
                     other = Some(turned.letters());
                 } else {
                     // A row that reads only from the right stands so; one sign alone that reads only when it is
                     // turned keeps a mark, as no second sign says which way it stands.
-                    let said = line.signs.iter().any(|s| s.letter != NONE);
                     other = (said || as_turned.signs.len() == 1).then(|| line.letters());
                     (line, row) = (turned, as_turned);
                 }
@@ -185,8 +192,11 @@ impl Reader {
                     one.letter = '1';
                 }
             }
-            // And a shape that drawings have everywhere is never sure without a row around it.
-            one.sure &= !plain(one.letter) && !one.open;
+            ring_or_d(one);
+            // And a shape that drawings have everywhere is never sure without a row around it, nor a letter that is large or
+            // small where no height says which.
+            let tall = row.led.then(|| row.spans[0].high() / row.lines.cap());
+            one.sure &= !plain(one.letter) && !one.open && !any_size(one.letter, tall);
         }
         // What stands beside a text is handed on, also when it is plain or not known: only bare lines are dropped there.
         // Elsewhere a row has to say something.

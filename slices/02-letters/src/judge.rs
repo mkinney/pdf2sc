@@ -80,8 +80,9 @@ pub struct Judge {
     pub way: Way,
 }
 
-/// How the ink of a picture is spread: (along the way in which it reaches farthest, across that way). None: no ink.
-fn spread(picture: &[f32]) -> Option<(f32, f32)> {
+/// How the ink of a picture is spread: (along the way in which it reaches farthest, across that way, the degrees by which that
+/// way leans from upright to the right). None: no ink.
+pub fn spread(picture: &[f32]) -> Option<(f32, f32, f32)> {
     let all: f32 = picture.iter().sum();
     if all <= 0.0 {
         return None;
@@ -103,18 +104,20 @@ fn spread(picture: &[f32]) -> Option<(f32, f32)> {
         part(&|x, y| x * y),
     );
     let root = ((xx - yy) * (xx - yy) / 4.0 + xy * xy).sqrt();
-    Some(((xx + yy) / 2.0 + root, ((xx + yy) / 2.0 - root).max(0.0)))
+    let lean = (-2.0 * xy).atan2(yy - xx).to_degrees() / 2.0;
+    let middle = (xx + yy) / 2.0;
+    Some((middle + root, (middle - root).max(0.0), lean))
 }
 
 /// A straight bar, by how its ink is spread: narrow one way, long the other.
 fn bar(picture: &[f32]) -> bool {
-    spread(picture).is_some_and(|(long, narrow)| narrow.sqrt() < 1.2 && narrow < 0.04 * long)
+    spread(picture).is_some_and(|(long, narrow, _)| narrow.sqrt() < 1.2 && narrow < 0.04 * long)
 }
 
 /// Ink that reaches much farther one way than the other: a bar, the head of an arrow, a stroke with a hook. No digit
 /// and no capital but I is so slim.
 pub fn slim(input: &[f32; INPUT]) -> bool {
-    spread(&input[..SIDE * SIDE]).is_some_and(|(long, narrow)| narrow < SLIM * long)
+    spread(&input[..SIDE * SIDE]).is_some_and(|(long, narrow, _)| narrow < SLIM * long)
 }
 
 /// Does the ink end below in a bar (±), and not in a tip (↧)?

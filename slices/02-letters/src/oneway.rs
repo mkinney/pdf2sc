@@ -12,6 +12,7 @@ use crate::rows::Row;
 use crate::settle::settle;
 use crate::sheet::Sheet;
 use crate::signs::digit_at_bar;
+use crate::stroke::strokes;
 
 /// A point at the end of a row stands at most this far behind the sign before it, in heights of a capital.
 const APART: f64 = 0.25;
@@ -120,7 +121,8 @@ impl Reader {
         all.into_iter().partition(Fraction::is_fraction)
     }
 
-    pub(crate) fn line(&self, sheet: &Sheet, row: &Row) -> Line {
+    /// `asked`: the one who asks says that this is writing, and how high.
+    pub(crate) fn line(&self, sheet: &Sheet, row: &Row, asked: bool) -> Line {
         let mut pixels: Option<f64> = None;
         let unknown = Sign {
             letter: NONE,
@@ -131,10 +133,12 @@ impl Reader {
             nothing: false,
         };
         let (mut signs, mut thin): (Vec<Sign>, Vec<bool>) = (Vec::new(), Vec::new());
+        let mut inputs = Vec::new();
         for which in &row.signs {
             let part = row.in_fraction(which);
             if let Some((_, Part::Bar)) = part {
                 thin.push(false);
+                inputs.push(None);
                 signs.push(Sign::sure('/'));
                 continue;
             }
@@ -150,6 +154,7 @@ impl Reader {
                 None => self.judge.sign(input),
             };
             signs.push(seen.map_or(unknown.clone(), |(input, _)| read(&input)));
+            inputs.push(seen.map(|(input, _)| input));
         }
         // A point that is smaller than the points of this writing can be is dust as likely as a point.
         let cap = row.lines.cap().max(f64::MIN_POSITIVE);
@@ -173,16 +178,8 @@ impl Reader {
         }
         let mut breaks = breaks(&row.spans, &row.lines);
         let stacked = row.stacked();
-        // `1 3/4`: what stands before a fraction, a number or a stroke of the height of one, is a number of its own.
-        for i in (1..signs.len()).filter(|i| stacked[*i] && !stacked[i - 1]) {
-            let whole = &mut signs[i - 1];
-            if "Il/'".contains(whole.letter) && row.spans[i - 1].high() > 0.7 * cap {
-                whole.take('1');
-                whole.sure = false;
-            }
-            breaks[i] |= whole.letter.is_ascii_digit();
-        }
-        let tall: Vec<f64> = match row.lines.placed {
+        // For a sign alone, the one who asks or a text near it says how high a capital is.
+        let tall: Vec<f64> = match row.lines.placed || row.led {
             true => {
                 let high = row.spans.iter().map(|s| s.high() / cap);
                 high.zip(&stacked)
@@ -193,6 +190,16 @@ impl Reader {
         };
         // What the bar of a fraction says about its digits is more than what the row says.
         let before = signs.clone();
+        strokes(&mut signs, &inputs, &tall, asked);
+        // `1 3/4`: what stands before a fraction, a number or a stroke of the height of one, is a number of its own.
+        for i in (1..signs.len()).filter(|i| stacked[*i] && !stacked[i - 1]) {
+            let whole = &mut signs[i - 1];
+            if "Il/'".contains(whole.letter) && row.spans[i - 1].high() > 0.7 * cap {
+                whole.take('1');
+                whole.sure = false;
+            }
+            breaks[i] |= whole.letter.is_ascii_digit();
+        }
         settle(&mut signs, &breaks, &tall);
         for (i, sign) in before.into_iter().enumerate().filter(|(i, _)| stacked[*i]) {
             signs[i] = sign;

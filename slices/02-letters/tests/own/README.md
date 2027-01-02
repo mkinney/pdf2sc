@@ -59,8 +59,8 @@ A blank is not judged, nor whether an x is small.
 
 | | right | right, marked | right, in pieces | wrong, marked | WRONG | nothing | all |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| each by itself | 668 | 296 | 73 | 373 | 28 | 23 | 1461 |
-| all mixed, seeds 1 to 3000 | 311 | 568 | 60 | 1842 | 102 | 117 | 3000 |
+| each by itself | 668 | 299 | 73 | 373 | 28 | 20 | 1461 |
+| all mixed, seeds 1 to 3000 | 311 | 581 | 63 | 1826 | 102 | 117 | 3000 |
 
 The mixed ones are hard on purpose, most have several troubles at once; they are no measure of real sheets. 35 of them are in the fixed set too, those that were WRONG with no mark at any text when the set was made; 29 of these are WRONG today. So the set has 1,496 values, 57 of them WRONG. Before the repair of [#515](https://github.com/mkinney/pdf2sc/issues/515) it was 91, and 173 of the mixed ones.
 

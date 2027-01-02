@@ -10,6 +10,7 @@ use crate::no_sign;
 use crate::one_plate::{one_plate, says_thickness};
 use crate::part::{Why, refusal};
 use crate::sizes::Read;
+use crate::small_hole::{self, edge_or_middle};
 use crate::thick::in_order;
 use crate::thick_note::{noted, speaks};
 use crate::tried::Way;
@@ -173,6 +174,13 @@ fn through(read: &mut Read) -> Option<Round> {
                 let whole = "The note of the thread gives one depth. The drill often goes deeper than the thread.";
                 let ask = Question::new("is the hole deeper?", whole);
                 read.doubts.entry(i).or_default().push(ask);
+            }
+            continue;
+        }
+        if let Some(whole) = small_hole::whole(text) {
+            let ask = Question::new(small_hole::WHICH, whole);
+            for i in sizes_in(text).take(1) {
+                read.doubts.entry(i).or_default().push(ask.clone());
             }
             continue;
         }
@@ -352,7 +360,8 @@ pub fn answered(
                 }
             }
             if way == Way::Ask
-                && let Some(why) = round_by_length(&read.file)
+                && let Some(why) =
+                    round_by_length(&read.file).or_else(|| edge_or_middle(&read.file))
             {
                 return (rows, Err(why));
             }

@@ -9,7 +9,7 @@ python3 -I tests/sheets/make.py block marks --seed 7       # the same part in an
 python3 -I tests/sheets/make.py --full 14 --left-out 3     # one sheet as full as a real one: 14 ribs, 3 holes without a place
 ```
 
-To try one skill of the reader and not a whole part, there are [charts](../charts/README.md).
+To try one skill of the reader and not a whole part, there are [charts](../charts/README.md). The sheets whose sizes go to the edge of a hole have [a page of their own](edges.md).
 
 It needs Python and nothing else. The same part, style and seed give the same bytes. The sheets are not kept in the repository: whoever needs one makes it. Only two full ones are, in [../full](../full), for the test that counts how much work the importer has with them ([#288](https://github.com/mkinney/pdf2sc/issues/288)).
 

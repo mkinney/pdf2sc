@@ -18,9 +18,9 @@ Out: `Reader::read` gives one `Claim<Text, Doubt>` for each text, with the degre
 2. `rows.rs`, `draft.rs`: pieces of like height beside each other are a row, level, on its side or aslant. Small marks go to the row at which they stand. Pieces above each other are one sign; a ring or box around a sign is set apart. `row.rs`: where most signs of the row are sure, its marks stay. Where they are not, each mark is judged by itself: a point, dash or colon that stands where such a sign stands stays in its row, and the others are read apart ([#515](https://github.com/mkinney/pdf2sc/issues/515)). A number beside which such a mark was handed on apart, or put to another row, has the doubt `Point`. 
 3. `look.rs`, `paint.rs`, `frame.rs`: each sign becomes a picture of 24 × 24 places and five numbers that say how high and wide it is and where it stands in its row. From here on the three kinds of ink are the same.
 4. `judge.rs`, `net.rs`, `kept.rs`: two witnesses. A small network (165,664 bytes) and 3,994 kept examples with a distance map (323,522 bytes). A sign is sure only when both name it.
-5. `settle.rs`, `line.rs`: the row decides what a shape cannot: 0/O/o, 1/I/l, a large or a small letter, where a word ends. A zero that stands only among letters which look the same large and small (`0Z`) stays unsure. `decimal.rs`, `rings.rs`, `form.rs`, `alike.rs`: a digit that comes out of a letter, or a letter out of a digit, needs a second witness ([below](#letters-and-digits-that-look-alike)).
+5. `settle.rs`, `line.rs`: the row decides what a shape cannot: 0/O/o, 1/I/l, a large or a small letter, where a word ends. A zero that stands only among letters which look the same large and small (`0Z`) stays unsure. `decimal.rs`, `rings.rs`, `form.rs`, `alike.rs`: a digit that comes out of a letter, or a letter out of a digit, needs a second witness ([below](#letters-and-digits-that-look-alike)). `stroke.rs`: a stroke as high as a capital that leans as its row does is a 1 or an I and no slash, tick or dash.
    `fraction.rs`, `apart.rs`, `flat.rs`, `stacked.rs`: a flat stroke with one or two digits close above and below it is a fraction with a level bar, level or on its side, and it is found before the rows are made. In its row it stands as one sign, so `1 3/4` and `3/8 DRILL` are one text. Above and below the bar stand digits only: that chooses the digit (a slanted stroke is a 1, a `g` a 9) and makes none sure but the 1. Two strokes high behind it are its inch sign. What another small piece near the two numbers says has three outcomes ([below](#a-small-mark-at-a-fraction)): a sure fraction, one with the doubt `AtBar`, or none. A fraction that no rule has (halves to 64ths, the top odd and smaller than the bottom) gets the doubt `Fraction`. Three letters of a word look the same from the side (`TIT` of `TITLE`): the letter that follows on the same two lines tells them apart. Where a line of the drawing runs through the place, one of the digits has to be seen as a digit without that rule: what is left of a hole and its centre lines has the form too.
-6. `read.rs`, `turn.rs`, `alone.rs`, `claim.rs`: a row that does not read is tried from its other end; what stands alone is judged by the whole page; `joined.rs`: a sign that is wider than its like can be two, and two texts can be one number; each doubt is put into the claim.
+6. `read.rs`, `turn.rs`, `alone.rs`, `claim.rs`: a row that does not read is tried from its other end, and one sign alone stays as it reads upright, with the other reading beside it; what stands alone is judged by the whole page; `joined.rs`: a sign that is wider than its like can be two, and two texts can be one number; each doubt is put into the claim.
 
 ### A small mark at a fraction
 
@@ -91,7 +91,7 @@ The signs of `tests/signs` as they were on 2026-12-29 (1,581 cases with our two 
 
 The examples alone are nearly never sure. The network alone is right most often and wrong in silence three times. Both together lose 11 right answers and no wrong one is left. The zones stay in the code for this trial only (`--way zones`).
 
-**Today `tests/signs` has more signs: 1,916 cases, 724 right, 1,103 unsure, 89 none, 0 WRONG.** Right by door (font / by hand): letters 87 of 216 / 275 of 610; words 3 of 18 / 24 of 52; symbol 0 of 20 / 12 of 77; strokes 14 of 81 / 18 of 97; beside 32 of 111 / 30 of 132; filled 9 of 37; our door letters-strokes 9 of 21 / 171 of 341; letters-filled 40 of 103.
+**Today `tests/signs` has more signs: 1,916 cases, 702 right, 1,128 unsure, 86 none, 0 WRONG.** Since [#486](https://github.com/mkinney/pdf2sc/issues/486) a letter alone that can be the large or the small one, and a D alone, are not sure: that took "sure" from 22. Right by door before that (font / by hand): letters 87 of 216 / 275 of 610; words 3 of 18 / 24 of 52; symbol 0 of 20 / 12 of 77; strokes 14 of 81 / 18 of 97; beside 32 of 111 / 30 of 132; filled 9 of 37; our door letters-strokes 9 of 21 / 171 of 341; letters-filled 40 of 103.
 
 What main does on the six doors that it has (1,451 cases, `known.json` of `tests/signs`): 737 right, 472 unsure, 141 none, **101 WRONG**. This slice has 504 right there and 0 WRONG: fewer right, and none wrong in silence. The doors `symbol` and `strokes` ask main only whether a sign is one of the 14 characteristics; here a sign that is none of them is judged as a sign.
 
@@ -104,11 +104,12 @@ One of the new signs showed a fault: `OZ` by hand was read as a sure `0Z`, at tw
 | | right | right, marked | asked | wrong, marked | WRONG without a mark | texts |
 |---|---|---|---|---|---|---|
 | main today (screenshots not measured) | 4,910 | 0 | 2,170 | 0 | **1,063** | 8,143 |
-| **this slice** | 3,789 read + 3,014 named = **6,803** | 1,035 | 1,498 | 165 | **1** | 9,502 |
+| this slice before the rules for a stroke and a letter alone | 3,789 read + 3,014 named = **6,803** | 1,035 | 1,498 | 165 | **1** | 9,502 |
+| **this slice**, with these rules (#486, #487, #488) | 3,762 read + 3,014 named = **6,776** | 1,071 | 1,491 | 163 | **1** | 9,502 |
 
 The row of main counts only a mark at the text itself. For 929 of its 1,063 it hands on nothing, most of them letters that are drawn as lines; whether the importer says so for the whole sheet is not in this count. Main reads the style `hand` from the names in the file (1,348 right); here its letters are read by their shape.
 
-By style (right / right, marked / asked / wrong, marked / WRONG): hand, by hand 835 / 254 / 224 / 34 / 1; lines, by hand 225 / 80 / 145 / 26 / 0 and 186 named; lines, plain 392 / 62 / 2 / 5 / 0 and 214 named; no-table, by hand 334 / 66 / 44 / 10 / 0; no-table, plain 762 / 124 / 7 / 12 / 0; scan, by hand 136 / 51 / 177 / 8 / 0; scan, plain 464 / 157 / 343 / 23 / 0; screenshot, by hand 128 / 52 / 174 / 18 / 0; screenshot, plain 396 / 180 / 382 / 29 / 0; strokes 60 / 5 / 0 / 0 / 0 and 1,314 named; tidy 57 / 4 / 0 / 0 / 0 and 1,300 named.
+By style (right / right, marked / asked / wrong, marked / WRONG): hand, by hand 828 / 266 / 220 / 33 / 1; lines, by hand 223 / 82 / 145 / 26 / 0 and 186 named; lines, plain 391 / 63 / 2 / 5 / 0 and 214 named; no-table, by hand 334 / 66 / 44 / 10 / 0; no-table, plain 758 / 128 / 7 / 12 / 0; scan, by hand 135 / 52 / 177 / 8 / 0; scan, plain 458 / 164 / 342 / 23 / 0; screenshot, by hand 127 / 53 / 174 / 18 / 0; screenshot, plain 391 / 188 / 380 / 28 / 0; strokes 60 / 5 / 0 / 0 / 0 and 1,314 named; tidy 57 / 4 / 0 / 0 / 0 and 1,300 named.
 
 **The one that is left, and is not solved:** `STEPPED PIN` by hand, where I and N touch and are read as one sure N. It is 1.13 times as wide as an N of that hand, and hands vary by as much: a bound of 1.12 takes "sure" from 176 right texts and still does not find it. It needs signs that touch in the teaching; the teaching that has them was tried and not taken (above). It stands by name in [known.txt](tests/known.txt).
 
@@ -118,13 +119,13 @@ How the rounds of the work compare was counted on the 36 sheets for each style t
 
 ### Lettering by hand, counted apart
 
-Texts of the sheets whose letters are by hand (3,208; the 186 of them that the PDF names are left out of "right"): **1,658** right, 1 wrong without a mark (above). In the doors, signs by a hand: 530 right, 712 unsure, 67 none, 0 wrong of 1,309. The second round did not make lettering by hand better: what it built for it is in the teaching that was not taken. Fractions with a slanted or level bar and degree signs are not in the made-up sheets, so nothing is measured for them.
+Texts of the sheets whose letters are by hand (3,208; the 186 of them that the PDF names are left out of "right"): **1,647** right, 1 wrong without a mark (above). In the doors, signs by a hand: 511 right, 732 unsure, 66 none, 0 wrong of 1,309. The second round did not make lettering by hand better: what it built for it is in the teaching that was not taken. Fractions with a slanted or level bar and degree signs are not in the made-up sheets, so nothing is measured for them.
 
-**Real lettering by hand** is measured since [#477](https://github.com/mkinney/pdf2sc/issues/477), on 2,511 signs and 1,484 pairs, fractions, words, rows, numbers and sizes cut out of the public plates of 16 books, six of them for the test only. Of the signs 463 are right, 959 right with a mark, 639 wrong with a mark, **64 WRONG without a mark**, and for 386 nothing is read. Of 285 whole sizes 114 are right; 22 were before a fraction with a level bar was put together (#491). [tests/hand/README.md](tests/hand/README.md) has the tables, and what they do not say.
+**Real lettering by hand** is measured since [#477](https://github.com/mkinney/pdf2sc/issues/477), on 2,511 signs and 1,484 pairs, fractions, words, rows, numbers and sizes cut out of the public plates of 16 books, six of them for the test only. Of the signs 479 are right, 1,347 right with a mark, 328 wrong with a mark, **10 WRONG without a mark**, and for 347 nothing is read. Of 285 whole sizes 134 are right (41 before a fraction with a level bar was put together, #491), and of 243 words 69. [tests/hand/README.md](tests/hand/README.md) has the tables, and what they do not say.
 
 ### Our own values in the patterns of real sheets
 
-Since [#529](https://github.com/mkinney/pdf2sc/issues/529) 374 patterns of real sheets are filled with values of our own and drawn in 27 fonts, in each size and quality, with what sheets do to a number, and turned. Of 1,461 values with one trouble each 668 are right, 296 right with a mark, 73 right in pieces, 373 wrong with a mark, **28 WRONG without a mark** at the part that is wrong, and for 23 nothing is read. [tests/own/README.md](tests/own/README.md) has what they show. They are tests: teaching takes other seeds.
+Since [#529](https://github.com/mkinney/pdf2sc/issues/529) 374 patterns of real sheets are filled with values of our own and drawn in 27 fonts, in each size and quality, with what sheets do to a number, and turned. Of 1,461 values with one trouble each 668 are right, 299 right with a mark, 73 right in pieces, 373 wrong with a mark, **28 WRONG without a mark** at the part that is wrong, and for 20 nothing is read. [tests/own/README.md](tests/own/README.md) has what they show. They are tests: teaching takes other seeds.
 
 ### The signs of a size, one by one
 
@@ -133,7 +134,7 @@ A number is worth more than a word. For each text that is a size, the judge coun
 | sign | plain: right | right, marked | marked | WRONG | all | by hand: right | right, marked | marked | WRONG | all |
 |---|---|---|---|---|---|---|---|---|---|---|
 | digits | 3,133 | 1,244 | 122 | 0 | 4,499 | 2,519 | 1,093 | 184 | 0 | 3,796 |
-| points | 398 | 124 | 21 | 0 | 543 | 281 | 153 | 26 | 0 | 460 |
+| points | 398 | 125 | 20 | 0 | 543 | 281 | 153 | 26 | 0 | 460 |
 | diameter signs | 252 | 58 | 3 | 0 | 313 | 90 | 116 | 5 | 0 | 211 |
 | plus-minus signs | 63 | 5 | 2 | 0 | 70 | 41 | 4 | 5 | 0 | 50 |
 | fraction bars, degree signs | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -148,6 +149,9 @@ O and 0, I or l and 1 are the same ink in many hands; S and 5, B and 8, Z and 2,
 - **a ring before a point behind another letter** (`NO.10`, `D0.10`): an O only where the word and the shape say so, else not sure (`decimal.rs`);
 - **S, B, Z, G among digits, and 5, 8, 2, 6 among letters:** not sure, with the other one as a candidate. The class of a thread (`2B`) and the number of a drawing (`B1299`) vouch for the letter (`alike.rs`);
 - **two equal signs with a dash between them** (`8-8`, `1-1`): the name of a section as likely as a number, not sure;
+- **one stroke that the shape alone takes for a slash, a tick or a dash:** as high as a capital and within 10 degrees of the slant of its row it is a 1 or an I, and its neighbours say which; `1"` and `1R.` are sizes. Between two digits a slash stays (`1/2`), and so does one that leans more than its row (`N/A`). It is never sure. Alone it is a 1 with I and the slash beside it, only where the one who asks knows the height of a capital (`stroke.rs`);
+- **D, O and 0:** a D between digits is a 0, a ring in a word of drawings (`DIA`, `DRILL`) a D, both with a mark. Alone each has the other reading and a mark (`alike.rs`);
+- **S and s, C and c, V, W, X, Z, U alone:** the height says which, where that of a capital is known; else, and for P, K and Y always, not sure (`settle.rs`);
 - **a 1 closer than a tenth of a capital to a 3:** it can be the B of a stencil, not sure (`claim.rs`).
 
 `tests/alike.py` draws 79 such words in each open font, each face of single strokes and four times by a hand:
@@ -156,6 +160,7 @@ O and 0, I or l and 1 are the same ink in many hands; S and 5, B and 8, Z and 2,
 |---|---|---|---|---|
 | before these rules | 691 | 373 | 533 | **131** |
 | with them | 654 | 743 | 331 | **0** |
+| with the rule for one stroke (`stroke.rs`) | 652 | 780 | 296 | **0** |
 
 ### Fonts that the teaching never saw
 
@@ -163,11 +168,11 @@ The doors (1,916 signs), by where the letters are from:
 
 | letters | right | unsure | none | WRONG | all |
 |---|---|---|---|---|---|
-| a font that the teaching never saw (9 fonts) | 71 | 121 | 14 | 0 | 206 |
+| a font that the teaching never saw (9 fonts) | 69 | 125 | 12 | 0 | 206 |
 | a font that the teaching has (4 fonts) | 51 | 89 | 7 | 0 | 147 |
-| a hand | 530 | 712 | 67 | 0 | 1,309 |
-| our own strokes | 72 | 181 | 1 | 0 | 254 |
-| all | 724 | 1,103 | 89 | 0 | 1,916 |
+| a hand | 511 | 732 | 66 | 0 | 1,309 |
+| our own strokes | 71 | 182 | 1 | 0 | 254 |
+| all | 702 | 1,128 | 86 | 0 | 1,916 |
 
 A font that was never seen is read as often as one that was taught (34 % and 35 %), and never wrong in silence.
 
@@ -177,7 +182,7 @@ In a picture, ink that is much longer than a letter is high goes through three s
 
 ## Input that is damaged on purpose
 
-`tests/damage.py` damages one label text of each sheet: a letter of another size, a stroke missing, a line through the text; in pictures a blot, a line, or half a letter erased. Of the 960 damaged texts (703 of them named, where the damage does not reach the letters) 54 are right, 83 right with a mark, 73 asked, 43 wrong with a mark and **4 WRONG without a mark**. On the sheets of 2026-12-29 (860 texts) the first round had 49, the second 10.
+`tests/damage.py` damages one label text of each sheet: a letter of another size, a stroke missing, a line through the text; in pictures a blot, a line, or half a letter erased. Of the 960 damaged texts (703 of them named, where the damage does not reach the letters) 54 are right, 84 right with a mark, 71 asked, 44 wrong with a mark and **4 WRONG without a mark**. On the sheets of 2026-12-29 (860 texts) the first round had 49, the second 10.
 
 **What is left of a sign** that was erased by half is handed on as `�` now, from a quarter of the usual height on, where no line of the drawing touches it and it is no dash (`alone.rs`). That gave 6 texts their mark and took none from a right one. Its price: 410 more scraps of the 273 whole sheets are handed on with a mark where no text stands, 353 of them on the 78 sheets that are pictures, four or five on each. The tables above do not count them.
 
@@ -297,7 +302,7 @@ What the tool cannot do: two rows that nearly touch are taken for one; a single 
 
 ## One value, one test
 
-Each value of a drawing is cut out whole (a size with its limits, a sign with its number, a frame with its cells) and read alone: `tests/test_values.py` ([#525](https://github.com/mkinney/pdf2sc/issues/525)). Of 352 values of our own and of DraftForge 186 are right, 45 of them with a mark, and 39 are wrong without one. Of 50,360 on private sheets 35,096 are right, 8,473 of them with a mark, 1,226 are wrong without one, and of 607 nobody can tell whether they are one number or two. [VALUES.md](tests/VALUES.md) has the tables by way and by kind, how sure the counts are, and the causes.
+Each value of a drawing is cut out whole (a size with its limits, a sign with its number, a frame with its cells) and read alone: `tests/test_values.py` ([#525](https://github.com/mkinney/pdf2sc/issues/525)). Of 352 values of our own and of DraftForge 187 are right, 46 of them with a mark, and 39 are wrong without one. Of 50,360 on private sheets 35,096 are right, 8,473 of them with a mark, 1,226 are wrong without one, and of 607 nobody can tell whether they are one number or two. [VALUES.md](tests/VALUES.md) has the tables by way and by kind, how sure the counts are, and the causes.
 
 ## What it cannot do
 

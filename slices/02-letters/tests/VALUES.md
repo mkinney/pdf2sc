@@ -54,10 +54,10 @@ A gap at a decimal point is no such doubt: `1.` with room behind it and then `6`
 | number in a ring | 0 | 0 | 12 | 0 | 0 | 0 |
 | weld | 0 | 0 | 12 | 0 | 0 | 0 |
 | note in Chinese | 0 | 0 | 12 | 0 | 0 | 0 |
-| two letters of a section | 10 | 1 | 1 | 0 | 0 | 0 |
+| two letters of a section | 10 | 2 | 0 | 0 | 0 | 0 |
 | a wide gap behind the point | 1 | 0 | 4 | 7 | 0 | 0 |
 | sizes of DraftForge | 45 | 5 | 0 | 0 | 0 | 0 |
-| all | 141 | 45 | 127 | 39 | 0 | 0 |
+| all | 141 | 46 | 126 | 39 | 0 | 0 |
 
 ## Private drawings, counts only
 

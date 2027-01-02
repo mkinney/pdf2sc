@@ -60,6 +60,7 @@ pub mod harmless;
 pub mod hatched;
 mod heads;
 pub mod heaps;
+pub mod hole_edges;
 mod hole_ends;
 pub mod in_line;
 mod in_pieces;

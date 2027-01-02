@@ -12,6 +12,7 @@ use super::drill_points::drill_points;
 use super::ends::no_open_side;
 use super::explain::{Floor, explained, hidden_too, on_floor, shown};
 use super::floors::{depth_of, fits, taken_through};
+use super::hole_edges::Paper;
 use super::look_thread::threaded;
 use super::lost::no_shared_middle;
 use super::num::Num;
@@ -54,6 +55,7 @@ pub fn prism<'a>(
     hatched: Option<usize>,
     chamfers: &Chamfers,
     thick: Option<&'a Given>,
+    paper: Paper,
 ) -> Res<(Draft, Option<Section>)> {
     let front = roles(views, first)?;
     let (divided, views) = (undivided(views, groups), &*views);
@@ -67,7 +69,7 @@ pub fn prism<'a>(
         loops,
         follows,
         bent,
-    } = ready(views, sizes, side, chamfers)?;
+    } = ready(views, sizes, side, chamfers, paper)?;
     no_shared_middle(&solver, side)?;
     // Two posts seen from two sides look like four: only a view of the third direction says which places
     // belong together.

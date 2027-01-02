@@ -78,6 +78,9 @@ pub struct View {
     pub bitten: bool,
     /// The hidden lines of such bites were taken out of it: it is no view that was drawn without any.
     pub had_hidden: bool,
+    /// The rounds that were taken out of it before its places are looked for, such as the mouth of a chamfer (mouths.rs). A length can
+    /// still be about one of them.
+    pub taken_out: Vec<Arc>,
 }
 
 pub fn near(a: f64, b: f64, by: f64) -> bool {
@@ -220,6 +223,7 @@ impl View {
             role: Role::Front,
             bitten: false,
             had_hidden: false,
+            taken_out: Vec::new(),
         }
     }
 

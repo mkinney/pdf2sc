@@ -62,6 +62,7 @@ plugin/importer/src/sha256.rs	12
 plugin/importer/src/sheet.rs	road
 plugin/importer/src/shot.rs	11
 plugin/importer/src/sizes.rs	road
+plugin/importer/src/small_hole.rs	10b
 plugin/importer/src/solid.rs	11
 plugin/importer/src/some_views.rs	road
 plugin/importer/src/stands.rs	12
@@ -133,6 +134,7 @@ plugin/src/build/harmless.rs	10
 plugin/src/build/hatched.rs	5
 plugin/src/build/heads.rs	5
 plugin/src/build/heaps.rs	5
+plugin/src/build/hole_edges.rs	7
 plugin/src/build/hole_ends.rs	11
 plugin/src/build/in_line.rs	5
 plugin/src/build/in_pieces.rs	5
@@ -188,6 +190,7 @@ plugin/src/build/own.rs	10
 plugin/src/build/page.rs	5
 plugin/src/build/pictures.rs	5
 plugin/src/build/places.rs	7
+plugin/src/build/places/axis.rs	7
 plugin/src/build/plan.rs	road
 plugin/src/build/plan_told.rs	road
 plugin/src/build/plate_side.rs	9
@@ -620,6 +623,7 @@ slices/02-letters/src/settle.rs	2
 slices/02-letters/src/sheet.rs	2
 slices/02-letters/src/signs.rs	2
 slices/02-letters/src/stacked.rs	2
+slices/02-letters/src/stroke.rs	2
 slices/02-letters/src/stubs.rs	2
 slices/02-letters/src/through.rs	2
 slices/02-letters/src/turn.rs	2

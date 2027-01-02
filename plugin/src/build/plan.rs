@@ -17,6 +17,7 @@ use super::flat_plan::flat_plan;
 use super::follows::{COUNT, EITHER, MIDDLE, WHICH};
 use super::given::{Sizes, Turn, sizes_of};
 use super::hatched::HATCH;
+use super::hole_edges::Paper;
 use super::lack::with_lack;
 use super::levels::levels;
 use super::look_hidden::{ASSUMED, bare};
@@ -218,12 +219,13 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
             let thick = all.thick.as_ref();
             let on_page = (views.as_mut_slice(), groups);
             let known = (sizes.as_slice(), side_found.holes.as_slice(), &all.angles);
+            let paper = Paper::of(d);
             let made = match file.levels {
                 Some(nth) => {
-                    let made = levels(nth, on_page.0, known, first, hatched, &edges);
+                    let made = levels(nth, on_page.0, known, first, hatched, &edges, paper);
                     made.map(|draft| (draft, None))
                 }
-                None => prism(on_page, known, first, hatched, &edges, thick),
+                None => prism(on_page, known, first, hatched, &edges, thick, paper),
             };
             let made = made.map_err(|why| with_lack(hint(why), file, turn, &views, &all, None))?;
             restored(&mut views, &drawn, &edges.rims);

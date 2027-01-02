@@ -184,6 +184,7 @@ fn round_of(points: &[Point], off: f64) -> Option<Arc> {
         from: at(first),
         sweep: turn.abs().min(TAU),
         off: farthest,
+        flat: None,
     })
 }
 

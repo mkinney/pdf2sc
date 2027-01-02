@@ -32,6 +32,11 @@ impl Page {
         for (arc, pen) in &mut self.arcs {
             on(&mut arc.centre);
             arc.radius *= by;
+            if let Some(flat) = &mut arc.flat {
+                flat.ring.iter_mut().for_each(on);
+                flat.long *= by;
+                flat.short *= by;
+            }
             pen.width *= by;
         }
         let letters = self.shapes.all.iter_mut().flat_map(|s| &mut s.rings);

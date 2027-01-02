@@ -169,6 +169,7 @@ fn a_round_as_small_as_a_letter_goes_when_it_is_no_hole() {
         from: 0.0,
         sweep: TAU,
         off: 0.0,
+        flat: None,
     };
     page.arcs = vec![
         (round([200.0, 150.0]), pen(EDGE)),

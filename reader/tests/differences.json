@@ -2,6 +2,7 @@
   "reasons": {
     "circle": "The page gives the place at this circle to the size above first and takes it back later, and from then on it asks about the circle. The library looks at the arrow itself, which stands at this circle. The size has another doubt in both.",
     "thin": "The library's reader takes a very thin filled shape for a line, and the page's reader does not. Slivers of filled triangles of this drawing look like short lines with two arrows then. The library only tells more: no size is changed.",
+    "flat": "A hole that the file draws up to 4 % flatter than it is wide. The page finds short lines and no circle there, and no line for the size at it. The library takes it for the circle that it is meant to be, and marks it when the number does not fit both ways (#598).",
     "crowd": "This size stands among the lines of a crowded view, which look like a table. The page keeps it without a line. The library gives it a line that no other size took and that fits the scale, and says as before that it stands as in a table, so it is not sure.",
     "round": "This number has no diameter sign. It stands between two extension lines that begin at a round just as wide. The library keeps the length and asks whether it is the diameter of that round (#301). The page does not ask. No size is changed.",
     "mixed": "A plate in inches with one size in mm. The page asks for the unit of the sheet. The library sees that all lines fit in inches at the scale of the size that names its unit, takes inches and converts that size (#301).",
@@ -71,6 +72,11 @@
       {"size":"length 0.4 at 494,381","what":"fits true, not null","why":"small"},
       {"size":"length 0.4 at 494,381","what":"another line","why":"small"},
       {"size":"a line without a number at 404,381","what":"only the library has it","why":"small"}
+    ],
+    "draftforge/link-2600073-d0.pdf": [
+      {"size":"diameter Ø11.0 at 266,293","what":"fits true, not null","why":"flat"},
+      {"size":"diameter Ø11.0 at 266,293","what":"a line, the page has none","why":"flat"},
+      {"size":"diameter Ø11.0 at 266,293","what":"does not say NotJoined","why":"flat"}
     ],
     "bars/sheets/triangle-0.4mm-1to2-lean.pdf": [
       {"size":"the sheet","what":"scale agree, not words","why":"small"},

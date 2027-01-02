@@ -2,7 +2,7 @@
 //! Provenance: original code; plane geometry.
 
 use super::draw::{By, Oval, P, Path, Pen, Rand, SHEET};
-use super::none::{SEEN, cloud, letter, oval, polygon, soft_box, spiral};
+use super::none::{SEEN, cloud, flats, letter, oval, polygon, soft_box, spiral};
 use std::f64::consts::{PI, TAU};
 
 /// A true round; one that is whole goes on for a full turn.
@@ -254,7 +254,7 @@ fn keyhole(r: &mut Rand) -> Made {
 }
 
 /// Whole circles and parts of one first, then what is none.
-pub const KINDS: [(&str, Maker); 36] = [
+pub const KINDS: [(&str, Maker); 37] = [
     ("circle, 4 curves", curves::<4>),
     ("circle, 8 curves", curves::<8>),
     ("circle, 2 curves", curves::<2>),
@@ -328,4 +328,5 @@ pub const KINDS: [(&str, Maker); 36] = [
     }),
     ("none: spiral", spiral),
     ("none: cloud", cloud),
+    ("none: round with flats", flats),
 ];

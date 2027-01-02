@@ -21,6 +21,10 @@ const FLAT: f64 = 0.06;
 /// polygon on a drawing has so many sides.
 const MANY: usize = 20;
 const STEP: f64 = 0.28;
+/// And so many of them, about equally long, follow each other without an arc between them: fewer are flats on a round (#655).
+const ROW: usize = 5;
+/// Radians: what turns by less goes straight on, as the two halves of a side do.
+const STRAIGHT: f64 = 0.005;
 /// A longer stroke is a side, unless one that is as long goes on from it by such a step.
 const LONG: f64 = 8.0;
 /// Points: the ends of very short strokes are told apart as far as this.
@@ -72,6 +76,13 @@ impl Piece {
             (None, Some(arc)) => self.long() <= STEP * arc.radius,
         };
         steps && self.turn(side, next, into) <= STEP
+    }
+
+    /// Whether another stroke goes on from this one as the next step of a large round, and not as the other half of a side.
+    fn steps_on(&self, side: usize, next: &Piece, into: usize) -> bool {
+        next.arc.is_none()
+            && self.goes_on(side, next, into)
+            && self.turn(side, next, into) >= STRAIGHT
     }
 
     /// Places on it from one end to the other, without the first.
@@ -142,14 +153,40 @@ pub(super) fn fit(points: &[P]) -> Option<(P, f64)> {
     Some(([m[0] + a, m[1] + b], radius))
 }
 
-/// The one arc that these places in their order and these strokes stand for.
-fn round(points: &[P], strokes: &[f64]) -> Option<Arc> {
+/// A stroke that is longer than this is much longer than one of that length.
+fn much(long: f64) -> f64 {
+    1.5 * long + 0.2
+}
+
+/// Which pieces of a chain are strokes in a row of steps. `long`: how long each stroke is, nothing for an arc. `closed`: the last piece
+/// goes on into the first one.
+fn in_row(long: &[Option<f64>], closed: bool) -> Vec<bool> {
+    let n = long.len();
+    let alike = |a: f64, k: usize| long[k].is_some_and(|b| a.max(b) <= much(a.min(b)));
+    let row = |i: usize| {
+        let Some(mine) = long[i] else {
+            return false;
+        };
+        let on = (1..ROW.min(n)).map(|d| (i + d < n || closed).then_some((i + d) % n));
+        let back = (1..ROW.min(n)).map(|d| (i >= d || closed).then_some((i + n - d) % n));
+        let on = on.map_while(|k| k.filter(|k| alike(mine, *k))).count();
+        let back = back.map_while(|k| k.filter(|k| alike(mine, *k))).count();
+        // Of a short closed chain both ways can meet the same strokes.
+        (1 + on + back).min(n) >= ROW
+    };
+    (0..n).map(row).collect()
+}
+
+/// The one arc that these places in their order stand for. `strokes`: how long each is, and whether it is in a row of steps.
+fn round(points: &[P], strokes: &[(f64, bool)]) -> Option<Arc> {
     let (centre, radius) = fit(points)?;
     let off = OFF.min(GRID.max(SHARE * radius));
     let near = |p: &P| (dist(*p, centre) - radius).abs() <= off;
     // An arc among them counts for the steps that it stands for.
     let steps = points.len() > MANY;
-    let flat = |long: &f64| steps && *long <= STEP * radius || long * long / (8.0 * radius) <= FLAT;
+    let flat = |(long, in_row): &(f64, bool)| {
+        steps && *in_row && *long <= STEP * radius || long * long / (8.0 * radius) <= FLAT
+    };
     if !points.iter().all(near) || !strokes.iter().all(flat) {
         return None;
     }
@@ -170,7 +207,7 @@ fn round(points: &[P], strokes: &[f64]) -> Option<Arc> {
     }
     // Steps as short as the file rounds its places show a round only when it bends by more than they are off.
     let bend = radius * (1.0 - (turn.abs().min(TAU) / 2.0).cos());
-    if strokes.iter().any(|long| *long < MEET) && bend < 2.0 * GRID {
+    if strokes.iter().any(|(long, _)| *long < MEET) && bend < 2.0 * GRID {
         return None;
     }
     let (first, last) = (points.first()?, points.last()?);
@@ -232,7 +269,7 @@ impl Net {
             let mut others = self
                 .others(k, side)
                 .map(|(m, into)| (&self.pieces[m], into));
-            others.any(|(m, into)| m.arc.is_none() && self.pieces[k].goes_on(side, m, into))
+            others.any(|(m, into)| self.pieces[k].steps_on(side, m, into))
         };
         self.pieces[k].arc.is_none() && self.pieces[k].long() > LONG && !goes_on(0) && !goes_on(1)
     }
@@ -304,24 +341,36 @@ pub fn whole_rounds(group: &mut Group) {
             .map(Piece::long)
             .collect();
         long.sort_by(f64::total_cmp);
-        // Much longer than the others: a side between two rounds.
-        let most = long.get(long.len() / 2).map_or(0.0, |m| 1.5 * m + 0.2);
-        let side = |k: usize| pieces[k].arc.is_none() && pieces[k].long() > most;
+        let most = long.get(long.len() / 2).map_or(0.0, |m| much(*m));
+        let lengths: Vec<Option<f64>> = all
+            .iter()
+            .map(|(k, _)| pieces[*k].arc.is_none().then(|| pieces[*k].long()))
+            .collect();
+        let end = |at: Option<&(usize, bool)>, side: bool| {
+            at.map(|(k, back)| net.nodes[*k][usize::from(*back != side)])
+        };
+        let in_row = in_row(&lengths, end(all.first(), false) == end(all.last(), true));
+        let all: Vec<((usize, bool), bool)> = all.into_iter().zip(in_row).collect();
+        // Much longer than the others, or long and no step of a row: a side between two rounds.
+        let side = |((k, _), in_row): &((usize, bool), bool)| {
+            let long = pieces[*k].long();
+            pieces[*k].arc.is_none() && (long > most || long > LONG && !in_row)
+        };
         for run in all
-            .split(|(k, _)| side(*k))
-            .filter(|run| run.iter().map(weight).sum::<usize>() >= LEAST)
+            .split(side)
+            .filter(|run| run.iter().map(|(p, _)| weight(p)).sum::<usize>() >= LEAST)
         {
-            let (first, back) = run[0];
+            let (first, back) = run[0].0;
             let mut points = vec![pieces[first].ends[usize::from(back)]];
-            points.extend(run.iter().flat_map(|(k, back)| pieces[*k].way(*back)));
-            let strokes = run.iter().map(|(k, _)| &pieces[*k]);
-            let strokes: Vec<f64> = strokes
-                .filter(|p| p.arc.is_none())
-                .map(Piece::long)
+            points.extend(run.iter().flat_map(|((k, back), _)| pieces[*k].way(*back)));
+            let strokes = run.iter().map(|((k, _), in_row)| (&pieces[*k], *in_row));
+            let strokes: Vec<(f64, bool)> = strokes
+                .filter(|(p, _)| p.arc.is_none())
+                .map(|(p, in_row)| (p.long(), in_row))
                 .collect();
             if let Some(arc) = round(&points, &strokes) {
                 arcs.push(arc);
-                run.iter().for_each(|(k, _)| gone[*k] = true);
+                run.iter().for_each(|((k, _), _)| gone[*k] = true);
             }
         }
     }

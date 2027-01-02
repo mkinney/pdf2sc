@@ -1,4 +1,4 @@
-//! The shapes of the barrage that are no circle: ovals, polygons, boxes with round corners, letters, spirals and clouds.
+//! The shapes of the barrage that are no circle: ovals, polygons, boxes with round corners, letters, spirals, clouds and rounds with flats.
 //! Provenance: original code; plane geometry.
 
 use super::draw::{By, Oval, P, Path, Rand};
@@ -90,5 +90,33 @@ pub fn cloud(r: &mut Rand) -> Made {
         Path::round(&bump, t - PI + open, TAU - 2.0 * open, by)
     };
     let parts: Vec<Path> = (0..n).map(part).collect();
+    outline(r, &parts, true, vec![])
+}
+
+/// A round with one flat or two: side by side, opposite each other, or anywhere. Its corners all lie on the circle.
+pub fn flats(r: &mut Rand) -> Made {
+    let deep = SEEN + 2.0 * r.grid() + r.from(0.0, 1.0);
+    let radius = r.radius(10.0 * deep, 400.0);
+    let (o, start) = (round(r, radius), r.angle());
+    let flat = 2.0 * (1.0 - deep / radius).acos();
+    let rest = TAU - 2.0 * flat;
+    let first = rest * [0.0, 0.5, r.from(0.1, 0.9)][r.whole(0, 2)];
+    let sweeps = match r.coin() {
+        true => vec![flat, TAU - flat],
+        false => vec![flat, first, flat, rest - first],
+    };
+    let (mut parts, mut at) = (Vec::new(), start);
+    for (i, sweep) in sweeps.into_iter().enumerate().filter(|(_, s)| *s > 0.0) {
+        let by = match i % 2 {
+            0 => By::Strokes(1),
+            // A flat that is as long as the strokes beside it is a step like them: nobody can tell.
+            _ => match either(r, radius, sweep) {
+                By::Strokes(n) => By::Strokes(n.max((2.0 * sweep / flat).ceil() as usize)),
+                by => by,
+            },
+        };
+        parts.push(Path::round(&o, at, sweep, by));
+        at += sweep;
+    }
     outline(r, &parts, true, vec![])
 }

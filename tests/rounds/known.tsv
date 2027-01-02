@@ -8,7 +8,7 @@ circle, 24 to 360 strokes	26	94	0
 circle, 24 to 360 single strokes	0	143	0
 circle, 13 to 23 strokes	3	232	0
 small circle, 7 to 12 strokes	1	235	0
-circle, strokes and curves	64	101	0
+circle, strokes and curves	64	104	0
 circle, single strokes and curves	51	95	0
 circle, its ends miss each other	27	343	0
 circle, drawn twice	8	92	0
@@ -29,3 +29,4 @@ none: oval, 1 to 4 % flat	0	0	22
 none: oval, 5 to 30 % flat	0	0	1
 none: 7 to 12 sides	0	0	88
 none: square with round corners	0	0	3
+none: round with flats	0	0	8

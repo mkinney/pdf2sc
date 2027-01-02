@@ -189,3 +189,84 @@ fn a_circle_goes_on_where_other_lines_end_at_it() {
         assert_eq!(got.lines, others);
     }
 }
+
+/// An arc between two angles in degrees, around the same middle as the strokes.
+fn arc(r: f64, from: f64, to: f64) -> Arc {
+    Arc {
+        centre: [300.0, 200.0],
+        radius: r,
+        from: from.to_radians(),
+        sweep: (to - from).to_radians(),
+        id: 0,
+        other: None,
+    }
+}
+
+/// A round of arcs with flats of this depth that begin at these angles in radians, or at the end of the one before.
+fn with_flats(r: f64, deep: f64, at: &[Option<f64>]) -> Group {
+    let flat = 2.0 * (1.0 - deep / r).acos().to_degrees();
+    let (mut lines, mut arcs, mut end) = (Vec::new(), Vec::new(), 0.0);
+    // Each arc comes in two pieces, so that one flat has enough of them around it too.
+    let mut go_to = |from: f64, to: f64| {
+        if to > from {
+            let half = (from + to) / 2.0;
+            arcs.extend([arc(r, from, half), arc(r, half, to)]);
+        }
+    };
+    for from in at {
+        let from = from.map_or(end, f64::to_degrees);
+        go_to(end, from);
+        lines.extend(strokes(r, from, from + flat, 1, 0.0));
+        end = from + flat;
+    }
+    go_to(end, 360.0);
+    put(lines, arcs)
+}
+
+/// One flat, two that lie opposite, and two side by side: each of them can be seen, or none.
+#[test]
+fn one_flat_or_two_between_arcs_stay_flats() {
+    for r in [12.0, 30.0, 40.0, 120.0, 400.0] {
+        for at in [&[Some(0.0)][..], &[Some(0.0), Some(PI)], &[Some(0.0), None]] {
+            for deep in [FLAT + 0.005, 0.1, 0.2, 0.27] {
+                let got = with_flats(r, deep, at);
+                assert_eq!(got.lines.len(), at.len(), "{r} {deep} {at:?}");
+                assert!(!got.arcs.iter().any(Arc::whole), "{r} {deep} {at:?}");
+            }
+            // A longer one is a side in any case.
+            let deep = FLAT - 0.005;
+            if 8.0 * r * deep < LONG * LONG {
+                let got = with_flats(r, deep, at);
+                assert!(got.lines.is_empty() && got.arcs.len() == 1, "{r} {at:?}");
+                assert!(got.arcs[0].whole(), "{r} {at:?}");
+            }
+        }
+    }
+}
+
+/// Each of these strokes leaves the round by more than a flat may.
+#[test]
+fn a_row_of_steps_between_arcs_is_round() {
+    for r in [30.0, 120.0, 400.0] {
+        let lines = strokes(r, 0.0, 90.0, 6, 0.001);
+        let got = put(lines, vec![arc(r, 90.0, 200.0), arc(r, 200.0, 360.0)]);
+        assert!(got.lines.is_empty() && got.arcs.len() == 1, "{r}");
+        assert!(got.arcs[0].whole(), "{r}");
+    }
+}
+
+/// A mirrored sketch has its sides in two equal halves; here are four equal pieces, more than the strokes of the corner.
+#[test]
+fn a_round_corner_ends_at_sides_in_equal_pieces() {
+    for n in [5, 6, 8] {
+        let mut lines = strokes(4.0, 0.0, 90.0, n, 0.0);
+        let (a, b) = (lines[0].0, lines[lines.len() - 1].1);
+        for i in 0..4 {
+            let [from, to] = [i, i + 1].map(|k| 30.0 * f64::from(k));
+            lines.push(([a[0], a[1] - from], [a[0], a[1] - to]));
+            lines.push(([b[0] - from, b[1]], [b[0] - to, b[1]]));
+        }
+        let got = put(lines, Vec::new());
+        assert_eq!((got.lines.len(), got.arcs.len()), (8, 1), "{n}");
+    }
+}

@@ -1,6 +1,6 @@
 # The barrage of rounds
 
-Does pdf2sc find the circles and arcs of a drawing, and only these? 21,600 made-up shapes of 36 kinds go as small PDFs through the reader and through what the builder starts from. Each shape is made from its truth, so the right answer is known. No drawing of a person is in it, and no file is kept.
+Does pdf2sc find the circles and arcs of a drawing, and only these? 22,200 made-up shapes of 37 kinds go as small PDFs through the reader and through what the builder starts from. Each shape is made from its truth, so the right answer is known. No drawing of a person is in it, and no file is kept.
 
 ```sh
 cargo test -p pdf2sc-importer --test barrage -- --nocapture
@@ -17,7 +17,7 @@ It takes some seconds and prints a table, the worst kinds first. CI runs it with
 
 The numbers in the files have 0, 1, 2 or 3 digits behind the point. Whole points are a step of 0.35 mm on paper, so that row is hard, and rare in real files.
 
-Three limits say what is a circle and what is none, because six strokes can be both: 24 strokes or more are a circle, and fewer only when they leave it by less than 0.3 point (13 to 23) or 0.06 point (7 to 12). Ovals, polygons and boxes stand out by 0.15 point at least. A hexagon is none in any size.
+Three limits say what is a circle and what is none, because six strokes can be both: 24 strokes or more are a circle, and fewer only when they leave it by less than 0.3 point (13 to 23) or 0.06 point (7 to 12). Ovals, polygons and boxes stand out by 0.15 point at least, and the flats on a round are as deep. A hexagon is none in any size.
 
 ## The list of what fails
 

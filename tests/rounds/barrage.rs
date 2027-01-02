@@ -1,4 +1,4 @@
-//! The barrage of rounds: 21,600 made-up shapes whose truth is known, each as a small PDF, and which circles and arcs the reader and the
+//! The barrage of rounds: 22,200 made-up shapes whose truth is known, each as a small PDF, and which circles and arcs the reader and the
 //! builder see in it. What fails is counted in known.tsv, which may only get shorter. README.md says more.
 //! Provenance: original code.
 

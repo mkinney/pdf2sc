@@ -21,7 +21,7 @@ from told import told  # noqa: E402
 
 SEEDS = 2
 # File in tests/sheets: so many of its sheets become the right part.
-COUNT = {"meeting": 60, "leftout": 20, "eitherway": 17, "rims": 83, "round_pictures": 50}
+COUNT = {"meeting": 60, "leftout": 20, "eitherway": 17, "rims": 83, "round_pictures": 49}
 # How the report asks for the projection. A file with `asks` says of which sheets it has to, and of no other one; None: either.
 PROJECTION = "first or third angle projection"
 

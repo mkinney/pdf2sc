@@ -69,7 +69,7 @@ fn fine(x: f64, y: f64, long: f64, short: f64, turn: f64, many: u32) -> Vec<[f64
         [x + a * c - b * s, y + a * s + b * c].map(|v| (v * 1000.0).round() / 1000.0)
     };
     let step = |i: u32| {
-        let (a, b) = if i % 3 == 0 {
+        let (a, b) = if i.is_multiple_of(3) {
             (at(i + 1), at(i))
         } else {
             (at(i), at(i + 1))

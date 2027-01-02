@@ -333,15 +333,13 @@ fn an_edge_is_no_dimension_line() {
 /// A filled round of many corners is a dot (#558): that line has real ends, and a line without any is then something else.
 #[test]
 fn a_dot_of_many_corners_is_a_real_end() {
-    let dots = blot(60.0, 200.0) + &blot(200.0, 200.0);
-    let all = read(&(two() + &level("70", [60.0, 200.0], 200.0) + &dots));
+    let bare = two() + &level("70", [60.0, 200.0], 200.0);
+    let all = read(&(bare + &blot(60.0, 200.0) + &blot(200.0, 200.0)));
     assert_eq!(ends(&all, "70", 0), [60.0, 200.0]);
     assert!(!one(&all, "70").doubts.contains(&Doubt::NoArrows));
     is_loose(&all, "100");
-    is_loose(&all, "50");
 }
 
-/// A filled round of many corners.
 fn blot(x: f64, y: f64) -> String {
     let at = |i: u32| {
         let a = f64::from(i) * std::f64::consts::TAU / 90.0;

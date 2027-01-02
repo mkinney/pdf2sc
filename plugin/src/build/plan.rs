@@ -26,7 +26,7 @@ use super::lost::no_shared_width;
 use super::mouths::restored;
 use super::not_to_scale::by_sizes_alone;
 use super::noted_turns::strange;
-use super::off_line::held_to_its_line;
+use super::off_line::{by_whole_numbers, held_to_its_line};
 use super::open_notes::marked;
 use super::over::{hidden_in_face, passed_over, unread_marks};
 use super::page::{P, Role, bounds, views_of};
@@ -369,7 +369,7 @@ fn new_plan(file: &File, which: Which) -> Res<Plan> {
     let out = chosen.and_then(|c| another_way(file, c, which));
     let out = out.or_else(|why| without_curves(file, &turn, which).ok_or(why));
     let out = with_cross_holes(file, &turn, which, out);
-    let out = out.map(|plan| fine_sides::with(plan, lost));
+    let out = out.map(|plan| by_whole_numbers(file, fine_sides::with(plan, lost)));
     let out = out.map(|plan| crate::whole_sheet::told(file, by_sizes_alone(file, plan)));
     out.map_err(|why| Stop {
         about: on_part(&why.about, &file.drawing),

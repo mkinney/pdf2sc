@@ -2,21 +2,24 @@
 //! second check of the importer (slices/11-check/src/exact.rs) names such a number on every sheet. The web page and the panel do not
 //! run it, and the slack of `sane.rs` is wider, so for these sheets the builder itself says it. The scale that judges a length is
 //! worked out without that length (#443, #621): else a wrong number, most of all the longest, pulls the scale to itself. The part is
-//! not changed.
+//! not changed. And where whole numbers count as rounded (#641), the size that lies farthest off its line says so, on every sheet.
 //! Provenance: original code; plane geometry and least squares. The margins are those of `exact.rs`.
 
 use super::not_to_scale::{no_witness, sizes};
+use super::one_scale::{self, whole_too};
 use super::open_notes::CHECK_THESE;
 use super::page::{MARK_OFF, near};
 use super::plan::Plan;
-use super::sane::rounded;
-use super::sheet::{Length, Sheet};
+use super::sane::{by_whole, rounded};
+use super::sheet::{Length, Marked, Sheet};
+use super::true_scale::LIMIT;
 use crate::assume::is_measured;
-use crate::file::{File, Unit};
+use crate::file::{File, Kind, Unit};
 use crate::measure::tidy;
 
 /// Behind the name of the size.
 pub const OFF_ITS_LINE: &str = "does not fit its line, which is";
+pub const AS_ROUNDED_ONES: &str = "fit one scale only when whole numbers count as rounded";
 pub const NO_OTHER: &str = "has no other length beside it that says the scale";
 /// Points: what the places of a file are off by as they are written, and the slack where only one other length says the scale.
 const GRAIN: f64 = 0.012;
@@ -194,5 +197,79 @@ pub fn held_to_its_line(file: &File, mut plan: Plan) -> Plan {
         plan.rounded
             .push((i, format!("{{{i}}} {why}: check the number")));
     }
+    plan
+}
+
+/// A size with its mm and how long its line is in points.
+type Drawn = (usize, f64, f64);
+
+/// The sizes of the part as they are written, each with its line.
+fn drawn(file: &File, sheet: &Sheet) -> Vec<Drawn> {
+    let lengths = sheet.lengths().map(|l| (l.0, l.1, line_of(sheet, &l)));
+    let rounds = sheet.sizes.iter().filter_map(|m| match m {
+        Marked::Round(size, mm, _, points) => {
+            // There each round has its radius, and the drawing says most of them by their diameter.
+            let is_radius = file.dimensions.get(*size)?.kind == Kind::Radius;
+            let by = if is_radius { 1.0 } else { 2.0 };
+            Some((*size, by * mm, by * points))
+        }
+        _ => None,
+    });
+    let not_to_scale = sizes(file);
+    let is_written = |i: usize| file.dimensions.get(i).is_some_and(|d| !is_measured(d));
+    let counts = |s: &Drawn| is_written(s.0) && s.2 > 1.0 && !not_to_scale.contains(&s.0);
+    lengths.chain(rounds).filter(counts).collect()
+}
+
+/// The size that is farthest from its line by the scale of the others, and how long its line is in mm by that. The same number with a
+/// line as long is no other one: a mistake that stands there twice would speak for itself.
+fn farthest(all: &[Drawn]) -> Option<(usize, f64)> {
+    let long = |(size, mm, points): &Drawn| {
+        let same = |o: &Drawn| near(o.1, *mm, 1e-6) && near(o.2, *points, 2.0 * UNKNOWN);
+        let others = || all.iter().filter(|o| o.0 != *size && !same(o));
+        let squares = others().map(|o| o.2 * o.2).sum::<f64>();
+        let by = others().map(|o| o.1 * o.2).sum::<f64>() / squares;
+        (squares > 0.0).then(|| (*size, points * by, (points * by - mm).abs()))
+    };
+    let far = all.iter().filter_map(long);
+    far.max_by(|a, b| a.2.total_cmp(&b.2)).map(|f| (f.0, f.1))
+}
+
+/// Whether the sizes of the part do not fit one scale as they are written. That is known without another look at the whole sheet.
+fn need_rounding(file: &File, all: &[Drawn]) -> bool {
+    let held = |&(size, mm, points): &Drawn| one_scale::Held {
+        points,
+        off: LIMIT,
+        mm,
+        half: one_scale::half(file, size),
+        way: None,
+    };
+    whole_too(&all.iter().map(held).collect::<Vec<_>>())
+}
+
+/// The plan, and "check this" at one size when whole numbers count as rounded only because the sizes do not fit otherwise (#641): for the
+/// look at the part (look_rounded.rs), or for what names a size that is off (sane.rs). The short sizes let the scale move there, so a long
+/// number can be off by more than its rounding.
+pub fn by_whole_numbers(file: &File, mut plan: Plan) -> Plan {
+    let is_whole = |(i, half): &(usize, f64)| *half > 0.0 && rounded(file, *i) == 0.0;
+    let all = drawn(file, &plan.sheet);
+    let in_the_look = plan.sheet.prints.iter().any(is_whole);
+    if !in_the_look && !(need_rounding(file, &all) && by_whole(file)) {
+        return plan;
+    }
+    let unit = file.drawing.unit.unwrap_or(Unit::Mm);
+    let far = farthest(&all);
+    let Some(i) = far.map(|f| f.0).or(plan.sizes.first().copied()) else {
+        return plan;
+    };
+    let line = far.map_or(String::new(), |(_, mm)| {
+        let long = tidy(mm / unit.factor(), 1);
+        let sign = unit.sign();
+        format!(". {{{i}}} is the farthest off: by the others its line is {long} {sign} long")
+    });
+    let why = format!("sizes {AS_ROUNDED_ONES}, and one of them can be wrong{line}");
+    plan.assumed
+        .push(format!("{CHECK_THESE}{{{i}}}, because the {why}"));
+    plan.rounded.push((i, format!("The {why}")));
     plan
 }

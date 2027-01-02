@@ -6,7 +6,7 @@
 use super::Given;
 use super::given::Turn;
 use super::not_to_scale;
-use super::one_scale::{Apart, Half, Held, half, one_scale};
+use super::one_scale::{Apart, Half, Held, half, one_scale, whole_too};
 use super::page::{P, View, bounds, circle, dist, near, views_of};
 use super::true_scale::{against, all, limit};
 use super::unplaced::is_round;
@@ -268,6 +268,17 @@ pub fn is_uneven(file: &File) -> bool {
     let all = all.unwrap_or_default();
     let by = best(&all.iter().collect::<Vec<_>>());
     by.is_some_and(|by| all.iter().any(|s| !s.fits(by)))
+}
+
+/// Whether all sizes fit one scale, and only because their whole numbers count as rounded (#641). Then none of them is odd here.
+pub(super) fn by_whole(file: &File) -> bool {
+    let its = not_to_scale::sizes(file);
+    if !its.is_empty() {
+        return not_to_scale::as_drawn(file, &its).is_some_and(|drawn| by_whole(&drawn));
+    }
+    let all = Turn::new(file.drawing.turn).map(|turn| seen_all(file, &turn));
+    let held: Vec<Held> = all.iter().flatten().map(Seen::held).collect();
+    whole_too(&held) && matches!(one_scale(&held), Some(Ok(_)))
 }
 
 /// The same, and how many do not fit, with those of a detail.

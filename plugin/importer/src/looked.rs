@@ -5,7 +5,7 @@
 
 use crate::ask::Question;
 use pdf2sc_plugin::build::look_chain::strays;
-use pdf2sc_plugin::build::off_line::{NO_OTHER, OFF_ITS_LINE};
+use pdf2sc_plugin::build::off_line::{AS_ROUNDED_ONES, NO_OTHER, OFF_ITS_LINE};
 use pdf2sc_plugin::build::open_notes::BY_THE_LINE;
 use pdf2sc_plugin::build::reference::OFF_THE_LINE;
 use pdf2sc_plugin::build::rounded::{on_the_part, rounded};
@@ -22,6 +22,8 @@ pub fn in_short(whole: &str) -> &'static str {
     } else if whole.contains(OFF_ITS_LINE) {
         // In the words of the second check, so that the size does not ask it twice.
         "it does not fit the length of its line"
+    } else if whole.contains(AS_ROUNDED_ONES) {
+        "are the numbers rounded, or is it wrong?"
     } else if whole.contains(NO_OTHER) {
         "no other length says if it is right"
     } else {

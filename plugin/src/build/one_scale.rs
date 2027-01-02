@@ -102,6 +102,14 @@ fn in_all(all: impl Iterator<Item = Range>) -> Option<Range> {
     all.reduce(both).filter(|r| r[0] <= r[1])
 }
 
+/// How many of these sizes there are, where the same number with a line as long counts once: in two views it is still one mistake.
+fn many(all: &[Held], of: &[usize]) -> usize {
+    let same =
+        |a: &Held, b: &Held| near(a.mm, b.mm, 1e-6) && near(a.points, b.points, a.off + b.off);
+    let is_new = |n: &usize| !of[..*n].iter().any(|i| same(&all[*i], &all[of[*n]]));
+    (0..of.len()).filter(is_new).count()
+}
+
 /// Those outside of the scale that lies in the range of most sizes, by their places in the list. `None`: two such scales leave out other ones.
 fn outside(all: &[Held]) -> Option<Vec<usize>> {
     // Where most ranges overlap, one of them begins.
@@ -112,9 +120,10 @@ fn outside(all: &[Held]) -> Option<Vec<usize>> {
         out.map(|(i, _)| i).collect::<Vec<_>>()
     });
     let mut left_out: Vec<_> = left_out.collect();
-    left_out.sort_by_key(Vec::len);
+    left_out.sort_by_key(|out| many(all, out));
     let first = left_out.first()?.clone();
-    let is_other = |o: &Vec<usize>| o.len() == first.len() && *o != first;
+    let least = many(all, &first);
+    let is_other = |o: &Vec<usize>| many(all, o) == least && *o != first;
     (!left_out.iter().any(is_other)).then_some(first)
 }
 
@@ -139,7 +148,8 @@ pub enum Apart {
 ///
 /// A number without decimals is most often exact. It counts as rounded only when two sizes or more do not fit without that: rounding
 /// moves them all, and a wrong number only itself. When it is not clear which ones do not fit, one of them can be wrong, and nothing
-/// counts as rounded. Nor is it rounded when the drawing is stretched one way.
+/// counts as rounded. Nor is it rounded when the drawing is stretched one way. A wrong number can still hide there, so each part by this
+/// rule has a mark (`by_whole_numbers` in off_line.rs).
 pub fn one_scale(all: &[Held]) -> Option<Result<Range, Apart>> {
     if all.is_empty() {
         return None;
@@ -149,7 +159,7 @@ pub fn one_scale(all: &[Held]) -> Option<Result<Range, Apart>> {
         return Some(off.map_or(Ok(range), |i| Err(Apart::These(vec![i]))));
     }
     let out = outside(all);
-    if out.as_ref().is_some_and(|out| out.len() > 1) {
+    if out.as_ref().is_some_and(|out| many(all, out) > 1) {
         let rounded = all.iter().map(|h| h.range(h.half.most));
         if let Some(range) = in_all(rounded).filter(|_| all.len() > 2 && !is_stretched(all)) {
             return Some(Ok(range));
@@ -332,6 +342,17 @@ mod tests {
             };
             assert_eq!([a.min(b), a.max(b)], [0, 4], "{wrong}");
             assert_eq!(by_rounding(&all), None, "{wrong}");
+        }
+    }
+
+    #[test]
+    fn a_wrong_whole_number_that_stands_there_twice_is_one_mistake() {
+        for k in [1.4173, 2.8346] {
+            let mut all = written(&[200.0, 25.0, 12.0, 20.0, 120.0, 10.0, 200.0], k, 1.0, 0);
+            for wrong in [199.0, 201.0] {
+                (all[0].mm, all[6].mm) = (wrong, wrong);
+                assert!(matches!(one_scale(&all), Some(Err(_))), "{k} {wrong}");
+            }
         }
     }
 
